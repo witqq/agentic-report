@@ -180,6 +180,8 @@ export interface EditionChanges {
 }
 
 export interface BuildReportResult {
+  /** Local authoring inputs consumed to produce this page. */
+  readonly sourceFiles: readonly string[];
   readonly outputPath: string;
   readonly format: OutputFormat;
   readonly bytes: number;
@@ -656,6 +658,11 @@ export interface PageStructure {
   readonly cardGroups: readonly PageCardGroup[];
   /** Headings (`h1`–`h6`, section and block titles included) whose text carries an emoji. */
   readonly emojiHeadings: number;
+  /** Directed actions in the compiled document, preserving author order and local object names. */
+  readonly compositions?: readonly {
+    readonly id: string;
+    readonly cues: readonly Readonly<Record<string, string>>[];
+  }[];
   readonly emptyBlocks: PageEmptyBlocks;
 }
 

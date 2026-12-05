@@ -13,6 +13,7 @@ import {
   COMPOSITION_ANCHOR,
   compositionFrame,
   compositionAddress,
+  expressionOffset,
   compositionLineLabel,
   compositionReference,
   type CompositionCue,
@@ -26,7 +27,7 @@ import {
   titleAttribute,
 } from './definitions.js';
 import { hasClassName, hastText, prependDirectiveTitle } from './hast.js';
-import { isDirectiveNode, type DirectiveNode } from './mdast.js';
+import { isCodeNode, isDirectiveNode, type DirectiveNode } from './mdast.js';
 
 function definition(
   name: string,
@@ -63,7 +64,7 @@ function definition(
 const at: DirectiveAttributeDefinition = {
   ...textAttribute(
     'at',
-    'Seconds or speech anchor b2, b2.end, b2+0.3; standalone beats use three seconds.',
+    'Seconds or speech anchor b2, b2.end, b2+0.3. Add @name to bind a film speech moment by name; the page uses the ordinal at three seconds per beat.',
     true,
   ),
   constraint: {
@@ -153,6 +154,52 @@ function validate(node: DirectiveNode, context: BlockValidationContext): 'accept
     const a = context.attributes(cue);
     if (a === undefined) continue;
     if (!ids.includes(String(a.target))) fail(cue, `Unknown composition object: ${a.target}.`);
+    if (a.column !== undefined && a.expression === undefined)
+      fail(cue, 'column requires an expression.');
+    if (a.expression !== undefined) {
+      const owner = objects.find((object) => context.attributes(object)?.id === a.target);
+      const blocks = owner?.children?.filter(isCodeNode) ?? [];
+      const nestedBlocks: unknown[] = [];
+      if (owner)
+        visit(owner, 'code', (block) => {
+          nestedBlocks.push(block);
+        });
+      const changesExcerpt = cues.some((other) => {
+        const move = context.attributes(other);
+        if (!move) return false;
+        return (
+          (move.slot === undefined &&
+            move.target === a.target &&
+            ['replace', 'transfer'].includes(String(move.action))) ||
+          (move.toSlot === undefined &&
+            move.to === a.target &&
+            ['copy', 'transfer'].includes(String(move.action)))
+        );
+      });
+      if (changesExcerpt)
+        fail(
+          cue,
+          'Expression focus requires a stable code excerpt. Move changing values into a separate object.',
+        );
+      if (nestedBlocks.length !== 1)
+        fail(cue, 'Expression focus requires a single unambiguous fenced block in the object.');
+      const line = blocks[0]?.value.split('\n')[Number(a.lines) - 1];
+      if (
+        a.action !== 'focus' ||
+        context.attributes(owner ?? node)?.role !== 'code' ||
+        blocks.length !== 1 ||
+        line === undefined ||
+        expressionOffset(
+          line,
+          String(a.expression),
+          a.column === undefined ? undefined : Number(a.column),
+        ) < 0
+      )
+        fail(
+          cue,
+          'Expression focus needs one fenced code block, one line and an exact match. Set column for repeated text.',
+        );
+    }
     if (a.action === 'annotate') {
       if (objects.find((o) => context.attributes(o)?.id === a.target)?.attributes?.role !== 'code')
         fail(cue, 'An annotation belongs to a code object.');
@@ -222,6 +269,10 @@ function cueOf(n: Element): CompositionCue {
     ...(n.properties.dataToSlot === undefined ? {} : { toSlot: String(n.properties.dataToSlot) }),
     ...(n.properties.dataValue === undefined ? {} : { value: String(n.properties.dataValue) }),
     ...(n.properties.dataLines === undefined ? {} : { lines: String(n.properties.dataLines) }),
+    ...(n.properties.dataExpression === undefined
+      ? {}
+      : { expression: String(n.properties.dataExpression) }),
+    ...(n.properties.dataColumn === undefined ? {} : { column: Number(n.properties.dataColumn) }),
     ...(n.properties.dataUntil === undefined ? {} : { until: String(n.properties.dataUntil) }),
     ...(n.properties.dataRelation === undefined
       ? {}
@@ -334,6 +385,8 @@ function finalize(tree: Root): void {
       object.properties[
         object.properties.dataSemantic === 'slot' ? 'dataCompositionSlot' : 'dataCompositionObject'
       ] = id;
+      // A stable address for external scene directors, independent of Report playback.
+      object.properties.dataSceneTarget = id;
       const current = frame.objects.get(id);
       if (current === undefined) throw new Error(`Missing compiled composition object: ${id}`);
       const content =
@@ -628,6 +681,15 @@ export const compositionCue = defineBlock({
       textAttribute('slot', 'Local changing slot inside the target object.', false),
       textAttribute('toSlot', 'Local changing slot inside the destination object.', false),
       textAttribute('value', 'Replacement text or connection label.', false),
+      textAttribute('expression', 'Exact source expression on the single focused line.', false),
+      {
+        name: 'column',
+        description: 'One-based UTF-16 column for a repeated expression.',
+        required: false,
+        constraint: { kind: 'integer', minimum: 1, lexicalPattern: '^[1-9][0-9]*$' },
+        renderProperty: 'dataColumn',
+        invalidDiagnostic: 'INVALID_DIRECTIVE_ATTRIBUTE',
+      },
       {
         ...textAttribute('lines', 'Code line ranges, such as 2-4,7 (1–999).', false),
         constraint: {

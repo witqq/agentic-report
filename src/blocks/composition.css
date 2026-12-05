@@ -108,9 +108,14 @@
     border-inline-start: 3px solid var(--color-accent);
   }
   .semantic-object[data-role='code'] pre {
-    font-size: clamp(0.85rem, 1.4vw, 1.4rem);
+    font-family: var(--font-author-code, var(--font-code));
+    line-height: 1.35;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+  }
+  .semantic-object[data-role='code'] pre,
+  .semantic-object[data-role='code'] pre > code {
+    font-size: clamp(0.85rem, 1.4vw, 1.4rem);
   }
   .composition-content > :first-child {
     margin-top: 0;
@@ -184,13 +189,23 @@
   }
   .composition-connections path {
     fill: none;
-    stroke: var(--color-accent);
+    stroke: var(--color-text-muted);
     stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
+  .composition-edge-label {
+    fill: var(--color-surface);
+    stroke: var(--color-border);
+  }
+  .composition-trace-arrival {
+    fill: none;
+    stroke: var(--color-accent);
+    stroke-width: 2;
+  }
   .composition-connections .composition-trace {
-    stroke-width: 5;
+    stroke: var(--color-accent);
+    stroke-width: 4;
     filter: drop-shadow(0 0 4px var(--color-accent));
   }
   .composition-trace-dot {
@@ -198,14 +213,12 @@
     filter: drop-shadow(0 0 4px var(--color-accent));
   }
   .composition-connections polygon {
-    fill: var(--color-accent);
+    fill: var(--color-text-muted);
   }
   .composition-connections text {
     fill: var(--color-text-muted);
     font-size: var(--text-sm);
-    paint-order: stroke;
-    stroke: var(--color-bg);
-    stroke-width: 5px;
+    font-weight: var(--weight-strong);
   }
   .composition-annotations {
     position: relative;
@@ -286,6 +299,29 @@
     box-shadow: 0 12px 32px color-mix(in srgb, var(--color-text) 12%, transparent);
     pointer-events: none;
   }
+  /* Swimlanes follow the same participants across handoffs. Layers stack
+     responsibility boundaries and arrange peers within each level. */
+  [data-composition='swimlane']:where([data-layout='auto']) > .composition-stage {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    align-items: stretch;
+  }
+  [data-composition='swimlane'] .semantic-scene-group {
+    border-block-start: 3px solid var(--color-accent);
+  }
+  [data-composition='swimlane'] .semantic-scene-group[data-layout='auto'] > .scene-group-objects {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  [data-composition='layers']:where([data-layout='auto']) > .composition-stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  [data-composition='layers'] .semantic-scene-group {
+    border-inline-start: 3px solid var(--color-accent);
+  }
+  :is([data-composition='layers'], [data-composition='swimlane']):where([data-layout='auto'])
+    > :where(.composition-stage)
+    > [data-role='code'] {
+    grid-column: 1 / -1;
+  }
   [data-composition='diagram-code'] .composition-stage {
     grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
   }
@@ -340,7 +376,85 @@
   [data-composition='ownership'] [data-role='result'] {
     border-block-start: 3px solid var(--color-accent);
   }
+  /* A decision reads from one predicate to its alternatives. A lifecycle reads
+     down a single rail; events belong in the connectors between stable states. */
+  [data-composition='decision']:where([data-layout='auto']) > .composition-stage {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+  [data-composition='decision']:where([data-layout='auto'])
+    > .composition-stage
+    > :is([data-role='source'], [data-role='code']) {
+    grid-column: 1 / -1;
+  }
+  [data-composition='decision']:where([data-layout='auto'])
+    > .composition-stage
+    > [data-role='source'] {
+    justify-self: center;
+    width: min(100%, 32rem);
+  }
+  [data-composition='decision'] [data-role='source'] > .semantic-title::before {
+    content: '';
+    display: inline-block;
+    width: 0.62em;
+    height: 0.62em;
+    margin-inline-end: 0.65em;
+    border: 2px solid var(--color-accent);
+    transform: rotate(45deg);
+  }
+  [data-composition='decision'] [data-role='result'] {
+    border-inline-start: 3px solid var(--color-accent);
+  }
+  [data-composition='lifecycle']:where([data-layout='auto']) > .composition-stage {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    row-gap: 3.5rem;
+  }
+  [data-composition='lifecycle']:where([data-layout='auto'])
+    > .composition-stage
+    > .semantic-object {
+    width: min(100%, 40rem);
+  }
+  [data-composition='lifecycle'] .semantic-object:not([data-role='code']) {
+    padding: 0.8rem 1rem 0.8rem 1.5rem;
+    border: 0;
+    border-inline-start: 3px solid var(--color-border);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  [data-composition='lifecycle'] .semantic-object[data-role='result'] {
+    background: color-mix(in srgb, var(--color-accent) 6%, var(--color-surface));
+    border-inline-start-color: var(--color-accent);
+  }
+  [data-composition='lifecycle']
+    .semantic-object:not([data-role='code'])
+    > .semantic-title::before {
+    content: '';
+    display: inline-block;
+    width: 0.68em;
+    height: 0.68em;
+    margin-inline-end: 0.6em;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+  }
+  [data-composition='lifecycle'] [data-role='result'] > .semantic-title::before {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+  }
   @media (max-width: 48rem) {
+    [data-composition='decision']:where([data-layout='auto']) > .composition-stage {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    /* Leave a return lane beside the stacked alternatives. Code below the
+       decision can still occupy the full reading width. */
+    [data-composition='decision']:where([data-layout='auto'])
+      > .composition-stage
+      > :is([data-role='source'], [data-role='result']) {
+      width: auto;
+      margin-inline-end: 2.5rem;
+      justify-self: stretch;
+    }
     .semantic-object[data-composition-annotated][data-notes='beside'] {
       grid-template-columns: minmax(0, 1fr);
     }
@@ -352,6 +466,11 @@
       grid-column: auto;
       grid-row: auto;
     }
+  }
+  [data-code-expression] {
+    color: inherit;
+    background: color-mix(in srgb, var(--color-accent) 15%, transparent);
+    box-shadow: inset 0 -0.15em var(--color-accent);
   }
   @media print {
     .composition-stage {

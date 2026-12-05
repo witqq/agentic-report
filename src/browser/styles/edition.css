@@ -125,14 +125,12 @@
   }
 
   .table-frame > .edition-chip {
-    position: sticky;
-    inset-inline-start: 0;
     margin: 0.5rem;
   }
 
   /* Пословные правки: текст остаётся цвета текста, смысл несёт подчёркивание и зачёркивание. */
   [data-edition-layer='on'] ins.edition-ins {
-    background: color-mix(in srgb, var(--status-done) 14%, transparent);
+    background: transparent;
     color: inherit;
     text-decoration: underline;
     text-decoration-color: var(--status-done);

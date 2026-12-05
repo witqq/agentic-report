@@ -208,7 +208,8 @@ export async function measureInPage(options: {
   };
 
   const visible = (element: Element): boolean => {
-    if (element.getClientRects().length === 0) return false;
+    // Closed details can retain layout boxes for their hidden descendants.
+    if (!element.checkVisibility({ visibilityProperty: true })) return false;
     const style = getComputedStyle(element);
     if (style.visibility !== 'visible' || style.display === 'none') return false;
     const box = element.getBoundingClientRect();

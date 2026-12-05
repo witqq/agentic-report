@@ -1322,8 +1322,7 @@ if (
   throw new Error('Installed CLI loaded browser assets from the consumer working directory.');
 }
 
-// Договор результата сборки: CLI добавляет к результату ESM `buildReport` поля записи NDJSON `type` и
-// `runId`. Ловит лишнее или потерянное поле результата.
+// CLI emits stable build metadata. The local ESM API also returns the files it read.
 const cliBuildResultKeys = [
   'type',
   'runId',
@@ -1464,11 +1463,13 @@ const { stdout: esmBuildOutput } = await execFileAsync(
 const esmResult = requireRecord(JSON.parse(esmBuildOutput), 'installed ESM build result');
 assertExactKeys(
   esmResult,
-  cliBuildResultKeys.filter((key) => key !== 'type' && key !== 'runId'),
+  [...cliBuildResultKeys.filter((key) => key !== 'type' && key !== 'runId'), 'sourceFiles'],
   'installed ESM build result',
 );
 if (
   esmResult.format !== 'directory' ||
+  !Array.isArray(esmResult.sourceFiles) ||
+  !esmResult.sourceFiles.includes(await realpath(reportPath)) ||
   esmResult.outputPath !== path.join(esmOutput, 'index.html') ||
   esmResult.share !== true ||
   esmResult.neutralizedSourceLinks !== 1

@@ -3152,7 +3152,17 @@
             },
             "kind": {
               "type": "string",
-              "enum": ["diagram-code", "pipeline", "before-after", "overview-detail", "ownership"],
+              "enum": [
+                "diagram-code",
+                "pipeline",
+                "decision",
+                "lifecycle",
+                "before-after",
+                "overview-detail",
+                "ownership",
+                "swimlane",
+                "layers"
+              ],
               "description": "Meaning of the composition; layout is package-owned.",
               "default": "diagram-code"
             }
@@ -3216,8 +3226,8 @@
           "properties": {
             "at": {
               "type": "string",
-              "pattern": "^\\s*(?:(?=(?:(?:\\d+(?:\\.\\d+)?s?|b[1-9]\\d*(?:\\.end)?(?:[+-]\\d+(?:\\.\\d+)?)?))(?<!\\s)\\s*$)(?:\\S|\\S[\\s\\S]{0,38}\\S))\\s*$",
-              "description": "Seconds or speech anchor b2, b2.end, b2+0.3; standalone beats use three seconds."
+              "pattern": "^\\s*(?:(?=(?:(?:\\d+(?:\\.\\d+)?s?|b[1-9]\\d*(?:\\.end)?(?:[+-]\\d+(?:\\.\\d+)?)?(?:@[a-z][a-z0-9-]*)?))(?<!\\s)\\s*$)(?:\\S|\\S[\\s\\S]{0,38}\\S))\\s*$",
+              "description": "Seconds or speech anchor b2, b2.end, b2+0.3. Add @name to bind a film speech moment by name; the page uses the ordinal at three seconds per beat."
             },
             "action": {
               "type": "string",
@@ -3260,6 +3270,16 @@
               "pattern": "^\\s*(?:(?:\\S|\\S[\\s\\S]{0,158}\\S))\\s*$",
               "description": "Replacement text or connection label."
             },
+            "expression": {
+              "type": "string",
+              "pattern": "^\\s*(?:(?:\\S|\\S[\\s\\S]{0,158}\\S))\\s*$",
+              "description": "Exact source expression on the single focused line."
+            },
+            "column": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "One-based UTF-16 column for a repeated expression."
+            },
             "lines": {
               "type": "string",
               "pattern": "^\\s*(?:(?=(?:[1-9][0-9]{0,2}(?:-[1-9][0-9]{0,2})?(?:\\s*,\\s*[1-9][0-9]{0,2}(?:-[1-9][0-9]{0,2})?)*)(?<!\\s)\\s*$)(?:\\S|\\S[\\s\\S]{0,78}\\S))\\s*$",
@@ -3277,7 +3297,7 @@
             },
             "until": {
               "type": "string",
-              "pattern": "^\\s*(?:(?=(?:(?:\\d+(?:\\.\\d+)?s?|b[1-9]\\d*(?:\\.end)?(?:[+-]\\d+(?:\\.\\d+)?)?))(?<!\\s)\\s*$)(?:\\S|\\S[\\s\\S]{0,38}\\S))\\s*$",
+              "pattern": "^\\s*(?:(?=(?:(?:\\d+(?:\\.\\d+)?s?|b[1-9]\\d*(?:\\.end)?(?:[+-]\\d+(?:\\.\\d+)?)?(?:@[a-z][a-z0-9-]*)?))(?<!\\s)\\s*$)(?:\\S|\\S[\\s\\S]{0,38}\\S))\\s*$",
               "description": "Optional narration anchor or seconds at which this annotation disappears."
             },
             "relation": {

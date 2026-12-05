@@ -16,6 +16,7 @@ import type { Plugin } from 'unified';
 import type { PageLocaleChoice } from '../authoring/registry.js';
 import type { EditionBlockChange, EditionChanges, EditionSectionChange } from '../contracts.js';
 import { packageStrings, type EditionStrings } from '../localization.js';
+import { shapeTable } from '../render/tables.js';
 import {
   compareEditions,
   diffText,
@@ -339,10 +340,16 @@ class Decorator {
     const inner = match.inner ?? {};
     const previousBlock = this.previous.blocks[match.previous ?? -1];
     const host = this.hostOf(handle);
-    const rewritten = inner.text?.rewritten === true;
+    // A flattened word diff has no old inline-node boundaries. Inserting a deleted prose
+    // run into the current code node would change the identifier being shown and copied.
+    // Preserve both complete blocks whenever a text/list/table diff contains inline code.
+    const hasInlineCode =
+      (inner.text !== undefined || inner.items !== undefined || inner.rows !== undefined) &&
+      findElement(handle.element, (node) => node.tagName === 'code') !== undefined;
+    const rewritten = inner.text?.rewritten === true || hasInlineCode;
     if (rewritten && previousBlock !== undefined) {
-      // Переписано больше чем на 60 % слов: пословная каша не показывается, старый блок стоит
-      // зачёркнутым призраком над новым.
+      // Keep the previous block above the new one when a word diff would be unreadable
+      // or would cross the boundaries of inline code.
       const ghost = this.ghost(previousBlock, 'replaced');
       this.insertBefore(host, ghost);
       this.mark(host, 'changed', this.strings.rewritten, {
@@ -687,22 +694,33 @@ class Decorator {
       content.push(
         element('p', { className: ['edition-ghost-text'] }, [textNode(count(block.text))]),
       );
-    if (block.rows !== undefined)
-      content.push(
-        element('div', { className: ['edition-ghost-table'] }, [
+    if (block.rows !== undefined) {
+      const table = element('table', {}, [
+        element('thead', {}, [
           element(
-            'table',
+            'tr',
             {},
-            block.rows.map((row) =>
-              element(
-                'tr',
-                {},
-                row.map((cell) => element('td', {}, [textNode(count(cell))])),
-              ),
-            ),
+            (block.rows[0] ?? []).map((cell) => element('th', {}, [textNode(count(cell))])),
           ),
         ]),
-      );
+        element(
+          'tbody',
+          {},
+          block.rows.slice(1).map((row) =>
+            element(
+              'tr',
+              {},
+              row.map((cell) => element('td', {}, [textNode(count(cell))])),
+            ),
+          ),
+        ),
+      ]);
+      const frame = element('div', { className: ['table-frame'], dataTableLayout: 'stack' }, [
+        table,
+      ]);
+      shapeTable(table, frame);
+      content.push(element('div', { className: ['edition-ghost-table'] }, [frame]));
+    }
     if (block.items !== undefined)
       content.push(
         element(

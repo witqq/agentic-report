@@ -112,7 +112,7 @@ Markdown хранит объяснение. Локальный JSON задаёт
 Для живого документа запустите локальный просмотр из диалога Codex, в котором создаётся исходник:
 
 ```sh
-npx --yes agentic-report@0.21.1 serve ./my-page --human
+npx --yes agentic-report@0.22.0 serve ./my-page --human
 ```
 
 Откройте напечатанный адрес localhost. Выделите фрагмент и выберите **Ask agent**. Ответ появится
@@ -205,8 +205,8 @@ npx --yes agentic-report@0.21.1 serve ./my-page --human
 Нужен Node.js 24.18.0 или новее. Первый запуск требует доступа к реестру npm.
 
 ```sh
-npx --yes agentic-report@0.21.1 init ./my-page --starter document --json
-npx --yes agentic-report@0.21.1 build ./my-page --output ./my-page.html --json
+npx --yes agentic-report@0.22.0 init ./my-page --starter document --json
+npx --yes agentic-report@0.22.0 build ./my-page --output ./my-page.html --json
 ```
 
 Между командами отредактируйте `my-page/report.md`. Готовый HTML открывается прямо с диска;

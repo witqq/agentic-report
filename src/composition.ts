@@ -2,9 +2,13 @@
 export const COMPOSITIONS = [
   'diagram-code',
   'pipeline',
+  'decision',
+  'lifecycle',
   'before-after',
   'overview-detail',
   'ownership',
+  'swimlane',
+  'layers',
 ] as const;
 export const COMPOSITION_ACTIONS = [
   'reveal',
@@ -45,6 +49,8 @@ export interface CompositionCue {
   readonly slot?: string;
   readonly toSlot?: string;
   readonly value?: string;
+  readonly expression?: string;
+  readonly column?: number;
   readonly lines?: string;
   readonly emphasis?: (typeof COMPOSITION_EMPHASIS)[number];
   readonly effect?: (typeof COMPOSITION_TRACE_EFFECTS)[number];
@@ -61,6 +67,7 @@ export interface CompositionObjectState {
   focusAmount: number;
   emphasis?: (typeof COMPOSITION_EMPHASIS)[number];
   lines?: string;
+  expressionCue?: CompositionCue;
   entrance: number;
 }
 export interface CompositionConnection {
@@ -99,9 +106,9 @@ export interface CompositionFrame {
   camera?: { readonly target: string; readonly progress: number };
 }
 export const COMPOSITION_ANCHOR =
-  /^(?:\d+(?:\.\d+)?s?|b[1-9]\d*(?:\.end)?(?:[+-]\d+(?:\.\d+)?)?)$/u;
+  /^(?:\d+(?:\.\d+)?s?|b[1-9]\d*(?:\.end)?(?:[+-]\d+(?:\.\d+)?)?(?:@[a-z][a-z0-9-]*)?)$/u;
 export function compositionTime(anchor: string, starts: readonly number[] = [], end = 0): number {
-  const match = /^b(\d+)(\.end)?([+-]\d+(?:\.\d+)?)?$/u.exec(anchor);
+  const match = /^b(\d+)(\.end)?([+-]\d+(?:\.\d+)?)?(?:@[a-z][a-z0-9-]*)?$/u.exec(anchor);
   if (match === null) return Number(anchor.replace(/s$/u, ''));
   const index = Number(match[1]) - 1;
   const base =
@@ -113,6 +120,14 @@ export function compositionTime(anchor: string, starts: readonly number[] = [], 
   if (base === undefined) throw new Error(`Unknown composition speech anchor: ${anchor}`);
   return Math.max(0, base + Number(match[3] ?? 0));
 }
+/** Offsets use UTF-16 code units, like editor columns and DOM text ranges. */
+export function expressionOffset(line: string, expression: string, column?: number): number {
+  const offset = column === undefined ? line.indexOf(expression) : column - 1;
+  if (!expression || offset < 0 || !line.startsWith(expression, offset)) return -1;
+  if (column === undefined && line.indexOf(expression, offset + 1) !== -1) return -1;
+  return offset;
+}
+
 export function compositionLineLabel(lines: string, lineStart = 1): string {
   return `L${lines
     .split(',')
@@ -190,6 +205,7 @@ export function compositionFrame(
           object.focus = false;
           object.focusAmount *= 1 - progress;
           delete object.lines;
+          delete object.expressionCue;
         }
         frame.dim = cue.emphasis === 'dim';
         if (cue.emphasis !== 'none') {
@@ -197,6 +213,7 @@ export function compositionFrame(
           target.focusAmount = previousTarget + (1 - previousTarget) * progress;
           target.emphasis = cue.emphasis ?? 'outline';
           if (cue.lines !== undefined) target.lines = cue.lines;
+          if (cue.expression !== undefined) target.expressionCue = cue;
           if (destination !== undefined) {
             destination.focus = true;
             destination.focusAmount = previousDestination + (1 - previousDestination) * progress;

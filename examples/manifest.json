@@ -1108,6 +1108,18 @@
         {
           "path": "SOURCE-MAP.md",
           "sha256": "94009f2628e14c3a0281aa40c53a428b320d6d2a1c4368645e393fdad2d3a693"
+        },
+        {
+          "path": "technical-views/decision.md",
+          "sha256": "9278c40e5e14e6ea90c78be90f3b1eb8ede07307710dbea5182b051ca6dc40fe"
+        },
+        {
+          "path": "technical-views/dispatch.md",
+          "sha256": "af394042028535fbd7a94155892d2073a1e1be3c7b5b95b8575ff2a27e06f4d1"
+        },
+        {
+          "path": "technical-views/lifecycle.md",
+          "sha256": "b5ce86fdc6ce5bd5d77d95e2da00de26e6ecee2671a295b379fe01ea2303f653"
         }
       ]
     },

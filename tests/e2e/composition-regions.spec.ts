@@ -97,3 +97,155 @@ test('reduced motion retains final data in the same named group and stable owner
   );
   await expect(page.locator('.composition-travel')).toHaveCount(0);
 });
+
+test('decision separates sibling outcomes while lifecycle keeps successive states on one rail', async ({
+  page,
+}, info) => {
+  const root = path.resolve('test-results/composition-regions', info.project.name, 'views');
+  await mkdir(root, { recursive: true });
+  const scene = (kind: string) => `::::composition{id="${kind}" title="${kind}" kind="${kind}"}
+:::object{id="input" role="source" title="Input"}
+42
+:::
+:::object{id="first" role="result" title="First"}
+A
+:::
+:::object{id="second" role="result" title="Second"}
+B
+:::
+::cue{at="0" action="connect" target="input" to="first" value="${kind === 'decision' ? 'yes' : 'start'}"}
+::cue{at="0" action="connect" target="${kind === 'decision' ? 'input' : 'first'}" to="second" value="${kind === 'decision' ? 'no' : 'finish'}"}
+::::`;
+  const input = path.join(root, 'report.md');
+  const output = path.join(root, 'page.html');
+  await writeFile(
+    input,
+    `---\ntitle: Views\nlayout: dashboard\n---\n${scene('decision')}\n\n${scene('lifecycle')}`,
+  );
+  await buildReport({ input, output });
+  await page.addInitScript(() => {
+    window.__agenticReportClock = 'manual';
+  });
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(pathToFileURL(output).href);
+  await page.evaluate(() => document.fonts.ready);
+  const boxes = (kind: string) =>
+    page.locator(`[data-composition-id="${kind}"] .semantic-object`).evaluateAll((nodes) =>
+      nodes.map((node) => {
+        const r = node.getBoundingClientRect();
+        return { x: r.x, y: r.y, bottom: r.bottom, right: r.right };
+      }),
+    );
+  const checkConnections = async () => {
+    await page.evaluate(() => {
+      window.dispatchEvent(new Event('resize'));
+      window.__clock?.seek(2);
+    });
+    for (const kind of ['decision', 'lifecycle']) {
+      const scene = page.locator(`[data-composition-id="${kind}"]`);
+      const edges = await scene.evaluate((node) => {
+        const cards = [...node.querySelectorAll('.semantic-object')].map((n) =>
+          n.getBoundingClientRect(),
+        );
+        const labels = [...node.querySelectorAll('.composition-connections text')];
+        return labels.map((label, index) => {
+          const box = label.getBoundingClientRect();
+          const arrow = node.querySelectorAll<SVGPolygonElement>(
+            '.composition-connections polygon',
+          )[index];
+          const matrix = arrow?.getScreenCTM();
+          const dest = cards[index + 1];
+          if (!arrow || !matrix || !dest) throw new Error('Missing arrow geometry or destination');
+          const pt = arrow.points.getItem(0).matrixTransform(matrix);
+          return {
+            label: label.textContent,
+            legible:
+              box.width > 0 &&
+              box.height > 0 &&
+              cards.every(
+                (c) =>
+                  box.right <= c.left ||
+                  box.left >= c.right ||
+                  box.bottom <= c.top ||
+                  box.top >= c.bottom,
+              ),
+            reaches:
+              pt.x >= dest.left - 2 &&
+              pt.x <= dest.right + 2 &&
+              pt.y >= dest.top - 2 &&
+              pt.y <= dest.bottom + 2,
+          };
+        });
+      });
+      const names = kind === 'decision' ? ['yes', 'no'] : ['start', 'finish'];
+      expect(edges).toEqual(names.map((label) => ({ label, legible: true, reaches: true })));
+    }
+  };
+  await checkConnections();
+  const [predicate, yes, no] = await boxes('decision');
+  if (!predicate || !yes || !no) throw new Error('Missing decision nodes');
+  expect(yes.y).toBeGreaterThan(predicate.bottom);
+  expect(no.y).toBe(yes.y);
+  expect(no.x).toBeGreaterThan(yes.right);
+  const labelCentres = await page
+    .locator('[data-composition-id="decision"] .composition-connections text')
+    .evaluateAll((nodes) =>
+      nodes.map((n) => {
+        const r = n.getBoundingClientRect();
+        return r.left + r.width / 2;
+      }),
+    );
+  expect(labelCentres[0]).toBeLessThan(yes.right);
+  expect(labelCentres[1]).toBeGreaterThan(no.x);
+  const [initial, middle, final] = await boxes('lifecycle');
+  if (!initial || !middle || !final) throw new Error('Missing lifecycle states');
+  expect(middle.y).toBeGreaterThan(initial.bottom);
+  expect(final.y).toBeGreaterThan(middle.bottom);
+  expect(final.x).toBe(initial.x);
+  await page.setViewportSize({ width: 390, height: 800 });
+  await checkConnections();
+  const [, narrowYes, narrowNo] = await boxes('decision');
+  if (!narrowYes || !narrowNo) throw new Error('Missing mobile outcomes');
+  expect(narrowNo.y).toBeGreaterThan(narrowYes.bottom);
+  expect(narrowNo.right).toBeLessThanOrEqual(390);
+  const secondLabel = await page
+    .locator('[data-composition-id="decision"] .composition-connections text')
+    .nth(1)
+    .boundingBox();
+  if (!secondLabel) throw new Error('Missing mobile branch label');
+  expect(secondLabel.y + secondLabel.height).toBeLessThan(narrowNo.bottom);
+});
+
+test('the queue shows both incoming arrows clear of their labels', async ({ page }, info) => {
+  const root = path.resolve('test-results/composition-regions', info.project.name, 'dispatch');
+  await mkdir(root, { recursive: true });
+  const output = path.join(root, 'page.html');
+  await buildReport({
+    input: path.resolve('examples/directed-change-event/technical-views/dispatch.md'),
+    output,
+  });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(pathToFileURL(output).href);
+  const overlay = page.locator('[data-composition-id="architecture"] .composition-connections');
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.evaluate(() => document.fonts.ready);
+    await expect(overlay.locator('[data-composition-complete]')).toHaveCount(2);
+    const clear = await overlay.evaluate((svg) => {
+      const boxes = (selector: string) =>
+        [...svg.querySelectorAll(selector)].map((e) => e.getBoundingClientRect());
+      const heads = boxes('polygon');
+      const plates = boxes('.composition-edge-label');
+      const separate = (a: DOMRect, b: DOMRect) =>
+        a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom;
+      return (
+        heads.length === 2 &&
+        plates.length === 2 &&
+        heads.every((head, i) =>
+          [...plates, ...heads.slice(i + 1)].every((box) => separate(head, box)),
+        )
+      );
+    });
+    expect(clear).toBe(true);
+  }
+});

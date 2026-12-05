@@ -25,6 +25,7 @@ export const rehypePageStructure: Plugin<[PageStructureCollector], Root> =
     let magneticActions = 0;
     let movingElements = 0;
     let sectionSeen = false;
+    const compositions: NonNullable<PageStructure['compositions']>[number][] = [];
     const cardGroups: PageCardGroup[] = [];
     let emojiHeadings = 0;
     const emptyBlocks: { -readonly [Key in keyof PageEmptyBlocks]: number } = {
@@ -61,6 +62,22 @@ export const rehypePageStructure: Plugin<[PageStructureCollector], Root> =
         visitChildren(element.children, section, depth + 1);
         return;
       }
+      if (element.properties.dataSemantic === 'composition') {
+        const cues = element.children.flatMap((child) => {
+          if (child.type !== 'element' || child.properties.dataSemantic !== 'cue') return [];
+          const cue: Record<string, string> = {};
+          for (const [key, value] of Object.entries(child.properties)) {
+            if (key.startsWith('data') && key !== 'dataSemantic' && value != null) {
+              cue[key.charAt(4).toLowerCase() + key.slice(5)] = String(value);
+            }
+          }
+          return [cue];
+        });
+        compositions.push({
+          id: String(element.properties.dataCompositionId ?? element.properties.dataId),
+          cues,
+        });
+      }
       if (element.properties.dataSemantic === 'cards') {
         const group = cardGroupOf(element);
         cardGroups.push(group);
@@ -80,6 +97,7 @@ export const rehypePageStructure: Plugin<[PageStructureCollector], Root> =
 
     visitChildren(tree.children, undefined, 0);
     collector.structure = {
+      ...(compositions.length ? { compositions } : {}),
       beforeFirstSection,
       sections,
       magneticActions,
