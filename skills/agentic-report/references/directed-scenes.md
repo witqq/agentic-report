@@ -4,19 +4,27 @@ Use a directed composition when the viewer must see an object change, move betwe
 
 This reference covers composition choice, source syntax, action semantics, speech timing, existing effects and interface orientation. The exact field domains are in [the generated catalog](catalog.md#composition). The full sources to adapt are [first edit](../../../examples/directed-first-edit/report.md), [theme color](../../../examples/directed-theme-color/report.md) and [change event](../../../examples/directed-change-event/report.md).
 
+For a film-directed focus, put `@focus owner:slot :: expression` in the Screencast narration. Report supplies stable addresses, and its compiler returns the source files used to produce the page. For a focus authored in the standalone Report, identify the expression in a single stable fenced excerpt. On the line `foo(x, x)`, the cue `::cue{at="b2" action="focus" target="code" lines="1" expression="x" column="8"}` selects the second argument. Omit the one-based UTF-16 column when the expression occurs once on that line. Keep changing results in their own slots.
+
 ## Choose the picture that explains the claim
 
-| The viewer must understand                | Composition       | Put on the stage                                                              | Useful actions                                            |
-| ----------------------------------------- | ----------------- | ----------------------------------------------------------------------------- | --------------------------------------------------------- |
-| Which operation changes the model         | `diagram-code`    | Visual/source/result objects beside one `role="code"` object                  | `copy`, `replace`, then `focus` with `lines`              |
-| Where a value travels                     | `pipeline`        | Stages in their processing order                                              | `connect`, `transfer`, then `focus`                       |
-| What changed, or which two results differ | `before-after`    | An optional source above result objects                                       | `replace`, `compare`; connect each result to its source   |
-| Where a detail belongs                    | `overview-detail` | The complete visual on the left and one `role="detail"` explanation beside it | `focus`, `camera`; keep the whole visual available        |
-| Who owns a value at each step             | `ownership`       | Named owners with stable titles                                               | `copy` for an independent value, `transfer` for a handoff |
+| The viewer must understand                | Composition       | Put on the stage                                                                                | Useful actions                                                  |
+| ----------------------------------------- | ----------------- | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| Which operation changes the model         | `diagram-code`    | Visual/source/result objects beside one `role="code"` object                                    | `copy`, `replace`, then `focus` with `lines`                    |
+| Which input selects this implementation?  | `decision`        | One source predicate above result objects; label each outgoing `connect` with the tested value. | `trace` the selected branch and `focus` the matching condition. |
+| When does one entity change state?        | `lifecycle`       | One object per state on a rail; name each transition with `relation="event"` and its trigger.   | Trace the transition, then hold the destination.                |
+| Where a value travels                     | `pipeline`        | Stages in their processing order                                                                | `connect`, `transfer`, then `focus`                             |
+| What changed, or which two results differ | `before-after`    | An optional source above result objects                                                         | `replace`, `compare`; connect each result to its source         |
+| Where a detail belongs                    | `overview-detail` | The complete visual on the left and one `role="detail"` explanation beside it                   | `focus`, `camera`; keep the whole visual available              |
+| Who owns a value at each step             | `ownership`       | Named owners with stable titles                                                                 | `copy` for an independent value, `transfer` for a handoff       |
+
+Build the complete [decision with its predicate and source code](../../../examples/directed-change-event/technical-views/decision.md) and [lifecycle with event-labelled transitions](../../../examples/directed-change-event/technical-views/lifecycle.md) for executable examples of both arrangements.
 
 Objects hold ordinary Markdown, local images, diagrams and code fences. Their original bodies and runtime copies use the same resource handling as the visible page: `single-file` embeds local images, while `directory` writes content-addressed files into its `assets/` folder. Keep authored paths relative to the source; no manual asset copying or CSP change is needed for composition replay. `role` selects a place in the package layout, not a class or CSS rule. Keep object titles stable when values change: the viewer should recognize the same owner throughout. Use a short title stating the claim, concise object labels and one readable value per object. Prefer a useful arrangement and visible causal action over decoration behind small text.
 
 Code objects in `pipeline`, `before-after` and `ownership` receive a full-width row below the other objects; `diagram-code` gives shorter code its dedicated column. Connections and moving objects use stage-local coordinates and stay aligned when a film fits the scene.
+
+Code fences in a `role="code"` object use the theme's code face at the declared composition size, with a compact 1.35 line height. The `pre` and its code share that face and size; ordinary fences and inline code keep their own sizing. Choose the code column from the actual excerpt: native soft wrapping preserves the copied source. In a film, establish its owner and source locator before moving into `pre code`; give separate fences separate reading moments on the corresponding spoken operations.
 
 Objects and slots retain stable scoped review owners. Their rendered Markdown descendants belong to that owner, so changing value content does not create orphan targets. Selecting text within one region visibly offers discussion for that whole region; its exported segment omits `selection` rather than inventing an exact source quote or offset for a changing frame. Ranges crossing dynamic owners are not captured; ordinary prose keeps precise selected-text anchors. Runtime seeks preserve the mounted reading state of a region, including its open disclosures and active controls; copied fragments use the same package content lifecycle. Hidden unrevealed objects and decorative travelling copies cannot receive focus. Every authored connection also has a visible, accessible and printable transcript naming its source, destination, relationship and label, so its meaning remains available outside the animated route.
 
@@ -86,6 +94,8 @@ Waiting
 ```
 
 Slot ids are local to their object. `slot` addresses a source/value region; `toSlot` addresses the destination of copy or transfer. These fields belong to value actions only. A stable object containing slots must be changed through a slot, so replacing or transferring the complete owner cannot erase its map or responsibility. Slots appear after the stable body and keep their own optional title. The runtime reserves the largest declared value height at the current width, including intermediate copy/transfer states; backward seeks reconstruct values without shrinking the map. A slot containing an image still needs its intrinsic dimensions to establish size before the image loads. Select a slot for a filmed detail with `[data-composition-slot="local:value"]`.
+
+A trace travels on its connection and briefly marks the receiving port on arrival. Static lines use a quieter colour and labels have a measured backing plate. On an automatic wide decision, signals and values use the same split at the predicate as the labelled branch, falling back to obstacle routing when the path is obstructed.
 
 ## Arrange relationships, groups and reading edges
 
@@ -254,3 +264,17 @@ Whenever a system interface is shown, in a page, presentation, screenshot sequen
 For a still page, put a full-screen image before the detail, or keep it beside the detail with `overview-detail` or `spotlight`. For a filmed UI, reserve the first narration beat for the whole viewport, then schedule detail focus at `b2` or later. The overview is a map, so every label need not be read at that size. The detail is the reading shot and needs enough size and a calm hold. Preserve navigation or another recognizable landmark during the move; use a loupe when the surrounding screen must remain visible.
 
 In vertical conversion, compatible Screencast builds automatically fit a landscape page or capture take into the opening portrait frame, then move into the existing focus path. They retain the source viewport and the original action timeline. A native portrait page still needs the same authored overview; it is not exempt from spatial orientation. For an ordinary unmarked recording, explicitly choose `contain`/a device frame or author a full-view opening before detail scenes. Avoid cropping the only establishing image or using a tight panel capture as the entire visual explanation.
+
+## Carry a reader from the map to the operation
+
+A map can explain who owns a value while a short code excerpt explains exactly when ownership changes. Keep recognizable names across views. When the hard part is branch selection, show the predicate beside two values that take different branches. When timing is the question, show the same participants before, during and after the operation. Include an interface image if it establishes a visible outcome. An assertion about the internal cause also needs the code that produces it. Compose the smallest view in which the reader can follow each relation, adding further views where the subject changes.
+
+A standalone composition plays `at="b2@handoff"` at its second ordinal. In a narrated Screencast the same cue follows the measured speech part named `handoff`. The name also works after an end or offset, including in an annotation's `until`. Use meaningful names at transitions whose position may change during editing. Plain page authors can keep seconds or ordinary bN. The compiler's `inspect` exposes the authored commands under `structure.compositions`; readers can operate the page on its own.
+
+## Layered architecture and participant lanes
+
+Choose `composition kind="layers"` for responsibility boundaries. Give each layer a named `scene-group` and place its components inside as objects. With automatic layout, layers stack and peers share each tier. Label cross-layer calls with their operation and payload.
+
+Choose `composition kind="swimlane"` for a handoff between owners. Give each participant a named group and place its successive steps down that lane. Several lanes sit side by side where space permits. Use a labeled connection for a persistent relation. To demonstrate one actual transfer, bind a single transfer or trace to the corresponding event. Let the reader inspect the finished state at rest.
+
+The Report example `examples/directed-change-event/technical-views/dispatch.md` shows the same queue and worker both ways. A Screencast report scene can select either composition by its ID.

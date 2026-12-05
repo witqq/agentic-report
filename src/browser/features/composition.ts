@@ -4,6 +4,7 @@ import {
   compositionTime,
   compositionReference,
   compositionLineLabel,
+  expressionOffset,
   type CompositionContent,
   type CompositionCue,
 } from '../../composition.js';
@@ -53,6 +54,8 @@ function cuesOf(scope: HTMLElement): CompositionCue[] {
     ...(n.dataset.toSlot === undefined ? {} : { toSlot: n.dataset.toSlot }),
     ...(n.dataset.value === undefined ? {} : { value: n.dataset.value }),
     ...(n.dataset.lines === undefined ? {} : { lines: n.dataset.lines }),
+    ...(n.dataset.expression === undefined ? {} : { expression: n.dataset.expression }),
+    ...(n.dataset.column === undefined ? {} : { column: Number(n.dataset.column) }),
     ...(n.dataset.until === undefined ? {} : { until: n.dataset.until }),
     ...(n.dataset.relation === undefined
       ? {}
@@ -64,6 +67,40 @@ function cuesOf(scope: HTMLElement): CompositionCue[] {
       ? {}
       : { effect: n.dataset.effect as NonNullable<CompositionCue['effect']> }),
   }));
+}
+// Mark individual text fragments so syntax spans and the copied source stay intact.
+function highlightExpression(line: HTMLElement, cue?: CompositionCue): void {
+  const expression = cue?.expression;
+  const offset = expression
+    ? expressionOffset(line.textContent ?? '', expression, cue?.column)
+    : -1;
+  const key = offset < 0 ? undefined : JSON.stringify([offset, expression]);
+  if (line.dataset.expressionRange === key) return;
+  for (const mark of line.querySelectorAll('mark[data-code-expression]')) {
+    const parent = mark.parentNode;
+    mark.replaceWith(...mark.childNodes);
+    parent?.normalize();
+  }
+  delete line.dataset.expressionRange;
+  if (key === undefined || expression === undefined) return;
+  line.dataset.expressionRange = key;
+  const walker = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
+  const fragments: Text[] = [];
+  while (walker.nextNode()) fragments.push(walker.currentNode as Text);
+  let position = 0;
+  for (const fragment of fragments) {
+    const start = Math.max(0, offset - position);
+    const end = Math.min(fragment.length, offset + expression.length - position);
+    position += fragment.length;
+    if (start >= end) continue;
+    const range = document.createRange();
+    range.setStart(fragment, start);
+    range.setEnd(fragment, end);
+    const mark = document.createElement('mark');
+    mark.dataset.codeExpression = '';
+
+    range.surroundContents(mark);
+  }
 }
 function scopedClone(fragment: DocumentFragment, prefix?: string): DocumentFragment {
   const clone = fragment.cloneNode(true) as DocumentFragment;
@@ -306,8 +343,23 @@ function installComposition(page: HTMLElement, still: MediaQueryList): Cleanup {
           const [from, to] = part.split('-').map(Number);
           if (from !== undefined) for (let i = from; i <= (to ?? from); i++) lines.add(i);
         }
+        if (state.expressionCue) {
+          const code = node.querySelector('pre > code');
+          if (code && !code.children.length) {
+            const rows = (code.textContent ?? '').split('\n');
+            code.replaceChildren();
+            rows.forEach((value, index) => {
+              if (index) code.append('\n');
+              const row = document.createElement('span');
+              row.className = 'line';
+              row.textContent = value;
+              code.append(row);
+            });
+          }
+        }
         for (const [i, line] of [...node.querySelectorAll<HTMLElement>('pre .line')].entries()) {
           line.toggleAttribute('data-composition-line', lines.has(i + 1));
+          highlightExpression(line, lines.has(i + 1) ? state.expressionCue : undefined);
           line.style.opacity =
             !staticFrame && frame.dim && lines.size > 0 && !lines.has(i + 1) ? '0.35' : '';
         }
@@ -374,11 +426,16 @@ function installComposition(page: HTMLElement, still: MediaQueryList): Cleanup {
         probe.remove();
         stage.style.columnGap = `${gap}px`;
       }
+      const branch = (from: string, to: string) =>
+        scene.dataset.composition === 'decision' &&
+        scene.dataset.layout === 'auto' &&
+        columns > 1 &&
+        objects.get(from)?.dataset.role === 'source' &&
+        objects.get(to)?.dataset.role === 'result';
       const visibleRects = [...objects.keys()]
         .filter((id) => frame.objects.get(id)?.visible)
         .map(rect);
-      const labels: SceneRect[] = [];
-      for (const edge of frame.connections) {
+      const routes = frame.connections.flatMap((edge) => {
         const a = rect(edge.from),
           b = rect(edge.to);
         const blockers = [...objects.keys()]
@@ -390,8 +447,8 @@ function installComposition(page: HTMLElement, still: MediaQueryList): Cleanup {
               frame.objects.get(id)?.visible,
           )
           .map(rect);
-        const d = connectionRoute(a, b, blockers);
-        if (!d) continue;
+        const d = connectionRoute(a, b, blockers, branch(edge.from, edge.to));
+        if (!d) return [];
         const path = svg('path', {
           d,
           pathLength: '1',
@@ -402,11 +459,28 @@ function installComposition(page: HTMLElement, still: MediaQueryList): Cleanup {
         if (edge.progress >= 1) path.dataset.compositionComplete = '';
         overlay.append(path);
         const length = path.getTotalLength();
+        return [{ edge, a, b, path, length }];
+      });
+      const labels: SceneRect[] = [];
+      const arrowLength = 9;
+      const blockers = [
+        ...visibleRects,
+        ...routes.map(({ path, length }) => {
+          const end = path.getPointAtLength(length);
+          return {
+            x: end.x - arrowLength,
+            y: end.y - arrowLength,
+            w: 2 * arrowLength,
+            h: 2 * arrowLength,
+          };
+        }),
+      ];
+      for (const { edge, a, b, path, length } of routes) {
         const tip = path.getPointAtLength(length * edge.progress);
         const before = path.getPointAtLength(Math.max(0, length * edge.progress - 2));
         const angle = Math.atan2(tip.y - before.y, tip.x - before.x);
-        const backX = tip.x - Math.cos(angle) * 9,
-          backY = tip.y - Math.sin(angle) * 9;
+        const backX = tip.x - Math.cos(angle) * arrowLength,
+          backY = tip.y - Math.sin(angle) * arrowLength;
         overlay.append(
           svg('polygon', {
             points: `${tip.x},${tip.y} ${backX - Math.sin(angle) * 4},${backY + Math.cos(angle) * 4} ${backX + Math.sin(angle) * 4},${backY - Math.cos(angle) * 4}`,
@@ -455,7 +529,7 @@ function installComposition(page: HTMLElement, still: MediaQueryList): Cleanup {
                   bounds.y < 0 ||
                   bounds.x + bounds.w > stage.clientWidth ||
                   bounds.y + bounds.h > stage.clientHeight ||
-                  [...visibleRects, ...labels].some((r) => overlaps(bounds, r))
+                  [...blockers, ...labels].some((r) => overlaps(bounds, r))
                 )
                   continue;
                 text.setAttribute('transform', `translate(${x - metrics.x},${y - metrics.y})`);
@@ -511,6 +585,20 @@ function installComposition(page: HTMLElement, still: MediaQueryList): Cleanup {
               );
             labels.push(bounds);
           }
+          // The plate uses the same measured text geometry as collision placement.
+          const glyphs = text.getBBox();
+          overlay.insertBefore(
+            svg('rect', {
+              x: String(glyphs.x - 3),
+              y: String(glyphs.y - 2),
+              width: String(glyphs.width + 6),
+              height: String(glyphs.height + 4),
+              rx: '4',
+              transform: text.getAttribute('transform') ?? '',
+              class: 'composition-edge-label',
+            }),
+            text,
+          );
         }
       }
       overlay.setAttribute('viewBox', `0 0 ${stage.clientWidth} ${stage.clientHeight}`);
@@ -527,12 +615,26 @@ function installComposition(page: HTMLElement, still: MediaQueryList): Cleanup {
                 frame.objects.get(id)?.visible,
             )
             .map(rect);
-          const route = connectionRoute(from, to, blockers);
+          const route = connectionRoute(from, to, blockers, branch(trace.from, trace.to));
           if (!route) continue;
           const trajectory = svg('path', { d: route });
           const length = trajectory.getTotalLength();
-          const p = trace.progress;
-          const opacity = Math.min(1, p * 10, (1 - p) * 10);
+          // Reserve the end of the cue for the hand-off at the actual receiving port.
+          const p = Math.min(1, trace.progress / 0.82);
+          const arrival = Math.max(0, (trace.progress - 0.82) / 0.18);
+          const opacity = Math.min(1, p * 10, 1 - arrival);
+          if (arrival > 0) {
+            const port = trajectory.getPointAtLength(length);
+            overlay.append(
+              svg('circle', {
+                cx: String(port.x),
+                cy: String(port.y),
+                r: String(4 + 8 * arrival),
+                opacity: String(1 - arrival),
+                class: 'composition-trace-arrival',
+              }),
+            );
+          }
           if (trace.effect === 'beam') {
             const points = Array.from({ length: 16 }, (_, i) =>
               trajectory.getPointAtLength(
@@ -559,6 +661,8 @@ function installComposition(page: HTMLElement, still: MediaQueryList): Cleanup {
                 cy: String(point.y),
                 r: String(trace.effect === 'pulse' ? 5 + 3 * Math.sin(Math.PI * p) : 4 - i * 0.6),
                 class: 'composition-trace-dot',
+                'data-trace-from': trace.from,
+                'data-trace-to': trace.to,
                 opacity: String(opacity * (1 - i * 0.2)),
               }),
             );
@@ -586,7 +690,7 @@ function installComposition(page: HTMLElement, still: MediaQueryList): Cleanup {
               frame.objects.get(id)?.visible,
           )
           .map(rect);
-        const route = connectionRoute(a, b, blockers);
+        const route = connectionRoute(a, b, blockers, branch(travel.from, travel.to));
         const trajectory = svg('path', {
           d: route
             ? route.replace(/^M/, `M${a.x + a.w / 2},${a.y + a.h / 2} L`) +

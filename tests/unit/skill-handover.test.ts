@@ -5,6 +5,7 @@
  * each part can be made to fail on its own while the rest of the page stays clean.
  */
 import { execFile } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
@@ -111,6 +112,53 @@ afterAll(async () => {
 });
 
 describe('hand-over gate', () => {
+  it('accepts the compiled walkthrough and rejects another coloured build and an uncoloured walkthrough', async () => {
+    await restore();
+    const artifact = path.join(root, 'compiled');
+    const entry = path.join(artifact, 'index.html');
+    const flags = ['--url', 'https://example.org/guide', '--share'];
+    const build = () =>
+      run(process.execPath, [
+        cli,
+        'build',
+        page,
+        '--output',
+        artifact,
+        '--format',
+        'directory',
+        ...flags,
+      ]);
+    const source = (fence: string) =>
+      writeFile(path.join(page, 'report.md'), clean.report + '\n' + fence + '\n');
+    const check = () => writeFile(path.join(page, 'shots', '390.png'), 'frame');
+    await source('```js\nconst counter = 42;\n```');
+    await build();
+    await check();
+    const args = [script, page, '--cli', cli, '--artifact', artifact, ...flags];
+    const { stdout } = await run(process.execPath, args);
+    expect(JSON.parse(stdout).artifact).toEqual({
+      path: entry,
+      sha256: createHash('sha256')
+        .update(await readFile(entry))
+        .digest('hex'),
+    });
+    // The exact same coloured page still renders, but now belongs to a different source.
+    await source('```js\nconst counter = 64;\n```');
+    await check();
+    await expect(run(process.execPath, args)).rejects.toMatchObject({
+      code: 1,
+      stdout: expect.stringContaining('differs from the build of this source'),
+    });
+    await source('```text\ncounter\n```');
+    await rm(artifact, { recursive: true });
+    await build();
+    await check();
+    await expect(run(process.execPath, args)).rejects.toMatchObject({
+      code: 1,
+      stdout: expect.stringContaining('lacks visible syntax colours'),
+    });
+  }, 60_000);
+
   it('passes a clean page, stamps its gates, and exits 0', async () => {
     await restore();
     const { stdout } = await run(process.execPath, [script, page, '--cli', cli]);

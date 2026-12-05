@@ -47,7 +47,7 @@ consume(value);
 ```
 
 :::
-::cue{at="b1" action="focus" target="source" lines="1-2" emphasis="brackets" duration="0.6"}
+::cue{at="b1" action="focus" target="source" lines="1" expression="value" column="7" emphasis="brackets" duration="0.6"}
 ::cue{at="b2" action="connect" target="source" to="result" relation="data" value="data"}
 ::cue{at="b2" until="b2.end" action="annotate" target="source" lines="2" to="result" value="Consume the copied value."}
 ::cue{at="b2" action="copy" target="original" slot="value" to="result" toSlot="value"}

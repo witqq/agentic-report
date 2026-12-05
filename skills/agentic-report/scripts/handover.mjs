@@ -2,7 +2,8 @@
 // The hand-over gate, on the agent's side of the boundary: the compiler never runs it.
 //
 //   node scripts/handover.mjs <page-source> [--cli "<command>"] [--no-browser "<reason>"]
-//                                           [--since <previous-edition>]
+//                                           [--since <previous-edition>] [--artifact <html-or-directory>]
+//                                           [--format <format>] [--review <path>] [--url <url>] [--share]
 //
 // Runs every check the skill has, in one go, and prints one verdict:
 //   design-check      scripts/design-check.mjs: no advice and no rejected switch in the brief;
@@ -26,10 +27,13 @@
 // the shape { rule, id, message, hint }. Exits 1 unless every check passed.
 
 import { execFile } from 'node:child_process';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { mkdtemp, readFile, rm, stat } from 'node:fs/promises';
+import { checkCodePage } from './check-code-page.mjs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
 
 import { CHECKLIST_FILE, checkChecklist, sourceFingerprint, stampGates } from './checklist.mjs';
 import { commandFrom, editionSince, installedCommand, pinnedVersions } from './design-check.mjs';
@@ -361,29 +365,99 @@ export async function handover(source, { cli, noBrowser, since: sinceOption } = 
   };
 }
 
-function option(argv, name) {
-  const index = argv.indexOf(name);
-  return index === -1 ? undefined : (argv[index + 1] ?? '');
+async function digest(file) {
+  return createHash('sha256')
+    .update(await readFile(file))
+    .digest('hex');
+}
+
+async function checkArtifact(source, entry, before, cli, buildFlags) {
+  const out = await mkdtemp(path.join(os.tmpdir(), 'agentic-report-handover-'));
+  try {
+    const [file, ...prefix] = await snapshotCommand(source, cli);
+    const build = await run(file, [
+      ...prefix,
+      'build',
+      source,
+      '--output',
+      path.join(out, 'artifact'),
+      ...buildFlags,
+    ]);
+    const expected = records(build.stdout).find((record) => record.type === 'result')?.contentHash;
+    if (build.code !== 0 || !expected)
+      return 'The reference build failed. Run build with the same source and options to read its diagnostics.';
+    if (before !== expected || (await digest(entry)) !== expected)
+      return 'The HTML differs from the build of this source. Pass the same CLI and build options used for the artifact.';
+    if (!(await checkCodePage(entry)).passed)
+      return 'The compiled HTML lacks visible syntax colours.';
+    if ((await digest(entry)) !== before) return 'The compiled HTML changed during inspection.';
+    return undefined;
+  } finally {
+    await rm(out, { recursive: true, force: true });
+  }
 }
 
 async function main(argv) {
-  const cli = option(argv, '--cli');
-  const noBrowser = option(argv, '--no-browser');
-  const since = option(argv, '--since');
+  const { values, positionals } = parseArgs({
+    args: argv,
+    allowPositionals: true,
+    options: {
+      artifact: { type: 'string' },
+      cli: { type: 'string' },
+      'no-browser': { type: 'string' },
+      since: { type: 'string' },
+      format: { type: 'string' },
+      review: { type: 'string' },
+      url: { type: 'string' },
+      share: { type: 'boolean' },
+    },
+  });
+  const { artifact, cli, 'no-browser': noBrowser, since, format, review, url, share } = values;
   if (noBrowser !== undefined && noBrowser.trim().length === 0)
     throw new Error('--no-browser needs the reason no browser can run here, in quotes.');
-  const values = new Set(
-    ['--cli', '--no-browser', '--since'].flatMap((name) => {
-      const index = argv.indexOf(name);
-      return index === -1 ? [] : [index, index + 1];
-    }),
-  );
-  const source = argv.find((_, index) => !values.has(index));
-  if (source === undefined)
+  const [source] = positionals;
+  if (positionals.length !== 1)
     throw new Error(
-      'Usage: handover.mjs <page-source> [--cli "<command>"] [--no-browser "<reason>"] [--since <previous-edition>]',
+      'Usage: handover.mjs <page-source> [--cli "<command>"] [--no-browser "<reason>"] [--since <previous-edition>] [--artifact <html-or-directory> [--format <format>] [--review <path>] [--url <url>] [--share]]',
     );
+  if (artifact === undefined && [format, review, url, share].some((value) => value !== undefined))
+    throw new Error('Artifact build options require --artifact.');
+  const directory = artifact !== undefined && (await stat(artifact)).isDirectory();
+  const artifactPath =
+    artifact === undefined
+      ? undefined
+      : path.resolve(artifact, ...(directory ? ['index.html'] : []));
+  const before = artifactPath && (await digest(artifactPath));
   const result = await handover(source, { cli, noBrowser: noBrowser?.trim(), since });
+  if (artifactPath) {
+    const buildFlags = [];
+    for (const [name, value] of Object.entries({
+      format: format ?? (directory ? 'directory' : undefined),
+      review,
+      url,
+      since: result.since,
+    }))
+      if (value !== undefined) buildFlags.push('--' + name, value);
+    if (share) buildFlags.push('--share');
+    const failure = await checkArtifact(source, artifactPath, before, cli, buildFlags);
+    const passed = failure === undefined;
+    result.checks.push({
+      name: 'compiled-code',
+      passed,
+      findings: passed
+        ? []
+        : [
+            {
+              rule: 'compiled-code',
+              id: 'compiled-code/artifact',
+              message: failure,
+              hint: 'Rebuild and inspect the artifact before handover.',
+            },
+          ],
+    });
+    if (!passed) result.verdict = 'fail';
+    if (result.verdict === 'pass') result.artifact = { path: artifactPath, sha256: before };
+  }
   process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
   if (result.verdict !== 'pass') process.exitCode = 1;
 }

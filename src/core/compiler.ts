@@ -108,6 +108,9 @@ function buildResult(
 ): BuildReportResult {
   return {
     outputPath,
+    sourceFiles: [
+      ...new Set([...prepared.source.sourceFiles, ...prepared.resourceSourceFiles]),
+    ].sort(),
     format: prepared.format,
     bytes,
     embeddedAssets: prepared.embeddedAssets,

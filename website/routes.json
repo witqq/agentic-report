@@ -371,6 +371,12 @@
       "kind": "copy"
     },
     {
+      "id": "skill-script-check-code-page",
+      "href": "skills/agentic-report/scripts/check-code-page.mjs",
+      "source": "../skills/agentic-report/scripts/check-code-page.mjs",
+      "kind": "copy"
+    },
+    {
       "id": "skill-script-handover",
       "href": "skills/agentic-report/scripts/handover.mjs",
       "source": "../skills/agentic-report/scripts/handover.mjs",
@@ -765,6 +771,24 @@
       "href": "examples/directed-first-edit/index.html",
       "source": "../examples/directed-first-edit",
       "kind": "page"
+    },
+    {
+      "id": "source-technical-views-decision",
+      "href": "examples/directed-change-event/technical-views/decision.md",
+      "source": "../examples/directed-change-event/technical-views/decision.md",
+      "kind": "copy"
+    },
+    {
+      "id": "source-technical-views-dispatch",
+      "href": "examples/directed-change-event/technical-views/dispatch.md",
+      "source": "../examples/directed-change-event/technical-views/dispatch.md",
+      "kind": "copy"
+    },
+    {
+      "id": "source-technical-views-lifecycle",
+      "href": "examples/directed-change-event/technical-views/lifecycle.md",
+      "source": "../examples/directed-change-event/technical-views/lifecycle.md",
+      "kind": "copy"
     },
     {
       "id": "source-directed-first-edit",

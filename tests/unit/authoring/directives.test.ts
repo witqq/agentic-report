@@ -2822,6 +2822,7 @@ function renderedAttributeValue(attribute: DirectiveAttributeDefinition): string
     ].includes(attribute.name)
   )
     return 'valid-key';
+  if (attribute.name === 'expression') return 'const';
   if (attribute.name === 'forms') return 'Tf';
   if (attribute.name === 'state' || attribute.name === 'when') return 'valid-state';
   if (attribute.name === 'lines') return '1-2';
@@ -2984,6 +2985,10 @@ function compositionInvocation(
     target: 'value',
     ...(target === 'cue' ? overrides : {}),
   };
+  if (target === 'cue' && (overrides.expression !== undefined || overrides.column !== undefined)) {
+    cueFields.lines = '1';
+    cueFields.expression ??= 'const';
+  }
   if (target === 'cue' && overrides.action === undefined) {
     if (cueFields.until !== undefined) cueFields.action = 'annotate';
     else if (cueFields.effect !== undefined) cueFields.action = 'trace';

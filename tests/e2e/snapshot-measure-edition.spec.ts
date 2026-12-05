@@ -60,3 +60,29 @@ ${markers}<p>${prose}</p><p>${prose}</p>
     ]),
   );
 });
+
+test('closed disclosure content is excluded but its opened defects remain detectable', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-chromium');
+  await page.setViewportSize({ width: 390, height: 900 });
+  const filename = testInfo.outputPath('closed-disclosure.html');
+  await writeFile(
+    filename,
+    `<!doctype html><html lang="en"><head><style>
+body { margin: 0; font: 16px/1.5 system-ui; color: #111; background: #fff; }
+main { width: 350px; margin: 0 auto; }
+table { width: 900px; } td { padding: 8px; }
+</style></head><body><main><h1>Disclosure measurement</h1>
+<details><summary>Previous table</summary><table><tr><td>Previous value</td><td>Previous owner</td></tr></table></details>
+</main></body></html>`,
+  );
+  await page.goto(pathToFileURL(filename).href);
+  const closed = await page.evaluate(measureInPage, MEASURE_OPTIONS);
+  expect(closed.tables.count).toBe(0);
+  expect(closed.tables.wide.count).toBe(0);
+  await page.locator('summary').click();
+  const opened = await page.evaluate(measureInPage, MEASURE_OPTIONS);
+  expect(opened.tables.count).toBe(1);
+  expect(opened.tables.wide.count).toBe(1);
+});

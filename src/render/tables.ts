@@ -139,6 +139,7 @@ export function codeParts(value: string): string[] {
   for (let position = 1; position < value.length - 1; position += 1) {
     const character = value[position] ?? '';
     if (!CODE_SEPARATORS.has(character)) continue;
+    if (character === '_' && (value[position - 1] === '_' || value[position + 1] === '_')) continue;
     const before = value[position - 1] ?? '';
     const after = value[position + 1] ?? '';
     if (!WORD_END.test(before) || !WORD_START.test(after)) continue;
@@ -160,9 +161,9 @@ function splitLongWord(part: string): string[] {
 }
 
 /** A character that may end the part before a break: a letter, a digit, a closing quote or bracket. */
-const WORD_END = /[\p{L}\p{N}'"`)\]}>*$]/u;
+const WORD_END = /[\p{L}\p{N}_'"`)\]}>*$]/u;
 /** A character that may start the part after a break: a letter, a digit, an opening quote or bracket. */
-const WORD_START = /[\p{L}\p{N}'"`([{<$@~#*]/u;
+const WORD_START = /[\p{L}\p{N}_'"`([{<$@~#*]/u;
 
 interface ColumnMeasure {
   /** Width (rem) the column needs to read well when its prose and code may wrap. */
@@ -176,7 +177,7 @@ interface ColumnMeasure {
   readonly cap?: number;
 }
 
-function shapeTable(table: Element, frame: Element): void {
+export function shapeTable(table: Element, frame: Element): void {
   table.properties.role = 'table';
   const rows: Element[] = [];
   for (const group of elementChildren(table)) {

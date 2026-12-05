@@ -564,7 +564,11 @@ function parseSchemaScope(value: string): SchemaScope {
   return value as SchemaScope;
 }
 
-function writeSuccess(result: BuildReportResult, runId: string, mode: OutputMode): void {
+function writeSuccess(
+  { sourceFiles: _sourceFiles, ...result }: BuildReportResult,
+  runId: string,
+  mode: OutputMode,
+): void {
   const sanitized = sanitizeTransportValue(result);
   emitWarnings(sanitized.warnings, runId, mode);
   if (mode === 'agent') {

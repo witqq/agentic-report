@@ -132,7 +132,7 @@ it does not connect to Codex.
 For a living document, run the local reader from the Codex conversation writing that source:
 
 ```sh
-npx --yes agentic-report@0.21.1 serve ./my-page --human
+npx --yes agentic-report@0.22.0 serve ./my-page --human
 ```
 
 Open the printed localhost address. Select a passage and choose **Ask agent**. The reply streams into
@@ -223,8 +223,8 @@ the decision. Let me comment on passages, and inspect the finished page on mobil
 Use Node.js 24.18.0 or newer. The first invocation needs access to the npm registry.
 
 ```sh
-npx --yes agentic-report@0.21.1 init ./my-page --starter document --json
-npx --yes agentic-report@0.21.1 build ./my-page --output ./my-page.html --json
+npx --yes agentic-report@0.22.0 init ./my-page --starter document --json
+npx --yes agentic-report@0.22.0 build ./my-page --output ./my-page.html --json
 ```
 
 Edit `my-page/report.md` between the commands. Open the resulting HTML directly from disk; it needs no

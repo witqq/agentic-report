@@ -15,7 +15,10 @@ function required<T>(value: T | undefined): T {
 }
 const clearance = 12;
 const same = (a: Point, b: Point) => Math.abs(a.x - b.x) < 0.01 && Math.abs(a.y - b.y) < 0.01;
-function ports(r: SceneRect): Array<{ at: Point; outside: Point }> {
+function ports(r: SceneRect, peer: SceneRect): Array<{ at: Point; outside: Point }> {
+  // A wide layer can connect directly above a narrower participant underneath.
+  const verticalX =
+    peer.x >= r.x && peer.x + peer.w <= r.x + r.w ? peer.x + peer.w / 2 : r.x + r.w / 2;
   return [
     {
       at: { x: r.x + r.w, y: r.y + r.h / 2 },
@@ -23,10 +26,10 @@ function ports(r: SceneRect): Array<{ at: Point; outside: Point }> {
     },
     { at: { x: r.x, y: r.y + r.h / 2 }, outside: { x: r.x - clearance, y: r.y + r.h / 2 } },
     {
-      at: { x: r.x + r.w / 2, y: r.y + r.h },
-      outside: { x: r.x + r.w / 2, y: r.y + r.h + clearance },
+      at: { x: verticalX, y: r.y + r.h },
+      outside: { x: verticalX, y: r.y + r.h + clearance },
     },
-    { at: { x: r.x + r.w / 2, y: r.y }, outside: { x: r.x + r.w / 2, y: r.y - clearance } },
+    { at: { x: verticalX, y: r.y }, outside: { x: verticalX, y: r.y - clearance } },
   ];
 }
 function crosses(a: Point, b: Point, r: SceneRect): boolean {
@@ -82,7 +85,32 @@ function rounded(points: Point[]): string {
   const end = required(points.at(-1));
   return `${d} L${end.x},${end.y}`;
 }
-export function connectionRoute(a: SceneRect, b: SceneRect, obstacles: SceneRect[]): string {
+export function connectionRoute(
+  a: SceneRect,
+  b: SceneRect,
+  obstacles: SceneRect[],
+  branch = false,
+): string {
+  const centre = a.x + a.w / 2;
+  const target = b.x + b.w / 2;
+  const gap = b.y - (a.y + a.h);
+  if (branch && gap >= 2 * clearance && Math.abs(centre - target) > clearance) {
+    // Split at the predicate, so each outcome has its own labelled horizontal lane.
+    const start = { x: centre + (Math.sign(target - centre) * a.w) / 4, y: a.y + a.h };
+    const middle = start.y + gap / 2;
+    const points = simplified([
+      start,
+      { x: start.x, y: middle },
+      { x: target, y: middle },
+      { x: target, y: b.y },
+    ]);
+    if (
+      points.every(
+        (p, i) => i === 0 || obstacles.every((r) => !crosses(required(points[i - 1]), p, r)),
+      )
+    )
+      return rounded(points);
+  }
   const all = [a, b, ...obstacles];
   const xs = all.flatMap((r) => [r.x - clearance, r.x + r.w + clearance]);
   const ys = all.flatMap((r) => [r.y - clearance, r.y + r.h + clearance]);
@@ -91,8 +119,8 @@ export function connectionRoute(a: SceneRect, b: SceneRect, obstacles: SceneRect
   const preferredB = horizontal ? (b.x >= a.x ? 1 : 0) : b.y >= a.y ? 3 : 2;
   let best: Point[] | undefined,
     score = Infinity;
-  for (const [i, from] of ports(a).entries())
-    for (const [j, to] of ports(b).entries()) {
+  for (const [i, from] of ports(a, b).entries())
+    for (const [j, to] of ports(b, a).entries()) {
       const p = from.outside,
         q = to.outside;
       const middles = [

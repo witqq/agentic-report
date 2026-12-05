@@ -13,7 +13,7 @@ The result belongs to its receiving owner.
 :::object{id="code" role="code" title="Illustrative operation"}
 \`\`\`ts
 const input = read();
-const output = transform(input);
+const output = transform(input, input);
 return output;
 \`\`\`
 :::
@@ -21,7 +21,7 @@ return output;
 ::cue{at="1" action="focus" target="source" duration="1"}
 ::cue{at="2" action="focus" target="result" emphasis="halo" duration="1"}
 ::cue{at="3" action="trace" target="source" to="result" duration="1" effect="beam"}
-::cue{at="4" action="focus" target="code" lines="2" emphasis="brackets" duration="1"}
+::cue{at="4" action="focus" target="code" lines="2" expression="input" column="33" emphasis="brackets" duration="1"}
 ::cue{at="5" action="trace" target="source" to="result" duration="1" effect="packet"}
 ::cue{at="6" action="focus" target="result" emphasis="underline" duration="1"}
 ::cue{at="7" action="focus" target="code" lines="2" emphasis="dim" duration="1"}
@@ -61,6 +61,21 @@ test('attention adds emphasis without darkening context, moves along the relatio
   await seek(3.5);
   await expect(page.locator('.composition-trace')).toHaveCount(1);
   await expect(page.locator('.composition-trace-dot')).toHaveCount(1);
+  await seek(3.84);
+  const arrival = page.locator('.composition-trace-arrival');
+  await expect(arrival).toHaveCount(1);
+  const portDistance = await arrival.evaluate((ring) => {
+    const path = ring.parentElement?.querySelector<SVGPathElement>('path[pathLength]');
+    if (!path) throw new Error('Missing connection at trace arrival');
+    const end = path.getPointAtLength(path.getTotalLength());
+    return Math.hypot(
+      Number(ring.getAttribute('cx')) - end.x,
+      Number(ring.getAttribute('cy')) - end.y,
+    );
+  });
+  expect(portDistance).toBeLessThan(0.1);
+  await seek(3.5);
+  await expect(arrival).toHaveCount(0);
   await seek(4.5);
   await expect(page.locator('.composition-trace')).toHaveCount(0);
   await expect(page.locator('[data-composition-object="code"]')).toHaveAttribute(
@@ -70,6 +85,13 @@ test('attention adds emphasis without darkening context, moves along the relatio
   expect(
     await page.locator('pre .line').evaluateAll((ns) => ns.map((n) => getComputedStyle(n).opacity)),
   ).toEqual(['1', '1', '1']);
+  const focusedLine = page.locator('pre .line[data-expression-range]');
+  await expect(focusedLine.locator('mark')).toHaveText('input');
+  expect(await focusedLine.getAttribute('data-expression-range')).toBe('[32,"input"]');
+  await seek(2.5);
+  await expect(focusedLine).toHaveCount(0);
+  await seek(4.5);
+  await expect(focusedLine).toHaveText('const output = transform(input, input);');
   await seek(5.5);
   await expect(page.locator('.composition-trace-dot')).toHaveCount(3);
   await seek(6.5);

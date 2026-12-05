@@ -145,6 +145,15 @@ describe('code break opportunities', () => {
       'Point',
     ]);
     expect(codeParts('clearShowGeometry')).toEqual(['clearShowGeometry']);
+    expect(codeParts('src/__image-tests__/__screenshots__/scenes/file.ts')).toEqual([
+      'src/',
+      '__image-',
+      'tests__/',
+      '__screenshots__/',
+      'scenes/',
+      'file.',
+      'ts',
+    ]);
   });
 
   it('puts <wbr> into inline code only, so the text of the code stays what was written', async () => {

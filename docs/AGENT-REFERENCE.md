@@ -9,9 +9,9 @@ Use Node.js 24.18.0 or newer. Initialize a suitable packaged starter, replace it
 once, and open the result:
 
 ```bash
-npx --yes agentic-report@0.21.1 init ./my-report --starter document --json
+npx --yes agentic-report@0.22.0 init ./my-report --starter document --json
 # Edit ./my-report/report.md and its local assets.
-npx --yes agentic-report@0.21.1 build ./my-report --output ./my-report.html --json
+npx --yes agentic-report@0.22.0 build ./my-report --output ./my-report.html --json
 ```
 
 Open `my-report.html` through `file://`. Build runs the complete source and render preparation before
@@ -959,7 +959,7 @@ write `recipe="rail" scene="progress"` with image cards. The complete
 
 ### Directed compositions and filmed explanations
 
-Use `::::composition{id="edit" title="First edit" kind="diagram-code"}` with direct `:::object{id="source" title="Source" role="source"}` containers and leaf `::cue{at="b2" action="copy" target="source" to="result"}` actions. The five kinds are `diagram-code`, `pipeline`, `before-after`, `overview-detail` and `ownership`; the ten actions are `reveal`, `focus`, `connect`, `copy`, `transfer`, `replace`, `compare`, `camera`, `trace` and `annotate`. Objects contain ordinary Markdown, local pictures, diagrams or code. `copy` preserves the source, `transfer` empties it on arrival, and `replace` writes plain text while retaining the title. `focus` can name code `lines="2-4"`; omitting lines leaves the whole code readable. Pipeline, before-after and ownership compositions give code a full row beneath their visual objects. Connections and traveling values use stage coordinates even when its owner scales the page.
+Use `::::composition{id="edit" title="First edit" kind="diagram-code"}` with direct `:::object{id="source" title="Source" role="source"}` containers and leaf `::cue{at="b2" action="copy" target="source" to="result"}` actions. The available kinds are `diagram-code`, `pipeline`, `decision`, `lifecycle`, `before-after`, `overview-detail` and `ownership`; the ten actions are `reveal`, `focus`, `connect`, `copy`, `transfer`, `replace`, `compare`, `camera`, `trace` and `annotate`. Objects contain ordinary Markdown, local pictures, diagrams or code. `copy` preserves the source, `transfer` empties it on arrival, and `replace` writes plain text while retaining the title. `focus` can name code `lines="2-4"`; omitting lines leaves the whole code readable. Pipeline, before-after and ownership compositions give code a full row beneath their visual objects. Connections and traveling values use stage coordinates even when its owner scales the page.
 
 The [directed-scenes reference](../skills/agentic-report/references/directed-scenes.md) gives complete syntax, action semantics, movement durations, three worked examples and routes to existing effects. The [source contract](product/source-contract.md#directed-compositions) defines the bounds. Standalone `bN` anchors use three-second preview beats; a compatible Screencast `report` scene binds them to measured speech starts and ends. Reduced motion, print and static output contain final values. The pinned release supports this vocabulary; filming also requires a compatible Screencast composition bridge. Stable slots preserve owner definitions, scene groups arrange related objects, additive emphasis keeps context readable, typed connections and traces distinguish relationships, and code annotations explain operations without editing their source.
 

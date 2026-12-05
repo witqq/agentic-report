@@ -14,6 +14,10 @@ const cue = (
   rest: Partial<CompositionCue> = {},
 ): CompositionCue => ({ action, at, target: 'source', duration: 0.6, ...rest });
 describe('directed compositions', () => {
+  it('keeps standalone timing for named narration moments', () => {
+    expect(compositionTime('b2@handoff')).toBe(3);
+    expect(compositionTime('b2.end+0.2@handoff')).toBe(6.2);
+  });
   it('distinguishes copying from transferring and reconstructs an earlier state', () => {
     const ids = ['source', 'result'];
     const copy = [cue('copy', '1', { to: 'result' })];

@@ -3,7 +3,7 @@ name: agentic-report
 description: Create and build polished local pages from declarative Markdown — landing pages, documents (reports, research, architecture, code reviews, incidents, guides), dashboards, answer forms, and presentations that can be shown or filmed — starting from a brief, with design advice and snapshots before handoff. Use for static agent-to-human handoff or a local living document with Codex discussion and source updates; do not use for remote hosted apps, simultaneous multi-user editing, deployment, publication, or bespoke frontend development.
 license: MIT
 metadata:
-  version: '0.21.1'
+  version: '0.22.0'
   homepage: https://agentic-report.witqq.dev/
   compatibility: Requires Node.js 24.18.0 or newer, npm/npx, and registry access for the first npx run. Snapshots also need Playwright and its Chromium.
 ---
@@ -33,11 +33,36 @@ replies without replaying input. Correlated browser questions appear once. This 
 history; tools, reasoning, approvals and non-text attachments are omitted, and limited history is labelled.
 Ordinary `build` still produces the standalone offline handoff.
 
+## Clear technical explanations
+
+Apply these rules to authored prose, narration, captions and code explanations. The reader or viewer has not seen the author's conversation.
+
+1. State the task and what the person will understand or be able to do.
+2. Introduce each entity and unfamiliar term before using it. Explain its purpose, not only its expanded name.
+3. Name the actor and action. Prefer a precise verb: "The session stores the matrix."
+4. Develop one main idea per sentence and one question per paragraph or beat. Use complete, connected sentences.
+5. Use the same term for the same entity. Preserve actual class, method, field and command names.
+6. Follow the initial state, operation and result in order. Put a condition before its action and make cause and effect explicit.
+7. For a component, show its inputs, owned state, computation and recipient. Explain its responsibility instead of paraphrasing code lines.
+8. Carry one concrete example through the explanation. Show values before and after the operation with the matching real code.
+9. Remove filler, repetition and bureaucratic phrases. Retain the reasons, limitations, intermediate relations and context needed for understanding.
+10. Do not invent facts. Distinguish observed behavior from assumptions and preserve material uncertainty and qualifications.
+
+Before handoff, check that the person can tell who acts, where the data comes from and why each operation exists without reading the conversation. For Russian, use natural grammar and full sentences; do not mechanically import English word limits or grammar rules. Diagrams, tables and code support the explanation rather than replacing its missing context. These are authoring rules, not a claim of formal ASD-STE100 compliance.
+
 ## Pages and sources made for a film
 
 Start from the material and the viewer: [knowledge map](references/knowledge.md) routes to the relevant references; [directing](references/directing.md) helps choose what the viewer should understand or feel, how that develops, and how it is staged. [Combinations](references/combinations.md) coordinates several actions into one event. Then use the [atlas](references/atlas.md) to discover tools and complete examples. These are conditional choices, not a common structure for every page or film.
 
-For a filmed explanation, read [directed scenes](references/directed-scenes.md) for the supported syntax. It offers five composition meanings (`diagram-code`, `pipeline`, `before-after`, `overview-detail`, `ownership`), independent responsive layouts, named `scene-group` boundaries, dynamic `slot` values inside stable objects, and timed named-object actions. Keep component responsibilities fixed while example values develop; use `slot`/`toSlot` for copy, transfer and replacement inside an owner. Read the same reference for grouping, reading edges and choosing a graph layout when dependencies branch. Let a value change, travel or cross an ownership boundary while the narration names it; focus the code that performs that operation. Preserve readable diagram context: choose additive outline, halo, brackets or underline; request dim only when isolation serves the material. A timed `trace` beam, pulse or packet shows a directional pass along a relation, while copy/transfer changes a named value. Use `annotate` for a short presentation note tied to real code `lines`, optional related object `to`, and measured `until`; `notes` selects an adaptive beside/below region and `lineStart` preserves source locators without changing code. Name call/data/event/dependency/ownership with connection `relation` and an explicit label. A specific composition target binds only that stage's anchors; other stages on the same page may use different narration lengths. Bind each effect to the meaning of the spoken beat; do not inherit example beat numbers as a general schedule. Combine these actions with existing diagram draw/pulse, section entrances, code-line focus, typing, marks and the film's camera or 3D effects where they explain the subject.
+When a consuming workflow requests source-only review, give its reviewer the presented page text or declarative scenes first. Record the reader’s interpretation before supplying source files for fact checking. Keep snapshot measurement in the normal handover. Record the visual inspection as inapplicable to this contract and state the limit of automated layout checks. For technical reading, show the declaration and its use; add a concrete value when it clarifies an expression.
+
+For technical walkthroughs, use a fenced block with its real language so the compiler emits syntax tokens. Check the colours of the compiled page using [the syntax-colour check](scripts/check-code-page.mjs) with `node scripts/check-code-page.mjs <compiled.html>` from this skill. A moving focus or line accent does not verify syntax colours. Choose screenshots for visible state and footage for a change over time.
+
+Layered architecture and swimlanes use named groups to keep boundaries and participants visible. See [layers and participant lanes](references/directed-scenes.md#layered-architecture-and-participant-lanes).
+
+For a Screencast, name the Report object or slot once. It exposes `data-scene-target` with that address. Put `@focus address :: expression` or `@hold address` in the narration paragraph; Screencast owns the measured timeline and delivery checks. For an independently directed Report page, focus the exact expression on its source line. Supply its column when the text occurs twice. For a filmed explanation, read [directed scenes](references/directed-scenes.md) for the supported syntax. It offers composition meanings (`diagram-code`, `pipeline`, `decision`, `lifecycle`, `before-after`, `overview-detail`, `ownership`), independent responsive layouts, named `scene-group` boundaries, dynamic `slot` values inside stable objects, and timed named-object actions. Keep component responsibilities fixed while example values develop; use `slot`/`toSlot` for copy, transfer and replacement inside an owner. Read the same reference for grouping, reading edges and choosing a graph layout when dependencies branch. Let a value change, travel or cross an ownership boundary while the narration names it; focus the code that performs that operation. Preserve readable diagram context: choose additive outline, halo, brackets or underline; request dim only when isolation serves the material. A timed `trace` beam, pulse or packet follows the relation and briefly marks its receiving port, while copy/transfer changes a named value. Use `annotate` for a short presentation note tied to real code `lines`, optional related object `to`, and measured `until`; `notes` selects an adaptive beside/below region and `lineStart` preserves source locators without changing code. Name call/data/event/dependency/ownership with connection `relation` and an explicit label. A specific composition target binds only that stage's anchors; other stages on the same page may use different narration lengths. Use a named moment such as `b2@handoff` when an edit to the narration could move the action. Bind each effect to the meaning of the spoken beat; do not inherit example beat numbers as a general schedule. Combine these actions with existing diagram draw/pulse, section entrances, code-line focus, typing, marks and the film's camera or 3D effects where they explain the subject.
+
+Code objects keep a dedicated programming face, declared size and compact line spacing. Choose a readable excerpt and film target; the directed-scenes reference explains code columns, source locators and separate reading moments for separate fences.
 
 Whenever a system interface is shown, first show its complete application screen in every format, then focus or zoom into a named part. A detail must have an established location. A page can keep the full screenshot beside its detail; a film reserves an opening beat for the whole viewport. Re-establish a substantially different screen after navigation. Read the same reference for still-page, presentation and vertical-film recipes.
 
@@ -48,9 +73,15 @@ and code focus, but the stage may leave the viewport while later beats are read.
 normal motion the stage stays pinned beside the beats. Supporting blocks after the
 beats return to ordinary page flow. Read [motion](references/vocabulary-use.md#motion) for these scene rules.
 
-When a Report source is only material inside a Screencast film, follow the film's workflow: build that source and inspect its actual film frames. The full page-handoff route below applies when the page itself is a deliverable; do not add it as a second workflow to every filmed scene. Use the pinned compiler release and a compatible Screencast composition bridge, as the directed-scenes reference explains.
+For a filmed Report source, use the installed Screencast and Report with the scene target API. Review the authored source and the structured build and delivery results. The standalone page-handoff procedure below applies to a separately requested page. The film producer owns encoded-frame measurements.
 
 The [atlas builder](scripts/build-atlas.mjs) renders a browsable gallery of native examples, companion pages and reference extensions: `node <skill>/scripts/build-atlas.mjs --out ./report-atlas`. Build it when discovering or comparing tools; it adds no handoff gate. A separately installed skill resolves the nearest consumer-installed compiler, or runs its pinned release through npx. Pass `--cli <compiler command>` to select a reviewed checkout without registry execution.
+
+When a parent workflow needs evidence for a compiled code walkthrough, run `node scripts/handover.mjs <page-source> --artifact <compiled.html-or-directory>`. Use the same CLI and repeat any build overrides (`--share`, `--url`, `--review`, `--format`, `--since`). A directory argument selects directory output and its `index.html`. The gate rebuilds the source in a temporary location, compares the build’s HTML hash with the supplied HTML, and checks its visible syntax colours. On success it records the HTML path and SHA-256. For directory output this digest covers only `index.html`; keep its external assets beside it. Return the result to the caller for the authorized delivery step.
+
+## Called by a parent workflow
+
+For a page requested by an existing workflow, inherit its contract, audience, approved plan and review mode. Use the requested page-production operations. The standalone brief and concept-choice questions apply to decisions left open by the parent. Record settled decisions with their source.
 
 ## The order of work
 
@@ -147,13 +178,13 @@ Review Workspace (`review: true`) is a mode any page can switch on, not a catego
 Use the release pinned in this skill:
 
 ```sh
-npx --yes agentic-report@0.21.1 init ./my-page --starter landing --json
-npx --yes agentic-report@0.21.1 build ./my-page --output ./my-page.html --json
-npx --yes agentic-report@0.21.1 build ./my-page --output ./my-page.html --since ./my-page.html --json
+npx --yes agentic-report@0.22.0 init ./my-page --starter landing --json
+npx --yes agentic-report@0.22.0 build ./my-page --output ./my-page.html --json
+npx --yes agentic-report@0.22.0 build ./my-page --output ./my-page.html --since ./my-page.html --json
 node scripts/prose-check.mjs ./my-page
 node scripts/design-check.mjs ./my-page
 npx --yes playwright@1.62.1 install chromium
-npx --yes -p agentic-report@0.21.1 -p playwright@1.62.1 agentic-report snapshot ./my-page --out ./my-page-snapshots
+npx --yes -p agentic-report@0.22.0 -p playwright@1.62.1 agentic-report snapshot ./my-page --out ./my-page-snapshots
 node scripts/handover.mjs ./my-page
 node scripts/craft.mjs table
 ```
@@ -256,6 +287,6 @@ rule, its counterexample and its fix are in `node scripts/craft.mjs <id>`.
 
 For a directed filmed mechanism, use the live directional connections and coordinated content changes described in [directed scenes](references/directed-scenes.md). Stable owner titles, concrete changing values and the corresponding code focus make the relation understandable; a highlighted generic card under several paragraphs does not.
 
-For filmed architecture/code explanations, read [architecture films](references/architecture-films.md) and the [real-code example route](references/architecture-films.md#buildable-real-code-example). Start with `midnight`, `scheme: dark` unless the material or requested look calls for another choice. Show concrete inputs, stored forms, owners, reads, mutations, calls and events, with the matching real code and file/function locator. Let content develop with measured speech; diagrams explain relations, lists enumerate, and a right-hand detail panel is only one arrangement. Use the existing draft to judge what the viewer learned; do not add another gate.
+For architecture pages and filmed code tours, choose a view for the reader's question and test its connections at reading size. Read [architecture films](references/architecture-films.md) and the [real-code example route](references/architecture-films.md#buildable-real-code-example). Start with `midnight`, `scheme: dark` unless the material or requested look calls for another choice. Show concrete inputs, stored forms, owners, reads, mutations, calls and events, with the matching real code and file/function locator. Let content develop with measured speech; diagrams explain relations, lists enumerate, and a right-hand detail panel is only one arrangement. Use the existing draft to judge what the viewer learned; do not add another gate.
 
 Build the actual packaged examples gallery with the [atlas helper](scripts/build-atlas.mjs); its output is a local preview, not a publication.
