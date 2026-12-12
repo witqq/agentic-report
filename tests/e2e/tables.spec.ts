@@ -150,6 +150,32 @@ test('on a phone a table that cannot fit readably becomes labelled cards and sta
   expect(await cards(page, 3)).toBe(true);
 });
 
+test('an expanded chart table keeps a readable caption and its accessible name', async ({
+  page,
+}, info) => {
+  const compact = info.project.name === 'mobile-chromium';
+  await page.setViewportSize({ width: compact ? 304 : 1440, height: 900 });
+  const file = path.resolve('test-results/e2e-site/examples/launch-readiness/index.html');
+  await page.goto(pathToFileURL(file).href);
+  if (compact) await page.locator('[data-language-select]').selectOption('ru');
+  const data = page.locator('.chart-data').first();
+  await data.locator('summary').click();
+  const table = data.getByRole('table');
+  const caption = table.locator('caption');
+  await expect(caption).toBeVisible();
+  await expect(table).toHaveAccessibleName(await caption.innerText());
+  // A caption must neither collapse above cards nor widen a compact grid past its columns.
+  const width = await caption.evaluate((element) => element.getBoundingClientRect().width);
+  const row = await table
+    .locator('tbody tr')
+    .first()
+    .evaluate((element) => element.getBoundingClientRect().width);
+  expect(Math.abs(width - row)).toBeLessThan(1);
+  await data.screenshot({ path: info.outputPath('chart-table.png'), scale: 'css' });
+  await page.emulateMedia({ media: 'print' });
+  await expect(caption).toHaveCSS('display', 'table-caption');
+});
+
 test('a scroll table keeps its grid, scrolls sideways and keeps the first column in view', async ({
   page,
 }) => {

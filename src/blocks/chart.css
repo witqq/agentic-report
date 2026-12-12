@@ -15,6 +15,14 @@
     color: var(--color-text-muted);
     padding-block: 0.75rem;
   }
+  @media screen {
+    /* A table-caption without table rows forms an anonymous table one glyph wide in card
+       layout. Follow the block table's width, leaving its intrinsic width to the columns. */
+    .chart-data caption {
+      display: block;
+      contain: inline-size;
+    }
+  }
   .chart-data td {
     text-align: end;
     font-variant-numeric: tabular-nums;
