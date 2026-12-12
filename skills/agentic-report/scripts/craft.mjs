@@ -343,15 +343,15 @@ function readChoices(text) {
   const choices = new Map();
   for (const row of text.split('\n')) {
     const cells = row.split('|').map((cell) => cell.trim());
-    if (cells.length !== 8 || !cells[1].startsWith('`') || !cells[6].startsWith('`')) continue;
+    if (cells.length !== 8 || !cells[1].startsWith('`')) continue;
     const [, topic, question, also, answer, example, syntax] = cells;
     const name = topic.slice(1, -1);
     choices.set(name, {
       question,
       terms: [name, question, ...also.split(',')].map(normalize),
       answer,
-      example,
-      syntax,
+      example: example === '—' ? undefined : example,
+      syntax: syntax === '—' ? undefined : syntax,
     });
   }
   return choices;
@@ -360,6 +360,7 @@ function readChoices(text) {
 function normalize(text) {
   return text
     .toLowerCase()
+    .replaceAll('ё', 'е')
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim();
 }
@@ -372,7 +373,7 @@ function findChoice(choices, query) {
   for (const entry of choices.values())
     for (const term of entry.terms) {
       if (term === key) return entry;
-      if (term.length > 3 && term.length > score && (' ' + key + ' ').includes(' ' + term + ' ')) {
+      if (term.length >= 3 && term.length > score && (' ' + key + ' ').includes(' ' + term + ' ')) {
         found = entry;
         score = term.length;
       }
@@ -381,19 +382,29 @@ function findChoice(choices, query) {
 }
 
 function renderChoice(choice) {
-  const directive = choice.syntax.slice(1).replace(/^:+/u, '').split('{')[0];
-  return [
-    '## ' + choice.question,
-    '',
-    choice.answer,
-    '',
-    'Find ' + choice.example + ' in `agentic-report examples --json`.',
-    'Line from that example: ' +
-      choice.syntax +
-      '. See references/catalog.md under `' +
-      directive +
-      '` for required fields.',
-  ].join('\n');
+  const lines = ['## ' + choice.question, '', choice.answer];
+  if (choice.example) {
+    const id = choice.example.slice(1).split('/')[0];
+    lines.push(
+      '',
+      'Optional example ' +
+        choice.example +
+        ' — `agentic-report examples --id ' +
+        id +
+        '`. Adapt only the relevant technique.',
+    );
+  }
+  if (choice.syntax) {
+    const directive = choice.syntax.slice(1).replace(/^:+/u, '').split('{')[0];
+    lines.push(
+      'Example line ' +
+        choice.syntax +
+        '. See references/catalog.md under `' +
+        directive +
+        '` for required fields.',
+    );
+  }
+  return lines.join('\n');
 }
 
 export async function loadKnowledge() {
@@ -432,7 +443,7 @@ function proseState(id) {
     : `found by prose-check.mjs in ${languages.join(' and ')}`;
 }
 
-function short(knowledge, id) {
+function short(knowledge, id, language) {
   const design = knowledge.design.get(id);
   if (design !== undefined) {
     const state = designCheckState(id);
@@ -440,7 +451,10 @@ function short(knowledge, id) {
   }
   const prose = knowledge.prose.get(id);
   if (prose !== undefined) {
-    const entry = (prose.en ?? prose.ru ?? '').replace(/^(?:[-*]|\d+\.)\s+`PR-[A-Z-]+`\s*/u, '');
+    const entry = (prose[language] ?? prose.en ?? prose.ru ?? '').replace(
+      /^(?:[-*]|\d+\.)\s+`PR-[A-Z-]+`\s*/u,
+      '',
+    );
     return `- \`${id}\` — ${entry} (${proseState(id)})`;
   }
   return `- \`${id}\` — not in the references`;
@@ -475,7 +489,7 @@ export function renderRule(knowledge, id) {
 export function renderTopic(knowledge, name) {
   const topic = TOPICS[name];
   const lines = [`## ${name} — ${topic.about}`, ''];
-  lines.push(...topic.rules.map((id) => short(knowledge, id)));
+  lines.push(...topic.rules.map((id) => short(knowledge, id, name === 'prose-ru' ? 'ru' : 'en')));
   for (const field of topic.measures ?? []) {
     const bullet = measureBullet(knowledge.processText, field);
     if (bullet !== undefined) lines.push(`- \`snapshot --measure\` ${bullet}`);
@@ -492,6 +506,12 @@ export function renderDirective(knowledge, name) {
   if (description === undefined && rows.length === 0 && section === undefined) return undefined;
   const lines = [`## \`${name}\``, ''];
   if (description !== undefined) lines.push(description, '');
+  if (name === 'video' && description !== undefined) {
+    lines.push(
+      'Use src for a ready file or from for a recording manifest. See references/catalog.md for fields and references/compose.md for playback. For the editorial decision ask craft.mjs video-role.',
+    );
+    return lines.join('\n');
+  }
   if (section !== undefined)
     lines.push(`From references/vocabulary-use.md:`, '', section.replace(/^## /u, '### '), '');
   if (rows.length > 0) {
@@ -531,14 +551,10 @@ export function craft(knowledge, query) {
   const key = query.trim();
   if (/^(?:DR|PR)-[A-Z0-9-]+$/u.test(key)) return renderRule(knowledge, key);
   const lower = key.toLowerCase();
+  if (knowledge.directives.has(lower)) return renderDirective(knowledge, lower);
+  if (Object.hasOwn(TOPICS, lower)) return renderTopic(knowledge, lower);
   const choice = findChoice(knowledge.choices, lower);
   if (choice) return renderChoice(choice);
-  if (Object.hasOwn(TOPICS, lower)) {
-    // A topic that is also a directive shows where the directive fits first.
-    return knowledge.directives.has(lower)
-      ? renderDirective(knowledge, lower)
-      : renderTopic(knowledge, lower);
-  }
   const direct = renderDirective(knowledge, lower);
   if (direct !== undefined) return direct;
   if (Object.hasOwn(ALIASES, lower)) return renderTopic(knowledge, ALIASES[lower]);

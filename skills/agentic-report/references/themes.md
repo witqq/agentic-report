@@ -1,9 +1,6 @@
 # Make a theme of your own
 
-A built-in theme is a starting point, not the answer. When the desired art direction names a look none of
-the eleven themes has, write a theme before you build the page. A theme is data: the build checks it field by
-field, checks its contrast, and points at the line of a wrong field. `agentic-report schema --scope theme`
-returns the complete schema; this file says how to decide what goes in it.
+Keep the current theme for a series. For new work, use the built-in theme that suits the reader and medium. If a brand, accessibility need or visual idea cannot be expressed with it, change only the relevant tokens. Use `agentic-report schema --scope theme` for exact fields. The build points to invalid fields and checks contrast.
 
 Choose the composition before refining theme fields: main visual, hierarchy, scale and chapter rhythm
 come first. A theme supports that idea. The table's cautions identify likely mismatches, not universal
@@ -123,7 +120,7 @@ When the product has its own colours, let the package place them instead of gues
 contrast:
 
 ```sh
-npx --yes agentic-report@0.23.1 theme --colors "#0b5fff,#ff7a00" --extends neutral --output ./my-page/brand-theme.yaml
+npx --yes agentic-report@0.24.0 theme --colors "#0b5fff,#ff7a00" --extends neutral --output ./my-page/brand-theme.yaml
 ```
 
 `--colors` takes one or two colours written `#rgb` or `#rrggbb`. The first becomes the accent family —

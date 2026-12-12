@@ -56,7 +56,7 @@ const RULES = {
     return {
       message:
         'The landing shows no image, video, diagram, chart, timeline, or code before its first section, and its first section is not a demo with one.',
-      hint: 'Add recipe="demo" to the first section and put the product in it, or place a picture, clip, diagram, or code block right after the introduction.',
+      hint: 'If seeing the subject helps, add recipe="demo" to the first section and put the product in it, or place a picture, clip, diagram, or code block right after the introduction.',
     };
   },
   // Catches a landing that kept the starter's skeleton instead of ordering chapters by its own argument.
@@ -155,7 +155,7 @@ const RULES = {
     if (count === 0) return undefined;
     return {
       message: `${count === 1 ? '1 heading or title carries' : `${count} headings or titles carry`} an emoji.`,
-      hint: 'Remove the emoji; when a heading needs a marker, give the block the fact that makes it different — a status, a number, a picture.',
+      hint: 'If the symbol obscures the status, spell it out. Keep intentional markers legible with or without the icon.',
     };
   },
   // Catches a page that moves although its brief decided it would not: the brief answers motion «none»
@@ -198,11 +198,7 @@ const RULES = {
   },
 };
 
-/**
- * The rules whose finding is a row of the cliché table in references/art-direction.md, with that row. The
- * check counts them together: one cliché is a slip, several make the page average. Clichés of colour, type
- * and texture are not in the structure and are counted by eye.
- */
+/** Recurring structural patterns from references/art-direction.md. */
 const CLICHES = {
   'DR-OPENING-MEDIA': 'A title and two pill buttons, no product',
   'DR-LANDING-ORDER': 'Hero, three feature cards, testimonials, call to action',
@@ -319,8 +315,7 @@ export function checkDesign(input) {
     cliches: {
       count: cliches.length,
       found: cliches,
-      // The table in art-direction.md: four or more clichés make an average page. The structure shows only
-      // some of them, so three found here already put the page at that line with the visual ones unread.
+      // Legacy count threshold. Only a reader can judge whether repetition serves this page.
       average: cliches.length >= AVERAGE_PAGE_CLICHES,
     },
     switchedOff,

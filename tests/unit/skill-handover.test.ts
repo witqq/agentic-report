@@ -282,7 +282,19 @@ describe('hand-over gate', () => {
     expect(result.checks[0]?.findings.map((finding) => finding.rule)).toEqual(['DR-BRIEF']);
   }, 60_000);
 
-  it('fails on design advice', async () => {
+  it('keeps design suggestions visible without blocking an intentional choice', async () => {
+    await restore();
+    await writeFile(path.join(page, 'report.md'), clean.report.replace('# ', '# 🔎 '));
+    const result = await gate(page, { strict: true, cli });
+    expect(result.checks[0]).toMatchObject({
+      passed: true,
+      findings: expect.arrayContaining([
+        expect.objectContaining({ rule: 'DR-HEADING-EMOJI', advisory: true }),
+      ]),
+    });
+  }, 60_000);
+
+  it('fails on an incomplete strict brief', async () => {
     await restore();
     await writeFile(
       path.join(page, 'brief.md'),

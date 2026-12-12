@@ -1,6 +1,6 @@
 # Art direction
 
-Choose one point of view for this reader and material. Use it straight away. Explore alternatives if the person wants to compare them or a real ambiguity in the assignment warrants a choice.
+Start with the reader’s decision or experience. Preserve established styling in a series. For a routine answer, let the built-in layout do its work. Use this guide when a visual choice changes what people notice or how the material feels. Explore alternatives only when requested or needed to resolve a consequential ambiguity.
 
 ## Compose before choosing components
 
@@ -133,12 +133,12 @@ For a requested comparison, show the same material under each treatment. A page 
 
 These rows diagnose unconsidered combinations, not forbidden styles. Apply a fix when the named failure
 is present. A centred title, bento grid, serif, neon palette or glow may suit the subject; its presence
-alone is no reason to remove it. Judge the result on its reading hierarchy and contrast. In a strict review, explain deliberate exceptions in the project notes.
+alone is no reason to remove it. Judge the result on its reading hierarchy and contrast. Design suggestions alone require no exception.
 
 | Cliché                                                              | Why it fails                                                      | Fix                                                                                                                              |
 | ------------------------------------------------------------------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
 | Violet-to-blue gradient behind a centred title                      | The signature of a generated page; says nothing about the subject | One accent from the subject, a plain surface (`DR-BLOBS`)                                                                        |
-| Hero, three feature cards with icons, testimonials, call to action  | Every landing made from a template has it                         | Order by the reader’s question (`DR-LANDING-ORDER`)                                                                              |
+| Hero, three feature cards with icons, testimonials, call to action  | The sequence may bury time-sensitive information                  | Keep this order if it serves the decision. Otherwise move the decisive evidence earlier (`DR-LANDING-ORDER`)                     |
 | Three cards of «Fast», «Secure», «Simple»                           | Claims without proof                                              | One claim with its evidence beside it (`recipe="evidence"`)                                                                      |
 | A bento grid of feature cards                                       | The same three cards in a fashionable box                         | One claim with its proof, or ruled cards that each carry a different fact                                                        |
 | Glassmorphism panels, glows, floating blobs                         | Decoration standing in for content                                | Real material on a quiet surface                                                                                                 |

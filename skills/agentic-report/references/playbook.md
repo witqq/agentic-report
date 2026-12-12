@@ -1,6 +1,6 @@
 # Playbook: page categories
 
-Pick a category as a starting point. Use `init --starter <category>` for sample material or start with your own Markdown. Any category can use the full [vocabulary](vocabulary-use.md). The arrangements below are examples. Choose by what the reader needs to see, compare or do.
+Choose the category by the reader’s task. Reuse an established structure when people compare successive editions. For a new page start from your own Markdown. `init --starter <category>` supplies a complete example when useful. Treat each arrangement below as an example. Adapt it to the material and discard irrelevant sections. All categories share the [vocabulary](vocabulary-use.md).
 
 ## Landing — `product`, `portfolio`, `showcase`, `launch`
 
@@ -8,10 +8,7 @@ Pick a category as a starting point. Use `init --starter <category>` for sample 
 - **Form.** A claim, the product shown working, evidence near each claim, one call to action.
   `product` shows the thing in use; `portfolio` lets the work speak, with the person second; `showcase`
   is image-first and browsed; `launch` says what ships, when, and what the reader does now.
-- **First screen.** Make the claim, product and action form a clear hierarchy. A side-by-side opening
-  is one useful arrangement; choose scale and placement from the concept, then use `recipe="demo"` on the first section with a
-  real screenshot, a clip, code beside its result, or a diagram (`DR-OPENING-MEDIA`). No navigation frame
-  above the title (`DR-NAV-ABOVE-TITLE`); `opening: start` when the demo needs the space.
+- **First screen.** Let visitors recognise the offer and decide what to do next. When they need proof of a working product, show the result near the claim. Example: pair a title with a real screenshot, a short clip or code beside its output in a section with `recipe="demo"` (`DR-OPENING-MEDIA`). For an event, a date and a registration action may matter more. Keep navigation out of the way (`DR-NAV-ABOVE-TITLE`). Use `opening: start` when the demo needs the space.
 - **In the tool.** `demo`, `thesis`, `statement`, `evidence`, `rail`, `compare` for before and after,
   `actions` for the call, `progress: chapters` for a long page.
 - **Real material.** Use the product, its results and verified sources. A [clip](compose.md#show-a-recording) can help if timing, voice or mood matters.
@@ -29,8 +26,7 @@ Pick a category as a starting point. Use `init --starter <category>` for sample 
 - **WebGL, video, presentation.** Choose the medium that shows what changes. Use a declared effect extension when the
   subject requires WebGL and the same idea remains clear without it; a product screenshot should stay
   readable. A launch presented live becomes a `presentation` built from the same material.
-- **Typical mistakes.** The starter's order kept (`DR-LANDING-ORDER`); three identical feature cards
-  (`DR-CARD-SAMENESS`); blurred colour substituting for a main visual (`DR-BLOBS`); a claim without a number or a date; a
+- **Typical mistakes.** A copied sequence that buries the decision (`DR-LANDING-ORDER`), interchangeable claims in three cards (`DR-CARD-SAMENESS`), blurred colour substituting for a main visual (`DR-BLOBS`); a claim without a number or a date; a
   clever title instead of a promise; the same primitive repeated section after section. These are
   diagnoses of weak use, not bans on a grid, gradient or restrained visual direction.
 - **Examples.** `landing` (product), `terminal-portfolio` (portfolio), `cinematic-story` (showcase),

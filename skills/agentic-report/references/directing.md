@@ -6,7 +6,7 @@ A directed explanation changes what the viewer understands over time. Start with
 
 An explanation can follow cause to consequence, reveal a result then reconstruct its cause, compare alternatives, follow an investigation or show increasing scale. Choose from the audience's existing knowledge and the material. A surprising result may make a stronger opening than a definition; a support procedure may need the operation immediately. A layout kind is a spatial tool, not a story formula.
 
-Give each scene a change: identify an owner, make a relation visible, demonstrate a transfer, reveal a boundary, compare results or locate a control. Consider the intended response as well: confidence in evidence, curiosity about a mechanism, tension before an outcome, relief after a repair. An entrance, depth treatment, shift of scale or calm hold can give a meaningful moment weight. Useful effects are available throughout the vocabulary; avoid turning a caution against decorative defaults into a ban on expressiveness.
+Use a scene when seeing a change helps the reader. Show who acted, what moved or why a result differs. If the reader needs all the values at once, use a stable comparison. Keep a familiar layout across steps unless the change of view itself explains something. Use a reveal for discovery, a calm hold for relief or a shift in scale to show a consequence. A deliberate expressive choice can carry the story.
 
 ## Preserve identities and relations
 

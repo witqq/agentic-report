@@ -457,6 +457,8 @@ export interface GenerateSitemapResult {
 }
 
 export interface InitProjectOptions {
+  /** Start with this plain heading and the category layout, without example files. */
+  readonly title?: string;
   readonly destination: string;
   readonly starter?: string;
   /** Include a blank category brief for workflows that request one. */

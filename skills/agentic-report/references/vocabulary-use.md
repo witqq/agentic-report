@@ -1,12 +1,6 @@
 # Where each tool fits
 
-Every recipe, motion technique, video mode, review tool, and presentation capability has a
-place where it helps the reader and a place where it only decorates. Read the row before you reach for the
-tool. The rule identifiers such as `DR-UNIFORM-ENTRANCE` point at [`design-rules.md`](design-rules.md).
-
-Before choosing directives, choose a composition: main visual, hierarchy, scale and
-chapter rhythm. Then select the components that realize it. These tables describe useful defaults;
-contextual aesthetic cautions do not replace the concept or the binding grammar and accessibility rules.
+Use a direct answer for a simple question. For a complex page, identify the relationship a reader must see first. Pick the row for that decision. Keep working components and familiar layouts unless they obstruct the reader. Follow [design advice](design-rules.md) when a specific problem appears. Syntax and accessibility constraints apply regardless of the visual treatment.
 
 ## Choose the directive by the question the reader is asking
 
@@ -129,13 +123,9 @@ frontmatter aligns that screen to the start. Overrides: `composition`, `viewport
 `frame`, `tone`, `width`, `align`. Do not combine `composition="mosaic|stack"` with `media="layers|gallery"`.
 Split and stage arrange only the opening blocks right after the title, with at most one picture; every
 later block spans the whole track. Keep important reading order in source: layouts flatten on narrow
-screens. At most two chapters get a decorative surface (`DR-SURFACES`).
+screens. Reserve decorative surfaces for changes of emphasis (`DR-SURFACES`).
 
-The order of recipes is the argument of the page. Use the reader’s question. a landing that keeps the
-starter's order reads like every other page made from it (`DR-LANDING-ORDER`). The form catalog
-`layout-mixed`, the technique tour `capability-tour` (every technique working, with its Markdown under
-it), the examples in `examples --json`, and the exemplar list at the end of the playbook show complete
-pages to copy from.
+Keep the starter order when it supports the reader’s question. Move a section when a decision depends on information that arrives too late (`DR-LANDING-ORDER`). For worked examples see `layout-mixed` for forms, `capability-tour` for techniques with their Markdown, or the playbook’s exemplars. Borrow only what fits.
 
 ## Directed explanations and interface context
 

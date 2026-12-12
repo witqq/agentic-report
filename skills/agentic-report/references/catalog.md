@@ -1182,7 +1182,7 @@ Forms: container. Children: zoom-part-directives. Required parent: `diagram`.
 ```json
 {
   "serve": "Serve a local living document attached to the current Codex session; standalone explicitly starts a separate agent, and none watches manual source edits.",
-  "init": "Create a starter in a new directory. A blank brief is optional.",
+  "init": "Create a starter in a new directory. Use --title for a layout and heading without sample content. A blank brief is optional.",
   "validate": "Validate a project without writing an output artifact.",
   "inspect": "Inspect a complete source or select one composition and its state at a given moment.",
   "review": "Resolve a confined review artifact without changing report sources.",
@@ -1191,7 +1191,7 @@ Forms: container. Children: zoom-part-directives. Required parent: `diagram`.
   "theme": "Write an author theme file from one or two brand colours, their lightness shifted until every contrast pair passes in both schemes.",
   "describe": "Return the complete source contract.",
   "schema": "Return manifest, directive, or complete source JSON Schema.",
-  "examples": "List packaged buildable examples and the reference extensions shipped beside them.",
+  "examples": "List packaged examples and extensions. Use --id for one example and its companions.",
   "sitemap": "Write sitemap.xml and robots.txt for a published tree of pages built with a public URL.",
   "snapshot": "Build a page and photograph it at several widths, in both schemes, with and without motion, with a contact sheet; with --measure, measure it instead of photographing.",
   "effect-check": "Build the examples of an effect extension and run the eleven effect checks in Chromium, reporting N of M checks passed."

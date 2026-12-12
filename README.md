@@ -20,9 +20,9 @@ Use Node.js 24.18.0 or newer. Initialize a starter, replace its declarative cont
 the resulting file:
 
 ```sh
-npx --yes agentic-report@0.23.1 init ./my-page --starter landing --json
+npx --yes agentic-report@0.24.0 init ./my-page --starter landing --json
 # Edit ./my-page/report.md and its local assets.
-npx --yes agentic-report@0.23.1 build ./my-page --output ./my-page.html --json
+npx --yes agentic-report@0.24.0 build ./my-page --output ./my-page.html --json
 ```
 
 Open `my-page.html` directly through `file://`. `build` validates the complete source before publishing the
@@ -62,7 +62,7 @@ If you do not want to execute the published `agentic-report` npm package, clone 
 inspect the repository, run its checks, and invoke the compiled CLI directly:
 
 ```sh
-git clone --branch v0.23.1 --depth 1 https://github.com/witqq/agentic-report.git
+git clone --branch v0.24.0 --depth 1 https://github.com/witqq/agentic-report.git
 cd agentic-report
 git rev-parse HEAD
 git tag --points-at HEAD
@@ -112,7 +112,7 @@ The result identifies `formula`, line 6 and the expression `count >= 20`. Inspec
 
 ## Local living document
 
-Run `npx --yes agentic-report@0.23.1 serve ../my-page --human` from the author Codex session. A reviewed checkout uses `pnpm build`, then `node dist/node/cli.js serve ../my-page --human`. Open the printed URL,
+Run `npx --yes agentic-report@0.24.0 serve ../my-page --human` from the author Codex session. A reviewed checkout uses `pnpm build`, then `node dist/node/cli.js serve ../my-page --human`. Open the printed URL,
 select text and choose **Ask agent** to write beside the passage, or send a general chat question. Waiting
 questions show their order and can be cancelled immediately; the chat panel also offers width and visual
 settings. The same agent receives the questions, streams its reply and edits original sources; valid rebuilt
@@ -266,6 +266,8 @@ agentic-report build ./examples/tutorial --share --output ./tutorial-share.html
 ```
 
 Open the HTML file or directory `index.html` directly through `file://`. In an installed package,
+Start from your own material with `agentic-report init ./my-page --starter landing --title "Your title"`. This creates only the layout and heading. Without `--title` you get the complete example. Use `agentic-report examples --id landing` to locate one example.
+
 `agentic-report examples --json` returns absolute paths for main pages under `examples` and additional pages under `companions`. Pass the chosen `entry` file to `build`. These examples remain discovery-only and do not change the five `init` starters.
 
 `agentic-report fix ./my-report` applies compiler-computed repairs to an authored source: it applies the

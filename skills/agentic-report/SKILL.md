@@ -3,47 +3,55 @@ name: agentic-report
 description: Build or revise a local HTML page in Markdown. Use for landing pages, visual stories, reports, research, diagrams, code reviews, dashboards, forms, slides and local discussion with Codex. Delivers an offline file or folder. Remote hosting, collaborative editing, deployment and custom application development are outside this skill.
 license: MIT
 metadata:
-  version: '0.23.1'
+  version: '0.24.0'
   homepage: https://agentic-report.witqq.dev/
   compatibility: Node.js 24.18.0 or newer. The first npx run needs registry access. Optional snapshots need Playwright and Chromium.
 ---
 
 # Agentic Report
 
-Start from what the person asked for and the material already available. Deliver one considered page. Ask only when a missing decision affects the outcome and the sources cannot resolve it. A parent assignment supplies its audience, scope, return format and review conditions. Keep decisions already made.
+Turn supplied material into a local HTML file or a folder with media. Write Markdown. The compiler handles typography, responsive layouts, charts, interactive scenes, forms and slides. Use the existing source for revisions. Hosting and collaborative editing are outside this skill.
+
+**New page or rethink.** Identify what the reader came to do and what they would miss without the conversation. Before drafting, match that purpose to the first table in the [task navigator](references/knowledge.md). Read the relevant passage and use the material to decide what leads, what supports it and what can go. A pitch needs a decision even when delivered as slides. Supply supported context, preserve uncertainty and ask only about consequential gaps. Deliver one considered page.
+
+**Revision.** Go directly to the affected source and evidence. Preserve unrelated work, voice and interaction. Keep recurring comparisons stable. Mark any change of units, scale or method beside the figure. Revisit only guidance affected by the change.
+
+**Specific question.** From this skill folder run `node scripts/craft.mjs <topic>` with a navigator topic, English or Russian phrase, directive or rule ID. Try `video-role` for the decision, `video` for usage. If the match is poor, use the linked guide. For exact fields use [catalog](references/catalog.md), `describe` or `schema --scope directives`.
 
 ## Get to a useful page
 
-**Create.** Write `report.md` in the working folder. Write a `# Heading` and a paragraph. A frontmatter `title` names the page in the browser. The heading introduces it to the reader. Keep local assets beside it. Use the installed matching CLI, or this pinned command from the project folder.
+**Create.** Start `report.md` with `# Heading` and a paragraph. Keep assets beside it. Run the matching installed CLI or
 
 ```sh
-npx --yes agentic-report@0.23.1 build ./report.md --output ./page.html --json
+npx --yes agentic-report@0.24.0 build ./report.md --output ./page.html --json
 ```
 
-For a starting layout, `init ./my-page --starter landing` creates a new folder. Choose `document`, `landing`, `dashboard`, `answer` or `presentation` by the reader’s task. Replace sample material and remove unused translations. [Examples by purpose](references/playbook.md) are starting points. Use [Markdown and directives](references/compose.md) with local assets. The compiler handles layout and interaction.
+For a new folder, `init ./my-page --starter <category> --title "Your title"` starts with a layout and heading. Choose `document`, `landing`, `dashboard`, `answer` or `presentation`. Without `--title` you get a filled example. Reuse an established structure when it fits. Replace sample claims, links and assets. See [categories](references/playbook.md) and [composition](references/compose.md).
 
-**Continue or correct.** Read the existing source and the affected evidence. Preserve unrelated work. For a selected scene use `inspect report.md --composition boundary --at b2+1`. Its addresses and states come from the source. Check actual placement in a browser. Rebuild and inspect the changed passage in context. Add `--since previous.html` if a comparison is useful and removed text is safe to include.
+**Inspect a scene.** Use `inspect <source> --composition <id> --at <time>` with the composition ID and cue from the actual source. Check placement in a browser. Rebuild and inspect the changed passage in context. Add `--since previous.html` if a comparison is useful and removed text is safe to include.
 
 **Discuss locally.** Only for a living document, launch `serve ./my-page --human` from the author’s Codex session. [Local discussion](references/process.md#live-local-document) attaches to this session by default and stores private state. A separate agent requires an explicit request. Use ordinary `build` for the file to share.
 
 ## Write for a person who has not seen the conversation
 
-What question brings them here? For a lookup give the answer in the heading or opening. To explain a surprising result, start with the actual puzzle. Why can twenty prints cost less than nineteen? The new rate applies to every print, so the whole batch becomes cheaper at the threshold. Give the fact, show why it leads to the conclusion, then use something familiar from this paragraph to introduce the next.
+Lead a lookup with the answer, unit, period and baseline. For a decision, give the choice, decisive evidence and limits. Open a lesson or story with a question or image the material rewards.
 
-If the thread breaks, name each adjacent paragraph’s point. Supply the missing reason, move the new term nearer its definition or cut a repeated claim. Edit the specific passage in this draft. Preserve precise terms, sources, uncertainty and the author’s own voice. See [worked revisions](references/prose.md), [English](references/prose-en.md), [Russian](references/prose-ru.md) and [Russian typography](references/typography-ru.md).
+Connect ideas with the missing reason. Define new terms on first use. Preserve sources, uncertainty and the author’s register. See [worked revisions](references/prose.md), [English](references/prose-en.md), [Russian](references/prose-ru.md) and [Russian typography](references/typography-ru.md).
 
 ## Choose what readers should see
 
-Let the material shape the first screen. A photograph can take the whole opening of a story. A decision page can start with one number and the evidence that makes it useful. Choose scale, rhythm and a [visual direction](references/art-direction.md) before filling the page with components. Use [themes](references/themes.md) for contrast and [assets](references/assets.md) for provenance and permissions.
+Default to a built-in theme. For a visual argument or distinctive identity use [art direction](references/art-direction.md). See [themes](references/themes.md) for contrast and [assets](references/assets.md) for provenance and permissions.
 
-For a mechanism, keep the input, responsible operation and result visible together. [Architecture](references/architecture.md) connects actual code to its caller. [Compositions](references/directed-scenes.md) let readers revisit steps. [Directing](references/directing.md) and [combinations](references/combinations.md) show how to coordinate changes. For a chart label units and distinguish a missing `point` (`missing="true"`) from a measured `value="0"`.
+Trace inputs to outcomes in [architecture](references/architecture.md). Use [directing](references/directing.md) for a scene, [compositions](references/directed-scenes.md) for its syntax and [combinations](references/combinations.md) to coordinate actions. For a chart label units and distinguish a missing `point` (`missing="true"`) from a measured `value="0"`.
 
 If movement matters, [choose a role and place for video](references/compose.md#show-a-recording). Use a ready clip or pass the page goal and permitted material to the Agentic Screencast skill for a new one. Keep the essential information readable without playback. The tools work independently.
 
-From this skill folder, `node scripts/craft.mjs balance` or `node scripts/craft.mjs "кто кого вызывает"` returns a choice, a common mistake, an example and syntax. Use the [question map](references/knowledge.md), [vocabulary](references/vocabulary-use.md) or [atlas](references/atlas.md) when needed. `examples --json` lists installed sources, including `companions`. Run the [gallery builder](scripts/build-atlas.mjs) with `--out ./gallery` and open `gallery/index.html`. Move the whole folder to keep links between examples and their sources working. For exact support see [catalog](references/catalog.md), `describe` or `schema --scope directives`. Use a declared [extension](references/extensions.md) for genuinely custom work.
+Choose a [directive](references/vocabulary-use.md) by what it conveys. Use a declared [extension](references/extensions.md) only for custom work.
+
+For one technique use `examples --id <id>`. For the full collection use the [atlas](references/atlas.md), `examples --json` or the [gallery builder](scripts/build-atlas.mjs) with `--out ./gallery`.
 
 ## Deliver or check
 
-Open the result from disk where possible. Try the action that matters. Inspect risky views such as a dense table on a phone or a changing scene with reduced motion. For a requested snapshot use `npx --yes -p agentic-report@0.23.1 -p playwright@1.66.0 agentic-report snapshot ./report.md --out ./shots --widths 390,1440`. See [process](references/process.md) for browser setup, private builds, delivery and targeted verification. [Design advice](references/design-rules.md) helps resolve visible problems. No separate brief, checklist, variations or review round are required for an ordinary request.
+Open the result from disk where possible. Try the action that matters. Inspect risky views such as a dense table on a phone or a changing scene with reduced motion. For a requested snapshot use `npx --yes -p agentic-report@0.24.0 -p playwright@1.66.0 agentic-report snapshot ./report.md --out ./shots --widths 390,1440`. See [process](references/process.md) for browser setup, private builds, delivery and targeted verification. [Design advice](references/design-rules.md) helps resolve visible problems. No separate brief, checklist, variations or review round are required for an ordinary request.
 
 Return the artifact path, the key result and relevant limitations. Use `--format directory` for larger media and deliver the whole folder. For a requested comparison to a build, `node scripts/handover.mjs ./report.md --artifact ./page.html` checks the HTML only. Add `--code` for an explicit syntax colour check. The separate [strict workflow](references/process.md#strict-review) uses `init --brief` and `handover.mjs --strict`. When asked only to assess an existing page, report concrete issues and their effect within that scope.

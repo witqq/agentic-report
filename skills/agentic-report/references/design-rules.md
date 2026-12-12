@@ -14,25 +14,17 @@ Fix: leave navigation to the top bar; put `::contents` after the first screen if
 vertical list of chapters beside the title, in the margin rather than across the column above it, is
 allowed: it does not stand between the reader and the claim.
 
-### DR-OPENING-MEDIA — a landing shows its product on the first screen · checked
+### DR-OPENING-MEDIA — show evidence early when the offer needs it · checked
 
-A visitor decides in the first screen whether the product is real. Before the first section, or as a
-first section with `recipe="demo"`, show a result: a screenshot, a clip, a diagram, or code beside what it
-produces.
-Counterexample: the landing starter opened with a title, two paragraphs, and three buttons; the first
-picture of the product came two screens later.
-Fix: add `recipe="demo"` to the first section and put the product in it, or place an image, `video`,
-`diagram`, `timeline`, or a code block right after the introduction.
+For a working product, show the result where readers first encounter the claim. A visitor deciding whether to attend an event may instead need a date and a location.
+Counterexample: a page promises an editable preview, but readers have to scroll past introductory copy and buttons to see it.
+Fix: when proof matters, place a screenshot, code and result, clip or diagram near the claim. Use `recipe="demo"` if it fits. Keep a direct text opening when the words already answer the reader’s question. Never add decorative media to silence advice.
 
 ### DR-LANDING-ORDER — order sections by the reader’s needs · checked
 
-The landing starter shows one possible order. A page that keeps it recipe for recipe reads like every
-other page made from the starter.
-Counterexample: every landing example opened with `hero`, and the cinematic story, the terminal
-portfolio, and the motion showcase drew their chapters from the same five recipes — hero, story, rail,
-metrics, evidence — so the pages differed mostly in their words.
-Fix: order chapters by the argument — what the reader needs first, second, and last — and use
-the recipes that argument needs.
+Repetition helps readers compare a series. Reconsider the order when a new purpose calls for a different first decision.
+Counterexample: a time-sensitive notice copies a product launch and puts the deadline after the feature tour.
+Fix: move the decision and the evidence it needs together. Preserve a familiar sequence if it already serves the task.
 
 ### DR-MAIN-SCENE-SIZE — the main scene takes a real share of the screen, on every width · judgement
 
@@ -235,8 +227,7 @@ the frame.
 
 ### DR-CARD-SAMENESS — cards differ by content, not only by words · checked
 
-Three cards with an icon, a two-word title, and one sentence each are a template, not information, and a
-long run of cards of one form is a wall the reader stops reading.
+A repeated card format helps readers compare like items. When the claims are interchangeable, give each one distinct evidence or combine them.
 Counterexample: the landing starter's «Write naturally», «Add intent», «Ship static output» — three
 cards of two words and one sentence each, interchangeable in order and in content.
 Fix: give each card the fact that makes it different — a number, a status, a screenshot — or write the

@@ -1,6 +1,6 @@
 # Write the page someone came to read
 
-What question brings the reader here? Identify the fact that matters, the missing explanation and the consequence. In a short answer these can fit into one sentence. For a longer story follow one example, let its consequence raise the next question and return to what the opening promised.
+Write for someone who has not seen the conversation. Answer the question that brought them here. At each change of topic, supply the one fact that makes the next point relevant. Cut the transition if the link is already obvious. Preserve the author’s register and uncertainty. Use the examples below to see how one set of facts can serve different readers.
 
 ## Choose an opening
 

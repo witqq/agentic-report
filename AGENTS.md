@@ -3,6 +3,9 @@
 These rules augment the global agent instructions. They describe only contracts specific to
 `agentic-report`.
 
+For a product change, read [the product vision](VISION.md) first. Use it to judge the trade-off for
+the reader and the agent. The engineering contracts below describe how the current implementation delivers it.
+
 ## The one rule: a change updates what the agent knows
 
 An agent knows only what it reads in the skill. A capability that the skill does not name does not exist for

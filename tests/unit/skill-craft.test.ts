@@ -75,6 +75,12 @@ describe('craft', () => {
     const fromQuestion = craft(knowledge, 'Как понять, кто кого вызывает?');
     expect(fromQuestion).toEqual(craft(knowledge, 'Who calls whom?'));
     expect(fromQuestion).toContain('dispatch.md');
+    expect(fromQuestion).toContain('examples --id directed-change-event');
+    expect(craft(knowledge, 'Как начать отчет?')).toEqual(craft(knowledge, 'opening'));
+    expect(craft(knowledge, 'вступление')).not.toContain('examples --');
+    expect(craft(knowledge, 'video')).toContain('## `video`');
+    expect(craft(knowledge, 'нужно ли видео')).toContain('Does a video help?');
+    expect(craft(knowledge, 'prose-ru')).toContain('длинное тире');
     expect(fromQuestion).toContain('kind="swimlane"');
     expect(craft(knowledge, '***(')).toBeUndefined();
     expect(craft(knowledge, 'constructor')).toBeUndefined();
