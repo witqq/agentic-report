@@ -110,6 +110,8 @@ Use a [composition](../../skills/agentic-report/references/directed-scenes.md) t
 
 To help readers locate a control, put the screen beside its detail. Two labelled crops can be clearer when the task is to compare text in known locations.
 
+For a recording, [choose where it belongs](../../skills/agentic-report/references/compose.md#show-a-recording). Use `video` with `src` for a file or `from` for the whole local web package. Keep the player label in `caption`, timed text in `captions` and navigation in `chapters`.
+
 ## Compose the artifact
 
 Edit only the declarative source created by the first route: Markdown, YAML frontmatter or the optional

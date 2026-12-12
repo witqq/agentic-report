@@ -140,6 +140,7 @@ A separately installed skill discovers the nearest compiler installed for the cu
 
 Companion pages and edition pairs belong to their parent example; translations remain linked from their source.
 
+- [presentation/reader.md](../../../examples/presentation/reader.md) — What can you send as one file?
 - [capability-tour/edition-1.md](../../../examples/capability-tour/edition-1.md) — Service notice for station K3
 - [capability-tour/edition-2.md](../../../examples/capability-tour/edition-2.md) — Service notice for station K3
 - [capability-tour/screens.md](../../../examples/capability-tour/screens.md) — The Kestrel season in four screens
@@ -321,7 +322,11 @@ Original example and extension files, including companions, partials, data and m
 - [examples/presentation/assets/demo.h264.mp4](../../../examples/presentation/assets/demo.h264.mp4)
 - [examples/presentation/assets/demo.poster.jpg](../../../examples/presentation/assets/demo.poster.jpg)
 - [examples/presentation/assets/demo.vp9.webm](../../../examples/presentation/assets/demo.vp9.webm)
+- [examples/presentation/assets/demo.web.json](../../../examples/presentation/assets/demo.web.json)
+- [examples/presentation/assets/reader.captions.vtt](../../../examples/presentation/assets/reader.captions.vtt)
+- [examples/presentation/assets/reader.chapters.vtt](../../../examples/presentation/assets/reader.chapters.vtt)
 - [examples/presentation/brief.md](../../../examples/presentation/brief.md)
+- [examples/presentation/reader.md](../../../examples/presentation/reader.md)
 - [examples/presentation/report.md](../../../examples/presentation/report.md)
 - [examples/presentation/report.ru.md](../../../examples/presentation/report.ru.md)
 - [examples/question-review/brief.md](../../../examples/question-review/brief.md)

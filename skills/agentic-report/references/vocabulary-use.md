@@ -480,54 +480,22 @@ Sources: the sites and write-ups named above.
 
 ## Video
 
-| `video` attribute   | Where it fits                                                                                        | Where it does not                                                                   |
-| ------------------- | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `mode="clip"`       | A short silent loop that shows a behaviour: a screen recording, a result (the default without sound) | Anything with speech or that needs the reader's attention from the start            |
-| `mode="background"` | A calm silent loop behind a landing chapter that sets a mood with meaning                            | Behind text that must be read; a loop with cuts; a page without a poster            |
-| `mode="manual"`     | A walkthrough with sound the reader chooses to watch (the default for a file that carries sound)     | The first screen of a landing — a video that waits is a closed box                  |
-| `from`              | A film from `agentic-screencast web`: sources, poster, and chapters come from its manifest           | A single recording file of your own — that is `src`                                 |
-| `sources`           | Every published clip: AV1 and VP9 before H.264 for a smaller download                                | A single-file handoff — only the most compatible source is embedded                 |
-| `chapters`          | A clip longer than a minute with distinct parts                                                      | A loop under 20 seconds                                                             |
-| `start`             | A recording whose useful part begins after a few seconds of setup: the loop starts and returns there | A manual video — it does not loop (the build refuses it)                            |
-| `seam="fade"`       | A loop whose end and start differ: the last half-second dims and the first brightens                 | A loop that already joins cleanly; a background whose cut is the point              |
-| `expand="true"`     | A clip too small to read in the column: Expand opens it large with full controls and sound           | A background or a manual video (the build refuses it); a clip already at full width |
+A player may be the destination, evidence next to a claim, one chapter of a longer story or a background. [Pick a role and place the material](compose.md#show-a-recording). Keep manual controls whenever the reader needs sound, a precise start or undivided attention.
 
-Without motion a clip waits on its poster for the reader to press play; on a phone it plays inline, muted.
+| `video` attribute   | Where it fits                                                                | Where it does not                                                  |
+| ------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `mode="clip"`       | A silent repeat with controls, for example a mechanism in motion             | A one-time reveal, speech or music                                 |
+| `mode="background"` | An optional silent loop in a section, with a poster and pause button         | A claim, legible text, a task requiring concentration              |
+| `mode="manual"`     | A film, interview, lesson or listening experience, even at the top of a page | Pure decoration                                                    |
+| `from`              | A complete Screencast web package with a poster and optional tracks          | A ready file on its own, which takes `src`                         |
+| `sources`           | Alternate encodings of the same recording for directory output               | One HTML file embeds only one encoding                             |
+| `chapters`          | A list of places to jump to                                                  | A substitute for dialogue                                          |
+| `captions`          | Timed text in a local WebVTT file, separate from the visible `caption`       | A substitute for explaining a finding to readers who skip the clip |
+| `start`             | Set a loop's return point in seconds                                         | Manual video                                                       |
+| `seam="fade"`       | Dim a noticeable join as the loop repeats                                    | An already smooth or deliberate cut                                |
+| `expand="true"`     | A clip needs more room or optional sound in a dialog                         | Background or manual mode                                          |
 
-- **A poster, always,** whatever the mode: it is what the reader sees before the clip plays, under reduced
-  motion, when the phone refuses to autoplay, and in print.
-- **Video or reconstruction.** A clip proves that the product is real and shows complex behaviour cheaply;
-  a reconstruction from directives (code, a diagram, cards, `scene="steps"`) explains a mechanism, stays
-  sharp, weighs kilobytes, and can be searched and translated. Video for proof, reconstruction for
-  explanation.
-- **Cut for meaning.** One clip, one action, 4–12 seconds; cut the pauses, move in on the action, end on the
-  result. A loop runs 15–30 seconds at most (under 20 is the package's advice for a `clip`); an explaining
-  video of 60–90 seconds plays only when the reader presses it.
-- **Captions are required:** people watch without sound, so the text on screen or a WebVTT track says what
-  happens.
-- **Establish the screen, then make its detail readable.** Show the complete editor first as a map. Record on a high-density screen and approach the subject until its text is 13–14 pixels on the reader's screen; keep the full view beside a detail when location must stay visible.
-- **Scrub only a physical object.** Scrolling through a clip suits an object turning in space; a recording
-  of an interface is an action in time, and a wheel turns it into jerky rewinding.
-- **Do not:** a video as a WebGL texture only to show a clip (it costs a WebGL context), image sequences in
-  a canvas, a YouTube embed on the first screen (the player weighs more than the clip).
-
-- **The first five seconds carry the clip.** Open on the strongest moment — the product doing its job —
-  and end on the finished result; cut loading spinners, typing delays and a wandering cursor. The poster is
-  a real frame, usually that result, not a frame caught mid-motion.
-- **Weight.** A 15–30-second demo at 1080p fits in 2–5 MB with VP9 or AV1 and an H.264 fallback, audio
-  stripped from a silent loop; a YouTube player adds roughly 800 kB before its first frame. Background clip
-  sizes are in [`assets.md`](assets.md) (sizes).
-- **A scrubbed clip needs frequent key frames.** A browser can show at once only the frames it can decode
-  from a key frame; with one every 100 frames the scrub jumps. A key frame every 5–10 frames makes it smooth
-  and the file five to six times larger (measured: 146 kB against 845 kB for H.264). This is one more reason
-  to scrub only a short clip of an object.
-- **Several clips, one at a time.** A list of features where opening one item plays its clip (as on Zed's
-  home page) shows several behaviours without a wall of players: one clip plays, the others wait on their
-  posters.
-
-Sources: Swarmify, «Video landing page» (lengths, the YouTube weight); SmoothCapture, «Landing page
-video» (the first five seconds, sizes, cutting); John Beales, «Performant video hero backgrounds»; Muffin
-Man, «Scrubbing videos using JavaScript» (key-frame intervals and sizes); Zed's home page.
+Without `mode`, audible material defaults to manual, silent material to clip. A silent track alone does not count as sound. Setting `start` above zero, `seam="fade"` or `expand="true"` selects a clip unless you give a mode. These loop settings cannot be used with manual playback. Automatic playback waits until half the player is visible and stays off with reduced motion. Give a clear poster for the resting view and print. If you have an alternative for dark mode, add `dark-poster`.
 
 ## Detail on demand
 
@@ -592,7 +560,7 @@ The parts an agent most often gets wrong:
 | `appear`           | Points the speaker reveals one at a time while talking                                                          | Every block of every slide; content the audience needs at once                                 |
 | `notes`            | What the speaker says but the slide does not show                                                               | Text the audience should read                                                                  |
 | `slide-transition` | On a `section`: `fade` by default; `push` for moving forward in a sequence; `zoom` into a detail                | A different transition on every slide                                                          |
-| `?view=film`       | Recording the deck with agentic-screencast or any browser recorder                                              | Presenting to people — they need the controls                                                  |
+| `?view=film`       | Showing a deck inside an external host without overlapping controls                                             | Presenting to people — they need the controls                                                  |
 | `?view=presenter`  | The speaker's own screen during a talk                                                                          | The screen the audience sees                                                                   |
 
 A `layout: screens` page keeps scrolling but stops at every top-level section: one wheel, trackpad or touch

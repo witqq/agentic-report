@@ -1080,6 +1080,7 @@ Forms: leaf. Children: none.
 | `sources`     | text (min 1, max 600)          | no       | —       |
 | `mode`        | `clip`, `background`, `manual` | no       | —       |
 | `chapters`    | text (min 1, max 200)          | no       | —       |
+| `captions`    | text (min 1, max 200)          | no       | —       |
 | `poster`      | text (min 1, max 200)          | no       | —       |
 | `dark-poster` | text (min 1, max 200)          | no       | —       |
 | `caption`     | text (min 1, max 300)          | no       | —       |

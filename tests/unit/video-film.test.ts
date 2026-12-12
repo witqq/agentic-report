@@ -319,6 +319,36 @@ describe('::video{from}', () => {
     expect(clip).toContain('data-video-autoplay');
   });
 
+  it('keeps chapter and caption languages separate when only captions are overridden', async () => {
+    const root = await workspace('::video{from="film" captions="own.vtt"}');
+    await rewriteManifest(root, (value) => ({ ...value, captions: 'demo.chapters.vtt' }));
+    const text = 'WEBVTT\n\nNOTE alternate\n\n1\n00:00.000 --> 00:01.000 align:start\nСобрано\n';
+    await writeFile(path.join(root, 'own.vtt'), text);
+    await buildReport({ input: root, output: path.join(root, 'page.html') });
+    const html = await readFile(path.join(root, 'page.html'), 'utf8');
+    expect(html).toMatch(/<track kind="chapters" [^>]+srclang="en">/u);
+    const track =
+      /<track kind="captions" src="data:text\/vtt;base64,([^"]+)" [^>]+default srclang="ru">/u.exec(
+        html,
+      );
+    expect(Buffer.from(track?.[1] ?? '', 'base64').toString('utf8')).toBe(text);
+  });
+
+  it('rejects a caption path outside the source root and corrupt cue bytes or timing', async () => {
+    const root = await workspace('::video{from="film"}');
+    await rewriteManifest(root, (value) => ({ ...value, captions: '../../outside.vtt' }));
+    expect(await buildFails(root)).toMatchObject({ code: 'INVALID_VIDEO_MANIFEST' });
+    await rewriteManifest(root, (value) => ({ ...value, captions: 'dialogue.vtt' }));
+    for (const data of [
+      'WEBVTT\n\n00:02.000 --> 00:01.000\nBackwards',
+      'WEBVTT\n\n00:00.000 --> 00:02.000\nOK\n\nAnother cue without times',
+      Buffer.concat([Buffer.from('WEBVTT\n\n00:00.000 --> 00:02.000\n'), Buffer.from([0xff])]),
+    ]) {
+      await writeFile(path.join(root, 'film', 'dialogue.vtt'), data);
+      expect(await buildFails(root)).toMatchObject({ code: 'INVALID_VIDEO_CAPTIONS' });
+    }
+  });
+
   it('refuses from together with src', async () => {
     const root = await workspace('::video{from="film" src="film/demo.h264.mp4"}');
     expect(await buildFails(root)).toMatchObject({

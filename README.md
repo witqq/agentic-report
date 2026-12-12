@@ -222,7 +222,7 @@ attributes, and a `recipe` sets a coordinated group of them in one word; see
 [«Semantic directives»](docs/AGENT-REFERENCE.md#semantic-directives) for how to use them and the
 [source contract](docs/product/source-contract.md#semantic-primitives) for every value. Charts, flow and
 sequence diagrams and timelines compile offline into accessible SVG or HTML
-([«Data visualizations»](docs/AGENT-REFERENCE.md#data-visualizations)); a local clip plays in the page
+([«Data visualizations»](docs/AGENT-REFERENCE.md#data-visualizations)); local video plays offline with a poster, optional captions and chapter buttons
 ([«Video and agentic-screencast»](docs/AGENT-REFERENCE.md#video-and-agentic-screencast)); `layout: slides`
 makes a presentation for a talk or independent reading, and a `deck` puts a few slides inside any page with a
 full-screen view ([«Presentations»](docs/AGENT-REFERENCE.md#presentations)).

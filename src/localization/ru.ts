@@ -116,6 +116,7 @@ export const RU_STRINGS: PackageStrings = {
   pauseVideo: 'Остановить видео',
   playVideo: 'Запустить видео',
   expandVideo: 'Развернуть',
+  videoCaptions: 'Субтитры',
   videoChapters: 'Главы',
   noData: 'Нет данных',
   compositionRelations: {

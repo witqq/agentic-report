@@ -795,8 +795,8 @@ rewriting their historical targets. Invalid sidecars fail before authoritative o
   the picture, 0–100), `zoom` (1.5–4, default 2) and optional `title`: a loupe over that point, the rest
   dimmed, the explanation beside;
 - `asset`: downloadable local resource with required `src`;
-- `video`: embedded local `.webm`, `.mp4`, `.m4v`, or `.ogv` recording with required `src`, optional image
-  `poster`, and optional `caption`; a Markdown image whose file is one of those video types becomes the same
+- `video`: embedded local `.webm`, `.mp4`, `.m4v`, or `.ogv` recording with `src` or a web package with `from`, optional image
+  `poster` (required for background), `captions`, `chapters` and visible `caption`; a Markdown image whose file is one of those video types becomes the same
   player without a caption;
 - `font`: local WOFF2, WOFF, TTF, OTF, or other MIME-detected font resource with required `src` and
   validated `family`.
@@ -1222,7 +1222,7 @@ each, in authored order and before `src`; single-file output embeds only the mos
 `VIDEO_SOURCES_SINGLE_FILE`. `chapters="film.chapters.vtt"` adds a `kind="chapters"` track, embedded as data
 in both formats because a sibling file on `file://` is a foreign origin, and renders one button per cue that
 seeks to its start; a file that is not WebVTT with a titled cue per chapter fails with
-`INVALID_VIDEO_CHAPTERS`.
+`INVALID_VIDEO_CHAPTERS`. `captions="speech.vtt"` adds a separate default `kind="captions"` track in the same way, without chapter buttons. The visible `caption` names the player. A malformed caption track fails with `INVALID_VIDEO_CAPTIONS`. Use a UTF-8 WebVTT file with blank lines separating timed cues, nondecreasing start times, later ends and nonempty text. Validation covers structure and timing only. Printed pages show the light poster when supplied, even after playback.
 
 Every `<source>` has a `type` built from the file's track list, not from its name: `video/mp4;
 codecs="avc1.640016, mp4a.40.2"`. The build reads the sample entries of an MP4 or M4V (`avcC` gives
@@ -1236,12 +1236,7 @@ type and ranks last for single-file output.
 `from="film.web.json"` (or a directory holding exactly one `*.web.json`) replaces `src` with a film written
 by `agentic-screencast web`; `from` and `src` together, or a video with neither, fail with
 `INVALID_DIRECTIVE_ATTRIBUTE`. The manifest is JSON version 1, every path relative to its directory:
-`{version: 1, film, width, height, duration, audio, lang?, poster: {jpg, webp}, sources: [{src, type,
-format, width, height, bytes}], chapters?, thumbnails?: {sprite, vtt}, gif?}`, sources in order of
-preference. The film expands before the video step into `sources` (every entry, in manifest order), `poster`
-(`webp`, else `jpg`), and `chapters`, whose track takes `srclang` from `lang`; `poster`, `dark-poster`,
-`chapters`, and `sources` written on the directive override the film, and the other attributes apply as
-usual. Directory output offers every source; single-file output embeds the most compatible one without
+`{version: 1, film?, width?, height?, duration?, audio?, lang?, poster: {jpg?, webp?}, sources: [{src, type?, format?, width?, height?, bytes?}], chapters?, captions?, thumbnails?: {sprite, vtt}, gif?}`. Supply at least one source and a poster in WebP or JPEG. The page uses the first available poster in that order. `chapters` and `captions` are separate optional paths to local WebVTT files. The manifest’s `lang` names its tracks, falling back to the page language or `und`. Direct attributes override the corresponding entries. Local tracks use the page language or `und`. Directory output offers every source; single-file output embeds the most compatible one without
 `VIDEO_SOURCES_SINGLE_FILE`, which stays for sources the author listed. A source keeps the manifest's `type`
 when it names the same container and codecs as the file (in any order and letter case) or when the file
 cannot be read; otherwise the file's type is written and the build warns `VIDEO_MANIFEST_MISMATCH`, which it

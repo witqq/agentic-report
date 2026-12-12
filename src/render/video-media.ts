@@ -25,35 +25,58 @@ export interface VideoChapter {
   readonly title: string;
 }
 
-/** Главы из WebVTT: начало каждой реплики и её первая строка текста. */
-export function parseChapters(vtt: string): VideoChapter[] | undefined {
-  const text = vtt.replace(/^﻿/u, '').replace(/\r\n?/gu, '\n');
-  if (!text.startsWith('WEBVTT')) return undefined;
-  const chapters: VideoChapter[] = [];
-  for (const block of text.split(/\n{2,}/u)) {
+/** WebVTT timings and text shared by both local track kinds. The browser renders the original bytes. */
+export function parseWebVtt(vtt: string): VideoChapter[] | undefined {
+  const text = vtt
+    .replace(/^\uFEFF/u, '')
+    .replace(/\r\n?/gu, '\n')
+    .trimEnd();
+  const [header, ...blocks] = text.split(/\n{2,}/u);
+  if (
+    !header ||
+    !/^WEBVTT(?:[ \t\n]|$)/u.test(header) ||
+    header.includes('-->') ||
+    text.includes('\0')
+  )
+    return undefined;
+  const cues: VideoChapter[] = [];
+  for (const block of blocks) {
+    if (/^NOTE(?:[ \t\n]|$)/u.test(block)) continue;
+    if (!cues.length && /^(?:STYLE|REGION)[ \t]*\n/u.test(block) && !block.includes('-->'))
+      continue;
     const lines = block.split('\n');
-    const timing = lines.findIndex((line) => line.includes('-->'));
-    if (timing < 0) continue;
-    const start = parseTimestamp(lines[timing]?.split('-->')[0]?.trim() ?? '');
+    const timing = lines[0]?.includes('-->') ? 0 : 1;
+    const match = /^(\S+)[ \t]+-->[ \t]+(\S+)(?:[ \t]+.*)?$/u.exec(lines[timing] ?? '');
+    if (!match) return undefined;
+    const start = parseTimestamp(match[1] ?? '');
+    const end = parseTimestamp(match[2] ?? '');
     const title = lines
       .slice(timing + 1)
       .join(' ')
       .trim();
-    if (start === undefined || title === '') return undefined;
-    chapters.push({ start, title });
+    if (
+      start === undefined ||
+      end === undefined ||
+      end <= start ||
+      start < (cues.at(-1)?.start ?? 0) ||
+      !title ||
+      title.includes('-->')
+    )
+      return undefined;
+    cues.push({ start, title });
   }
-  return chapters.length > 0 ? chapters : undefined;
+  return cues.length ? cues : undefined;
 }
 
 function parseTimestamp(value: string): number | undefined {
-  const match = /^(?:(\d+):)?(\d{2}):(\d{2})\.(\d{3})$/u.exec(value);
+  const match = /^(?:(\d+):)?([0-5]\d):([0-5]\d)\.(\d{3})$/u.exec(value);
   if (match === null) return undefined;
-  return (
+  const seconds =
     Number(match[1] ?? '0') * 3600 +
     Number(match[2]) * 60 +
     Number(match[3]) +
-    Number(match[4]) / 1000
-  );
+    Number(match[4]) / 1000;
+  return Number.isFinite(seconds) ? seconds : undefined;
 }
 
 export function formatClock(seconds: number): string {

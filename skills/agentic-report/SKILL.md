@@ -77,6 +77,8 @@ When a parent workflow needs evidence for a compiled code walkthrough, run `node
 
 For a page requested by an existing workflow, inherit its contract, audience, approved plan and review mode. Use the requested page-production operations. The standalone brief and concept-choice questions apply to decisions left open by the parent. Record settled decisions with their source.
 
+When motion matters, [choose placement and playback](references/compose.md#show-a-recording). Use a ready clip or pass the page goal and permitted material to the Agentic Screencast skill for a new one. A `video` can carry timed `captions`, chapter links and a visible `caption`. Keep the page useful on its own.
+
 ## The order of work
 
 Each step names what it produces, what to read first, and how you know it is done. Scripts check observable defects; they do not judge the composition or prove that a page is compelling: `prose-check`, `design-check` and `snapshot --measure` name
@@ -223,20 +225,20 @@ truth; the catalogue is generated from the same contract.
 Only the top-level choices; every tool's row is in
 [`references/vocabulary-use.md`](references/vocabulary-use.md).
 
-| Technique                            | Take it when                                                                                | Not when                                                  |
-| ------------------------------------ | ------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| `layout: slides`                     | something is shown one idea at a time, live or filmed                                       | people read the page alone and search in it               |
-| `deck` of `slide`s                   | a document needs a few slides to show in place and on the whole screen                      | the whole page is a talk — that is `layout: slides`       |
-| `layout: screens`                    | a page read alone should stop at one idea per screen, one per gesture                       | a document people search, scan or come back to            |
-| `recipe="demo"` on the first section | a landing must show its product working on the first screen                                 | any section but the first; a report                       |
-| `transition`, `scene`, `interaction` | `motion:` in the frontmatter (the brief's row) allows it and the movement says what changed | competing movement; motion that delays reading            |
-| `video`, a short screencast film     | a process, a live interface, a before/after over time — what the reader must see in motion  | what reads as a static diagram or table                   |
-| `diagram`                            | parts hand work to each other, or calls follow in time                                      | a picture the prose already says in one sentence          |
-| `response` (Response Workspace)      | the person must hand structured answers back                                                | discussion of the text — that is `review: true`           |
-| a theme of your own                  | no built-in theme fits the direction in the brief                                           | a built-in theme with one or two fields changed would do  |
-| `--format directory`                 | several clips, or a published site                                                          | a private page handed over as one file                    |
-| `localizations`                      | the page ships in English and Russian                                                       | a single-language page — delete the starter's other entry |
-| `build --since <page>`               | the person saw the previous edition and asked for changes                                   | a first edition, a new reader, text removed for privacy   |
+| Technique                            | Take it when                                                                                                            | Not when                                                  |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| `layout: slides`                     | something is shown one idea at a time, live or filmed                                                                   | people read the page alone and search in it               |
+| `deck` of `slide`s                   | a document needs a few slides to show in place and on the whole screen                                                  | the whole page is a talk — that is `layout: slides`       |
+| `layout: screens`                    | a page read alone should stop at one idea per screen, one per gesture                                                   | a document people search, scan or come back to            |
+| `recipe="demo"` on the first section | a landing must show its product working on the first screen                                                             | any section but the first; a report                       |
+| `transition`, `scene`, `interaction` | `motion:` in the frontmatter (the brief's row) allows it and the movement says what changed                             | competing movement; motion that delays reading            |
+| `video`                              | [Choose its role](references/compose.md#show-a-recording) and use a local file or a complete Agentic Screencast package | exact data or a relationship the reader must inspect      |
+| `diagram`                            | parts hand work to each other, or calls follow in time                                                                  | a picture the prose already says in one sentence          |
+| `response` (Response Workspace)      | the person must hand structured answers back                                                                            | discussion of the text — that is `review: true`           |
+| a theme of your own                  | no built-in theme fits the direction in the brief                                                                       | a built-in theme with one or two fields changed would do  |
+| `--format directory`                 | several clips, or a published site                                                                                      | a private page handed over as one file                    |
+| `localizations`                      | the page ships in English and Russian                                                                                   | a single-language page — delete the starter's other entry |
+| `build --since <page>`               | the person saw the previous edition and asked for changes                                                               | a first edition, a new reader, text removed for privacy   |
 
 ## Rules for every page
 

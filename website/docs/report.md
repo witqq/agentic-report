@@ -107,6 +107,8 @@ Authors write declarative source rather than application code. Use Markdown for 
 manifest for page settings, allowlisted semantic directives for components, confined Markdown partials
 for composition, and local assets for media and downloads.
 
+A video can play from disk with subtitles, chapter buttons and a poster for print. The [reader example](../examples/presentation/reader.md) uses a local package. A single clip with `src` works independently.
+
 A top-level `section` composes a package-owned arrangement from closed attributes: composition, viewport
 rhythm, density, typography, media treatment, independent image and video fit/aspect/focal point, and a
 decorative surface. Every value is in the [source contract](product/source-contract.md#semantic-primitives).

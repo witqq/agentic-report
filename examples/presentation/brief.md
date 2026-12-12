@@ -24,13 +24,15 @@ The category is a recommendation, not a limit: any directive, mode or effect of 
 
 One row per file under `assets/`: where it came from and under which licence. Origin is `build-screenshot`, `screencast`, `diagram`, `photo`, `drawn`, `placeholder` (a stand-in for real material still to come, marked as such on the page), or `generated` with its reason in Source.
 
-| File                       | Origin     | Source                                                                                       | Licence       |
-| -------------------------- | ---------- | -------------------------------------------------------------------------------------------- | ------------- |
-| `assets/demo.h264.mp4`     | screencast | agentic-screencast 1.2.0, run `ar-u8-742ad97e` (protocol kept with the change that added it) | project (MIT) |
-| `assets/demo.av1.mp4`      | screencast | the same run, AV1 encoding written by `agentic-screencast web`                               | project (MIT) |
-| `assets/demo.vp9.webm`     | screencast | the same run, VP9 encoding written by `agentic-screencast web`                               | project (MIT) |
-| `assets/demo.poster.jpg`   | screencast | poster frame written by `agentic-screencast web` from the same run                           | project (MIT) |
-| `assets/demo.chapters.vtt` | screencast | chapter track written by the same run                                                        | project (MIT) |
+| File                         | Origin     | Source                                                                                       | Licence       |
+| ---------------------------- | ---------- | -------------------------------------------------------------------------------------------- | ------------- |
+| `assets/demo.h264.mp4`       | screencast | agentic-screencast 1.2.0, run `ar-u8-742ad97e` (protocol kept with the change that added it) | project (MIT) |
+| `assets/demo.av1.mp4`        | screencast | the same run, AV1 encoding written by `agentic-screencast web`                               | project (MIT) |
+| `assets/demo.vp9.webm`       | screencast | the same run, VP9 encoding written by `agentic-screencast web`                               | project (MIT) |
+| `assets/demo.poster.jpg`     | screencast | frame eight seconds into the same recording                                                  | project (MIT) |
+| `assets/demo.chapters.vtt`   | screencast | chapter track written by the same run                                                        | project (MIT) |
+| `assets/reader.chapters.vtt` | screencast | chapter titles written for the reader page                                                   | project (MIT) |
+| `assets/reader.captions.vtt` | screencast | descriptions of the silent clip written for the reader page                                  | project (MIT) |
 
 ## Unresolved content facts
 

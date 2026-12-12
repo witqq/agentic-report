@@ -27,6 +27,13 @@ const ALLOWED_ADDRESSES: readonly AllowedAddress[] = [
     reason: "The product's own site: the skill's homepage in its frontmatter.",
   },
   {
+    file: 'references/compose.md',
+    address:
+      'https://github.com/witqq/agentic-screencast/blob/main/skills/agentic-screencast/SKILL.md',
+    reason:
+      'Optional handoff to the maintainer’s video tool. Page placement and playback work offline.',
+  },
+  {
     file: 'references/process.md',
     address: 'https://github.com/witqq/agentic-report.git',
     reason: "The product's own repository: the command that clones a release for source review.",

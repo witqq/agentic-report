@@ -110,6 +110,7 @@ export const EN_STRINGS: PackageStrings = {
   pauseVideo: 'Pause video',
   playVideo: 'Play video',
   expandVideo: 'Expand',
+  videoCaptions: 'Captions',
   videoChapters: 'Chapters',
   noData: 'No data',
   compositionRelations: {

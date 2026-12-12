@@ -1095,30 +1095,19 @@ scheme, shown by the same rule as an image's dark variant below.
 `::video{from=…}` takes a film from `agentic-screencast web` instead of `src`: the path of its
 `<film>.web.json` manifest, or of a directory that holds exactly one. The film gives every encoding in the
 manifest's order (directory output offers them all, one file embeds the most compatible without a warning),
-its WebP poster (JPEG when there is none), and its chapters, whose track takes the film's `lang`. Attributes
-written on the directive — `poster`, `dark-poster`, `chapters`, `sources`, and the rest — override the film.
+its WebP poster (JPEG when there is none), and optional `chapters` and `captions` tracks in the film’s `lang`. Attributes
+written on the directive — `poster`, `dark-poster`, `chapters`, `captions`, `sources`, and the rest — override the film.
 `from` with `src`, or a video with neither, fails with `INVALID_DIRECTIVE_ATTRIBUTE`; a missing, ambiguous,
 non-version-1 manifest, or one naming a missing file or a file outside the source root, fails with
 `INVALID_VIDEO_MANIFEST`. When the manifest's `type` or `audio` for an encoding disagrees with the file, the
 page uses the file and the build warns `VIDEO_MANIFEST_MISMATCH`.
 
-When a page needs a clip of a product, a finding, or the page itself, film it with the agentic-screencast
-CLI as a finished tool, from a working directory of your own and never inside the tool's checkout:
-
-```bash
-mkdir -p ./media/demo && cd ./media/demo            # your directory, not the tool's
-export AGENTIC_SCREENCAST_HOME="$PWD/.screencast"    # cache and build data stay here
-agentic-screencast build --source story.md --out demo.mp4 \
-  --voice-json '{"engine":"stub","name":"silent","cps":15}'
-agentic-screencast web demo.mp4 --out web --formats av1,vp9,h264 --width 1280
-```
-
-`web` writes the encodings, the poster frames, the chapters when the film has them, and the manifest
-`demo.web.json` that names them all. Copy the `web` directory into the page source and name it, without
-re-encoding:
+Use an existing permitted recording or [choose the role and hand off to Agentic Screencast](../skills/agentic-report/references/compose.md#show-a-recording). A caption names the player, captions carry timed text and chapters provide navigation. Direct WebVTT tracks use the page language. The player reads both tracks offline even in directory output. Keep an accessible summary or transcript alongside the video. For a working example see [the reader’s page](../examples/presentation/reader.md).
 
 ```markdown
-::video{from="media/demo/web" caption="What the clip shows."}
+::video{from="assets/exhibition" mode="manual" caption="A visit to the courtyard after dark."}
+
+::video{src="assets/guide.mp4" captions="assets/guide.vtt" poster="assets/hall.jpg" caption="The curator explains how the glass changes colour."}
 ```
 
 ### Presentations
@@ -1136,15 +1125,14 @@ horizontal swipe, or the buttons at the bottom corner. Without the runtime, in p
 motion every step is shown: printing puts each slide on its own page, and reduced motion turns without
 transitions.
 
-A presentation is made to be filmed. The address `#/<slide>/<step>` (slide from 1, step from 0) opens any
+The address `#/<slide>/<step>` (slide from 1, step from 0) opens any
 slide and step directly, and `?view=film` removes the top bar and the controls; `?view=presenter` shows the
 notes under each slide. `window.agenticSlides` offers `goto(slide, step)`, `next()`, `previous()`,
 `state()` — slide, step, steps, the duration of the running transition and whether it has finished —
 `durationOf(slide)` and `settled()`, a promise for the end of the running transition. Every transition has
 a fixed duration (fade 420 ms, push and wipe 520 ms, zoom 460 ms, a step 320 ms, each multiplied by the
 theme's `motion.pace`), published as `data-slide-duration` on the root; while it runs the root carries
-`data-slide-state="moving"`, then `settled`, and the document receives `agentic-slides:settled`. A recorder
-therefore opens an address or calls `next()`, waits for `settled()`, and takes the frame.
+`data-slide-state="moving"`, then `settled`, and the document receives `agentic-slides:settled`.
 
 A few slides inside an ordinary page are a `deck` block, not a presentation page. `::::deck{title id}` holds
 only `:::slide` directives (1–60); a slide is Markdown with the same `appear` steps and `notes`, and its

@@ -43,6 +43,7 @@ export interface PackageStrings {
   readonly pauseVideo: string;
   readonly playVideo: string;
   readonly expandVideo: string;
+  readonly videoCaptions: string;
   readonly videoChapters: string;
   readonly noData: string;
   readonly compositionRelations: Readonly<

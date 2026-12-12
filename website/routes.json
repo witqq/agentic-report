@@ -2127,6 +2127,30 @@
       "href": "examples/directed-change-event/technical-views/price.mjs",
       "source": "../examples/directed-change-event/technical-views/price.mjs",
       "kind": "copy"
+    },
+    {
+      "id": "source-examples-presentation-reader-md",
+      "href": "examples/presentation/reader.md",
+      "source": "../examples/presentation/reader.md",
+      "kind": "copy"
+    },
+    {
+      "id": "source-examples-presentation-assets-demo-web-json",
+      "href": "examples/presentation/assets/demo.web.json",
+      "source": "../examples/presentation/assets/demo.web.json",
+      "kind": "copy"
+    },
+    {
+      "id": "source-examples-presentation-assets-reader-chapters-vtt",
+      "href": "examples/presentation/assets/reader.chapters.vtt",
+      "source": "../examples/presentation/assets/reader.chapters.vtt",
+      "kind": "copy"
+    },
+    {
+      "id": "source-examples-presentation-assets-reader-captions-vtt",
+      "href": "examples/presentation/assets/reader.captions.vtt",
+      "source": "../examples/presentation/assets/reader.captions.vtt",
+      "kind": "copy"
     }
   ]
 }

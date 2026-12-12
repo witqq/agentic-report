@@ -2784,7 +2784,11 @@ function renderedAttributeValue(attribute: DirectiveAttributeDefinition): string
   if (attribute.renderProperty === 'dataVideoPoster') return 'local%20poster.png';
   if (attribute.renderProperty === 'dataVideoDarkPoster') return 'local%20poster.png';
   if (attribute.renderProperty === 'dataVideoSources') return 'local%20video.webm';
-  if (attribute.renderProperty === 'dataVideoChapters') return 'local%20chapters.vtt';
+  if (
+    attribute.renderProperty === 'dataVideoChapters' ||
+    attribute.renderProperty === 'dataVideoCaptions'
+  )
+    return 'local%20chapters.vtt';
   if (attribute.renderProperty === 'dataVideoFrom') return 'local%20film';
   if (attribute.constraint.kind === 'boolean') return 'true';
   if (attribute.constraint.kind === 'integer')
@@ -3643,6 +3647,9 @@ function assertRenderedAttribute(
       expect(rendered.html, `${directive.name}.${attribute.name}`).toContain(
         'data-dark-poster="data:image/png;base64,',
       );
+      return;
+    case 'dataVideoCaptions':
+      expect(rendered.html).toContain('<track kind="captions" src="data:text/vtt;base64,');
       return;
     case 'dataVideoChapters':
       expect(rendered.html, `${directive.name}.${attribute.name}`).toContain('data-video-seek="0"');
