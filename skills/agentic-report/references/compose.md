@@ -1,12 +1,8 @@
 # Compose the page
 
-How to write a source from the material at hand, what the product boundary allows, how chapters are
-structured, how a call to action, a diagram, a recording, a presentation, and the review and answer
-workspaces are written. The complete accepted surface — every frontmatter field, every directive with its
-attributes and allowed values, the built-in themes and theme fields, visualization limits, output formats,
-and commands — is in [`catalog.md`](catalog.md). It is generated from the package contract. Read it for an
-exact name; read [`vocabulary-use.md`](vocabulary-use.md) to decide whether a tool belongs on this page at
-all, including which directive answers which question of the reader and what each recipe brings.
+Write the shortest source that lets the reader do the job. A heading and a paragraph are enough for a direct answer. Add structure when the reader must compare, trace, choose or act. Use [the vocabulary](vocabulary-use.md) to choose a technique and [the generated catalogue](catalog.md) to look up exact fields, allowed values, limits and commands.
+
+Use the `recipe` attribute on `section` when the layout clarifies its job. For example, `:::section{recipe="demo" title="Result"}` can bring the working result into view. A simple heading suffices for a paragraph.
 
 ## Work within the product boundary
 

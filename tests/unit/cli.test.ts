@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import { chmod, cp, mkdir, readFile, realpath, writeFile } from 'node:fs/promises';
+import { chmod, cp, mkdir, readFile, readdir, realpath, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -205,6 +205,34 @@ describe('CLI transport', () => {
       stderr: '',
     });
     expect(result.stdout).not.toMatch(/human-private-value|Target paragraph/u);
+  });
+
+  it('starts with an author heading and looks up a single example independently', async () => {
+    const root = await createTestWorkspace('cli-own-title');
+    workspaces.push(root);
+    const destination = path.join(root, 'mine');
+    const result = await runCli([
+      'init',
+      destination,
+      '--starter',
+      'landing',
+      '--title',
+      'Итог *А*',
+    ]);
+    expect(result.exitCode).toBe(0);
+    expect(await readdir(destination)).toEqual(['report.md']);
+    expect(await readFile(path.join(destination, 'report.md'), 'utf8')).toContain(
+      'layout: landing\n---\n\n# Итог \\*А\\*',
+    );
+    const selected = await runCli(['examples', '--id', 'directed-change-event']);
+    const data = JSON.parse(selected.stdout) as {
+      examples: { id: string }[];
+      companions: { example: string }[];
+    };
+    expect(data.examples.map((entry) => entry.id)).toEqual(['directed-change-event']);
+    expect(new Set(data.companions.map((entry) => entry.example))).toEqual(
+      new Set(['directed-change-event']),
+    );
   });
 
   it('serializes injected registry examples through the complete adapter used by the CLI action', async () => {

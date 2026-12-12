@@ -75,6 +75,7 @@ export async function runDesignCheck(source, cli, since) {
     };
   }
   const result = JSON.parse(stdout);
+  const required = new Set(['DR-BRIEF', 'DR-BRIEF-MATCH', 'DR-EMPTY-STATE']);
   const findings = [
     // Only the explicit strict workflow requires a brief. Use the same confined read
     // as design-check so a stale completed checklist cannot stand in for the file.
@@ -88,7 +89,7 @@ export async function runDesignCheck(source, cli, since) {
           },
         ]
       : []),
-    ...result.advice,
+    ...result.advice.map((item) => (required.has(item.rule) ? item : { ...item, advisory: true })),
     ...result.rejectedSwitches.map((entry) => ({
       rule: entry.rule,
       id: 'design-check/rejected-switch',
@@ -96,14 +97,12 @@ export async function runDesignCheck(source, cli, since) {
       hint: 'Under «Checks switched off» write `- DR-RULE: reason` with a rule the check knows.',
     })),
   ];
+  const blocking = findings.filter((item) => !item.advisory).length;
   return {
     name: 'design-check',
-    passed: findings.length === 0,
+    passed: blocking === 0,
     findings,
-    summary:
-      findings.length === 0
-        ? `no advice${result.switchedOff.length > 0 ? `, ${result.switchedOff.length} switched off in brief.md` : ''}`
-        : `${findings.length} advice`,
+    summary: `${blocking} blocking findings, ${findings.length - blocking} suggestions, ${result.switchedOff.length} switched off`,
   };
 }
 

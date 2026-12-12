@@ -6,7 +6,8 @@ import { fileURLToPath } from 'node:url';
 import type { InitProjectOptions, InitProjectResult } from '../contracts.js';
 import { AgenticReportError } from '../diagnostics.js';
 import { BRIEF_FILE, renderBriefTemplate } from './brief.js';
-import { authoringRegistry, type ExampleDefinition } from './registry.js';
+import { escapeMarkdownText } from '../extensions/template.js';
+import { authoringRegistry, PAGE_CATEGORIES, type ExampleDefinition } from './registry.js';
 import { isRegistryIdentity } from './registry-identity.js';
 import { packageStarterError, resolveConfinedStarterRoot } from './starter-path.js';
 
@@ -26,11 +27,28 @@ export async function initProject(options: InitProjectOptions): Promise<InitProj
   const projectPath = await resolveDestinationThroughParent(requestedPath);
   await requireAbsentDestination(projectPath);
 
-  const starterRoot = await resolveConfinedStarterRoot(resolvePackageExamplesRoot(), starter.path);
-  // A starter's filled example brief is never part of a new source.
-  const preparedFiles = (await readStarterTree(starterRoot)).filter(
-    (file) => file.relativePath !== BRIEF_FILE,
-  );
+  let preparedFiles: PreparedFile[];
+  if (parsed.title !== undefined) {
+    const category = PAGE_CATEGORIES.find(({ id }) => id === starter.category);
+    if (!category) throw packageStarterError('Unknown starter category.');
+    const heading = escapeMarkdownText(parsed.title.trim());
+    preparedFiles = [
+      {
+        relativePath: starter.entry,
+        bytes: Buffer.from(
+          `---\ncontractVersion: 1\nlayout: ${category.layout}\n---\n\n# ${heading}\n`,
+        ),
+      },
+    ];
+  } else {
+    const starterRoot = await resolveConfinedStarterRoot(
+      resolvePackageExamplesRoot(),
+      starter.path,
+    );
+    preparedFiles = (await readStarterTree(starterRoot)).filter(
+      (file) => file.relativePath !== BRIEF_FILE,
+    );
+  }
   if (parsed.brief)
     preparedFiles.push({
       relativePath: BRIEF_FILE,
@@ -62,34 +80,46 @@ function validateInitOptions(options: InitProjectOptions): InitProjectOptions {
     const keys = Reflect.ownKeys(value);
     if (
       !Object.hasOwn(value, 'destination') ||
-      keys.some((key) => key !== 'destination' && key !== 'starter' && key !== 'brief')
+      keys.some(
+        (key) => key !== 'destination' && key !== 'starter' && key !== 'brief' && key !== 'title',
+      )
     ) {
       throw invalidOptionsError();
     }
     const destinationDescriptor = Object.getOwnPropertyDescriptor(value, 'destination');
+    const titleDescriptor = Object.getOwnPropertyDescriptor(value, 'title');
     const briefDescriptor = Object.getOwnPropertyDescriptor(value, 'brief');
     const starterDescriptor = Object.getOwnPropertyDescriptor(value, 'starter');
     if (
       destinationDescriptor === undefined ||
       !('value' in destinationDescriptor) ||
+      (titleDescriptor !== undefined && !('value' in titleDescriptor)) ||
       (briefDescriptor !== undefined && !('value' in briefDescriptor)) ||
       (starterDescriptor !== undefined && !('value' in starterDescriptor))
     ) {
       throw invalidOptionsError();
     }
     const destination: unknown = destinationDescriptor.value;
+    const title: unknown = titleDescriptor?.value;
     const brief: unknown = briefDescriptor?.value;
     const starter: unknown = starterDescriptor?.value;
     if (
       typeof destination !== 'string' ||
       destination.trim().length === 0 ||
       destination.includes('\0') ||
+      (title !== undefined &&
+        (typeof title !== 'string' || !title.trim() || /[\p{Cc}\p{Zl}\p{Zp}]/u.test(title))) ||
       (brief !== undefined && typeof brief !== 'boolean') ||
       (starter !== undefined && (typeof starter !== 'string' || !isRegistryIdentity(starter)))
     ) {
       throw invalidOptionsError();
     }
-    return { destination, ...(starter === undefined ? {} : { starter }), brief: brief === true };
+    return {
+      destination,
+      ...(title === undefined ? {} : { title }),
+      ...(starter === undefined ? {} : { starter }),
+      brief: brief === true,
+    };
   } catch (error) {
     if (error instanceof AgenticReportError) throw error;
     throw invalidOptionsError();
@@ -101,9 +131,9 @@ function invalidOptionsError(): AgenticReportError {
     level: 'error',
     code: 'INIT_OPTIONS_INVALID',
     message:
-      'Initialization options must contain a destination, an optional safe starter ID and an optional boolean brief flag.',
+      'Initialization options must contain a destination, an optional safe starter ID, an optional single-line title and an optional boolean brief flag.',
     remediation:
-      'Pass { destination: string, starter?: string, brief?: boolean } using a listed starter ID.',
+      'Pass { destination: string, starter?: string, title?: string, brief?: boolean } using a listed starter ID.',
     details: { supportedStarters: starterIds() },
   });
 }

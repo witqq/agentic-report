@@ -16,7 +16,7 @@ type ParameterContract = Assert<
 type ReturnContract = Assert<
   Equal<Awaited<ReturnType<typeof initProject>>, InitProjectResult>
 >;
-type OptionsKeys = Assert<Equal<keyof InitProjectOptions, 'destination' | 'starter' | 'brief'>>;
+type OptionsKeys = Assert<Equal<keyof InitProjectOptions, 'destination' | 'starter' | 'title' | 'brief'>>;
 type ResultKeys = Assert<
   Equal<
     keyof InitProjectResult,
@@ -52,6 +52,7 @@ namedStarter.starter = 'changed';
 async function assertResult(): Promise<void> {
   const result: InitProjectResult = await initProject(defaultStarter);
   await initProject(namedStarter);
+  await initProject({ ...namedStarter, title: 'This week' });
   const starterId: string = result.starterId;
   const starterTitle: string = result.starterTitle;
   const projectPath: string = result.projectPath;

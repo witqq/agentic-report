@@ -1,8 +1,8 @@
 # English prose for a report page
 
-Adapted from [blader/humanizer](https://github.com/blader/humanizer) (MIT, Siqi Chen), whose patterns come
-from Wikipedia's "Signs of AI writing" maintained by WikiProject AI Cleanup. Use this file when the page
-language is English. For the writing method and worked revisions see [prose.md](prose.md). Use this catalogue only to diagnose a specific passage. Wording cannot establish authorship. Choose by purpose and register.
+Use this catalogue when an English passage leaves the reader unsure who acted, what changed or why the conclusion follows. Keep a natural sentence even if it matches a listed pattern. Wording cannot establish authorship. Read [worked revisions](prose.md) for choices of register and emphasis.
+
+Adapted from [blader/humanizer](https://github.com/blader/humanizer) (MIT, Siqi Chen), based on Wikipedia's “Signs of AI writing” maintained by WikiProject AI Cleanup.
 
 ## Where it applies
 

@@ -2,7 +2,7 @@
 
 Give a reader a way to trace an operation through the actual code and locate the place to change. Check the cause against the source before choosing what to emphasize.
 
-For a PR, group the complete change by decisions. Choose an input that exercises each distinct mechanism. Introduce a class at its first relevant method: its caller, the event that caused the call, the state it owns and the recipient of its result. For an interface, name the concrete implementation selected in this path. End the chapter when the reader can find that call and predict the result. For an independent decision, start with a new question and example.
+For a full PR review, group the change by decisions and trace a representative input through each distinct mechanism. For one question, follow only the relevant path. Introduce a class at its first relevant method. Name the caller, the event, the state owner and the recipient of the result. For an interface, name the concrete implementation selected on this path. Stop when the reader can find the call and predict the result.
 
 ## Give the explanation something to do
 

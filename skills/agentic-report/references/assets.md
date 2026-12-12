@@ -100,11 +100,8 @@ it. Shoot production screens only with the owner's permission and without changi
 
 ## Sizes
 
-- Photos and screenshots: WebP or AVIF, 1600 pixels on the long side for full-width media, 1024 for a
-  column. PNG only for pixel-exact interface screenshots. Never show a raster image above 100 % of its size.
-- A screenshot must stay readable on a phone: at 390 pixels wide its text must be at least 11 pixels
-  on screen. If it would be smaller, crop to the part that matters, or draw the thing as a `diagram` from its
-  data instead.
+- For new photos, try WebP or AVIF at 1600 pixels on the long side for full-width media or 1024 for a column. Use PNG when exact interface pixels matter. Check the effective resolution before enlarging a raster.
+- Check screenshots at the intended viewing width. At 390 pixels, treat text smaller than 11 pixels as a cue to reframe. Keep the relevant context when cropping. If the reader needs exact values, reproduce the data in a table or diagram beside the image.
 - For video, check the size of the actual page. [Playback and captions](compose.md#show-a-recording) work offline. Provide a clear poster and the information a reader needs when they skip playback.
 - Single-file output embeds every byte and counts it against `output.maxInlineBytes`, the size budget of one
   file; above it the build fails, so a page with several clips builds as a directory (`DR-PAGE-WEIGHT`).

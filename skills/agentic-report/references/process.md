@@ -1,10 +1,10 @@
 # Working with a page
 
-Start from the request and existing source. This reference explains operations you can choose as needed. [Write a page](compose.md), [choose an approach](knowledge.md) or go straight to [delivery](#hand-over).
+Keep the current source, style and delivery format when revising. For a new page use [composition](compose.md). For an editorial question use [the knowledge map](knowledge.md). If the page is already built, jump to [handoff](#hand-over). Use the live-document section only for a continuing discussion. Do not turn the operations below into a sequence of mandatory checks.
 
 ## Build a reproducible page
 
-Use the installed CLI or the release pinned in `SKILL.md`. A Markdown file is enough. If you want a starter, `init` needs a new destination with an existing parent. Add `--brief` only for an assignment that uses a separate brief. `build` validates before writing. Fix the issue at the reported location. Use `validate` for diagnostics, `inspect` for the whole structure or `inspect source.md --composition boundary --at b2+1` for one state. See [the scene reference](directed-scenes.md). Open the result from disk. Use `--format directory` for larger media.
+Use the installed CLI or the release pinned in `SKILL.md`. A Markdown file is enough. If you want a starter, `init` needs a new destination with an existing parent. Add `--brief` only for an assignment that uses a separate brief. `build` validates before writing. Fix the issue at the reported location. Use `validate` for diagnostics, `inspect` for the whole structure or `inspect <source> --composition <id> --at <time>` for one state. See [the scene reference](directed-scenes.md). Open the result from disk. Use `--format directory` for larger media.
 
 Every command answers an agent without a flag and accepts `--json` as the name of that default: the run
 commands `serve`, `init`, `build`, `validate`, `inspect`, `fix`, `review`, `sitemap`, `snapshot`, `effect-check`, and `theme` write NDJSON
@@ -15,7 +15,7 @@ form for a person. One failed run lists every independent violation it found, so
 
 Use `serve` when the reader wants to discuss and revise the original document with the agent that is
 already authoring it. Launch from that Codex session's shell so its identity is available in the environment.
-The pinned release supports this command: `npx --yes agentic-report@0.23.1 serve ../my-page --human`. From a reviewed source checkout, build the package and start the same local reader:
+The pinned release supports this command: `npx --yes agentic-report@0.24.0 serve ../my-page --human`. From a reviewed source checkout, build the package and start the same local reader:
 
 ```sh
 pnpm build
@@ -175,7 +175,7 @@ option, not a CLI flag or a field to write into Markdown.
 
 ## Optional project notes
 
-An ordinary page needs no form. If a parent workflow explicitly requests a brief, `init --brief` gives a blank template. Fill it from the request, supplied evidence and decisions already made. Ask only if a missing answer materially changes the result. Strict review expects the rows to identify their source as `request`, `asked` or `inferred`.
+Start with `agentic-report init ./my-page --starter document --title "Your heading"` for your own material. The title must fit one line. Without `--title` the command copies the filled example. `agentic-report examples --id document` locates it separately. An ordinary page needs no form. If a parent workflow explicitly requests a brief, `init --brief` gives a blank template. Fill it from the request, supplied evidence and decisions already made. Ask only if a missing answer materially changes the result. Strict review expects the rows to identify their source as `request`, `asked` or `inferred`.
 
 | Dimension        | Categories   | Question                                                                                                                             |
 | ---------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
@@ -213,7 +213,7 @@ Keep an earlier artifact when the reader needs to compare or recover it. If the 
 When the reader wants changes marked, rebuild with the page they saw last:
 
 ```sh
-npx --yes agentic-report@0.23.1 build ./my-page --output ./my-page.html --since ./my-page.html --json
+npx --yes agentic-report@0.24.0 build ./my-page --output ./my-page.html --since ./my-page.html --json
 ```
 
 Every page (except one built with `--url`) carries a record of its edition; `--since` reads it from the
@@ -286,7 +286,7 @@ reason switches nothing off and is reported.
 
 ## Ask for the rules at the point of decision
 
-`node scripts/craft.mjs <topic>` finds a decision, example and syntax by question, or returns advice for a topic from the
+`node scripts/craft.mjs <topic>` finds a decision by question, with an example and syntax when useful, or returns advice for a topic from the
 references as they are: `table`, `landing-first-screen`, `dashboard`, `diagram`, `media`, `motion`,
 `colour`, `phone`, `prose-ru`, `prose-en` and the other topics it lists without an argument. A directive
 name (`chart`, `video`, `section`) prints where the directive fits from [`vocabulary-use.md`](vocabulary-use.md)
@@ -319,7 +319,7 @@ shape every check of the skill uses — `rule` (the `DR-…` id), `id` (the chec
 and fix. Beside `advice` the document carries `cliches`: how many of the findings are rows of the cliché
 table in [`art-direction.md`](art-direction.md) (a title with buttons and no product, the template landing
 order, decorative surfaces everywhere, every block fading up, competing effects, a wall of identical cards,
-emoji as icons). The compatibility field `average` flags three recurring patterns. It cannot establish quality. Keep deliberate choices that serve this page. In the strict workflow only, explain exceptions in the brief.
+emoji as icons). The compatibility field `average` flags three recurring patterns. It cannot establish quality. Keep deliberate choices that serve this page. Strict handover marks design suggestions with `advisory: true`. They require no exception. An incomplete required brief, a motion conflict with the brief, a missing empty state or an invalid switch still blocks strict review.
 
 ```markdown
 ## Checks switched off
@@ -342,7 +342,7 @@ When this evidence matters and the environment permits browser installation, use
 
 ```sh
 npx --yes playwright@1.66.0 install chromium
-npx --yes -p agentic-report@0.23.1 -p playwright@1.66.0 agentic-report snapshot ./my-page --out ./shots --widths 390,1440
+npx --yes -p agentic-report@0.24.0 -p playwright@1.66.0 agentic-report snapshot ./my-page --out ./shots --widths 390,1440
 ```
 
 Use the same Playwright version in both

@@ -74,6 +74,7 @@ interface BuildCommandOptions {
 }
 
 interface InitCommandOptions {
+  readonly title?: string;
   readonly starter?: string;
   readonly brief?: boolean;
   readonly json?: boolean;
@@ -127,6 +128,10 @@ program
   .description('Initialize a packaged declarative starter.')
   .argument('<destination>', 'Absent destination directory to create')
   .option('--starter <id>', 'Packaged starter ID')
+  .option(
+    '--title <text>',
+    'Start with the selected layout and one plain heading, without sample files',
+  )
   .option('--brief', 'Include an optional blank brief for the selected category')
   .option('--json', 'Accepted; agent NDJSON is the default output')
   .option('--human', 'Emit prose for a human reader instead of agent NDJSON')
@@ -134,6 +139,7 @@ program
     try {
       const result = await initProject({
         destination,
+        ...(commandOptions.title === undefined ? {} : { title: commandOptions.title }),
         brief: commandOptions.brief === true,
         ...(commandOptions.starter === undefined ? {} : { starter: commandOptions.starter }),
       });
@@ -521,13 +527,16 @@ program
 
 program
   .command('examples')
+  .option('--id <id>', 'Show one example and its companion pages')
   .description('List source examples and reference extensions shipped with the installed package.')
   .option('--json', 'Accepted; compact agent JSON is the default output')
   .option('--human', 'Emit prose for a human reader instead of compact agent JSON')
-  .action(async () => {
+  .action(async ({ id }: { id?: string }) => {
     const root = fileURLToPath(new URL('../../examples/', import.meta.url));
     const examplesRoot = sanitizeTransportPath(root);
-    const examples = listExamples();
+    const examples = listExamples().filter((example) => id === undefined || example.id === id);
+    if (!examples.length)
+      throw new InvalidArgumentError('Unknown example ID. List IDs with agentic-report examples.');
     const companions = (
       await Promise.all(
         examples.map(async (example) => {
@@ -543,14 +552,19 @@ program
         }),
       )
     ).flat();
-    const extensions = (
-      await listReferenceExtensions(fileURLToPath(new URL('../../extensions/', import.meta.url)))
-    ).map((extension) => ({
-      ...extension,
-      manifest: sanitizeTransportPath(extension.manifest),
-      readme: sanitizeTransportPath(extension.readme),
-      examples: extension.examples.map(sanitizeTransportPath),
-    }));
+    const extensions =
+      id === undefined
+        ? (
+            await listReferenceExtensions(
+              fileURLToPath(new URL('../../extensions/', import.meta.url)),
+            )
+          ).map((extension) => ({
+            ...extension,
+            manifest: sanitizeTransportPath(extension.manifest),
+            readme: sanitizeTransportPath(extension.readme),
+            examples: extension.examples.map(sanitizeTransportPath),
+          }))
+        : [];
     process.stdout.write(
       formatInstalledExamples(
         examplesRoot,

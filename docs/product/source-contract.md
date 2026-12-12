@@ -151,17 +151,17 @@ language: ru
 ---
 ```
 
-The ESM `initProject({ destination, starter?, brief? })` operation initializes a registry-owned packaged starter
+The ESM `initProject({ destination, starter?, title?, brief? })` operation initializes a registry-owned packaged starter
 into an absent directory whose immediate parent is an existing directory. A symbolic-link parent is
 resolved, and `projectPath` reports the resolved destination. It rejects
 unknown starters, unsafe runtime option shapes, symlinks and special files, then fully reads the complete
 local tree and verifies the registry entry before publication. The destination is claimed exclusively and
 ordinary files use no-overwrite creation. Existing destinations are rejected unchanged. A later write
 failure is structured and may leave the new destination incomplete; the operation never deletes or rolls
-back its contents. CLI `init <destination> [--starter <id>] [--brief] [--json]` adapts the same operation. Starter
+back its contents. CLI `init <destination> [--starter <id>] [--title <text>] [--brief] [--json]` adapts the same operation. Starter
 eligibility and the single-default flag are registry metadata shared by discovery and init. There is one
 starter per page category, named after it: `landing`, `document` (the default), `dashboard`, `answer`, and
-`presentation`. Each new tree includes `report.md` and its Russian alternate. To also request a
+`presentation`. By default the starter includes `report.md` and its Russian alternate. With `title` (CLI `--title`), init skips the example tree and writes `report.md` with the category layout and a single literal heading. Supply nonblank single-line text. To also request a
 blank `brief.md` for project notes use `--brief` (Node `brief: true`, boolean, default `false`).
 The filled sheet from the packaged sample is never copied. A starter is also a buildable example. The example inventory in `examples/manifest.json` records file
 hashes and the local gallery’s public preview paths, including previous editions when applicable.

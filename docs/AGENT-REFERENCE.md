@@ -9,9 +9,9 @@ Use Node.js 24.18.0 or newer. Initialize a suitable packaged starter, replace it
 once, and open the result:
 
 ```bash
-npx --yes agentic-report@0.23.1 init ./my-report --starter document --json
+npx --yes agentic-report@0.24.0 init ./my-report --starter document --json
 # Edit ./my-report/report.md and its local assets.
-npx --yes agentic-report@0.23.1 build ./my-report --output ./my-report.html --json
+npx --yes agentic-report@0.24.0 build ./my-report --output ./my-report.html --json
 ```
 
 Open `my-report.html` through `file://`. Build runs the complete source and render preparation before
@@ -137,7 +137,7 @@ starters is named after its category and includes `report.md` and its Russian al
 | `answer`       | A question with options and trade-offs, then a response form that exports an answer                |
 | `presentation` | A short demo as slides: title slide, click steps, diagram, figure, code, a question, speaker notes |
 
-You can also write Markdown directly. To generate a blank `brief.md`, add `init --brief` or
+For your own material, `init ./my-page --starter landing --title "Your heading"` writes only `report.md` with the layout and one literal heading. Use `examples --id landing` for the packaged source and its companions. You can also write Markdown directly. To generate a blank `brief.md`, add `init --brief` or
 `brief: true` to the Node options. This is the migration for integrations that read the sheet after
 initialisation. The compiler ignores it. The optional [strict review](../skills/agentic-report/references/process.md#strict-review)
 uses it for project decisions and exceptions to design or prose rules.

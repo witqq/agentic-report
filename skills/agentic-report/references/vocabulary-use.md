@@ -1,12 +1,6 @@
 # Where each tool fits
 
-Every recipe, motion technique, video mode, review tool, and presentation capability has a
-place where it helps the reader and a place where it only decorates. Read the row before you reach for the
-tool. The rule identifiers such as `DR-UNIFORM-ENTRANCE` point at [`design-rules.md`](design-rules.md).
-
-Before choosing directives, choose a composition: main visual, hierarchy, scale and
-chapter rhythm. Then select the components that realize it. These tables describe useful defaults;
-contextual aesthetic cautions do not replace the concept or the binding grammar and accessibility rules.
+Use a direct answer for a simple question. For a complex page, identify the relationship a reader must see first. Pick the row for that decision. Keep working components and familiar layouts unless they obstruct the reader. Follow [design advice](design-rules.md) when a specific problem appears. Syntax and accessibility constraints apply regardless of the visual treatment.
 
 ## Choose the directive by the question the reader is asking
 

@@ -1,6 +1,6 @@
 # Art direction
 
-Choose one point of view for this reader and material. Use it straight away. Explore alternatives if the person wants to compare them or a real ambiguity in the assignment warrants a choice.
+Start with the reader’s decision or experience. Preserve established styling in a series. For a routine answer, let the built-in layout do its work. Use this guide when a visual choice changes what people notice or how the material feels. Explore alternatives only when requested or needed to resolve a consequential ambiguity.
 
 ## Compose before choosing components
 

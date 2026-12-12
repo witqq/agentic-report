@@ -1934,7 +1934,7 @@ async function expectedTarballFiles(): Promise<string[]> {
       continue;
     }
     const stem = source.replace(/\.tsx?$/u, '');
-    for (const suffix of ['.js', '.js.map', '.d.ts', '.d.ts.map']) {
+    for (const suffix of ['.js', '.d.ts']) {
       expected.add(`package/dist/node/${stem}${suffix}`);
     }
   }

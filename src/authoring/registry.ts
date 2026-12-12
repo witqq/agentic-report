@@ -610,7 +610,8 @@ export const authoringRegistry = {
     },
     {
       id: 'init',
-      description: 'Create a starter in a new directory. A blank brief is optional.',
+      description:
+        'Create a starter in a new directory. Use --title for a layout and heading without sample content. A blank brief is optional.',
     },
     {
       id: 'validate',
@@ -633,7 +634,8 @@ export const authoringRegistry = {
     },
     {
       id: 'init',
-      description: 'Create a starter in a new directory. A blank brief is optional.',
+      description:
+        'Create a starter in a new directory. Use --title for a layout and heading without sample content. A blank brief is optional.',
     },
     {
       id: 'validate',
@@ -669,7 +671,7 @@ export const authoringRegistry = {
     {
       id: 'examples',
       description:
-        'List packaged buildable examples and the reference extensions shipped beside them.',
+        'List packaged examples and extensions. Use --id for one example and its companions.',
     },
     {
       id: 'sitemap',
