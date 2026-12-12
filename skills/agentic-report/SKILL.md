@@ -3,7 +3,7 @@ name: agentic-report
 description: Build or revise a local HTML page in Markdown. Use for landing pages, visual stories, reports, research, diagrams, code reviews, dashboards, forms, slides and local discussion with Codex. Delivers an offline file or folder. Remote hosting, collaborative editing, deployment and custom application development are outside this skill.
 license: MIT
 metadata:
-  version: '0.23.0'
+  version: '0.23.1'
   homepage: https://agentic-report.witqq.dev/
   compatibility: Node.js 24.18.0 or newer. The first npx run needs registry access. Optional snapshots need Playwright and Chromium.
 ---
@@ -17,7 +17,7 @@ Start from what the person asked for and the material already available. Deliver
 **Create.** Write `report.md` in the working folder. Write a `# Heading` and a paragraph. A frontmatter `title` names the page in the browser. The heading introduces it to the reader. Keep local assets beside it. Use the installed matching CLI, or this pinned command from the project folder.
 
 ```sh
-npx --yes agentic-report@0.23.0 build ./report.md --output ./page.html --json
+npx --yes agentic-report@0.23.1 build ./report.md --output ./page.html --json
 ```
 
 For a starting layout, `init ./my-page --starter landing` creates a new folder. Choose `document`, `landing`, `dashboard`, `answer` or `presentation` by the reader’s task. Replace sample material and remove unused translations. [Examples by purpose](references/playbook.md) are starting points. Use [Markdown and directives](references/compose.md) with local assets. The compiler handles layout and interaction.
@@ -44,6 +44,6 @@ From this skill folder, `node scripts/craft.mjs balance` or `node scripts/craft.
 
 ## Deliver or check
 
-Open the result from disk where possible. Try the action that matters. Inspect risky views such as a dense table on a phone or a changing scene with reduced motion. For a requested snapshot use `npx --yes -p agentic-report@0.23.0 -p playwright@1.66.0 agentic-report snapshot ./report.md --out ./shots --widths 390,1440`. See [process](references/process.md) for browser setup, private builds, delivery and targeted verification. [Design advice](references/design-rules.md) helps resolve visible problems. No separate brief, checklist, variations or review round are required for an ordinary request.
+Open the result from disk where possible. Try the action that matters. Inspect risky views such as a dense table on a phone or a changing scene with reduced motion. For a requested snapshot use `npx --yes -p agentic-report@0.23.1 -p playwright@1.66.0 agentic-report snapshot ./report.md --out ./shots --widths 390,1440`. See [process](references/process.md) for browser setup, private builds, delivery and targeted verification. [Design advice](references/design-rules.md) helps resolve visible problems. No separate brief, checklist, variations or review round are required for an ordinary request.
 
 Return the artifact path, the key result and relevant limitations. Use `--format directory` for larger media and deliver the whole folder. For a requested comparison to a build, `node scripts/handover.mjs ./report.md --artifact ./page.html` checks the HTML only. Add `--code` for an explicit syntax colour check. The separate [strict workflow](references/process.md#strict-review) uses `init --brief` and `handover.mjs --strict`. When asked only to assess an existing page, report concrete issues and their effect within that scope.
