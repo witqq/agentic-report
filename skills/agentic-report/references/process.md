@@ -341,8 +341,8 @@ changed.
 When this evidence matters and the environment permits browser installation, use the matching Playwright release.
 
 ```sh
-npx --yes playwright@1.62.1 install chromium
-npx --yes -p agentic-report@0.23.0 -p playwright@1.62.1 agentic-report snapshot ./my-page --out ./shots --widths 390,1440
+npx --yes playwright@1.66.0 install chromium
+npx --yes -p agentic-report@0.23.0 -p playwright@1.66.0 agentic-report snapshot ./my-page --out ./shots --widths 390,1440
 ```
 
 Use the same Playwright version in both

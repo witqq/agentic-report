@@ -570,7 +570,7 @@ drive the diagram description and every view, so the text never depends on the v
 Two build-time engines draw those layers; neither adds browser code, network access, or an output-format
 branch.
 
-- [dagre](https://github.com/dagrejs/dagre) (`@dagrejs/dagre` 3.1.1, MIT) draws the two layered views,
+- [dagre](https://github.com/dagrejs/dagre) (`@dagrejs/dagre` 3.1.5, MIT) draws the two layered views,
   `down` and `right`, in `src/render/flow-layout.ts`. It receives the layers through its `ranker` hook and
   does node order inside a layer, coordinates, subsystem groups as clusters, and a label node on the middle
   rank of every labelled connection, so a label never lands on a node or another label. The package runs
@@ -583,7 +583,7 @@ branch.
   stacked labels: dagre 3.1 loses the coordinates of its dummy nodes when three parallel connections leave a
   group. Its in-layer `constraints` option is not used for the same reason: it gives two nodes of one layer
   the same order and one of them no coordinates.
-- [ELK](https://github.com/kieler/elkjs) (`elkjs` 0.12.0, dual-licensed EPL-2.0 or GPL-3.0; this package uses
+- [ELK](https://github.com/kieler/elkjs) (`elkjs` 0.12.2, dual-licensed EPL-2.0 or GPL-3.0; this package uses
   it under EPL-2.0) draws the `orthogonal` view in `src/render/flow-elk.ts`: its layered algorithm with
   right-angle routing, groups as nested nodes, and labels placed on their own connection
   (`elk.edgeLabels.inline` is read from each label, not from the graph). Top to bottom, connections enter a

@@ -645,6 +645,8 @@ test('every registered public component stays contained and readable in real gen
 }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop-chromium');
   await page.setViewportSize({ width: 390, height: 844 });
+  // Advance composition reveals without disabling playback controls or changing motion styles.
+  await page.clock.install();
   const seen = new Set<string>();
   const containmentDefects: string[] = [];
   const contrastDefects: string[] = [];
@@ -669,6 +671,9 @@ test('every registered public component stays contained and readable in real gen
           .map((animation) => animation.finished.catch(() => undefined)),
       );
     });
+    if (await page.locator('[data-semantic="composition"][data-composition]').count()) {
+      await page.clock.fastForward(60_000);
+    }
     const observations = await page.evaluate(
       ({ componentNames, presets }) => {
         const parseColor = (value: string): [number, number, number, number] => {

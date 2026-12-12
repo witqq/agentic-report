@@ -163,10 +163,8 @@ test('every public page keeps surfaces inside their immediate layout owner', asy
   }
 
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto(routeUrl('index.html'));
-  const localizedGallery = page
-    .locator('.semantic-section[data-media="gallery"] > .semantic-cards')
-    .first();
+  await page.goto(routeUrl('examples/visual-catalog/index.html'));
+  const localizedGallery = page.locator('#gallery[data-media="gallery"] > .semantic-cards');
   await expect(localizedGallery).toHaveAttribute('aria-label', 'Scrollable gallery');
   await page.locator('[data-language-select]').selectOption('ru');
   await expect(localizedGallery).toHaveAttribute('aria-label', 'Прокручиваемая галерея');

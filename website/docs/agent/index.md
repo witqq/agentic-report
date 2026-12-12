@@ -304,8 +304,8 @@ you can run any of the following checks separately.
 ```sh
 node skills/agentic-report/scripts/prose-check.mjs ./my-page
 node skills/agentic-report/scripts/design-check.mjs ./my-page
-npx --yes playwright@1.62.1 install chromium
-npx --yes -p agentic-report@0.23.0 -p playwright@1.62.1 agentic-report snapshot ./my-page --out ./my-page-snapshots
+npx --yes playwright@1.66.0 install chromium
+npx --yes -p agentic-report@0.23.0 -p playwright@1.66.0 agentic-report snapshot ./my-page --out ./my-page-snapshots
 node skills/agentic-report/scripts/handover.mjs ./my-page --artifact ./my-page.html
 ```
 

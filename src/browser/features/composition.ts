@@ -724,43 +724,25 @@ function installComposition(
         node.style.left = `${position.x - node.offsetWidth / 2}px`;
         node.style.top = `${position.y - node.offsetHeight / 2}px`;
       }
-      if (!staticFrame && frame.camera !== undefined) {
-        const b = rect(frame.camera.target),
-          p = frame.camera.progress;
-        const bounds = stage.getBoundingClientRect();
-        const ratio = bounds.width / Math.max(1, stage.clientWidth);
-        const scale =
-          1 +
-          Math.max(
-            0,
-            Math.min(
-              0.08,
-              (innerWidth - 32) / bounds.width - 1,
-              (innerHeight - 32) / bounds.height - 1,
-            ),
-          ) *
-            p;
-        const desiredX =
-          Math.max(
-            -stage.clientWidth * 0.04,
-            Math.min(stage.clientWidth * 0.04, stage.clientWidth / 2 - b.x - b.w / 2),
-          ) * p;
-        const desiredY =
-          Math.max(
-            -stage.clientHeight * 0.04,
-            Math.min(stage.clientHeight * 0.04, stage.clientHeight / 2 - b.y - b.h / 2),
-          ) * p;
-        const extraX = (bounds.width * (scale - 1)) / 2,
-          extraY = (bounds.height * (scale - 1)) / 2;
-        const dx = Math.max(
-          (16 - bounds.left + extraX) / ratio,
-          Math.min((innerWidth - 16 - bounds.right - extraX) / ratio, desiredX),
-        );
-        const dy = Math.max(
-          (16 - bounds.top + extraY) / ratio,
-          Math.min((innerHeight - 16 - bounds.bottom - extraY) / ratio, desiredY),
-        );
-        stage.style.transform = `translate(${dx}px,${dy}px) scale(${scale})`;
+      if (!staticFrame && frame.camera && stage.clientWidth && stage.clientHeight) {
+        const { target, progress } = frame.camera;
+        const box = rect(target);
+        // Keep the entire moving grid in its own space. Work in stage pixels so scrolling
+        // or fitting a parent for recording cannot move the camera relative to the scene.
+        const { clientWidth: width, clientHeight: height } = stage;
+        const style = getComputedStyle(stage);
+        const horizontal = Number.parseFloat(style.marginLeft);
+        const vertical = Number.parseFloat(style.marginTop);
+        // Expansion consumes at most half of each margin. The rest is available for panning.
+        const zoom = Math.min(0.08, horizontal / width, vertical / height);
+        const pan = (size: number, margin: number, centre: number) => {
+          const limit = Math.min(size * 0.04, margin - (size * zoom) / 2);
+          const desired = (size / 2 - centre) * (1 + zoom);
+          return Math.max(-limit, Math.min(limit, desired)) * progress;
+        };
+        const dx = pan(width, horizontal, box.x + box.w / 2);
+        const dy = pan(height, vertical, box.y + box.h / 2);
+        stage.style.transform = `translate(${dx}px,${dy}px) scale(${1 + zoom * progress})`;
       }
     };
     const total = () =>

@@ -198,13 +198,25 @@ test('a wide screen centres the column in the window and widens it with the type
   page,
 }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop-chromium');
-  const measure = async (width: number): Promise<{ centre: number; width: number }> => {
+  const measure = async (width: number) => {
     await page.setViewportSize({ width, height: 1000 });
     await page.goto(url);
-    return page.evaluate(() => {
-      const box = document.querySelector('main article > p')?.getBoundingClientRect();
-      if (box === undefined) throw new Error('Missing paragraph');
-      return { centre: (box.left + box.right) / 2, width: box.width };
+    return page.evaluate(async () => {
+      await document.fonts.ready;
+      const paragraph = document.querySelector('main article > p');
+      if (paragraph === null) throw new Error('Missing paragraph');
+      const box = paragraph.getBoundingClientRect();
+      const probe = document.createElement('span');
+      probe.style.cssText = 'position:fixed;visibility:hidden;width:78ch;font:inherit';
+      document.body.append(probe);
+      const measureWidth = probe.getBoundingClientRect().width;
+      probe.remove();
+      return {
+        centre: (box.left + box.right) / 2,
+        width: box.width,
+        fontSize: Number.parseFloat(getComputedStyle(paragraph).fontSize),
+        measureWidth,
+      };
     });
   };
   const standard = await measure(1440);
@@ -212,6 +224,12 @@ test('a wide screen centres the column in the window and widens it with the type
   // Ловит: колонка стоит правее центра окна вместе с оглавлением — текст «не посередине». На 1440 px правой
   // полосе может не хватить места, и колонка держит зазор от оглавления.
   expect(Math.abs(wide.centre - 1000)).toBeLessThan(3);
-  // Ловит: на широком экране колонка той же ширины, что на ноутбуке, — страница выглядит узкой полосой.
-  expect(wide.width).toBeGreaterThan(standard.width * 1.1);
+  // Chromium on Linux rounds the zero glyph's advance to whole pixels. At 2000 px the type
+  // grows by 12.5%, but 78ch can grow from 78 × 11 to only 78 × 12. Check both properties.
+  expect(wide.fontSize).toBeGreaterThan(standard.fontSize * 1.1);
+  expect(wide.width).toBeGreaterThan(standard.width);
+  expect(Math.abs(wide.width - wide.measureWidth)).toBeLessThan(1);
+  const full = await measure(2560);
+  expect(full.width).toBeGreaterThan(standard.width * 1.1);
+  expect(Math.abs(full.width - full.measureWidth)).toBeLessThan(1);
 });
