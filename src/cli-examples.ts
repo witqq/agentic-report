@@ -12,13 +12,20 @@ export function formatInstalledExamples(
   examples: readonly ExampleContract[],
   json: boolean,
   extensions: readonly ReferenceExtension[] = [],
+  companions: readonly {
+    readonly example: string;
+    readonly entry: string;
+    readonly title: string;
+  }[] = [],
 ): string {
   const installed = examples.map((example) => ({
     ...example,
     entry: resolveInstalledExampleEntry(examplesRoot, example),
   }));
-  if (json) return `${JSON.stringify({ contractVersion, examples: installed, extensions })}\n`;
+  if (json)
+    return `${JSON.stringify({ contractVersion, examples: installed, extensions, ...(companions.length ? { companions } : {}) })}\n`;
   const lines = installed.map((example) => `${example.id}: ${example.entry}`);
+  for (const page of companions) lines.push(`${page.example} / ${page.title}: ${page.entry}`);
   for (const extension of extensions)
     lines.push(`extension ${extension.name} (${extension.kind}): ${extension.readme}`);
   return `${lines.join('\n')}\n`;

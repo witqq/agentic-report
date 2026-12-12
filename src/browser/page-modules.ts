@@ -67,7 +67,7 @@ export function installPageModules(
   listenForEntrances();
   const cleanups = [
     installPageStates(page, !still.matches),
-    feature('composition')?.(page, still),
+    feature('composition')?.(page, still, strings),
     feature('screens')?.(page, still, strings),
     installOpeningEntrance(page, still),
     installPauseControl(page, still, strings),

@@ -2103,6 +2103,30 @@
       "href": "website/landing/extensions/execution-core/assets/compile-core-dark.svg",
       "source": "landing/extensions/execution-core/assets/compile-core-dark.svg",
       "kind": "copy"
+    },
+    {
+      "id": "source-examples-directed-change-event-technical-views-cycle-md",
+      "href": "examples/directed-change-event/technical-views/cycle.md",
+      "source": "../examples/directed-change-event/technical-views/cycle.md",
+      "kind": "copy"
+    },
+    {
+      "id": "source-examples-directed-change-event-technical-views-policy-md",
+      "href": "examples/directed-change-event/technical-views/policy.md",
+      "source": "../examples/directed-change-event/technical-views/policy.md",
+      "kind": "copy"
+    },
+    {
+      "id": "source-examples-directed-change-event-technical-views-interface-boundary-md",
+      "href": "examples/directed-change-event/technical-views/interface-boundary.md",
+      "source": "../examples/directed-change-event/technical-views/interface-boundary.md",
+      "kind": "copy"
+    },
+    {
+      "id": "source-examples-directed-change-event-technical-views-price-mjs",
+      "href": "examples/directed-change-event/technical-views/price.mjs",
+      "source": "../examples/directed-change-event/technical-views/price.mjs",
+      "kind": "copy"
     }
   ]
 }

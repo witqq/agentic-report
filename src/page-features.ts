@@ -70,6 +70,7 @@ export const PAGE_FEATURES = [
     id: 'disclosure',
     script: 'browser/features/disclosure.ts',
     styles: ['blocks/disclosure.css'],
+    hosts: [{ property: 'dataDisclosure' }, { property: 'dataPrintDetails' }],
   },
   { id: 'cards', styles: ['blocks/cards.css'] },
   { id: 'source-link', styles: ['blocks/source-link.css'] },

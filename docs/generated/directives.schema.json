@@ -2535,10 +2535,15 @@
               "minimum": -999999999,
               "maximum": 999999999,
               "multipleOf": 0.0001,
-              "description": "Finite numeric value between -999999999 and 999999999."
+              "description": "Finite value between -999999999 and 999999999. Required unless missing is true."
+            },
+            "missing": {
+              "type": "boolean",
+              "description": "For a bar or line chart, leave a gap at this category. Omit value when true.",
+              "default": false
             }
           },
-          "required": ["label", "value"]
+          "required": ["label"]
         }
       },
       "required": ["name", "form", "attributes"]
@@ -2951,7 +2956,7 @@
             "id": {
               "type": "string",
               "pattern": "^\\s*(?:(?=(?:[a-z][a-z0-9-]{0,63})(?<!\\s)\\s*$)(?:\\S|\\S[\\s\\S]{0,62}\\S))\\s*$",
-              "description": "Composition id for film selection."
+              "description": "Stable composition id for selection and inspection."
             },
             "layout": {
               "type": "string",
@@ -3047,7 +3052,7 @@
             "at": {
               "type": "string",
               "pattern": "^\\s*(?:(?=(?:(?:\\d+(?:\\.\\d+)?s?|b[1-9]\\d*(?:\\.end)?(?:[+-]\\d+(?:\\.\\d+)?)?(?:@[a-z][a-z0-9-]*)?))(?<!\\s)\\s*$)(?:\\S|\\S[\\s\\S]{0,38}\\S))\\s*$",
-              "description": "Seconds or speech anchor b2, b2.end, b2+0.3. Add @name to bind a film speech moment by name; the page uses the ordinal at three seconds per beat."
+              "description": "Seconds or a step such as b2, b2.end or b2+0.3. Optional @name identifies the moment for an external clock. Standalone pages use the ordinal at three seconds per step."
             },
             "action": {
               "type": "string",
@@ -3118,7 +3123,7 @@
             "until": {
               "type": "string",
               "pattern": "^\\s*(?:(?=(?:(?:\\d+(?:\\.\\d+)?s?|b[1-9]\\d*(?:\\.end)?(?:[+-]\\d+(?:\\.\\d+)?)?(?:@[a-z][a-z0-9-]*)?))(?<!\\s)\\s*$)(?:\\S|\\S[\\s\\S]{0,38}\\S))\\s*$",
-              "description": "Optional narration anchor or seconds at which this annotation disappears."
+              "description": "Optional step or seconds at which this annotation disappears."
             },
             "relation": {
               "type": "string",

@@ -400,7 +400,7 @@ Forms: text. Children: label-or-generated-label.
 
 ### `cue`
 
-One declarative action at a time or speech anchor.
+One declarative action at a time or step.
 
 Forms: leaf. Children: none. Required parent: `composition`.
 
@@ -792,14 +792,15 @@ Forms: text. Children: label-or-generated-label.
 
 ### `point`
 
-One labelled numeric value in a chart series.
+A labelled measurement or an explicit gap in a chart series.
 
 Forms: leaf. Children: none. Required parent: `series`.
 
 | Attribute | Values                              | Required | Default |
 | --------- | ----------------------------------- | -------- | ------- |
 | `label`   | text (min 1, max 160)               | yes      | —       |
-| `value`   | number from -999999999 to 999999999 | yes      | —       |
+| `value`   | number from -999999999 to 999999999 | no       | —       |
+| `missing` | true or false                       | no       | `false` |
 
 ### `popover`
 
@@ -1200,7 +1201,7 @@ Forms: container. Children: zoom-part-directives. Required parent: `diagram`.
 
 - {"subject":"actions","rules":[{"id":"action-children-only","dependsOn":[]}]}
 - {"subject":"chart","rules":[{"id":"pie-single-series","dependsOn":[]}]}
-- {"subject":"chart/series","rules":[{"id":"unique-point-labels","dependsOn":[]},{"id":"pie-values","dependsOn":[]},{"id":"aligned-categories","dependsOn":["unique-point-labels"]}]}
+- {"subject":"chart/series","rules":[{"id":"value-or-gap","dependsOn":[]},{"id":"unique-point-labels","dependsOn":[]},{"id":"pie-values","dependsOn":["value-or-gap"]},{"id":"aligned-categories","dependsOn":["unique-point-labels"]}]}
 - {"subject":"diagram/edge","rules":[{"id":"known-endpoints","dependsOn":[]},{"id":"self-connection","dependsOn":[]}]}
 - {"subject":"diagram/flow","rules":[{"id":"layout-or-direction","dependsOn":[]},{"id":"node-count","dependsOn":[]},{"id":"edge-count","dependsOn":[]},{"id":"group-count","dependsOn":[]}]}
 - {"subject":"diagram/flow/node","rules":[{"id":"group-assignment","dependsOn":[]}]}

@@ -104,11 +104,11 @@ and use an isolated environment when the user's threat model calls for one.
 
 Read the [knowledge map](../../skills/agentic-report/references/knowledge.md), [directing](../../skills/agentic-report/references/directing.md) and [combinations](../../skills/agentic-report/references/combinations.md) to choose development and staging for the actual material and viewer. The [complete atlas](../../skills/agentic-report/references/atlas.md) connects the directive vocabulary to native examples and reference extensions. From a compiled checkout or installed package, `node skills/agentic-report/scripts/build-atlas.mjs --out ./report-atlas` builds their interactive gallery. Use it for discovery; it adds no handoff gate and prescribes no common story structure.
 
-## Compose a filmed explanation
+## Show a change in context
 
-For a value changing beside code, traveling along a pipeline or passing between owners, use `composition` with named `object` values and speech-ready `cue` actions. The [directing reference](../../skills/agentic-report/references/directed-scenes.md) maps the composition kinds, including decision branches and lifecycle states, and ten actions to complete examples, measured Screencast narration and existing effects. Use a local compiler exposing this vocabulary and a coordinated Screencast build. Check the installed Report compiler's directive schema for the selected kind; filming also requires the compatible Screencast bridge.
+Use a [composition](../../skills/agentic-report/references/directed-scenes.md) to follow a value between named owners. In `examples --json`, find `policy.md` under `companions`. Pass its entry to `inspect` with `--composition boundary --at b2+1` to see which condition sets the price. Build the page to try previous and next steps.
 
-For every system interface, first show the complete application screen, then focus or zoom into a part whose location has been established. Apply this to still pages, slides and any film aspect ratio; a full image can remain beside a detail. When a Report source is only film material, use the film's workflow and inspect its frames rather than adding the standalone-page handoff process.
+To help readers locate a control, put the screen beside its detail. Two labelled crops can be clearer when the task is to compare text in known locations.
 
 ## Compose the artifact
 

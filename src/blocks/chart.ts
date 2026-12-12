@@ -70,16 +70,31 @@ export const series = defineBlock({
 });
 
 export const point = defineBlock({
-  definition: visualizationContainer('point', 'One labelled numeric value in a chart series.', {
-    attributes: [
-      textAttribute('label', 'Category label.', true),
-      numberAttribute('value', 'Finite numeric value between -999999999 and 999999999.'),
-    ],
-    children: 'none',
-    requiredParent: 'series',
-    tagName: 'span',
-    forms: ['leaf'],
-  }),
+  definition: visualizationContainer(
+    'point',
+    'A labelled measurement or an explicit gap in a chart series.',
+    {
+      attributes: [
+        textAttribute('label', 'Category label.', true),
+        {
+          ...numberAttribute(
+            'value',
+            'Finite value between -999999999 and 999999999. Required unless missing is true.',
+          ),
+          required: false,
+        },
+        booleanAttribute(
+          'missing',
+          'For a bar or line chart, leave a gap at this category. Omit value when true.',
+          false,
+        ),
+      ],
+      children: 'none',
+      requiredParent: 'series',
+      tagName: 'span',
+      forms: ['leaf'],
+    },
+  ),
   feature: 'chart',
   staticEquivalent: 'One value of a series, drawn and listed in the data table.',
   examples: [CHART_EXAMPLE],

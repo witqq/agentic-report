@@ -61,6 +61,23 @@ async function fixture() {
 }
 
 describe('standalone installed skill atlas', () => {
+  it('finds nested pages by title, excluding partials and localized siblings', async () => {
+    const root = await mkdtemp(path.join(tmpdir(), 'report-pages-'));
+    workspaces.push(root);
+    await mkdir(path.join(root, 'nested'));
+    await writeFile(path.join(root, 'report.md'), '---\ntitle: Primary\n---\n');
+    await writeFile(path.join(root, 'nested', 'partial.md'), 'Text without a page header.');
+    await writeFile(
+      path.join(root, 'nested', 'sample.md'),
+      '---\ntitle: Example\nlocalizations: { ru: sample.ru.md }\n---\n',
+    );
+    await writeFile(path.join(root, 'nested', 'sample.ru.md'), '---\ntitle: Перевод\n---\n');
+    const { companionPages } = await import('../../src/authoring/example-path.js');
+    expect(await companionPages(root, 'report.md')).toEqual([
+      { path: 'nested/sample.md', title: 'Example' },
+    ]);
+  });
+
   // A skill-only directory has no dist/examples. Resolving its parent as the package fails this case.
   it('uses the consumer-installed compiler to find actual package sources', async () => {
     const f = await fixture();

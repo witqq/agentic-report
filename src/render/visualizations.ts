@@ -41,6 +41,8 @@ import {
   GROUP_TITLE_LINE_HEIGHT,
   layoutEdgeLabel,
   layoutNodeBox,
+  measureText,
+  truncateMeasured,
   NODE_DEFAULT_HEIGHT,
   NODE_DEFAULT_WIDTH,
   NODE_MIN_WIDTH,
@@ -76,7 +78,6 @@ interface ChartFrame {
     readonly height: number;
   };
   readonly axisTitleY: number;
-  readonly labelLength: number;
   /** Точки узкого варианта не несут `semantic-point`: их число и порядок принадлежат широкому. */
   readonly semanticPoints: boolean;
 }
@@ -85,7 +86,6 @@ const WIDE_CHART: ChartFrame = {
   height: CHART_HEIGHT,
   plot: PLOT,
   axisTitleY: 348,
-  labelLength: 14,
   semanticPoints: true,
 };
 /**
@@ -98,7 +98,6 @@ const NARROW_CHART: ChartFrame = {
   height: 300,
   plot: { left: 50, top: 22, width: 218, height: 196 },
   axisTitleY: 290,
-  labelLength: 8,
   semanticPoints: false,
 };
 /** Узкий вариант круговой диаграммы — та же картинка, обрезанная по кругу. */
@@ -191,7 +190,7 @@ interface FlowView {
 
 interface ChartPoint {
   readonly label: string;
-  readonly value: number;
+  readonly value: number | null;
 }
 
 interface ChartSeries {
@@ -467,7 +466,7 @@ function enhanceChart(
     label: take(seriesNode, 'dataLabel') ?? strings.series,
     points: semanticChildren(seriesNode, 'point').map((point) => ({
       label: take(point, 'dataLabel') ?? strings.value,
-      value: Number(take(point, 'dataValue') ?? '0'),
+      value: take(point, 'dataMissing') === 'true' ? null : Number(take(point, 'dataValue')),
     })),
   }));
   const titleId = allocateId(`visual-${instance}-title`);
@@ -526,7 +525,48 @@ function enhanceChart(
       ),
     ]),
     renderLegend(series, type, strings),
+    renderChartTable(series, strings, title, xLabel, yLabel),
   ];
+}
+
+function renderChartTable(
+  series: readonly ChartSeries[],
+  strings: PackageStrings,
+  title: string,
+  xLabel?: string,
+  yLabel?: string,
+): Element {
+  const heading = yLabel ? [title, yLabel].join(' · ') : title;
+  const rows = (series[0]?.points ?? []).map((point, index) =>
+    element('tr', {}, [
+      element('th', { scope: 'row' }, [text(`${index + 1}. ${point.label}`)]),
+      ...series.map((item, seriesIndex) => {
+        const value = item.points[index]?.value;
+        return element('td', { dataChartSeries: seriesIndex + 1, dataChartPoint: index + 1 }, [
+          text(value == null ? strings.noData : strings.formatNumber(value)),
+        ]);
+      }),
+    ]),
+  );
+  return element('details', { className: ['chart-data'], dataPrintDetails: '' }, [
+    element('summary', { className: ['semantic-disclosure-summary'] }, [text(strings.data)]),
+    element(
+      'div',
+      { className: ['chart-data-scroll'], tabIndex: 0, role: 'region', ariaLabel: heading },
+      [
+        element('table', {}, [
+          element('caption', {}, [text(heading)]),
+          element('thead', {}, [
+            element('tr', {}, [
+              element('th', { scope: 'col' }, [text(xLabel ?? strings.series)]),
+              ...series.map((item) => element('th', { scope: 'col' }, [text(item.label)])),
+            ]),
+          ]),
+          element('tbody', {}, rows),
+        ]),
+      ],
+    ),
+  ]);
 }
 
 /** Сколько делений примерно хочет ось значений. */
@@ -550,20 +590,29 @@ function renderCartesian(
   formatNumber: (value: number) => string,
   frame: ChartFrame,
 ): readonly ElementContent[] {
-  const PLOT = frame.plot;
-  const values = series.flatMap((item) => item.points.map((point) => point.value));
+  const values = series.flatMap((item) =>
+    item.points.flatMap((point) => (point.value === null ? [] : [point.value])),
+  );
   const step = niceStep((Math.max(0, ...values) - Math.min(0, ...values)) / AXIS_TICKS);
   const minimum = Math.floor(Math.min(0, ...values) / step) * step;
   const maximum = Math.max(minimum + step, Math.ceil(Math.max(0, ...values) / step) * step);
+  const ticks = Array.from({ length: Math.round((maximum - minimum) / step) + 1 }, (_, i) =>
+    Number((minimum + i * step).toPrecision(12)),
+  );
+  const left = Math.max(
+    frame.plot.left,
+    ...ticks.map(
+      (tick) => Math.ceil(measureText(formatNumber(tick), 13, 500)) + (yLabel ? 36 : 14),
+    ),
+  );
+  const PLOT = { ...frame.plot, left, width: frame.plot.width + frame.plot.left - left };
   const span = maximum - minimum;
   const labels = series[0]?.points.map((point) => point.label) ?? [];
   const y = (value: number): number => PLOT.top + ((maximum - value) / span) * PLOT.height;
   const zeroY = y(0);
   const children: ElementContent[] = [];
 
-  for (let tick = 0; minimum + tick * step <= maximum + step / 2; tick += 1) {
-    // Сложение шагов копит двоичную погрешность: 0.1 × 3 даёт 0.30000000000000004.
-    const value = Number((minimum + tick * step).toPrecision(12));
+  for (const value of ticks) {
     const tickY = y(value);
     children.push(
       element('line', {
@@ -596,6 +645,9 @@ function renderCartesian(
   );
 
   const categoryWidth = PLOT.width / Math.max(1, labels.length);
+  const numbered = labels.some((label) =>
+    wrapMeasured(label, categoryWidth - 4, 2, 12, 500).lines.some((line) => line.endsWith('…')),
+  );
   labels.forEach((label, index) => {
     const x = PLOT.left + categoryWidth * (index + 0.5);
     children.push(
@@ -607,7 +659,10 @@ function renderCartesian(
           textAnchor: 'middle',
           className: ['visualization-axis-label'],
         },
-        labelLines(label, frame.labelLength).map((line, lineIndex) =>
+        (numbered
+          ? [String(index + 1)]
+          : wrapMeasured(label, categoryWidth - 4, 2, 12, 500).lines
+        ).map((line, lineIndex) =>
           element('tspan', { x, dy: lineIndex === 0 ? 0 : '1.15em' }, [text(line)]),
         ),
       ),
@@ -616,23 +671,22 @@ function renderCartesian(
 
   if (type === 'line') {
     series.forEach((item, seriesIndex) => {
-      const points = item.points.map((point, pointIndex) => ({
-        x: PLOT.left + categoryWidth * (pointIndex + 0.5),
-        y: y(point.value),
-        point,
-      }));
-      children.push(
-        element('polyline', {
-          points: points.map((point) => `${round(point.x)},${round(point.y)}`).join(' '),
-          fill: 'none',
-          className: ['visualization-line', `visualization-color-${seriesIndex % PALETTE_SIZE}`],
-        }),
-      );
-      for (const plotted of points) {
-        children.push(
+      const segments: string[][] = [[]];
+      const markers: Element[] = [];
+      item.points.forEach((point, index) => {
+        if (point.value === null) {
+          segments.push([]);
+          return;
+        }
+        const x = PLOT.left + categoryWidth * (index + 0.5);
+        const cy = y(point.value);
+        segments.at(-1)?.push(`${round(x)},${round(cy)}`);
+        markers.push(
           element('circle', {
-            cx: plotted.x,
-            cy: plotted.y,
+            cx: x,
+            cy,
+            dataChartSeries: seriesIndex + 1,
+            dataChartPoint: index + 1,
             r: 5,
             className: [
               ...(frame.semanticPoints ? ['semantic-point'] : []),
@@ -641,16 +695,33 @@ function renderCartesian(
             ],
           }),
         );
-      }
+      });
+      for (const segment of segments)
+        if (segment.length > 1)
+          children.push(
+            element('polyline', {
+              points: segment.join(' '),
+              fill: 'none',
+              dataChartSeries: seriesIndex + 1,
+              className: [
+                'visualization-line',
+                `visualization-color-${seriesIndex % PALETTE_SIZE}`,
+              ],
+            }),
+          );
+      children.push(...markers);
     });
   } else {
     const groupWidth = categoryWidth * 0.72;
     const barWidth = groupWidth / Math.max(1, series.length);
     series.forEach((item, seriesIndex) => {
       item.points.forEach((point, pointIndex) => {
+        if (point.value === null) return;
         const valueY = y(point.value);
         children.push(
           element('rect', {
+            dataChartSeries: seriesIndex + 1,
+            dataChartPoint: pointIndex + 1,
             x:
               PLOT.left +
               categoryWidth * pointIndex +
@@ -681,7 +752,7 @@ function renderCartesian(
           textAnchor: 'middle',
           className: ['visualization-axis-title'],
         },
-        [text(xLabel)],
+        [text(truncateMeasured(xLabel, PLOT.width, 14, 600))],
       ),
     );
   }
@@ -696,33 +767,11 @@ function renderCartesian(
           transform: `rotate(-90 17 ${PLOT.top + PLOT.height / 2})`,
           className: ['visualization-axis-title'],
         },
-        [text(yLabel)],
+        [text(truncateMeasured(yLabel, PLOT.height, 14, 600))],
       ),
     );
   }
   return children;
-}
-
-/**
- * Подпись категории: на узком графике — до двух строк по словам вместо обрезки многоточием, чтобы
- * «Ticket search» не становилось «Ticket s…».
- */
-function labelLines(label: string, length: number): readonly string[] {
-  if (label.length <= length) return [label];
-  const words = label.split(/\s+/u);
-  const lines: string[] = [];
-  let current = '';
-  for (const word of words) {
-    const next = current === '' ? word : `${current} ${word}`;
-    if (next.length <= length + 3 || current === '') current = next;
-    else {
-      lines.push(current);
-      current = word;
-    }
-  }
-  lines.push(current);
-  if (lines.length <= 2) return lines.map((line) => shortLabel(line, length + 4));
-  return [lines[0] ?? '', shortLabel(lines.slice(1).join(' '), length + 4)];
 }
 
 function renderPie(
@@ -730,13 +779,16 @@ function renderPie(
   formatNumber: (value: number) => string,
   semanticPoints = true,
 ): readonly ElementContent[] {
-  const total = points.reduce((sum, point) => sum + point.value, 0);
+  const total = points.reduce((sum, point) => sum + (point.value ?? 0), 0);
   let angle = -Math.PI / 2;
   const children: ElementContent[] = [];
   points.forEach((point, index) => {
+    if (point.value === null) throw new Error('Pie slice without a value.');
     const next = angle + (point.value / total) * Math.PI * 2;
     children.push(
       element('path', {
+        dataChartSeries: 1,
+        dataChartPoint: index + 1,
         d: arcPath(PIE_CENTRE_X, PIE_CENTRE_Y, 126, angle, next),
         className: [
           ...(semanticPoints ? ['semantic-point'] : []),
@@ -746,18 +798,20 @@ function renderPie(
       }),
     );
     const middle = angle + (next - angle) / 2;
-    children.push(
-      element(
-        'text',
-        {
-          x: 280 + Math.cos(middle) * 82,
-          y: 182 + Math.sin(middle) * 82,
-          textAnchor: 'middle',
-          className: ['visualization-pie-label'],
-        },
-        [text(`${formatNumber((point.value / total) * 100)}%`)],
-      ),
-    );
+    // Keep exact values in the table when a slice cannot hold its label.
+    if ((next - angle) * 82 >= 46)
+      children.push(
+        element(
+          'text',
+          {
+            x: 280 + Math.cos(middle) * 82,
+            y: 182 + Math.sin(middle) * 82,
+            textAnchor: 'middle',
+            className: ['visualization-pie-label'],
+          },
+          [text(`${formatNumber(Math.round((point.value / total) * 1000) / 10)}%`)],
+        ),
+      );
     angle = next;
   });
   return children;
@@ -798,7 +852,8 @@ function chartDescription(
 ): string {
   const data = series.flatMap((item) =>
     item.points.map(
-      (point) => `${item.label}, ${point.label}: ${strings.formatNumber(point.value)}`,
+      (point) =>
+        `${item.label}, ${point.label}: ${point.value === null ? strings.noData : strings.formatNumber(point.value)}`,
     ),
   );
   return `${description} ${strings.data}: ${data.join('; ')}.`;
@@ -1946,11 +2001,6 @@ function take(node: Element, property: string): string | undefined {
   const value = node.properties[property];
   delete node.properties[property];
   return typeof value === 'string' ? value : undefined;
-}
-
-function shortLabel(value: string, maximum: number): string {
-  const points = [...value];
-  return points.length <= maximum ? value : `${points.slice(0, maximum - 1).join('')}…`;
 }
 
 function arcPath(

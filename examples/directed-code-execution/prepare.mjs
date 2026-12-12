@@ -1,12 +1,9 @@
 import { resolve } from 'node:path';
-import { readFile, writeFile, access } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { compositionAddress, compositionLineLabel } from '../../dist/node/composition.js';
-const source = new URL('../../src/composition.ts', import.meta.url);
-const compiled = new URL('../../dist/node/composition.js', import.meta.url);
-const file = await access(source).then(
-  () => source,
-  () => compiled,
-);
+// Both a built checkout and the package ship this exact executable.
+const locator = 'dist/node/composition.js';
+const file = new URL(`../../${locator}`, import.meta.url);
 const text = await readFile(file, 'utf8');
 const lines = text.split('\n');
 const extract = (name) => {
@@ -18,8 +15,7 @@ const extract = (name) => {
 };
 const address = extract('compositionAddress'),
   label = extract('compositionLineLabel');
-const locator = file === source ? 'src/composition.ts' : 'dist/node/composition.js';
-const language = file === source ? 'ts' : 'js';
+const language = 'js';
 const result = compositionAddress('local', 'value');
 const lineLabel = compositionLineLabel('2-4,7', 41);
 const scene = (
@@ -62,7 +58,7 @@ topbar: false
 
 # Real functions with presentation notes
 
-**Fictional sample.** The inputs are illustrative; the complete functions and returned values come from agentic-report. This scene explains those functions rather than a running product.
+**Fictional sample.** The inputs are illustrative. Both functions, their line numbers and the computed results come from the installed agentic-report package.
 
 [View Markdown source](report.md).
 
@@ -71,5 +67,5 @@ ${scene('source-lines', 'An excerpt keeps the original source line numbers', lab
 `;
 await writeFile(
   process.argv[2] ? resolve(process.argv[2]) : new URL('./report.md', import.meta.url),
-  markdown,
+  markdown.trimEnd() + '\n',
 );

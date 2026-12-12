@@ -192,11 +192,13 @@ runtime truth.
 
 :::::
 
-::::section{title="Compose a filmed explanation" id="directed-scenes" nav="Directed scenes"}
+::::section{title="Explore a mechanism" id="directed-scenes" nav="Directed scenes"}
 
-A `composition` arranges named Markdown objects as a diagram beside code, a pipeline, before/after, an overview with detail, or owners passing a value. Cues reveal, focus, connect, copy, transfer, replace, compare, move the camera, trace a directional pass and annotate code. A compatible Screencast report scene binds them to measured narration. Read the [directing guide](../skills/agentic-report/references/directed-scenes.md) for complete source and existing effects, or open the [first-edit example](../examples/directed-first-edit/index.html), [two color paths](../examples/directed-theme-color/index.html) and [event delivery](../examples/directed-change-event/index.html). The pinned release supports this vocabulary; filming also requires a compatible Screencast bridge. Named slots preserve stable owners, scene groups arrange related objects, and code annotations explain exact operations while keeping their source intact.
+To explain a decision, give one input to both branches and put the results next to the condition. A [composition](../skills/agentic-report/references/directed-scenes.md) keeps each object in place. Readers can use the step buttons to return to the exact code or read how the values changed in order. Open [the first edit](../examples/directed-first-edit/index.html), [two color paths](../examples/directed-theme-color/index.html) or [event delivery](../examples/directed-change-event/index.html).
 
-Every system interface first appears as its complete application screen, then the reader or viewer moves into a detail. Preserve the detail's location in a still page, presentation or film of any format. The guide provides the recipes.
+For the print shop example, find `policy.md` under `companions` in `agentic-report examples --json`. Pass its entry to `inspect` with `--composition boundary --at b2+1` to locate the condition in the source. Open the built page to see how wide the code column is on a phone.
+
+For measured values, include the unit in the chart label. Leave a gap with `::point{label="11:00" missing="true"}` if no reading exists. A zero is a reading. The expandable data table keeps each value available in print.
 
 ::::
 

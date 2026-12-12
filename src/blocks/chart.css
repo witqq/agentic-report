@@ -1,4 +1,40 @@
 @layer components {
+  .chart-data {
+    margin-block-start: 1rem;
+  }
+  .chart-data summary {
+    cursor: pointer;
+    color: var(--color-text-muted);
+    font-weight: var(--weight-strong);
+  }
+  .chart-data-scroll {
+    overflow: auto;
+  }
+  .chart-data caption {
+    text-align: start;
+    color: var(--color-text-muted);
+    padding-block: 0.75rem;
+  }
+  .chart-data td {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+  @media print {
+    .chart-data-scroll {
+      overflow: visible;
+    }
+    .chart-data summary {
+      display: none;
+    }
+    .chart-data table {
+      width: 100%;
+      table-layout: fixed;
+      overflow-wrap: anywhere;
+    }
+    .chart-data::details-content {
+      content-visibility: visible;
+    }
+  }
   .visualization-bar,
   .visualization-slice {
     stroke: var(--visualization-surface);

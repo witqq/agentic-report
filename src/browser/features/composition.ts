@@ -1,6 +1,7 @@
 /*! agentic-report script: composition */
 import {
   compositionFrame,
+  compositionCueFrom,
   compositionTime,
   compositionReference,
   compositionLineLabel,
@@ -13,6 +14,8 @@ import { pageClock } from '../clock.js';
 import { hydrateSharedImages } from '../shared-media.js';
 import { feature, provideFeature, type Cleanup } from '../features.js';
 import { timed, whenVisible } from '../technique-timing.js';
+import { asUiButton } from '../ui.js';
+import type { PackageStrings } from '../../localization.js';
 
 export interface ReportCompositionControl {
   bind(resolve: (anchor: string) => number, id?: string): void;
@@ -44,29 +47,9 @@ function required<T>(value: T | null | undefined): T {
   return value;
 }
 function cuesOf(scope: HTMLElement): CompositionCue[] {
-  return [...scope.querySelectorAll<HTMLElement>(':scope > [data-semantic="cue"]')].map((n) => ({
-    at: required(n.dataset.at),
-    action: n.dataset.action as CompositionCue['action'],
-    target: required(n.dataset.target),
-    duration: Number(n.dataset.duration ?? 0.6),
-    ...(n.dataset.to === undefined ? {} : { to: n.dataset.to }),
-    ...(n.dataset.slot === undefined ? {} : { slot: n.dataset.slot }),
-    ...(n.dataset.toSlot === undefined ? {} : { toSlot: n.dataset.toSlot }),
-    ...(n.dataset.value === undefined ? {} : { value: n.dataset.value }),
-    ...(n.dataset.lines === undefined ? {} : { lines: n.dataset.lines }),
-    ...(n.dataset.expression === undefined ? {} : { expression: n.dataset.expression }),
-    ...(n.dataset.column === undefined ? {} : { column: Number(n.dataset.column) }),
-    ...(n.dataset.until === undefined ? {} : { until: n.dataset.until }),
-    ...(n.dataset.relation === undefined
-      ? {}
-      : { relation: n.dataset.relation as NonNullable<CompositionCue['relation']> }),
-    ...(n.dataset.emphasis === undefined
-      ? {}
-      : { emphasis: n.dataset.emphasis as NonNullable<CompositionCue['emphasis']> }),
-    ...(n.dataset.effect === undefined
-      ? {}
-      : { effect: n.dataset.effect as NonNullable<CompositionCue['effect']> }),
-  }));
+  return [...scope.querySelectorAll<HTMLElement>(':scope > [data-semantic="cue"]')].map((n) =>
+    compositionCueFrom(n.dataset),
+  );
 }
 // Mark individual text fragments so syntax spans and the copied source stay intact.
 function highlightExpression(line: HTMLElement, cue?: CompositionCue): void {
@@ -128,7 +111,11 @@ function scopedClone(fragment: DocumentFragment, prefix?: string): DocumentFragm
   }
   return clone;
 }
-function installComposition(page: HTMLElement, still: MediaQueryList): Cleanup {
+function installComposition(
+  page: HTMLElement,
+  still: MediaQueryList,
+  strings: PackageStrings,
+): Cleanup {
   const printing = window.matchMedia('print');
   const scenes = [
     ...page.querySelectorAll<HTMLElement>('[data-semantic="composition"][data-composition]'),
@@ -261,8 +248,8 @@ function installComposition(page: HTMLElement, still: MediaQueryList): Cleanup {
         rail.style.minHeight = `${height}px`;
       }
     };
-    const rect = (id: string) => {
-      const box = required(objects.get(id)).getBoundingClientRect(),
+    const rectOf = (element: Element) => {
+      const box = element.getBoundingClientRect(),
         parent = stage.getBoundingClientRect();
       // SVG and absolute travel positions use stage CSS pixels. Ancestor fitting
       // transforms change viewport rectangles, so convert both axes back once.
@@ -275,6 +262,8 @@ function installComposition(page: HTMLElement, still: MediaQueryList): Cleanup {
         h: box.height / sy,
       };
     };
+    const rect = (id: string) => rectOf(required(objects.get(id)));
+    let paused: number | undefined;
     const render = (time: number): void => {
       const staticFrame = still.matches || printing.matches;
       stage.style.transform = '';
@@ -288,7 +277,9 @@ function installComposition(page: HTMLElement, still: MediaQueryList): Cleanup {
       const frame = compositionFrame(
         [...objects.keys()],
         cues,
-        staticFrame ? Number.POSITIVE_INFINITY : time,
+        printing.matches || (still.matches && paused === undefined)
+          ? Number.POSITIVE_INFINITY
+          : (paused ?? time),
         resolve,
       );
       const hasFocus = [...frame.objects.values()].some((o) => o.focus);
@@ -427,15 +418,21 @@ function installComposition(page: HTMLElement, still: MediaQueryList): Cleanup {
         stage.style.columnGap = `${gap}px`;
       }
       const branch = (from: string, to: string) =>
-        scene.dataset.composition === 'decision' &&
+        ['decision', 'before-after'].includes(scene.dataset.composition ?? '') &&
         scene.dataset.layout === 'auto' &&
         columns > 1 &&
         objects.get(from)?.dataset.role === 'source' &&
         objects.get(to)?.dataset.role === 'result';
+      const headings = [...stage.querySelectorAll('.semantic-scene-group > .semantic-title')].map(
+        rectOf,
+      );
       const visibleRects = [...objects.keys()]
         .filter((id) => frame.objects.get(id)?.visible)
-        .map(rect);
+        .map(rect)
+        .concat(headings);
       const routes = frame.connections.flatMap((edge) => {
+        if (!frame.objects.get(edge.from)?.visible || !frame.objects.get(edge.to)?.visible)
+          return [];
         const a = rect(edge.from),
           b = rect(edge.to);
         const blockers = [...objects.keys()]
@@ -447,7 +444,7 @@ function installComposition(page: HTMLElement, still: MediaQueryList): Cleanup {
               frame.objects.get(id)?.visible,
           )
           .map(rect);
-        const d = connectionRoute(a, b, blockers, branch(edge.from, edge.to));
+        const d = connectionRoute(a, b, blockers.concat(headings), branch(edge.from, edge.to));
         if (!d) return [];
         const path = svg('path', {
           d,
@@ -456,6 +453,8 @@ function installComposition(page: HTMLElement, still: MediaQueryList): Cleanup {
           'stroke-dashoffset': String(1 - edge.progress),
         });
         if (edge.relation !== undefined) path.dataset.compositionRelation = edge.relation;
+        path.dataset.from = edge.from;
+        path.dataset.to = edge.to;
         if (edge.progress >= 1) path.dataset.compositionComplete = '';
         overlay.append(path);
         const length = path.getTotalLength();
@@ -493,7 +492,7 @@ function installComposition(page: HTMLElement, still: MediaQueryList): Cleanup {
           overlay.append(text);
           let placed = false;
           const horizontalGap = Math.max(b.x - a.x - a.w, a.x - b.x - b.w);
-          const widths = [Number.POSITIVE_INFINITY];
+          const widths = [Math.max(1, stage.clientWidth - 16)];
           if (horizontalGap > 12) widths.push(horizontalGap - 12);
           for (const width of widths) {
             const lines: string[] = [];
@@ -507,8 +506,24 @@ function installComposition(page: HTMLElement, still: MediaQueryList): Cleanup {
               } else line = candidate;
             }
             lines.push(line);
+            const fullWidth = Math.max(1, stage.clientWidth - 16);
+            const wrapped = lines.flatMap((value) => {
+              text.textContent = value;
+              if (text.getComputedTextLength() <= fullWidth) return [value];
+              const rows: string[] = [];
+              let row = '';
+              for (const letter of value) {
+                text.textContent = row + letter;
+                if (row && text.getComputedTextLength() > fullWidth) {
+                  rows.push(row);
+                  row = '';
+                }
+                row += letter;
+              }
+              return [...rows, row];
+            });
             text.replaceChildren(
-              ...lines.map((value, i) => {
+              ...wrapped.map((value, i) => {
                 const span = svg('tspan', { x: '0', dy: i === 0 ? '0' : '1.2em' });
                 span.textContent = value;
                 return span;
@@ -602,7 +617,7 @@ function installComposition(page: HTMLElement, still: MediaQueryList): Cleanup {
         }
       }
       overlay.setAttribute('viewBox', `0 0 ${stage.clientWidth} ${stage.clientHeight}`);
-      if (!staticFrame)
+      if (!staticFrame || (!printing.matches && paused !== undefined))
         for (const trace of frame.traces) {
           const from = rect(trace.from),
             to = rect(trace.to);
@@ -615,7 +630,12 @@ function installComposition(page: HTMLElement, still: MediaQueryList): Cleanup {
                 frame.objects.get(id)?.visible,
             )
             .map(rect);
-          const route = connectionRoute(from, to, blockers, branch(trace.from, trace.to));
+          const route = connectionRoute(
+            from,
+            to,
+            blockers.concat(headings),
+            branch(trace.from, trace.to),
+          );
           if (!route) continue;
           const trajectory = svg('path', { d: route });
           const length = trajectory.getTotalLength();
@@ -750,11 +770,85 @@ function installComposition(page: HTMLElement, still: MediaQueryList): Cleanup {
           Math.max(resolve(c.at) + c.duration, c.until === undefined ? 0 : resolve(c.until)),
         ),
       );
+    // The same frame model also supports deliberate reading. Paused positions are scene-local.
+    const controls = document.createElement('div');
+    controls.className = 'composition-controls';
+    const words = strings.compositionSteps;
+    const button = (label: string, glyph: string) => {
+      const el = asUiButton(document.createElement('button'), 'secondary', 'sm');
+      el.type = 'button';
+      el.setAttribute('aria-label', label);
+      el.title = label;
+      el.textContent = glyph;
+      controls.append(el);
+      return el;
+    };
+    const previous = button(words.previous, '←');
+    const counter = document.createElement('output');
+    controls.append(counter);
+    const next = button(words.next, '→');
+    const play = button(words.replay, words.replay);
+    // Sample a trace while it is visible. At the end it has left the stage.
+    const groups = new Map<number, number>();
+    const signals = new Set<number>();
+    for (const cue of cues) {
+      const start = compositionTime(cue.at);
+      if (cue.action === 'trace') signals.add(start + cue.duration / 2);
+      else groups.set(start, Math.max(groups.get(start) ?? 0, start + cue.duration));
+      if (cue.until !== undefined) {
+        const end = compositionTime(cue.until);
+        if (!groups.has(end)) groups.set(end, end);
+      }
+    }
+    if (!groups.has(0)) groups.set(0, 0);
+    const stops = [...new Set([...groups.values(), ...signals, total()])].sort((a, b) => a - b);
+    const local =
+      clock.mode === 'real' &&
+      (stops.length > 1 || total() > 5) &&
+      (total() > 5 || cues.some((c) => c.action !== 'connect'));
+    if (local) stage.before(controls);
+    let position = 0;
+    let step = 0;
+    const update = (t: number) => {
+      if (!local) return;
+      const time = paused ?? (still.matches ? Infinity : t);
+      position = time;
+      const after = stops.findIndex((s) => s > time);
+      step = after < 0 ? stops.length - 1 : Math.max(0, after - 1);
+      const label = strings.sceneStep(step + 1, stops.length);
+      if (counter.textContent !== label) counter.textContent = label;
+      previous.setAttribute('aria-disabled', String(step === 0));
+      next.setAttribute('aria-disabled', String(step === stops.length - 1));
+      play.hidden = still.matches;
+      const action =
+        time >= total() ? words.replay : paused === undefined ? words.pause : words.resume;
+      if (play.textContent !== action) {
+        play.setAttribute('aria-label', action);
+        play.title = action;
+        play.textContent = action;
+      }
+    };
     const runner = timed((now) => {
       const t = (now - origin) / 1000;
       render(t);
-      return !still.matches && t < total();
+      update(t);
+      return paused === undefined && !still.matches && t < total();
     });
+    const select = (at: number | undefined) => {
+      if (at === undefined) return;
+      paused = at;
+      runner.start();
+    };
+    previous.onclick = () => select(stops[step - 1]);
+    next.onclick = () => select(stops[step + 1]);
+    play.onclick = () => {
+      if (paused === undefined && position < total()) paused = position;
+      else {
+        origin = clock.now() - (position >= total() ? 0 : position * 1000);
+        paused = undefined;
+      }
+      runner.start();
+    };
     const visible = whenVisible(scene, () => {
       origin = clock.mode === 'real' ? clock.now() : 0;
       runner.start();
@@ -771,16 +865,21 @@ function installComposition(page: HTMLElement, still: MediaQueryList): Cleanup {
     still.addEventListener('change', reduced);
     printing.addEventListener('change', reduced);
     render(clock.mode === 'real' ? Number.POSITIVE_INFINITY : 0);
+    update(Infinity);
     return {
       id: required(scene.dataset.compositionId),
       cues,
       bind(next: (anchor: string) => number) {
+        controls.remove();
+        paused = undefined;
         resolve = next;
         reservedWidths.clear();
         origin = 0;
         runner.start();
       },
       destroy() {
+        controls.remove();
+        paused = undefined;
         render(Number.POSITIVE_INFINITY);
         visible();
         runner.stop();

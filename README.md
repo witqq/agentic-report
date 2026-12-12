@@ -96,19 +96,19 @@ From a compiled checkout or installed package, render the native gallery:
 node skills/agentic-report/scripts/build-atlas.mjs --out ./report-atlas
 ```
 
-Open `report-atlas/index.html` to compare actual pages. A separately installed skill uses the nearest consumer-installed compiler, or the release pinned in its SKILL.md through npx; `--cli <compiler command>` selects a reviewed checkout explicitly. The gallery is for discovery; it adds no page or film handoff gate.
+Open `report-atlas/index.html` to compare actual pages. A separately installed skill uses the nearest consumer-installed compiler, or the release pinned in its SKILL.md through npx; `--cli <compiler command>` selects a reviewed checkout explicitly. Search by title or example name and preview a page beside the list.
 
-## Directed explanations for a film
+## Show how a rule changes the result
 
-A `composition` arranges named Markdown objects as `diagram-code`, `pipeline`, `decision`, `lifecycle`, `before-after`, `overview-detail` or `ownership`. Its cues reveal and focus objects, draw connections, copy or transfer values, replace text, compare results and move the camera. Agentic Screencast report scenes bind those cues to measured speech paragraphs; standalone pages use preview beats and keep final values in static or reduced-motion views. Read the [directing guide](skills/agentic-report/references/directed-scenes.md) for syntax, existing effects and the three complete examples. The pinned release supports this vocabulary; filming also requires a compatible Screencast composition bridge.
+In the [print shop](examples/directed-change-event/technical-views/policy.md), a batch of twenty qualifies for a discount in one calculation and misses it in another. The reader can step back to the condition, compare the amounts and copy the original code. A [composition](skills/agentic-report/references/directed-scenes.md) keeps the code, values and labelled paths together. For a changing measurement, a [chart](docs/AGENT-REFERENCE.md#data-visualizations) leaves gaps where a reading is missing and supplies a printable table.
 
-Stable objects can contain named `slot` regions for changing values. `scene-group` keeps related objects together, and `layout="row|column|grid"` chooses their spatial arrangement independently of the composition meaning. See the same guide for slot addressing, preserved owner identity and responsive grouping.
+To locate the condition in the installed example, use the absolute entry of `policy.md` from `agentic-report examples --json` in place of the path below.
 
-Attention preserves context by default. `focus`/`compare` offer outline, halo, brackets and underline with a timed handoff; explicit `dim` isolates a detail and `none` clears attention. `trace` sends a transient beam, pulse or packet along a directional route.
+```sh
+agentic-report inspect examples/directed-change-event/technical-views/policy.md --composition boundary --at b2+1
+```
 
-Code `annotate` cues attach short explanations to exact excerpt lines and related objects without editing the code. `until` binds their end to narration; adaptive beside/below notes and original source-line labels preserve reading and location. The [real-code example](examples/directed-code-execution/report.md) refreshes complete inspected functions with its preparation helper.
-
-Whenever showing a system interface, first show its complete application screen, then move to a detail. The same guide gives page, presentation and vertical-film recipes that preserve the detail's location.
+The result identifies `formula`, line 6 and the expression `count >= 20`. Inspect the HTML to judge its size and position.
 
 ## Local living document
 
@@ -224,7 +224,7 @@ attributes, and a `recipe` sets a coordinated group of them in one word; see
 sequence diagrams and timelines compile offline into accessible SVG or HTML
 ([«Data visualizations»](docs/AGENT-REFERENCE.md#data-visualizations)); a local clip plays in the page
 ([«Video and agentic-screencast»](docs/AGENT-REFERENCE.md#video-and-agentic-screencast)); `layout: slides`
-makes a presentation that can be shown or filmed, and a `deck` puts a few slides inside any page with a
+makes a presentation for a talk or independent reading, and a `deck` puts a few slides inside any page with a
 full-screen view ([«Presentations»](docs/AGENT-REFERENCE.md#presentations)).
 
 Two opt-in layers return the reader's answer to the agent. Review Workspace (`review: true`) lets a reader
@@ -261,8 +261,7 @@ agentic-report build ./examples/tutorial --share --output ./tutorial-share.html
 ```
 
 Open the HTML file or directory `index.html` directly through `file://`. In an installed package,
-`agentic-report examples --json` returns each absolute installed entry path; use its containing directory as
-the build input. These examples remain discovery-only and do not change the five `init` starters.
+`agentic-report examples --json` returns absolute paths for main pages under `examples` and additional pages under `companions`. Pass the chosen `entry` file to `build`. These examples remain discovery-only and do not change the five `init` starters.
 
 `agentic-report fix ./my-report` applies compiler-computed repairs to an authored source: it applies the
 replacements the product computed exactly and leaves every other byte alone

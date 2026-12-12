@@ -531,31 +531,31 @@ test('a picture in an evidence section is shown whole at every desktop width', a
   test.skip(testInfo.project.name !== 'desktop-chromium');
   const root = path.resolve('test-results/e2e-evidence-media');
   await mkdir(root, { recursive: true });
-  const pages: string[] = [];
-  for (const source of ['examples/document', 'examples/research', 'website/landing']) {
+  const evidence = '.semantic-section[data-recipe="evidence"] img';
+  for (const [source, selector] of [
+    ['examples/document', evidence],
+    ['examples/research', evidence],
+    // The landing presents its proof as screenshots in a flow section.
+    ['website/landing', '#examples img'],
+  ] as const) {
     const output = path.join(root, `${source.replaceAll('/', '-')}.html`);
     await buildReport({ input: path.resolve(source), output });
-    pages.push(output);
-  }
-  for (const output of pages) {
     for (const width of [1024, 1440, 1920]) {
       await page.setViewportSize({ width, height: 1100 });
       await page.goto(pathToFileURL(output).href);
-      const pictures = await page
-        .locator('.semantic-section[data-recipe="evidence"] img')
-        .evaluateAll((images) =>
-          images.map((image) => {
-            const picture = image as HTMLImageElement;
-            const box = picture.getBoundingClientRect();
-            const style = getComputedStyle(picture);
-            return {
-              clip: style.clipPath,
-              fit: style.objectFit,
-              drawn: box.width / box.height,
-              natural: picture.naturalWidth / picture.naturalHeight,
-            };
-          }),
-        );
+      const pictures = await page.locator(selector).evaluateAll((images) =>
+        images.map((image) => {
+          const picture = image as HTMLImageElement;
+          const box = picture.getBoundingClientRect();
+          const style = getComputedStyle(picture);
+          return {
+            clip: style.clipPath,
+            fit: style.objectFit,
+            drawn: box.width / box.height,
+            natural: picture.naturalWidth / picture.naturalHeight,
+          };
+        }),
+      );
       const label = `${path.basename(output)} at ${width}`;
       expect(pictures.length, label).toBeGreaterThan(0);
       for (const picture of pictures) {

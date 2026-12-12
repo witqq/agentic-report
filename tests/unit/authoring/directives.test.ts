@@ -3198,7 +3198,7 @@ function visualizationInvocation(
     return [
       `:::::chart{${attributes('chart')}}`,
       `::::series{${attributes('series')}}`,
-      `::point{${attributes('point')}}`,
+      `::point{${attributes('point', overrides.missing === 'true' ? {} : { value: '2.5' })}}`,
       '::::',
       ':::::',
     ].join('\n');
@@ -3489,6 +3489,10 @@ function assertRenderedAttribute(
       if (serialized === 'true')
         expect(rendered.html, 'chart.count-up').toContain('data-count-up=""');
       else expect(rendered.html, 'chart.count-up').not.toContain('data-count-up');
+      return;
+    }
+    if (directive.name === 'point' && attribute.name === 'missing') {
+      expect(rendered.html).toContain(serialized === 'true' ? '>No data</td>' : '>2.5</td>');
       return;
     }
     expect(rendered.html, `${directive.name}.${attribute.name}`).toContain(

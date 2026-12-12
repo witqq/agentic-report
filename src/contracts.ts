@@ -661,6 +661,13 @@ export interface PageStructure {
   /** Directed actions in the compiled document, preserving author order and local object names. */
   readonly compositions?: readonly {
     readonly id: string;
+    readonly kind: string;
+    readonly objects: readonly {
+      readonly address: string;
+      readonly role: string;
+      readonly group?: string;
+      readonly lineStart?: number;
+    }[];
     readonly cues: readonly Readonly<Record<string, string>>[];
   }[];
   readonly emptyBlocks: PageEmptyBlocks;

@@ -1110,16 +1110,32 @@
           "sha256": "94009f2628e14c3a0281aa40c53a428b320d6d2a1c4368645e393fdad2d3a693"
         },
         {
+          "path": "technical-views/cycle.md",
+          "sha256": "dcdfbc75064b7381b4a2535fc6e089d08cebd113faf8819a1dd14310e097bfc8"
+        },
+        {
           "path": "technical-views/decision.md",
           "sha256": "9278c40e5e14e6ea90c78be90f3b1eb8ede07307710dbea5182b051ca6dc40fe"
         },
         {
           "path": "technical-views/dispatch.md",
-          "sha256": "af394042028535fbd7a94155892d2073a1e1be3c7b5b95b8575ff2a27e06f4d1"
+          "sha256": "c0bce62441e7061eb4c3e2ea017524e70f222b5ed1b22811c77cc81b076e6a3e"
+        },
+        {
+          "path": "technical-views/interface-boundary.md",
+          "sha256": "3946f268487fbc32a9cfb5ea472d461457ee501ee03a6dc4473a6cb69744fdde"
         },
         {
           "path": "technical-views/lifecycle.md",
           "sha256": "b5ce86fdc6ce5bd5d77d95e2da00de26e6ecee2671a295b379fe01ea2303f653"
+        },
+        {
+          "path": "technical-views/policy.md",
+          "sha256": "3ac531a5c465fc373c9bf5fb2bf50b7fad9eedc96defe072049603880eeb4134"
+        },
+        {
+          "path": "technical-views/price.mjs",
+          "sha256": "050c6d5438ea392a69a4a89c0da7fcf458ddbfea19b5d9b891ff0fabd1f74278"
         }
       ]
     },
@@ -1179,11 +1195,11 @@
         },
         {
           "path": "prepare.mjs",
-          "sha256": "8b8fe162b13db0f4615210cdfa6f61dff67be0603f1e2bed2b4ab54febea9876"
+          "sha256": "583cf81090e4cb5a4d3fe70523d648247c38288f67fa152b34fce966f0a8b8aa"
         },
         {
           "path": "report.md",
-          "sha256": "63906175e4394a73ace59f86781835254e290145fdad219495aa77fc8d4c0905"
+          "sha256": "9c825a68f387fc2d96c1076e12c0d8cd3b487318778d8d29338b6dfe109cf6b2"
         }
       ]
     }

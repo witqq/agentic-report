@@ -81,7 +81,7 @@ Adapt these combinations to the operation and audience. A combination illustrate
 
 The architecture-walkthrough example uses the actual Report composition model, browser renderer, page clock and Screencast speech bridge. It varies ownership, pipeline, before/after and diagram/code staging, moves a value, changes concrete bodies and focuses real lines with measured narration. The companion Screencast example's preparation helper records actual function results and object identities. Those example values illustrate this tool's behavior; they are not evidence of an unrelated product or a deep copy in its data model.
 
-Adapt the operation, evidence and arrangement to the subject. A teaser may begin on a surprising result; a debugging explanation may reconstruct a failure; a code tour may follow a caller. Whole-interface orientation remains the specific requirement for interface material, not a story shape imposed on every architecture.
+Adapt the operation, evidence and arrangement to the subject. A teaser may begin on a surprising result; a debugging explanation may reconstruct a failure; a code tour may follow a caller. If the location of a control matters, show its surroundings. When comparing two known controls, labelled crops can suffice.
 
 The native Report source is [architecture-walkthrough.md](../../../examples/directed-change-event/architecture-walkthrough.md). The Screencast package contains `example/architecture-walkthrough/prepare.mjs`, `story.md`, `SOURCE-MAP.md` and the build instructions. The page works by itself; the film binds its anchors to narration.
 

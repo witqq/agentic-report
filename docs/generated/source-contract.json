@@ -1823,7 +1823,7 @@
       "handoffs": ["semantic-document"]
     },
     "point": {
-      "description": "One labelled numeric value in a chart series.",
+      "description": "A labelled measurement or an explicit gap in a chart series.",
       "forms": ["leaf"],
       "attributes": {
         "label": {
@@ -1840,8 +1840,14 @@
           "maximum": 999999999,
           "multipleOf": 0.0001,
           "lexicalPattern": "^-?(?:0|[1-9]\\d{0,8})(?:\\.\\d{1,4})?$",
-          "required": true,
-          "description": "Finite numeric value between -999999999 and 999999999."
+          "required": false,
+          "description": "Finite value between -999999999 and 999999999. Required unless missing is true."
+        },
+        "missing": {
+          "kind": "boolean",
+          "required": false,
+          "default": false,
+          "description": "For a bar or line chart, leave a gap at this category. Omit value when true."
         }
       },
       "children": "none",
@@ -2319,7 +2325,7 @@
           "maxLength": 64,
           "pattern": "^[a-z][a-z0-9-]{0,63}$",
           "required": true,
-          "description": "Composition id for film selection."
+          "description": "Stable composition id for selection and inspection."
         },
         "layout": {
           "kind": "enum",
@@ -2418,7 +2424,7 @@
       "handoffs": ["semantic-document", "reader-runtime"]
     },
     "cue": {
-      "description": "One declarative action at a time or speech anchor.",
+      "description": "One declarative action at a time or step.",
       "forms": ["leaf"],
       "attributes": {
         "at": {
@@ -2428,7 +2434,7 @@
           "maxLength": 40,
           "pattern": "^(?:\\d+(?:\\.\\d+)?s?|b[1-9]\\d*(?:\\.end)?(?:[+-]\\d+(?:\\.\\d+)?)?(?:@[a-z][a-z0-9-]*)?)$",
           "required": true,
-          "description": "Seconds or speech anchor b2, b2.end, b2+0.3. Add @name to bind a film speech moment by name; the page uses the ordinal at three seconds per beat."
+          "description": "Seconds or a step such as b2, b2.end or b2+0.3. Optional @name identifies the moment for an external clock. Standalone pages use the ordinal at three seconds per step."
         },
         "action": {
           "kind": "enum",
@@ -2530,7 +2536,7 @@
           "maxLength": 40,
           "pattern": "^(?:\\d+(?:\\.\\d+)?s?|b[1-9]\\d*(?:\\.end)?(?:[+-]\\d+(?:\\.\\d+)?)?(?:@[a-z][a-z0-9-]*)?)$",
           "required": false,
-          "description": "Optional narration anchor or seconds at which this annotation disappears."
+          "description": "Optional step or seconds at which this annotation disappears."
         },
         "relation": {
           "kind": "enum",
@@ -5303,8 +5309,9 @@
     {
       "subject": "chart/series",
       "rules": [
+        { "id": "value-or-gap", "dependsOn": [] },
         { "id": "unique-point-labels", "dependsOn": [] },
-        { "id": "pie-values", "dependsOn": [] },
+        { "id": "pie-values", "dependsOn": ["value-or-gap"] },
         { "id": "aligned-categories", "dependsOn": ["unique-point-labels"] }
       ]
     },

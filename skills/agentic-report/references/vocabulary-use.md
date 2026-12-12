@@ -10,32 +10,32 @@ contextual aesthetic cautions do not replace the concept or the binding grammar 
 
 ## Choose the directive by the question the reader is asking
 
-| The reader wants                                              | Reach for                                                                                                |
-| ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| to see the shape of the page before reading it                | `contents`, and `section` with a short `nav` label                                                       |
-| the point of a chapter in one paragraph                       | `lead` at the top of the section                                                                         |
-| a warning or a consequence they must not miss                 | `callout` with `kind`                                                                                    |
-| to compare a handful of options side by side                  | `cards` with `card`, or a GFM table for dense values ([layout](#choose-a-table-layout))                  |
-| the state of each item on a dashboard                         | `card` with `status`                                                                                     |
-| an ordered procedure                                          | `steps`                                                                                                  |
-| what something looks like inside                              | a fenced code block, plus `source-link` to open the real file                                            |
-| one change, line by line                                      | `diff`                                                                                                   |
-| the verdict of a review or incident                           | `findings` with `finding` and a severity                                                                 |
-| how parts hand work to each other                             | `diagram` with `type="flow"`                                                                             |
-| a value changing, copying or moving with a spoken explanation | `composition` with named `object` values and timed `cue` actions ([directed scenes](directed-scenes.md)) |
-| the order of calls in time                                    | `diagram` with `type="sequence"`                                                                         |
-| what changed between two pictures                             | `compare`                                                                                                |
-| to watch a behaviour or a recorded run                        | `video`                                                                                                  |
-| how a number moved                                            | `chart`                                                                                                  |
-| figures that come from an export                              | `data` with `{{…}}`, `each` and `expect` ([`compose.md`](compose.md#build-a-page-from-data))             |
-| which data or footage a block shows, and when                 | `source-line` under the block                                                                            |
-| a count with its noun, a time in a known zone                 | `plural`, `time`                                                                                         |
-| what a notification or an agent dialog looks like             | `message`, `conversation` with `illustrative="true"` for a mock                                          |
-| when things happened                                          | `timeline`                                                                                               |
-| a definition they will meet again                             | `glossary` with `term`                                                                                   |
-| detail that only some readers need                            | `disclosure`, `tabs`, `modal`, or `popover`                                                              |
-| to give you a structured answer back                          | `response` with `question`, `bucket`, `option`, `item`                                                   |
-| to discuss a fragment with you                                | `review: true` in the frontmatter, then Review Workspace                                                 |
+| The reader wants                                   | Reach for                                                                                                |
+| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| to see the shape of the page before reading it     | `contents`, and `section` with a short `nav` label                                                       |
+| the point of a chapter in one paragraph            | `lead` at the top of the section                                                                         |
+| a warning or a consequence they must not miss      | `callout` with `kind`                                                                                    |
+| to compare a handful of options side by side       | `cards` with `card`, or a GFM table for dense values ([layout](#choose-a-table-layout))                  |
+| the state of each item on a dashboard              | `card` with `status`                                                                                     |
+| an ordered procedure                               | `steps`                                                                                                  |
+| what something looks like inside                   | a fenced code block, plus `source-link` to open the real file                                            |
+| one change, line by line                           | `diff`                                                                                                   |
+| the verdict of a review or incident                | `findings` with `finding` and a severity                                                                 |
+| how parts hand work to each other                  | `diagram` with `type="flow"`                                                                             |
+| a value changing, copying or moving between owners | `composition` with named `object` values and timed `cue` actions ([directed scenes](directed-scenes.md)) |
+| the order of calls in time                         | `diagram` with `type="sequence"`                                                                         |
+| what changed between two pictures                  | `compare`                                                                                                |
+| to watch a behaviour or a recorded run             | `video`                                                                                                  |
+| how a number moved                                 | `chart`                                                                                                  |
+| figures that come from an export                   | `data` with `{{…}}`, `each` and `expect` ([`compose.md`](compose.md#build-a-page-from-data))             |
+| which data or footage a block shows, and when      | `source-line` under the block                                                                            |
+| a count with its noun, a time in a known zone      | `plural`, `time`                                                                                         |
+| what a notification or an agent dialog looks like  | `message`, `conversation` with `illustrative="true"` for a mock                                          |
+| when things happened                               | `timeline`                                                                                               |
+| a definition they will meet again                  | `glossary` with `term`                                                                                   |
+| detail that only some readers need                 | `disclosure`, `tabs`, `modal`, or `popover`                                                              |
+| to give you a structured answer back               | `response` with `question`, `bucket`, `option`, `item`                                                   |
+| to discuss a fragment with you                     | `review: true` in the frontmatter, then Review Workspace                                                 |
 
 A directive earns its place when it answers a question the prose cannot. Three `callout` blocks in a row
 mean none of them is a warning any more. How to write a diagram, a recording, and a presentation is in
@@ -139,9 +139,9 @@ pages to copy from.
 
 ## Directed explanations and interface context
 
-Read [directed scenes](directed-scenes.md) when the reader must see a mechanism happen or a source is being filmed. Choose `diagram-code` for a model beside the responsible code, `pipeline` for travel, `decision` for a predicate and its outcomes, `lifecycle` for event-labelled states, `before-after` for comparison, `overview-detail` for location and detail, or `ownership` for a value passing between owners. Use reveal/focus/connect/copy/transfer/replace/compare/camera cues on speech anchors instead of rebuilding another static diagram for every paragraph. The guide includes complete source, timing, static behavior and compositions with existing effects.
+Use [directed scenes](directed-scenes.md) to show what changes between owners or why one condition picks a branch. `layers` groups components by responsibility. `swimlane` groups steps by participant. The reader can step back to a highlighted expression or a passing signal, or open the history of value changes. A full screenshot beside the detail keeps an unfamiliar control in context.
 
-Every system interface first appears as its complete application screen in any format, then its detail is highlighted or magnified. Establish the location before a crop. For a still page retain the full screenshot before or beside the close-up; for a film reserve an opening narration beat for orientation, then use the film camera or a loupe. A native portrait screen needs the same introduction. A pointer depth effect does not create a filmed 3D shot; use a Screencast perspective/layers scene when depth carries the explanation.
+For time series, a missing reading and a zero answer different questions. Mark a gap with `::point{label="11:00" missing="true"}`. Use `value="0"` only for a measured zero. The chart includes a printable table with full labels. Find `technical-views/cycle.md` under `companions` in `examples --json`.
 
 ## Motion
 
@@ -558,7 +558,7 @@ The parts an agent most often gets wrong:
 | `decision`            | `decision-option{id label}` per option; `required="true"` marks the decision required on the page                                                                                                                 | Every option the reader weighs, the recommended one first                           |
 | `checklist`           | `check-item{id label required}`                                                                                                                                                                                   | A static list of conditions; for answers the reader returns use `response`          |
 | `tabs`                | `tab{label}` per panel                                                                                                                                                                                            | Parallel views of one thing; never the only place of a key number                   |
-| `chart`               | `type` (`bar`, `line`, `pie`), `description`, `x-label`, `y-label`, `count-up`; `series{label}` with `point{value}`                                                                                               | Axis labels carry the unit and the date of the slice (`DR-DATA-SLICE`)              |
+| `chart`               | `type` (`bar`, `line`, `pie`), `description`, `x-label`, `y-label`, `count-up`; `series{label}` with `point{label value}` or `point{label missing="true"}` for a gap in a line or bar chart                       | Axis labels carry the unit and the date of the slice (`DR-DATA-SLICE`)              |
 | `findings`            | `finding{severity location}` with `blocking`, `major`, `minor` or `note`                                                                                                                                          | `location` names the file and line the finding is about                             |
 | `question`            | `kind` (`bucket`, `item-single`, `item-multi`, `single`, `order`, `number`, `text`) and `prompt`; `min`, `max`, `step` on a `number` question; answers go into `bucket`, `option`, `item{note meta href comment}` | `comment` lets the reader explain a choice; `href` points at the thing being ranked |
 | `compare`             | `before`, `after` images of the same frame                                                                                                                                                                        | Two states of one screen, not two different screens                                 |

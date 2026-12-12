@@ -144,6 +144,23 @@ export function compositionAddress(object: string, slot?: string): string {
   return slot === undefined ? object : `${object}:${slot}`;
 }
 
+/** The checked attributes have the same names in the browser dataset and in source inspection. */
+export function compositionCueFrom(
+  fields: Readonly<Record<string, string | undefined>>,
+): CompositionCue {
+  const { at, action, target, column, duration, ...optional } = fields;
+  if (at === undefined || action === undefined || target === undefined)
+    throw new Error('Incomplete compiled cue.');
+  return {
+    ...optional,
+    at,
+    action: action as CompositionAction,
+    target,
+    duration: Number(duration ?? 0.6),
+    ...(column === undefined ? {} : { column: Number(column) }),
+  };
+}
+
 /** Reconstruct from authored state: backward seeking cannot retain a later edit. */
 export function compositionFrame(
   ids: readonly string[],

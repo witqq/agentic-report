@@ -22,7 +22,11 @@ export interface FeatureSlots {
   /** Initialize package content in one actual DOM instance; its owner releases it on destruction. */
   readonly content: (scope: HTMLElement) => Cleanup;
   readonly diagramMotion: (scope: HTMLElement) => Cleanup;
-  readonly composition: (page: HTMLElement, still: MediaQueryList) => Cleanup;
+  readonly composition: (
+    page: HTMLElement,
+    still: MediaQueryList,
+    strings: PackageStrings,
+  ) => Cleanup;
   readonly gallery: {
     readonly create: (page: HTMLElement, strings: () => PackageStrings) => Destroyable | undefined;
     readonly keydown: (event: KeyboardEvent, target: Element) => boolean;

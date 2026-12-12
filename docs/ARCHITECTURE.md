@@ -370,7 +370,7 @@ exposes the same operation as `init <destination> [--starter <id>] [--json]`. Th
 optional format and confined prior-review overrides. Both run production preparation without output publication. Validation reports
 project/entry identity, format, runtime placement, and warnings. Inspection adds relative source inventory,
 observed directives/resources, the page `structure` (section properties and media counts collected by
-`src/render/page-structure.ts` from the rendered tree of the primary variant, with no author text), and a
+`src/render/page-structure.ts` from the rendered tree of the primary variant, including stage addresses and authored cue attributes), and a
 registry-derived authoring catalog. `src/core/snapshot.ts` builds a page and photographs it through a
 Playwright the user installs beside the package; it imports only the fixed package names `playwright`,
 `playwright-core` and `@playwright/test`, and the package declares none of them as a dependency.
@@ -533,7 +533,7 @@ panels before reading text.
 The registry owns a closed data vocabulary for `chart`/`series`/`point`,
 `diagram`/`group`/`node`/`edge`/`legend`/`legend-item`, and
 `timeline`/`event`. Charts support `bar`, `line`, and `pie`; series are bounded, share an ordered category
-domain, and use finite numeric values. Flow diagrams contain up to twenty uniquely identified nodes, bounded
+domain, and use finite numeric values. A bar or line point may declare an explicit gap. The series validator enforces the exclusive choice and rejects gaps in pie charts. The chart renderer uses a null value for a gap, splits line segments there and skips the mark. The same series feed the accessible description and a table with full labels. Narrow drawings can refer to its row numbers. Flow diagrams contain up to twenty uniquely identified nodes, bounded
 directed references, and up to five subsystem groups around some of the nodes; a node without a group stands
 beside them. Every connection has one of four package-drawn kinds (`call`, `data`, `event`, `dependency`),
 and a node may carry a smaller `detail` line. A diagram mixing two or more connection kinds gets a legend of
@@ -889,9 +889,13 @@ resize, short-final and document-bottom ownership through bounded terminal geome
 
 ## Directed composition scenes
 
-`src/blocks/composition.ts` declares composition, object, scene-group, slot and cue as one block family, validates local references and action-specific fields, and prepares static final content plus inert original templates. `src/composition.ts` owns the composition identities, ten actions, speech-anchor syntax and pure frame reconstruction. Copy and transfer commit on arrival, transfer empties its source, and replacing a value never rewrites its owner's title. Named slots retain stable owner definitions; scene groups express containment with independent responsive arrangements. Object review identities are scoped through the registry ownership contract before HAST enhancement.
+`src/blocks/composition.ts` declares composition, object, scene-group, slot and cue as one block family, validates local references and action-specific fields, and prepares static final content plus inert original templates. `src/composition.ts` owns the composition identities, ten actions, step syntax and pure frame reconstruction. Copy and transfer commit on arrival, transfer empties its source, and replacing a value never rewrites its owner's title. Named slots retain stable owner definitions; scene groups express containment with independent responsive arrangements. Object review identities are scoped through the registry ownership contract before HAST enhancement.
 
-The `composition` page feature bundles `src/browser/features/composition.ts` and `src/blocks/composition.css` only where used. The controller reads the existing page clock, reconstructs values on seeks, reuses original fragments, draws typed connections between object boundaries and moves transfer ghosts and transient traces along their routes. Additive attention keeps context readable; explicit dimming remains an authored choice. Code annotations occupy a separate responsive presentation region with source-line locators, without changing the code or its copy control. Camera transforms are bounded by the actual visible stage. Static/reduced-motion/print show final values and every authored annotation without moving overlays. The runtime exposes `window.__reportComposition.anchors(id?)` and `bind(resolve, id?)`; a compatible Screencast composition bridge supplies measured stage-local speech-anchor resolution without an authored script or a second clock. The directive schema/catalog and packaged examples are generated from this same block registry.
+The `composition` page feature bundles `src/browser/features/composition.ts` and `src/blocks/composition.css` only where used. The controller reads the existing page clock, reconstructs values on seeks, reuses original fragments, draws typed connections between object boundaries and moves transfer ghosts and transient traces along their routes. Additive attention keeps context readable; explicit dimming remains an authored choice. Code annotations occupy a separate responsive presentation region with source-line locators, without changing the code or its copy control. Camera transforms are bounded by the actual visible stage. The page initially presents the result under reduced motion. Printing shows that result, every annotation and the chronological changes. Both the changes and the chart table use the disclosure print controller. The runtime exposes `window.__reportComposition.anchors(id?)` and `bind(resolve, id?)` for hosts. Standalone controls use the real page clock and keep a local paused position. A bound or external clock owns its own navigation.
+
+`src/render/page-structure.ts` collects addresses from the enhanced page. Inspection and static markup read the same cue fields. `compositionCueFrom` in `src/composition.ts` converts those fields or the live dataset into the same inputs to `compositionFrame`. The selected inspection projects the resulting values without exposing original Markdown or measuring browser layout.
+
+`companionPages` in `src/authoring/example-path.ts` supplies both the generated atlas and CLI discovery with nested titled examples. The installed gallery reads those entries from the selected compiler. Its index lives beside the built examples and adds no script to their pages.
 
 ## Page assets
 
@@ -1077,7 +1081,7 @@ content column, the text column of a two-column first screen, and each timeline 
 containers, so the cap holds on phones, tablets, desktops and portrait monitors alike. A width container
 scopes CSS counters to itself, so figure numbers are not a counter: `src/render/figure-numbers.ts` numbers
 charts, diagrams, and timelines in document order at compile time and writes `data-figure-number` on the
-caption, which the stylesheet shows as «Fig. 01». Chapter numbers come from the same list that builds the
+caption, which the stylesheet shows as «Fig. 01» or «Рис. 01». Chapter numbers come from the same list that builds the
 contents block and the navigation: `src/render/navigation.ts` writes each chapter's place in that list as
 `data-chapter-number` on its heading, so a chapter carries one number everywhere, including the section
 the first screen moves out of the article. Only counters that live inside one list remain CSS counters. That width belongs to the typeface:

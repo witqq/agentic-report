@@ -75,7 +75,7 @@ declares a dependency stays silent when that dependency refused, which is why on
 several violations of the same element yet none derived from a refused reading. `schema` defaults to the
 accepted manifest-input JSON Schema; `--scope directives` returns directive grammar and constraints, and
 `--scope source` describes a complete source object. `examples` returns installed example metadata plus
-absolute entry paths from the CLI adapter.
+absolute entry paths from the CLI adapter. Its `companions` list names further pages by parent `example`, page `title` and absolute `entry`. Build that file directly.
 
 The ESM API exposes the same data through `getSourceContract()`, `getAuthoringSchema(scope)`, and
 `listExamples()`. The first two return defensive values rather than public Zod instances; `listExamples()`
@@ -217,8 +217,7 @@ plus:
   one paragraph) and of `linked` cards; `emojiHeadings`, how many headings and block titles carry an emoji;
   and `emptyBlocks`, how many `sections` have nothing but their title, `tables` a header and no rows, and
   `cardGroups` no cards — usually a data `each` over an empty list. These are data for the skill, not a
-  judgement of the content. It carries no titles, text, or identifiers, so advice built on it cannot judge the
-  author's words; the skill's design check reads it;
+  judgement of the content. For pages with named objects, `structure.compositions` also carries ids, object and slot addresses, and cue attributes (including any authored expression or value). The object bodies stay private.
 - sorted distinct `observed.directives` and image/download/font occurrence counts;
 - the registry-derived command, format, page, starter, and capability `catalog`;
 - sanitized `warnings`.
@@ -231,6 +230,14 @@ import { inspectReport, validateReport } from 'agentic-report';
 const validation = await validateReport({ input: './my-report' });
 const inspection = await inspectReport({ input: './my-report', format: 'directory' });
 ```
+
+For a single stage on the primary page, supply its id. For example, take the entry ending in `technical-views/policy.md` from `examples --json`.
+
+```sh
+agentic-report inspect examples/directed-change-event/technical-views/policy.md --composition boundary --at b2+1
+```
+
+The same selection in Node is `inspectReport({ input, composition: "boundary", at: "b2+1" })`. Read `state.objects` for the focused address, `sourceLines` and expression, in this case `formula`, `L6` and `count >= 20`. Omit `at` for final values. See the [selection contract](product/source-contract.md#directed-compositions) for the limits of this source projection.
 
 ## Apply the repairs the product computed
 
@@ -631,7 +638,7 @@ agentic-report build ./examples/cinematic-story --format directory --output ./ci
 
 Open each single file or directory `index.html` through `file://`. For an installed package, first run
 `agentic-report examples --json`; the response contains an `examples` array whose items have an absolute
-`entry` value. Use the parent directory of that value as the build input. Build validates before writing;
+`entry` value. Use that file as the build input. Build validates before writing;
 use `validate` or `inspect` separately when diagnostics or the observed source inventory is the intended
 result.
 `single-file` remains the default; `directory` changes runtime and asset placement, not source semantics or
@@ -853,7 +860,8 @@ Open the result directly through `file://`.
 `chart.type` is `bar`, `line`, or `pie`. Charts accept 1–6 series with 1–12 points each; series share the
 same unique ordered labels. Pie charts accept exactly one non-negative series with a positive total. Every
 chart is compiled twice: the page view, and a narrower view that a phone shows instead, so the chart fits
-the column without sideways scrolling; category labels wrap onto two lines instead of being cut.
+the column. Labels wrap to two lines or use the row numbers in the expandable, printable data table.
+Use `::point{label="W2" missing="true"}` to leave a gap in a line or bar series. A measured zero is `value="0"`.
 `diagram.type` is `flow` by default or `sequence`. A flow accepts 1–20 unique nodes and up to 40 validated
 edges, and up to 5 non-empty groups. A group surrounds only the nodes that name it with `group`; a node
 without a group stands beside the groups, and a named group must be declared. A sequence accepts 2–6 node
@@ -885,7 +893,7 @@ tell apart, and it wraps item by item on a narrow screen.
 `direction="right|down"` is the older spelling of the same choice and cannot be combined with `layout`; any
 `layout` on a sequence fails.
 
-Four attributes say what the picture means without styling it:
+The following attributes say what the picture means without styling it:
 
 | Attribute                                   | Where     | Meaning                                                                                         |
 | ------------------------------------------- | --------- | ----------------------------------------------------------------------------------------------- |
@@ -957,13 +965,13 @@ write `recipe="hero" scene="none" interaction="depth"` and add a local image. Fo
 write `recipe="rail" scene="progress"` with image cards. The complete
 [`motion-showcase`](../examples/motion-showcase/report.md) demonstrates both without custom runtime code.
 
-### Directed compositions and filmed explanations
+### Directed compositions
 
-Use `::::composition{id="edit" title="First edit" kind="diagram-code"}` with direct `:::object{id="source" title="Source" role="source"}` containers and leaf `::cue{at="b2" action="copy" target="source" to="result"}` actions. The available kinds are `diagram-code`, `pipeline`, `decision`, `lifecycle`, `before-after`, `overview-detail` and `ownership`; the ten actions are `reveal`, `focus`, `connect`, `copy`, `transfer`, `replace`, `compare`, `camera`, `trace` and `annotate`. Objects contain ordinary Markdown, local pictures, diagrams or code. `copy` preserves the source, `transfer` empties it on arrival, and `replace` writes plain text while retaining the title. `focus` can name code `lines="2-4"`; omitting lines leaves the whole code readable. Pipeline, before-after and ownership compositions give code a full row beneath their visual objects. Connections and traveling values use stage coordinates even when its owner scales the page.
+Use `::::composition{id="edit" title="First edit" kind="diagram-code"}` with direct `:::object{id="source" title="Source" role="source"}` containers and leaf `::cue{at="b2" action="copy" target="source" to="result"}` actions. The available kinds are `diagram-code`, `pipeline`, `decision`, `lifecycle`, `before-after`, `overview-detail`, `ownership`, `layers` and `swimlane`; the ten actions are `reveal`, `focus`, `connect`, `copy`, `transfer`, `replace`, `compare`, `camera`, `trace` and `annotate`. Objects contain ordinary Markdown, local pictures, diagrams or code. `copy` preserves the source, `transfer` empties it on arrival, and `replace` writes plain text while retaining the title. `focus` can name code `lines="2-4"`; omitting lines leaves the whole code readable. Pipeline, before-after and ownership compositions give code a full row beneath their visual objects. Connections and traveling values use stage coordinates even when its owner scales the page.
 
-The [directed-scenes reference](../skills/agentic-report/references/directed-scenes.md) gives complete syntax, action semantics, movement durations, three worked examples and routes to existing effects. The [source contract](product/source-contract.md#directed-compositions) defines the bounds. Standalone `bN` anchors use three-second preview beats; a compatible Screencast `report` scene binds them to measured speech starts and ends. Reduced motion, print and static output contain final values. The pinned release supports this vocabulary; filming also requires a compatible Screencast composition bridge. Stable slots preserve owner definitions, scene groups arrange related objects, additive emphasis keeps context readable, typed connections and traces distinguish relationships, and code annotations explain operations without editing their source.
+The [directed-scenes reference](../skills/agentic-report/references/directed-scenes.md) gives complete syntax, action semantics, movement durations, three worked examples and routes to existing effects. The [source contract](product/source-contract.md#directed-compositions) defines the bounds. The page uses three seconds per `bN` step. A reader can return to an earlier step with the keyboard. Print shows final values, relationships, changes and notes. Stable slots preserve owner definitions, scene groups arrange related objects, additive emphasis keeps context readable, typed connections and traces distinguish relationships, and code annotations explain operations without editing their source.
 
-For every system interface, first show the complete application screen and establish the location of the detail before a zoom, crop or spotlight. Apply this to still pages, slides and films of every format. A page may keep the full screenshot beside its detail; a film can hold the overview during its first paragraph and approach the detail at `b2`. Report used only as film material follows the film's workflow, without a second standalone-page handoff process.
+When a detail needs orientation, keep a recognizable landmark in view. An `overview-detail` composition can show the complete application screen beside its enlarged detail.
 
 Objects and slots keep stable scoped review owners; their changing Markdown belongs to those owners. Selecting text within one region visibly opens a discussion for that whole region, exported without `selection`; a range crossing dynamic owners is not captured. Ordinary prose keeps precise selected-text anchors. Seeking preserves mounted region reading state. Copied controls use the package interaction lifecycle, unrevealed owners and decorative travellers are inert, and authored connections retain a visible accessible printable transcript of their source, destination, relationship and label.
 

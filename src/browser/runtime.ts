@@ -410,7 +410,7 @@ function mountContent(scope: HTMLElement): Cleanup {
     feature('code')?.(scope, localStrings);
     feature('copyable')?.(scope, localStrings);
     if (!scope.matches('[data-localized-page-variant]')) {
-      const composition = feature('composition')?.(scope, reducedMotion);
+      const composition = feature('composition')?.(scope, reducedMotion, localStrings);
       if (composition) cleanups.push(composition);
     }
     mounted = {

@@ -181,7 +181,7 @@ production source and render preparation without output publication. CLI `valida
 functions. Validation reports resolved project/entry identity, output format, derived runtime placement,
 and warnings. Inspection also reports sorted relative source files, the page `structure` (layout, motion level, media
 shown before the first section, per section its resolved recipe, place, surface, motion attributes,
-and media counts, and per card group its card, form, plain-card and linked-card counts, with no author text), observed directives and local-resource occurrence counts, and the
+and media counts, and per card group its card, form, plain-card and linked-card counts, and the ids, addresses and cue attributes of its compositions), observed directives and local-resource occurrence counts, and the
 registry-derived command/format/starter/capability catalog.
 
 `snapshot [input] --out <directory> [--widths <list>] [--schemes <list>] [--motion <list>] [--measure] [--json]` builds
@@ -773,7 +773,7 @@ rewriting their historical targets. Invalid sidecars fail before authoritative o
 - `filter`: text filtering for directly authored list items with optional `title` and `placeholder`;
 - `toggle`: switch-controlled content with required `label`, optional `title`, and `default` state;
 - `chart`, nested `series`, and nested leaf `point`: compile-time `bar`, `line`, or `pie` SVG from bounded
-  labelled numeric values; `count-up="true"` grows the marks from zero when the chart comes into view;
+  labelled numbers or explicit gaps. `count-up="true"` grows the marks from zero when the chart comes into view;
 - `diagram` with leaf `group`, `node`, `edge`, `legend`, and `legend-item` children and at most one `zoom`
   container: compile-time layered flow or ordered sequence SVG with validated identities and references, a
   legend, and the diagram in words;
@@ -1050,7 +1050,7 @@ Do not put credentials in authored paths; share-safe output is not a general sec
 
 Top-level visuals require `title` and `description`. A chart accepts 1–6 `series`; each series accepts 1–12
 leaf `point` values, and every series must use the same unique labels in the same order. Values are finite
-decimal numbers between `-999999999` and `999999999`, with at most four decimal places. Pie charts require
+decimal numbers between `-999999999` and `999999999`, with at most four decimal places. For an unmeasured category in a bar or line chart, omit `value` and set `missing="true"` on the point. Supplying both, neither or a pie gap fails with `INVALID_VISUALIZATION_DATA`. A gap interrupts a line and leaves a bar absent. The chart exposes an expandable table of values with missing readings identified in words. The table opens for print. If category labels exceed two lines, the axis uses the table row numbers. Pie charts require
 one series, non-negative values, and at least one positive value. `diagram.type` defaults to `flow`. A flow
 accepts 1–20 unique nodes, up to 40 edges, and up to 5 groups; every declared group needs a member, a node's
 `group` must name a declared group, and a node without `group` stands outside every group. Every flow is
@@ -1253,23 +1253,23 @@ entry that is missing or leaves the source root fails with `INVALID_VIDEO_MANIFE
 
 ## Directed compositions
 
-`composition`, `object`, `scene-group`, `slot` and `cue` are a package-owned timed scene family. A composition requires a stable `id`, accepts an optional `title`, and selects `kind="diagram-code|pipeline|decision|lifecycle|before-after|overview-detail|ownership"`, default `diagram-code`. It holds 1–16 objects in total, directly or inside direct scene groups, and at most 64 direct cues. A scene group requires its own stage-local `id`, accepts a title and holds one or more direct objects. Compositions and scene groups cannot nest. Both compositions and groups accept `layout="auto|row|column|grid"` (default `auto`) and `align="start|center|stretch"` (default `start`); arrangement is independent of the composition kind.
+`composition`, `object`, `scene-group`, `slot` and `cue` are a package-owned timed scene family. A composition requires a page-unique `id`, accepts an optional `title`, and selects `kind="diagram-code|pipeline|decision|lifecycle|before-after|overview-detail|ownership|layers|swimlane"`, default `diagram-code`. It holds 1–16 objects in total, directly or inside direct scene groups, and at most 64 direct cues. A scene group requires its own stage-local `id`, accepts a title and holds one or more direct objects. Compositions and scene groups cannot nest. Both compositions and groups accept `layout="auto|row|column|grid"` (default `auto`) and `align="start|center|stretch"` (default `start`); arrangement is independent of the composition kind.
 
 Each object requires a stage-local unique `id`, accepts a title and `role="visual|code|source|result|detail"` (default `visual`), and holds ordinary Markdown. Direct `slot` containers give an object named changing values with optional titles; slot ids are unique within that object. Address the slot rather than replacing or transferring the complete owner whenever that owner contains slots. `slot` selects the source/target value; `toSlot` selects the destination of copy/transfer. Only value actions accept these fields. Object review identities are scoped by composition id, so independent stages may reuse local object names. Changing a value leaves its owner's title and responsibility intact.
 
 A leaf cue requires `at`, `action` and `target`. `at` is a non-negative decimal second with optional `s`, or `bN`, `bN.end` and a signed decimal offset with N beginning at 1. All targets belong to the same composition. The action-specific fields are:
 
-| Action              | Fields and behavior                                                                                                                                    |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `reveal`            | Shows its initially hidden target.                                                                                                                     |
-| `focus`             | Emphasizes its target; optional `lines` addresses code lines.                                                                                          |
-| `compare`           | Requires another object in `to`; emphasizes both.                                                                                                      |
-| `connect`           | Requires another object in `to`; optional `value` labels the connection and `relation="relation                                                        | call  | data                                                         | event | dependency | ownership"` identifies its meaning. |
-| `trace`             | Requires another object in `to`; `effect="beam                                                                                                         | pulse | packet"`selects a transient directional pass, default`beam`. |
-| `copy` / `transfer` | Require `to`; optional `slot` / `toSlot` address named value regions. Source and destination must differ, including their slot addresses.              |
-| `replace`           | Requires escaped plain-text `value`; optional `slot` selects a value region.                                                                           |
-| `annotate`          | Requires a code target and plain-text `value`; optional `lines`, another object in `to`, and `until` specify the excerpt, relationship and end anchor. |
-| `camera`            | Moves toward its target within the stage viewport.                                                                                                     |
+| Action              | Fields and behavior                                                                                                                                                 |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `reveal`            | Shows its initially hidden target.                                                                                                                                  |
+| `focus`             | Emphasizes its target; optional `lines` addresses code lines.                                                                                                       |
+| `compare`           | Requires another object in `to`; emphasizes both.                                                                                                                   |
+| `connect`           | Requires another object in `to`; optional `value` labels the connection and `relation="relation\|call\|data\|event\|dependency\|ownership"` identifies its meaning. |
+| `trace`             | Requires another object in `to`; `effect="beam\|pulse\|packet"` selects a transient directional pass, default `beam`.                                               |
+| `copy` / `transfer` | Require `to`; optional `slot` / `toSlot` address named value regions. Source and destination must differ, including their slot addresses.                           |
+| `replace`           | Requires escaped plain-text `value`; optional `slot` selects a value region.                                                                                        |
+| `annotate`          | Requires a code target and plain-text `value`; optional `lines`, another object in `to`, and `until` specify the excerpt, relationship and end anchor.              |
+| `camera`            | Moves toward its target within the stage viewport.                                                                                                                  |
 
 Other combinations of these action-specific fields are refused. `focus` and `compare` accept `emphasis="outline|halo|brackets|underline|dim|none"`, default `outline`: additive treatments retain readable context, `dim` explicitly isolates a subject and `none` releases attention. `lines` accepts comma-separated line numbers/ranges from 1 through 999 and belongs only to code focus or annotation. `duration` is a decimal from 0.1 to 3 seconds, default 0.6. Code objects accept `notes="beside|below"` (default `below`) and positive integer `lineStart` for the first original source line. Beside notes fall below when the code's own content width is under 40rem. An annotation uses the presentation region without changing its code fence or copied code text; `until` uses the same anchor syntax as `at` and must resolve later than its start. Without `until`, a note remains until the next annotation of that code object; static, reduced-motion and print output retain every authored annotation.
 
@@ -1279,7 +1279,9 @@ Objects and slots own scoped review targets; Markdown inside each changing regio
 
 A focus cue can name an exact expression in a single stable code excerpt. For `foo(x, x)`, use `lines="1" expression="x" column="8"` to select the second argument. Lines are relative to the excerpt and columns count UTF-16 code units starting at one. Omit the column for a unique expression. The compiler rejects ambiguous matches and changes to the addressed body. Values in separate slots may change.
 
-The scene state is reconstructed from authored values at each clock seek. Standalone speech anchors use three-second preview beats. `window.__reportComposition.anchors(id?)` returns authored anchors and `bind(resolve, id?)` binds them to a host clock; a compatible Agentic Screencast build resolves them through measured narration starts and ends. An id scopes binding to one stage. Reduced motion, `motion: none`, print and static compiled markup show final values without moving overlays, transient traces or camera transforms. The author writes no JavaScript or CSS. The [directing reference](../../skills/agentic-report/references/directed-scenes.md) has copyable source and worked examples, and the generated directive schema defines exact lexical bounds.
+The page reconstructs state from the initial objects on each seek. An ordinal `bN` starts at (N − 1) × 3 seconds. A suffix such as `@handoff` identifies the same step to a host. `window.__reportComposition.anchors(id?)` returns the anchors and `bind(resolve, id?)` delegates their resolution to an external clock, optionally for one composition. Standalone steps offer previous and next buttons for deliberate reading, plus pause, resume and replay in normal motion. With reduced motion or `motion: none`, the page starts at the result and navigation changes steps immediately. Print shows the final state, connections, changes and every annotation. For examples see the [composition reference](../../skills/agentic-report/references/directed-scenes.md).
+
+`inspect --composition <id> [--at <moment>]` selects one stage on the primary page. The Node equivalent is `inspectReport({ input, composition, at })`. The moment accepts a cue time or `final` (default). The result carries `entryPath`, `contractVersion`, `warnings`, `composition` (id, kind, cues) and `state` in place of the ordinary inventory. Each `state.objects` item identifies an object or slot by `address` (the rendered `data-scene-target`), its role, revealed state, focus and content. Content identifies an original region by `source`, a replacement by `text`, or an emptied region by `empty: true`. A selected line range uses the offset in `lineStart`. `connections`, `traces` and `travels` describe relations, passing signals and moving values. These results have `basis: "source"` and `layout: "unmeasured"`. They cannot establish unobscured pixels, live viewport geometry or host timing.
 
 ## Interactive reader contract
 
