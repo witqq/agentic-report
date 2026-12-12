@@ -10,7 +10,7 @@ attribution: false
 
 # A default crosses an interface
 
-A form sends a limit to an adapter. The reader chooses zero to hide all rows. The adapter should return the default of 12 only when the field is absent.
+A reader chose zero rows and got twelve. The form sent the right number. The adapter that prepares the table treated zero as a missing limit and substituted its default. Compare both interpretations below.
 
 :::::composition{id="contract-change" title="One request, two interpretations" kind="before-after"}
 :::object{id="input" title="Request field" role="source"}

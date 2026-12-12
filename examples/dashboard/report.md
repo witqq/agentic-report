@@ -12,10 +12,7 @@ scheme: dark
 
 # Delivery control room
 
-**Fictional sample.** Every metric, status, organization, and decision on this page exists only to
-demonstrate the report engine; replace it with verified project evidence before use.
-
-This starter keeps current signals scan-friendly — each card states its status in words — while preserving the evidence and owner behind each state.
+**Fictional sample.** All 137 checks passed. The release team still has to publish the package.
 
 ::::::section{title="Current delivery signal" id="signal" nav="Now" recipe="metrics"}
 ::::cards
@@ -32,12 +29,12 @@ Desktop and mobile artifacts open through `file://`.
 :::card{title="Package journey" status="watch"}
 **Verified locally**
 
-The immutable tarball succeeds in a clean consumer; publication is still pending.
+We installed the archive in an empty project and built a working page.
 :::
 :::card{title="Open blockers" status="good"}
 **0**
 
-No blocking finding remains in the accepted slice.
+No known issue blocks this release.
 :::
 ::::
 ::::::
@@ -68,8 +65,8 @@ Push, npm publication, deployment, and credential use are not implied by a local
 
 ::::::section{title="Risk distribution" id="risk" nav="Risk" recipe="rail"}
 
-::::chart{type="pie" title="Residual attention" description="Most remaining attention belongs to documentation reconciliation, followed by packaging and final browser review."}
-:::series{label="Attention"}
+::::chart{type="pie" title="Remaining review time (%)" description="The team plans to spend 45% of its remaining review time on documentation."}
+:::series{label="Review time (%)"}
 ::point{label="Documentation" value="45"}
 ::point{label="Packaging" value="30"}
 ::point{label="Browser review" value="25"}

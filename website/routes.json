@@ -841,7 +841,13 @@
     {
       "id": "source-skills-agentic-report-references-architecture-films-md",
       "href": "skills/agentic-report/references/architecture-films.md",
-      "source": "../skills/agentic-report/references/architecture-films.md",
+      "source": "../skills/agentic-report/references/architecture.md",
+      "kind": "copy"
+    },
+    {
+      "id": "source-skills-agentic-report-references-architecture-md",
+      "href": "skills/agentic-report/references/architecture.md",
+      "source": "../skills/agentic-report/references/architecture.md",
       "kind": "copy"
     },
     {
@@ -2150,6 +2156,42 @@
       "id": "source-examples-presentation-assets-reader-captions-vtt",
       "href": "examples/presentation/assets/reader.captions.vtt",
       "source": "../examples/presentation/assets/reader.captions.vtt",
+      "kind": "copy"
+    },
+    {
+      "id": "source-examples-directed-change-event-technical-views-overlap-md",
+      "href": "examples/directed-change-event/technical-views/overlap.md",
+      "source": "../examples/directed-change-event/technical-views/overlap.md",
+      "kind": "copy"
+    },
+    {
+      "id": "source-examples-directed-change-event-technical-views-shadow-md",
+      "href": "examples/directed-change-event/technical-views/shadow.md",
+      "source": "../examples/directed-change-event/technical-views/shadow.md",
+      "kind": "copy"
+    },
+    {
+      "id": "source-examples-directed-change-event-technical-views-shadow-30-svg",
+      "href": "examples/directed-change-event/technical-views/shadow-30.svg",
+      "source": "../examples/directed-change-event/technical-views/shadow-30.svg",
+      "kind": "copy"
+    },
+    {
+      "id": "source-examples-directed-change-event-technical-views-shadow-45-svg",
+      "href": "examples/directed-change-event/technical-views/shadow-45.svg",
+      "source": "../examples/directed-change-event/technical-views/shadow-45.svg",
+      "kind": "copy"
+    },
+    {
+      "id": "source-examples-directed-change-event-technical-views-shadow-60-svg",
+      "href": "examples/directed-change-event/technical-views/shadow-60.svg",
+      "source": "../examples/directed-change-event/technical-views/shadow-60.svg",
+      "kind": "copy"
+    },
+    {
+      "id": "source-examples-presentation-pilot-md",
+      "href": "examples/presentation/pilot.md",
+      "source": "../examples/presentation/pilot.md",
       "kind": "copy"
     }
   ]

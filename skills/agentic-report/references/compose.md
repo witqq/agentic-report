@@ -1,6 +1,6 @@
 # Compose the page
 
-How to write the source once the brief is settled: what the product boundary allows, how chapters are
+How to write a source from the material at hand, what the product boundary allows, how chapters are
 structured, how a call to action, a diagram, a recording, a presentation, and the review and answer
 workspaces are written. The complete accepted surface — every frontmatter field, every directive with its
 attributes and allowed values, the built-in themes and theme fields, visualization limits, output formats,
@@ -26,7 +26,7 @@ all, including which directive answers which question of the reader and what eac
   ```
 
   `layout` is `document` (default), `dashboard`, `landing`, `mixed`, `slides`, or `screens` (one screen per
-  gesture). `motion` is the brief's level — `none`, `restrained`, or `expressive` (default); the build
+  gesture). `motion` sets the movement level — `none`, `restrained`, or `expressive` (default); the build
   refuses a technique above it. A frontmatter value
   outside its domain fails with `INVALID_MANIFEST`, and the diagnostic lists the allowed values in
   `details.issues`. `contractVersion` names the source-contract major the source is written for; omit it

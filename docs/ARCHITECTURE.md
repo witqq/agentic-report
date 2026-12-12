@@ -399,9 +399,10 @@ revision before replacing any visible state. Clipboard and file downloads serial
 The package-owned starter trees, one per page category (`PAGE_CATEGORIES` in
 `src/authoring/registry.ts`), are ordinary buildable examples carrying registry `starter` metadata;
 `document` is the default. Registry integrity requires exactly one starter per category, named after it.
-The `brief.md` inside a starter tree is a filled sample of that page's brief. Init does not copy it: it
-writes a blank brief rendered from the category's brief dimensions by `renderBriefTemplate`
-(`src/authoring/brief.ts`) in its place. Discovery exposes identity, category, subvariant, and default
+`initProject` omits each starter's filled `brief.md` after reading the confined tree. Only `brief: true`
+(CLI `init --brief`) adds a blank sheet via `renderBriefTemplate` in `src/authoring/brief.ts`.
+The skill can separately check a build, compare an HTML artifact or run strict review. The compiler
+never requires project notes or reads a checklist. Discovery exposes identity, category, subvariant, and default
 status; init uses the same metadata and copies the selected tree rather than invoking a separate template
 generator. Categories carry no
 compile-time rule: the compiler never restricts directives by category.
@@ -1411,7 +1412,7 @@ fonts loaded, the end of a section's or the first screen's entrance, the tab bec
 coalesced in a microtask; the effect's `rebuild()` runs, or, without one, the effect is
 unmounted and mounted again. The drawing after a rebuild comes in the next frame, not in the task that
 rebuilt, so measuring and building and the strokes of a frame do not add up to one long task. Under a
-recording clock (`manual`, `external`) frames come only with a seek, so there the rebuilt effect is drawn
+controlled clock (`manual`, `external`) frames come only with a seek, so there the rebuilt effect is drawn
 at once and the picture after a seek is the rebuilt one. More than six rebuilds of one effect within one clock second are treated as a
 loop: further ones wait and the status counts `loopGuard`. A change of the document that changes the set of
 hosts — a section deleted, reordered or duplicated, a language switch — remounts the effect with the new

@@ -45,7 +45,7 @@ export async function renderAtlas(projectRoot: string): Promise<string> {
     '',
     'Generated from the source contract, parsed packaged examples and extension manifests by `pnpm generate:authoring`. Do not edit the tables by hand.',
     '',
-    'Choose the explanation with [directing](directing.md) and [combinations](combinations.md). This atlas routes every directive to exact API and selected real examples; the full example index lists their actual parsed vocabulary; it does not prescribe their order. Run `node <installed-skill>/scripts/build-atlas.mjs --out ./atlas` to build the complete local preview gallery. Pages use the actual runtime: scroll, switch views, play scenes and inspect motion. The gallery contains static, interactive and timed material; a still artifact alone is not a motion demonstration.',
+    '[Choose by the reader’s question](knowledge.md#choose-by-the-question) or use `node scripts/craft.mjs balance` for a decision with an example and syntax. Develop the explanation with [directing](directing.md) and [combinations](combinations.md). This atlas routes every directive to exact API and selected real examples; the full example index lists their actual parsed vocabulary; it does not prescribe their order. Run `node <installed-skill>/scripts/build-atlas.mjs --out ./atlas` to build the complete local preview gallery. Pages use the actual runtime: scroll, switch views, play scenes and inspect motion. The gallery contains static, interactive and timed material; a still artifact alone is not a motion demonstration.',
     'A separately installed skill discovers the nearest compiler installed for the current project, or the release pinned in its SKILL.md through npx. `--cli <compiler command>` selects a reviewed checkout explicitly. The compiler examples catalog supplies the actual package source paths; the skill directory need not contain package code or examples.',
     '',
     '## Choose by the creative question',
@@ -122,7 +122,7 @@ export async function renderAtlas(projectRoot: string): Promise<string> {
     '',
     'Read [the catalog](catalog.md) for all page/theme fields, directive attributes, numeric limits and commands. A directive supports only its declared parents, forms and combinations. Print, script-free and reduced-motion equivalents remain available. A scroll scene needs scroll input; pointer depth and tilt need a fine pointer. Browser frames need a real address or an illustration label. Sample facts in examples are not product evidence.',
     '',
-    'The capability tour, motion showcase and catalogs demonstrate a wide vocabulary deliberately. Their dense combinations are demonstrations with different jobs on the page. Compare them with the document, incident, architecture, launch, research and answer examples to see quieter alternatives. An example source and its built interactive page are the evidence of its implementation; an old brief may describe its motion more narrowly.',
+    'The capability tour, motion showcase and catalogs demonstrate a wide vocabulary deliberately. Their dense combinations are demonstrations with different jobs on the page. Compare them with the document, incident, architecture, launch, research and answer examples to see quieter alternatives. An example source and its built interactive page are the evidence of its implementation.',
     '',
   );
   const sourceFiles: string[] = [];

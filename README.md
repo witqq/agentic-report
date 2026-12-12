@@ -20,9 +20,9 @@ Use Node.js 24.18.0 or newer. Initialize a starter, replace its declarative cont
 the resulting file:
 
 ```sh
-npx --yes agentic-report@0.22.0 init ./my-page --starter landing --json
+npx --yes agentic-report@0.23.0 init ./my-page --starter landing --json
 # Edit ./my-page/report.md and its local assets.
-npx --yes agentic-report@0.22.0 build ./my-page --output ./my-page.html --json
+npx --yes agentic-report@0.23.0 build ./my-page --output ./my-page.html --json
 ```
 
 Open `my-page.html` directly through `file://`. `build` validates the complete source before publishing the
@@ -62,7 +62,7 @@ If you do not want to execute the published `agentic-report` npm package, clone 
 inspect the repository, run its checks, and invoke the compiled CLI directly:
 
 ```sh
-git clone --branch v0.22.0 --depth 1 https://github.com/witqq/agentic-report.git
+git clone --branch v0.23.0 --depth 1 https://github.com/witqq/agentic-report.git
 cd agentic-report
 git rev-parse HEAD
 git tag --points-at HEAD
@@ -112,7 +112,7 @@ The result identifies `formula`, line 6 and the expression `count >= 20`. Inspec
 
 ## Local living document
 
-Run `npx --yes agentic-report@0.22.0 serve ../my-page --human` from the author Codex session. A reviewed checkout uses `pnpm build`, then `node dist/node/cli.js serve ../my-page --human`. Open the printed URL,
+Run `npx --yes agentic-report@0.23.0 serve ../my-page --human` from the author Codex session. A reviewed checkout uses `pnpm build`, then `node dist/node/cli.js serve ../my-page --human`. Open the printed URL,
 select text and choose **Ask agent** to write beside the passage, or send a general chat question. Waiting
 questions show their order and can be cancelled immediately; the chat panel also offers width and visual
 settings. The same agent receives the questions, streams its reply and edits original sources; valid rebuilt
@@ -206,10 +206,15 @@ The catalog and the JSON projections are generated from the package registry; `p
 when either drifts from the compiler.
 
 Pages fall into five standard categories — `document` (the default), `landing`, `dashboard`, `answer`,
-and `presentation` — and each has a starter of the same name that `init` copies together with a `brief.md`
-of the questions to settle before writing. A category is a recommendation: any directive works on a page of
-any category. Subvariants and starter contents are listed under
+and `presentation`. For a new page start from Markdown or use the matching `init` starter.
+A category helps you choose a layout. Every directive is available in every category.
+Add `--brief` only if you need a blank planning sheet. Subvariants and starter contents are listed under
 [«Choose a page category»](docs/AGENT-REFERENCE.md#choose-a-page-category-and-initialize-its-starter).
+
+For help choosing a visual, try `node skills/agentic-report/scripts/craft.mjs balance` from the package root.
+The [question map](skills/agentic-report/references/knowledge.md) pairs each decision with a common error,
+a working example and a line from its source. See [worked revisions](skills/agentic-report/references/prose.md)
+for English and Russian openings, explanations and transitions.
 
 The look of a page is its `theme`: `neutral` by default, another built-in theme, or a theme written as data
 that extends one of them and changes only what it names; the build checks every field and the contrast of

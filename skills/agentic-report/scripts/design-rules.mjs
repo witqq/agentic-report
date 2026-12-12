@@ -70,7 +70,7 @@ const RULES = {
     if (!same) return undefined;
     return {
       message: `The chapters use the landing starter's recipes in the starter's order: ${recipes.join(', ')}.`,
-      hint: 'Order the chapters by the argument in the brief and use the recipes that argument needs.',
+      hint: 'Choose the order that helps a reader decide, keeping the starter order when it fits.',
     };
   },
   // Catches a page where decorative surfaces are the norm, so none of them marks a change of mood.
@@ -180,26 +180,20 @@ const RULES = {
       hint: "Write motion: none in the page manifest and drop the motion attributes, or change the brief's motion answer with its reason.",
     };
   },
-  // Catches a page built without a filled brief. A brief with no dimension rows is not filled: an empty
-  // table must not pass as «no row is missing an answer».
+  // Inspect a supplied project record only. Its absence is normal.
   'DR-BRIEF': ({ brief }) => {
-    if (!brief.present) {
-      return {
-        message: 'There is no brief.md beside the page source.',
-        hint: "Copy brief.md from the starter of the page's category and fill every row with its answer and source.",
-      };
-    }
+    if (!brief.present) return;
     if (dimensionIds(brief.text ?? '').length === 0) {
       return {
         message: 'brief.md has no dimension rows to answer.',
-        hint: "Copy brief.md from the starter of the page's category and fill every row with its answer and source.",
+        hint: 'For strict review, fill each requested row with its source. Ordinary builds need no brief.',
       };
     }
     const empty = unfilledDimensions(brief.text ?? '');
     if (empty.length === 0) return undefined;
     return {
       message: `brief.md leaves dimensions without an answer or a source: ${empty.join(', ')}.`,
-      hint: "Copy brief.md from the starter of the page's category and fill every row with its answer and source.",
+      hint: 'For strict review, fill each requested row with its source. Ordinary builds need no brief.',
     };
   },
 };

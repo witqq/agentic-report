@@ -37,7 +37,13 @@
         }
       }
     },
-    "resources": ["local images", "downloadable local assets", "local fonts"]
+    "resources": [
+      "local images",
+      "local video and web packages",
+      "WebVTT chapters and captions",
+      "downloadable local assets",
+      "local fonts"
+    ]
   },
   "directives": {
     "eyebrow": {
@@ -3028,7 +3034,7 @@
           },
           {
             "id": "references",
-            "question": "Which 5–10 real sites on the same subject were studied before the concepts, and what does each teach?"
+            "question": "Which references, if any, influenced this page and what did they change?"
           },
           {
             "id": "first-screen",
@@ -3125,7 +3131,7 @@
       {
         "id": "presentation",
         "title": "Presentation",
-        "purpose": "Show something to people one slide at a time — live, as a file to click through, or filmed — between a screencast and a slide deck.",
+        "purpose": "Present a sequence of slides live or let the reader advance at their own pace.",
         "layout": "slides",
         "subvariants": ["demo", "pitch", "update", "lesson"],
         "dimensions": [
@@ -3158,7 +3164,7 @@
           },
           {
             "id": "setting",
-            "question": "How is it shown: presented live, sent to click through alone, or filmed?"
+            "question": "How will readers see the slides, live or at their own pace?"
           },
           { "id": "length", "question": "How many slides and how many minutes does it have?" }
         ]
@@ -5535,16 +5541,16 @@
   ],
   "capabilities": {
     "live": "Explicit loopback hosting with watched source editions, contextual questions, a visible cancellable waiting queue and reader view controls; discussion streams to the existing author Codex session by default, separate agent mode is explicit and ordinary builds remain offline.",
-    "init": "Initialize a packaged declarative starter without overwriting user content.",
+    "init": "Create a starter in a new directory. A blank brief is optional.",
     "validate": "Validate a project through the production preparation pipeline.",
     "inspect": "Inspect a valid project through the production preparation pipeline.",
     "review": "Resolve a versioned review artifact to current Markdown source locations."
   },
   "commands": {
     "serve": "Serve a local living document attached to the current Codex session; standalone explicitly starts a separate agent, and none watches manual source edits.",
-    "init": "Initialize a packaged declarative starter without overwriting user content.",
+    "init": "Create a starter in a new directory. A blank brief is optional.",
     "validate": "Validate a project without writing an output artifact.",
-    "inspect": "Inspect source usage and the available authoring catalog without writing output.",
+    "inspect": "Inspect a complete source or select one composition and its state at a given moment.",
     "review": "Resolve a confined review artifact without changing report sources.",
     "build": "Compile a source into a default or share-safe static artifact.",
     "fix": "Apply the replacements the product computed exactly, and nothing else.",

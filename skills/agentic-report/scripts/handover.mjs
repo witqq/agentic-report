@@ -1,30 +1,8 @@
 #!/usr/bin/env node
-// The hand-over gate, on the agent's side of the boundary: the compiler never runs it.
-//
-//   node scripts/handover.mjs <page-source> [--cli "<command>"] [--no-browser "<reason>"]
-//                                           [--since <previous-edition>] [--artifact <html-or-directory>]
-//                                           [--format <format>] [--review <path>] [--url <url>] [--share]
-//
-// Runs every check the skill has, in one go, and prints one verdict:
-//   design-check      scripts/design-check.mjs: no advice and no rejected switch in the brief;
-//   prose-check       scripts/prose-check.mjs: no blocking finding and no rejected switch;
-//   snapshot-measure  `agentic-report snapshot --measure`: zero defects in every width, scheme and motion;
-//   checklist         checklist.md beside the page: no open item.
-// The first three write their result into the gate items of checklist.md, stamped with the fingerprint of
-// the page source, so a gate closes only through this script and reopens when the page changes; then the
-// checklist is checked. The page is handed over only when this script exits 0.
-//
-// `snapshot --measure` needs Playwright and its Chromium. Without them the gate fails and says how to
-// install them. Where no browser can run, `--no-browser "<reason>"` skips the measure; the reason is written
-// into the measure's gate item and the verdict, so the person receiving the page sees it was not measured.
-//
-// --cli names the agentic-report command for the design check and the measure, as for design-check.mjs.
-// --since names the previous edition the reader saw; without it the `Previous edition:` line of brief.md
-// is taken. The design check and the measure then read the page as the new edition, with its change
-// layer — the strip, the marks and the ghosts of removed blocks are measured like the rest of the page —
-// and the record carries `since`. A named edition that does not exist fails the design-check gate.
-// Prints one JSON record { verdict: "pass" | "fail", checks: [{ name, passed, findings }] }; each finding has
-// the shape { rule, id, message, hint }. Exits 1 unless every check passed.
+// Optional handover evidence. Build once in a temporary location and, with --artifact,
+// compare the supplied HTML. --code also checks visible syntax colours using Chromium.
+// --strict explicitly requests the full design, prose, measurement and checklist workflow.
+// A directory digest covers index.html only. Always deliver its assets as well.
 
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -98,6 +76,18 @@ export async function runDesignCheck(source, cli, since) {
   }
   const result = JSON.parse(stdout);
   const findings = [
+    // Only the explicit strict workflow requires a brief. Use the same confined read
+    // as design-check so a stale completed checklist cannot stand in for the file.
+    ...(result.brief === null
+      ? [
+          {
+            rule: 'DR-BRIEF',
+            id: 'design-check/brief',
+            message: 'Strict review requires brief.md beside the page.',
+            hint: 'Restore the completed brief. Use init --brief for new strict projects.',
+          },
+        ]
+      : []),
     ...result.advice,
     ...result.rejectedSwitches.map((entry) => ({
       rule: entry.rule,
@@ -179,11 +169,12 @@ function measureFindings(record) {
   return found;
 }
 
-async function snapshotCommand(source, cli) {
+async function reportCommand(source, cli, measure = false) {
   if (cli !== undefined) return commandFrom(cli);
   const installed = await installedCommand(source);
   if (installed !== undefined) return installed;
   const { version, playwright } = await pinnedVersions();
+  if (!measure) return ['npx', '--yes', `agentic-report@${version}`];
   return [
     'npx',
     '--yes',
@@ -207,7 +198,7 @@ export async function runMeasure(source, { cli, noBrowser, since }) {
   }
   const out = await mkdtemp(path.join(os.tmpdir(), 'agentic-report-measure-'));
   try {
-    const [file, ...prefix] = await snapshotCommand(source, cli);
+    const [file, ...prefix] = await reportCommand(source, cli, true);
     const { code, stdout, stderr, missing } = await run(file, [
       ...prefix,
       'snapshot',
@@ -290,7 +281,7 @@ function missingEdition(error) {
   };
 }
 
-export async function handover(source, { cli, noBrowser, since: sinceOption } = {}) {
+async function strictReview(source, { cli, noBrowser, since: sinceOption } = {}) {
   const { directory } = await pageSource(source);
   const checklistPath = path.join(directory, CHECKLIST_FILE);
   let since;
@@ -371,10 +362,10 @@ async function digest(file) {
     .digest('hex');
 }
 
-async function checkArtifact(source, entry, before, cli, buildFlags) {
+async function checkArtifact(source, entry, before, cli, buildFlags, code) {
   const out = await mkdtemp(path.join(os.tmpdir(), 'agentic-report-handover-'));
   try {
-    const [file, ...prefix] = await snapshotCommand(source, cli);
+    const [file, ...prefix] = await reportCommand(source, cli);
     const build = await run(file, [
       ...prefix,
       'build',
@@ -386,9 +377,10 @@ async function checkArtifact(source, entry, before, cli, buildFlags) {
     const expected = records(build.stdout).find((record) => record.type === 'result')?.contentHash;
     if (build.code !== 0 || !expected)
       return 'The reference build failed. Run build with the same source and options to read its diagnostics.';
+    if (!entry) return undefined;
     if (before !== expected || (await digest(entry)) !== expected)
       return 'The HTML differs from the build of this source. Pass the same CLI and build options used for the artifact.';
-    if (!(await checkCodePage(entry)).passed)
+    if (code && !(await checkCodePage(entry)).passed)
       return 'The compiled HTML lacks visible syntax colours.';
     if ((await digest(entry)) !== before) return 'The compiled HTML changed during inspection.';
     return undefined;
@@ -402,8 +394,11 @@ async function main(argv) {
     args: argv,
     allowPositionals: true,
     options: {
+      help: { type: 'boolean', short: 'h' },
       artifact: { type: 'string' },
       cli: { type: 'string' },
+      strict: { type: 'boolean' },
+      code: { type: 'boolean' },
       'no-browser': { type: 'string' },
       since: { type: 'string' },
       format: { type: 'string' },
@@ -412,14 +407,41 @@ async function main(argv) {
       share: { type: 'boolean' },
     },
   });
-  const { artifact, cli, 'no-browser': noBrowser, since, format, review, url, share } = values;
+  const { 'no-browser': noBrowser, ...flags } = values;
   if (noBrowser !== undefined && noBrowser.trim().length === 0)
     throw new Error('--no-browser needs the reason no browser can run here, in quotes.');
   const [source] = positionals;
-  if (positionals.length !== 1)
-    throw new Error(
-      'Usage: handover.mjs <page-source> [--cli "<command>"] [--no-browser "<reason>"] [--since <previous-edition>] [--artifact <html-or-directory> [--format <format>] [--review <path>] [--url <url>] [--share]]',
+  const usage =
+    'Usage: handover.mjs <page-source> [--strict] [--cli "<command>"] [--no-browser "<reason>"] [--since <previous-edition>] [--artifact <html-or-directory> [--code] [--format <format>] [--review <path>] [--url <url>] [--share]]';
+  if (flags.help) {
+    process.stdout.write(
+      usage +
+        '\nBuilds once. --artifact compares HTML only (index.html for a directory). --code checks visible syntax colours in Chromium. --strict requests design, prose, measurements and a checklist.\n',
     );
+    return;
+  }
+  if (positionals.length !== 1) throw new Error(usage);
+  const result = await handover(source, { ...flags, noBrowser: noBrowser?.trim() });
+  process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
+  if (result.verdict !== 'pass') process.exitCode = 1;
+}
+
+export async function handover(source, options = {}) {
+  const {
+    artifact,
+    cli,
+    strict = false,
+    code = false,
+    noBrowser,
+    since,
+    format,
+    review,
+    url,
+    share,
+  } = options;
+  if (code && !artifact) throw new Error('--code requires --artifact.');
+  if (noBrowser !== undefined && !strict)
+    throw new Error('--no-browser only applies to --strict measurements.');
   if (artifact === undefined && [format, review, url, share].some((value) => value !== undefined))
     throw new Error('Artifact build options require --artifact.');
   const directory = artifact !== undefined && (await stat(artifact)).isDirectory();
@@ -428,8 +450,10 @@ async function main(argv) {
       ? undefined
       : path.resolve(artifact, ...(directory ? ['index.html'] : []));
   const before = artifactPath && (await digest(artifactPath));
-  const result = await handover(source, { cli, noBrowser: noBrowser?.trim(), since });
-  if (artifactPath) {
+  const result = strict
+    ? await strictReview(source, options)
+    : { verdict: 'pass', checks: [], ...(since === undefined ? {} : { since }) };
+  if (artifactPath || !strict) {
     const buildFlags = [];
     for (const [name, value] of Object.entries({
       format: format ?? (directory ? 'directory' : undefined),
@@ -437,29 +461,30 @@ async function main(argv) {
       url,
       since: result.since,
     }))
-      if (value !== undefined) buildFlags.push('--' + name, value);
+      if (value !== undefined) buildFlags.push(`--${name}`, value);
     if (share) buildFlags.push('--share');
-    const failure = await checkArtifact(source, artifactPath, before, cli, buildFlags);
+    const failure = await checkArtifact(source, artifactPath, before, cli, buildFlags, code);
+    const name = code ? 'compiled-code' : artifactPath ? 'artifact' : 'build';
     const passed = failure === undefined;
     result.checks.push({
-      name: 'compiled-code',
+      name,
       passed,
       findings: passed
         ? []
         : [
             {
-              rule: 'compiled-code',
-              id: 'compiled-code/artifact',
+              rule: name,
+              id: `${name}/artifact`,
               message: failure,
               hint: 'Rebuild and inspect the artifact before handover.',
             },
           ],
     });
     if (!passed) result.verdict = 'fail';
-    if (result.verdict === 'pass') result.artifact = { path: artifactPath, sha256: before };
+    if (artifactPath && result.verdict === 'pass')
+      result.artifact = { path: artifactPath, sha256: before };
   }
-  process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
-  if (result.verdict !== 'pass') process.exitCode = 1;
+  return result;
 }
 
 if (isCliEntry(import.meta.url))

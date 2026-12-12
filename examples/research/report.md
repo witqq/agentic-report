@@ -12,11 +12,7 @@ scheme: system
 
 # Assisted authoring research synthesis
 
-**Fictional sample.** Every metric, status, organization, and decision on this page exists only to
-demonstrate the report engine; replace it with verified project evidence before use.
-
-This starter turns a research question into a transparent recommendation. It keeps the method and evidence
-close enough for another agent to challenge the conclusion.
+**Fictional sample.** A starter cut the median effort in half compared with blank Markdown. The task ended when a reviewer could open the page offline. We measured no maintenance work.
 
 ::::::section{title="Research frame" id="frame" nav="Question" recipe="hero"}
 :::callout{kind="info" title="Research question"}
@@ -45,7 +41,7 @@ Long-term adoption and maintenance cost require longitudinal evidence beyond thi
 
 ::::::section{title="Comparison" id="comparison" nav="Comparison" recipe="metrics"}
 
-:::::chart{type="bar" title="First useful artifact" description="Median focused work units required to reach a reviewable local artifact; lower is better." x-label="Authoring route" y-label="Work units"}
+:::::chart{type="bar" title="First useful artifact" description="Median number of work sessions before a reviewer could open the page offline." x-label="Authoring route" y-label="Work sessions"}
 ::::series{label="Median effort"}
 ::point{label="Declarative starter" value="3"}
 ::point{label="Blank Markdown" value="6"}

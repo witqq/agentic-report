@@ -33,7 +33,7 @@ interface Verdict {
 }
 const gate = handover as (
   source: string,
-  options?: { cli?: string; noBrowser?: string; since?: string },
+  options?: { strict?: boolean; cli?: string; noBrowser?: string; since?: string },
 ) => Promise<Verdict & { since?: string }>;
 
 let root: string;
@@ -59,7 +59,7 @@ const failed = (result: Verdict): string[] =>
 beforeAll(async () => {
   root = await createTestWorkspace('skill-handover');
   page = path.join(root, 'page');
-  await initProject({ destination: page, starter: 'document' });
+  await initProject({ destination: page, starter: 'document', brief: true });
   // A single-language page: the gate reads every Markdown file of the page.
   await rm(path.join(page, 'report.ru.md'));
   const report = (await readFile(path.join(page, 'report.md'), 'utf8')).replace(
@@ -134,7 +134,7 @@ describe('hand-over gate', () => {
     await source('```js\nconst counter = 42;\n```');
     await build();
     await check();
-    const args = [script, page, '--cli', cli, '--artifact', artifact, ...flags];
+    const args = [script, page, '--cli', cli, '--code', '--artifact', artifact, ...flags];
     const { stdout } = await run(process.execPath, args);
     expect(JSON.parse(stdout).artifact).toEqual({
       path: entry,
@@ -159,9 +159,26 @@ describe('hand-over gate', () => {
     });
   }, 60_000);
 
+  it('checks a plain artifact without a brief, checklist, browser or code colours and rejects changed HTML', async () => {
+    const source = path.join(root, 'plain');
+    await mkdir(source);
+    await writeFile(path.join(source, 'report.md'), '# Departure\n\nThe boat leaves at noon.\n');
+    const artifact = path.join(root, 'plain.html');
+    await run(process.execPath, [cli, 'build', source, '--output', artifact]);
+    const args = [script, source, '--cli', cli, '--artifact', artifact];
+    const result = JSON.parse((await run(process.execPath, args)).stdout);
+    expect(result.checks.map((check: Check) => check.name)).toEqual(['artifact']);
+    await writeFile(artifact, (await readFile(artifact, 'utf8')).replace('noon', 'dawn'));
+    await expect(run(process.execPath, args)).rejects.toMatchObject({
+      code: 1,
+      stdout: expect.stringContaining('differs from the build of this source'),
+    });
+    expect((await gate(source, { cli })).checks.map((c) => c.name)).toEqual(['build']);
+  }, 60_000);
+
   it('passes a clean page, stamps its gates, and exits 0', async () => {
     await restore();
-    const { stdout } = await run(process.execPath, [script, page, '--cli', cli]);
+    const { stdout } = await run(process.execPath, [script, page, '--strict', '--cli', cli]);
     const result = JSON.parse(stdout) as Verdict;
     expect(result.verdict).toBe('pass');
     expect(result.checks.map((check) => [check.name, check.passed])).toEqual([
@@ -195,7 +212,7 @@ describe('hand-over gate', () => {
     ]);
     await writeFile(path.join(page, 'report.md'), `${clean.report}\nA new paragraph.\n`);
     await writeFile(path.join(page, 'brief.md'), `${clean.brief}\nPrevious edition: ../v1.html\n`);
-    const withoutItems = await gate(page, { cli });
+    const withoutItems = await gate(page, { strict: true, cli });
     // The design check and the measure ran against the edition; the checklist lacks its items.
     expect(withoutItems.since).toBe(previous);
     expect(failed(withoutItems)).toEqual(['checklist']);
@@ -217,19 +234,19 @@ describe('hand-over gate', () => {
     ].join('\n');
     await writeFile(path.join(page, 'checklist.md'), `${clean.checklist}\n${edition}`);
     await writeFile(path.join(page, 'shots', '390.png'), 'frame');
-    expect((await gate(page, { cli })).verdict).toBe('pass');
+    expect((await gate(page, { strict: true, cli })).verdict).toBe('pass');
 
     await writeFile(path.join(page, 'brief.md'), `${clean.brief}\nPrevious edition: ../v0.html\n`);
-    const missing = await gate(page, { cli });
+    const missing = await gate(page, { strict: true, cli });
     expect(missing.checks.find((check) => check.name === 'design-check')?.findings).toEqual([
       expect.objectContaining({ id: 'handover/edition-missing' }),
     ]);
     // --since names the edition instead of the brief.
-    expect((await gate(page, { cli, since: previous })).since).toBe(previous);
+    expect((await gate(page, { strict: true, cli, since: previous })).since).toBe(previous);
     // Ловит: `--since` без строки брифа и без пунктов редакции в чек-листе проходит сдачу.
     await writeFile(path.join(page, 'brief.md'), clean.brief);
     await writeFile(path.join(page, 'checklist.md'), clean.checklist);
-    const sinceOnly = await gate(page, { cli, since: previous });
+    const sinceOnly = await gate(page, { strict: true, cli, since: previous });
     expect(sinceOnly.since).toBe(previous);
     expect(failed(sinceOnly)).toEqual(['checklist']);
     expect(
@@ -244,13 +261,25 @@ describe('hand-over gate', () => {
       path.join(page, 'report.md'),
       `${clean.report}\nThis is not just a report, it is a handoff.\n`,
     );
-    await expect(run(process.execPath, [script, page, '--cli', cli])).rejects.toMatchObject({
+    await expect(
+      run(process.execPath, [script, page, '--strict', '--cli', cli]),
+    ).rejects.toMatchObject({
       code: 1,
     });
-    const result = await gate(page, { cli });
+    const result = await gate(page, { strict: true, cli });
     expect(failed(result)).toEqual(['prose-check', 'checklist']);
     const prose = result.checks.find((check) => check.name === 'prose-check');
     expect(prose?.findings.map((finding) => finding.rule)).toContain('PR-NOT-X-BUT-Y');
+  }, 60_000);
+
+  it('refuses strict review after the brief behind a completed checklist disappears', async () => {
+    await restore();
+    expect((await gate(page, { strict: true, cli })).verdict).toBe('pass');
+    await rm(path.join(page, 'brief.md'));
+    const result = await gate(page, { strict: true, cli });
+    expect(result.verdict).toBe('fail');
+    expect(failed(result)).toEqual(['design-check', 'checklist']);
+    expect(result.checks[0]?.findings.map((finding) => finding.rule)).toEqual(['DR-BRIEF']);
   }, 60_000);
 
   it('fails on design advice', async () => {
@@ -259,7 +288,7 @@ describe('hand-over gate', () => {
       path.join(page, 'brief.md'),
       clean.brief.replace('| Decided. | inferred |', '| | |'),
     );
-    const result = await gate(page, { cli });
+    const result = await gate(page, { strict: true, cli });
     expect(result.verdict).toBe('fail');
     expect(failed(result)).toEqual(['design-check', 'checklist']);
     expect(result.checks[0]?.findings.map((finding) => finding.rule)).toEqual(['DR-BRIEF']);
@@ -268,7 +297,7 @@ describe('hand-over gate', () => {
   it('fails on measured defects, naming the field', async () => {
     await restore();
     await measure({ defects: 2 });
-    const result = await gate(page, { cli });
+    const result = await gate(page, { strict: true, cli });
     expect(failed(result)).toEqual(['snapshot-measure', 'checklist']);
     expect(result.checks[2]?.findings.map((finding) => finding.rule)).toEqual([
       'measure:lowContrast',
@@ -279,11 +308,15 @@ describe('hand-over gate', () => {
   it('fails without a browser unless a reason is given, and records the reason', async () => {
     await restore();
     await measure({ browserMissing: true });
-    const missing = await gate(page, { cli });
+    const missing = await gate(page, { strict: true, cli });
     expect(failed(missing)).toEqual(['snapshot-measure', 'checklist']);
     expect(missing.checks[2]?.findings[0]?.hint).toContain('--no-browser');
 
-    const skipped = await gate(page, { cli, noBrowser: 'the sandbox has no display' });
+    const skipped = await gate(page, {
+      strict: true,
+      cli,
+      noBrowser: 'the sandbox has no display',
+    });
     expect(skipped.verdict).toBe('pass');
     expect(skipped.checks[2]?.skipped).toBe('the sandbox has no display');
     expect(await readFile(path.join(page, 'checklist.md'), 'utf8')).toContain(
@@ -297,7 +330,7 @@ describe('hand-over gate', () => {
       path.join(page, 'checklist.md'),
       clean.checklist.replace(/- \[x\] Look → .+/u, '- [x] Look → frames read, all fine'),
     );
-    const result = await gate(page, { cli });
+    const result = await gate(page, { strict: true, cli });
     expect(failed(result)).toEqual(['checklist']);
     expect(result.checks[3]?.findings[0]?.message).toContain('name a snapshot frame');
   }, 60_000);
@@ -308,7 +341,7 @@ describe('hand-over gate', () => {
       path.join(page, 'checklist.md'),
       clean.checklist.replace(/- \[x\] Look → .+/u, '- [ ] Look'),
     );
-    const result = await gate(page, { cli });
+    const result = await gate(page, { strict: true, cli });
     expect(failed(result)).toEqual(['checklist']);
     expect(result.checks[3]?.findings.map((finding) => finding.message)).toEqual(['Open: Look']);
   }, 60_000);
@@ -322,8 +355,8 @@ describe('hand-over gate', () => {
     await rm(path.join(page, 'checklist.md'));
     await symlink(outside, path.join(page, 'checklist.md'));
     try {
-      await expect(gate(page, { cli })).rejects.toThrow(/through a symbolic link/u);
-      const failure = await run(process.execPath, [script, page, '--cli', cli]).catch(
+      await expect(gate(page, { strict: true, cli })).rejects.toThrow(/through a symbolic link/u);
+      const failure = await run(process.execPath, [script, page, '--strict', '--cli', cli]).catch(
         (error: { code: number; stdout: string; stderr: string }) => error,
       );
       expect('code' in failure ? failure.code : 0).toBe(2);

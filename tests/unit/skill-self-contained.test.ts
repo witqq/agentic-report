@@ -27,6 +27,39 @@ const ALLOWED_ADDRESSES: readonly AllowedAddress[] = [
     reason: "The product's own site: the skill's homepage in its frontmatter.",
   },
   {
+    file: 'references/prose.md',
+    address:
+      'https://writingcenter.gmu.edu/writing-resources/grammar-style/improving-cohesion-the-known-new-contract',
+    reason: 'Attribution for a writing technique explained in full in the offline reference.',
+  },
+  {
+    file: 'references/prose.md',
+    address: 'https://writing.wisc.edu/handbook/processandstructure/reverseoutlines/',
+    reason: 'Attribution for a writing technique explained in full in the offline reference.',
+  },
+  {
+    file: 'references/prose.md',
+    address:
+      'https://guidance.publishing.service.gov.uk/writing-to-gov-uk-standards/writing-guidelines/clear-structure/',
+    reason: 'Attribution for a writing technique explained in full in the offline reference.',
+  },
+  {
+    file: 'references/prose.md',
+    address: 'https://rusexpert.ru/news/ptl-gmt-b-ficil-dlvm-til-kk-yazyk-byuktii-i-g-klti-k-kpii-',
+    reason: 'Attribution for a writing technique explained in full in the offline reference.',
+  },
+  {
+    file: 'references/prose.md',
+    address:
+      'https://proceedings.neurips.cc/paper_files/paper/2023/file/91edff07232fb1b55a505a9e9f6c0ff3-Paper-Conference.pdf',
+    reason: 'Attribution for a writing technique explained in full in the offline reference.',
+  },
+  {
+    file: 'references/prose.md',
+    address: 'https://aclanthology.org/2025.findings-emnlp.532/',
+    reason: 'Attribution for a writing technique explained in full in the offline reference.',
+  },
+  {
     file: 'references/compose.md',
     address:
       'https://github.com/witqq/agentic-screencast/blob/main/skills/agentic-screencast/SKILL.md',

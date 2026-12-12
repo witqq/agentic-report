@@ -1,17 +1,11 @@
 # Playbook: page categories
 
-Five categories cover the pages people ask for. Each has a starter of the same name
-(`init --starter <category>`) with a `brief.md` to fill first. A category is a recommendation: any
-directive works on any page. For every category this file says what the reader is there to do, the form
-that serves it, what the first screen must show, which tools of the package fit, where real material comes
-from, how much motion suits it, when WebGL, video, or a presentation helps, the mistakes to avoid, and the
-example to copy. Tool-by-tool advice is in [`vocabulary-use.md`](vocabulary-use.md); rule identifiers
-point at [`design-rules.md`](design-rules.md).
+Pick a category as a starting point. Use `init --starter <category>` for sample material or start with your own Markdown. Any category can use the full [vocabulary](vocabulary-use.md). The arrangements below are examples. Choose by what the reader needs to see, compare or do.
 
 ## Landing — `product`, `portfolio`, `showcase`, `launch`
 
 - **Reader's task.** Decide in one screen whether this is worth their time, then take one next step.
-- **Form.** A claim, the product shown working, three or four chapters of proof, one call to action.
+- **Form.** A claim, the product shown working, evidence near each claim, one call to action.
   `product` shows the thing in use; `portfolio` lets the work speak, with the person second; `showcase`
   is image-first and browsed; `launch` says what ships, when, and what the reader does now.
 - **First screen.** Make the claim, product and action form a clear hierarchy. A side-by-side opening
@@ -20,10 +14,8 @@ point at [`design-rules.md`](design-rules.md).
   above the title (`DR-NAV-ABOVE-TITLE`); `opening: start` when the demo needs the space.
 - **In the tool.** `demo`, `thesis`, `statement`, `evidence`, `rail`, `compare` for before and after,
   `actions` for the call, `progress: chapters` for a long page.
-- **Real material.** Screenshots of the product from a build, a clip filmed with agentic-screencast,
-  numbers from the source the brief names. No stock photos (`DR-REAL-MATERIAL`).
-- **Motion.** The brief's `motion` row decides the level, written as `motion:` in the frontmatter so the
-  build holds the page to it, and the chosen concept answers it: `none` — the page stands still;
+- **Real material.** Use the product, its results and verified sources. A [clip](compose.md#show-a-recording) can help if timing, voice or mood matters.
+- **Motion.** Choose `motion` in the frontmatter. `none` gives a still page.
   `restrained` — one entrance for the chapter that changes the story and one pointer effect at most
   (`DR-UNIFORM-ENTRANCE`, `DR-ONE-EFFECT`); `expressive` — a directed page: a pinned scene whose steps
   change the picture (`scene="steps"`, or `scene="scrub"` for two to four screens played by the scroll), a
@@ -34,7 +26,7 @@ point at [`design-rules.md`](design-rules.md).
   The package's motion budget is a floor of safety, not the ceiling of the design: it keeps pointer effects
   to fine pointers and reduced motion still, whatever the level. At every level an entrance moves at most
   16 pixels and a meaningful gesture must be visible (`DR-MOTION-ORIGIN`).
-- **WebGL, video, presentation.** A clip is the strongest demo. Use a declared effect extension when the
+- **WebGL, video, presentation.** Choose the medium that shows what changes. Use a declared effect extension when the
   subject requires WebGL and the same idea remains clear without it; a product screenshot should stay
   readable. A launch presented live becomes a `presentation` built from the same material.
 - **Typical mistakes.** The starter's order kept (`DR-LANDING-ORDER`); three identical feature cards
@@ -54,15 +46,14 @@ prose tells: cover the logo and check that the title still names this product.
 
 Write the promise for one reader and the outcome they want, and drop «AI-powered» and «modern»: they name a
 category, not a promise. The call to action says what the reader gets and in which form («Download for
-macOS», «Run it on your repository»), not a generic «Get started». When three candidate titles come to
-mind, set them side by side on the real first screen and keep the one a stranger understands first.
+macOS», «Run it on your repository»), not a generic «Get started». Check that the first screen makes sense without the logo.
 
 Sources: Superdesign, «Fix a generic AI landing page» (the mad-lib title); Department of Product, «Deep
 homepage UX, explored» (title patterns and call-to-action wording of product homepages).
 
 ### The argument goes through a misconception
 
-A landing that argues well walks one path: the mistaken belief the reader holds → what has appeared → what it
+One possible argument follows a misconception. Begin with the mistaken belief the reader holds → what has appeared → what it
 can do → what it withstands → how it is controlled → where to get it. Give every message one home: a
 chapter carries something no other chapter says, and the thesis appears once, in its own form, not in three
 retellings. The same primitive repeated section after section — a card grid, then a card grid — is the mark
@@ -117,10 +108,7 @@ Source: WCAG 2.2, success criterion 2.2.2.
 
 ### Storyboard a directed page
 
-A page with directed motion carries a storyboard in its brief: for each stretch, the gesture, what is
-revealed, the curve, the scroll length, and its purpose. Beside it, use the existing table as
-«section → technique → purpose»: explanation, attention or atmosphere. Remove a technique with no
-compositional purpose; describe supporting atmosphere honestly rather than claiming it proves a fact.
+For a scroll sequence, decide what becomes newly visible as the reader moves on. If several gestures compete, keep the one that best explains the change. Atmosphere can carry a story, but it does not establish a fact.
 
 | Section      | Technique                       | Purpose                                          |
 | ------------ | ------------------------------- | ------------------------------------------------ |
@@ -138,12 +126,7 @@ listener); the Scrollama «sticky side» demo.
 
 ### Recipe: an index of variants
 
-When the person has seen several versions, build one more page: an index of every version shown, each with
-its date, why it was made, what changed, and a link to the frozen artifact. Build it as a document with
-`cards` (one card per version, the date in its title, a link card to the file) or a `timeline` of versions.
-Every shown version stays as its own file; the index is how the person finds the one they liked.
-
-Keep the index beside the frozen artifacts and update it whenever another version is shown.
+If the reader has requested several alternatives and needs to revisit them, link the artifacts with `cards` or a `timeline`. State what decision distinguishes each one.
 
 ## Document — `report`, `research`, `architecture`, `code-review`, `incident`, `guide`
 
@@ -154,13 +137,13 @@ Keep the index beside the frozen artifacts and update it whenever another versio
   severity, the diff, steps to merge; `incident` — impact, timeline, cause, recovery, owned follow-up;
   `guide` — goal, prerequisites, steps with code, what to do when it fails.
 - **First screen.** The title, the verdict or goal in one paragraph, and where the reader is going
-  (`contents` or the sidebar). No hero.
+  (`contents` or the sidebar).
 - **In the tool.** `lead`, `callout`, `cards`, `diagram`, `chart`, `timeline`, `diff`, `findings`,
   `steps`, `tabs`, `glossary`, `copyable`, `review: true` when someone will comment in place.
 - **Real material.** Logs, measurements, commits, the diff itself, the real system's parts; each number
   with its source and date (`DR-NUMBERS-UNITS`).
 - **Motion.** Almost none. `draw="scroll"` only for a diagram whose order is the explanation.
-- **WebGL, video, presentation.** No WebGL. A short clip shows a behaviour better than a paragraph
+- **WebGL, video, presentation.** A short clip can demonstrate a transient behaviour
   (`mode="clip"`). A review meeting can use a `presentation` of the findings.
 - **Typical mistakes.** Burying the verdict; a callout on every paragraph; a diagram repeated in prose;
   findings without severity; code without the file it belongs to.
@@ -180,11 +163,10 @@ Keep the index beside the frozen artifacts and update it whenever another versio
 - **First screen.** The metrics with their units and the time they were taken (`recipe="metrics"`), with
   what is at risk marked.
 - **In the tool.** `cards` with `status`, `chart`, `filter`, `toggle`, `timeline`, `layout: dashboard`.
-- **Real material.** Numbers from the system of record, with the date of the snapshot (the `freshness`
-  row of the brief).
+- **Real material.** Numbers from the system of record, with the date of the snapshot.
 - **Motion.** None beyond `choreography="cascade"` on the metrics field if order matters; `:count[…]` is
   wrong here — the reader wants the value, not an animation.
-- **WebGL, video, presentation.** None.
+- **WebGL, video, presentation.** Keep motion away from live figures. A separate manual clip can document an event whose timing matters.
 - **Typical mistakes.** Status only as a colour; numbers without a date; ten charts nobody asked for;
   green for «unknown».
 - **Examples.** `dashboard` (metrics; its `filter` controls also show the `filters` subvariant),
@@ -204,46 +186,46 @@ Keep the index beside the frozen artifacts and update it whenever another versio
   `decision`; `cards` for options; `disclosure` for the evidence behind an option.
 - **Real material.** The real options with their real costs; the pilot data behind a recommendation.
 - **Motion.** None.
-- **WebGL, video, presentation.** None; a clip can explain an option that is hard to describe.
+- **WebGL, video, presentation.** Keep controls easy to reach. Use a manual clip only if the choice depends on what it shows.
 - **Typical mistakes.** A recommendation hidden in the options; asking what the author could find out;
-  a form without saying where the answer goes (the `handoff` row of the brief).
+  a form without saying where the answer goes.
 - **Examples.** `answer` (choice), `question-review` (questions), `response-workspace` (survey),
   `vendor-decision` (a choice with weighted evidence); `brief` has no example of its own (below).
-- **Sources.** No external study backs this section yet; it comes from the package's own answer examples and
-  the question rules of the brief step in [`process.md`](process.md): options with the recommended one first, a budget of
-  questions, many questions moved to a decision page.
+- **Sources.** The guidance follows the included examples. Keep options comparable, and avoid priming a response when collecting unbiased feedback.
 
 ## Presentation — `demo`, `pitch`, `update`, `lesson`
 
-- **Reader's task.** Watch something shown to them, live, alone, or on film, one idea per slide.
+- **Reader's task.** Watch something shown to them, live or at their own pace, one idea per slide.
 - **Form.** A title slide, one idea per slide, the steps of each idea revealed as the speaker talks
   (`appear`), notes for the speaker (`notes`). `demo` shows the product working; `pitch` argues for a
   decision; `update` reports progress against a plan; `lesson` teaches one skill.
 - **First screen.** The title slide: what this is about and for whom.
 - **In the tool.** `layout: slides`, `appear`, `notes`, `slide-transition`, `statement` for a figure,
   `diagram`, `video`, `compare`, `response` for a question to the room.
-- **Real material.** The same as the page the presentation comes from; a clip filmed with
-  agentic-screencast for the demo.
+- **Real material.** Use the actual product, findings or source behind the decision.
 - **Motion.** The default `fade`; `push` for a sequence; steps instead of animation inside a slide.
-- **WebGL, video, presentation.** A clip per demo slide; no WebGL. To film the deck, open it with
-  `?view=film` and wait for `window.agenticSlides.settled()` between steps.
+- **WebGL, video, presentation.** Leave space for a recording only when it furthers this slide’s point. Let the speaker choose when playback starts.
 - **Typical mistakes.** A document pasted into slides; every block an `appear`; a different transition per
   slide; speaker notes on the slide.
-- **Examples.** `presentation` (demo); `pitch`, `update`, and `lesson` have no example of their own (below).
+- **Examples.** `presentation` (demo); see the `pilot.md` companion for a pitch, and adapt a deck for an update or lesson.
 - **Sources.** Temporal and Framer for a demo told as a scenario (the refusal section above); the «Personal
   Log 2024» site of Jeremy Studio for scene transitions of 1–1.5 seconds between full screens — long enough
   to read as a change of place, short enough not to make the viewer wait.
 
+### Pick the right pitch
+
+A customer needs to see the result and how to try it. An investment decision needs the cost, risk, assumptions and conditions for stopping. A new idea needs a fair first experiment. Suppose friends enjoy a shared puzzle. That observation alone tells us nothing about whether they would return for a second puzzle. Give comparable pairs the same first puzzle, equal time and equal invitations to come back. Change one thing, such as whether partners get separate clues. Compare the share that return after two days, with denominators. If the result is inconclusive, say what would distinguish chance from a repeatable effect before committing to a series.
+
 ## Subvariants without an example of their own
 
-Five subvariants have no example of their own yet. Copy the nearest example and change what the subvariant
+For a related subvariant, start from an existing page. Copy the nearest example and change what the subvariant
 changes:
 
 | Subvariant            | Copy              | Change                                                                                                       |
 | --------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------ |
 | dashboard `filters`   | `dashboard`       | The list the reader narrows comes first; `filter` and `toggle` above it; the metrics shrink to one line      |
 | answer `brief`        | `question-review` | Questions about the work to be done, each with the recommended answer first and why it is recommended        |
-| presentation `pitch`  | `presentation`    | One decision argued: the problem, the proposal, the evidence, the cost, the ask on the last slide            |
+| presentation `pitch`  | `presentation`    | See `presentation/pilot.md` for a decision about a small experiment                                          |
 | presentation `update` | `presentation`    | Progress against the plan: what was promised, what shipped with its date, what slipped and why, what is next |
 | presentation `lesson` | `presentation`    | One skill taught: the goal, a worked example per slide with `appear` steps, an exercise, a summary           |
 

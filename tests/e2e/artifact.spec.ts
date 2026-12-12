@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { mkdir, readdir, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -66,6 +67,8 @@ const launchReadinessArtifacts = [
 ] as const;
 const portfolioArtifacts = listExamples().map((example) => ({
   id: example.id,
+  scene: example.classes.includes('directed-composition'),
+  russian: existsSync(path.resolve('examples', example.path, 'report.ru.md')),
   url: layoutArtifactUrl(example.starter === undefined ? example.id : `starter-${example.id}`),
 }));
 const navigationArtifacts = [
@@ -966,6 +969,11 @@ test('every shipped example stays substantial, localized, and contained on large
 }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop-chromium');
 
+  // Standalone scenes have no toolbar. Their language follows the browser.
+  const russian = await page.context().newPage();
+  await russian.addInitScript(() => {
+    Object.defineProperty(navigator, 'languages', { get: () => ['ru-RU'] });
+  });
   for (const artifact of portfolioArtifacts) {
     for (const viewport of [
       { width: 2560, height: 1440 },
@@ -974,7 +982,8 @@ test('every shipped example stays substantial, localized, and contained on large
       await page.setViewportSize(viewport);
       await page.goto(artifact.url);
       await expect(page.locator('h1')).toBeVisible();
-      await expect(page.locator('section.semantic-section').first()).toBeVisible();
+      const section = artifact.scene ? 'section.semantic-composition' : 'section.semantic-section';
+      await expect(page.locator(section).first()).toBeVisible();
       await expect(page.locator('main p').filter({ hasText: /^:{3,}$/u })).toHaveCount(0);
 
       const geometry = await page.evaluate(() => {
@@ -991,6 +1000,25 @@ test('every shipped example stays substantial, localized, and contained on large
         viewport.height * 0.45,
       );
       // Презентация не прокручивается: её объём — слайды, а не высота документа.
+      if (artifact.scene) {
+        // A short scene has its own structure and need not fill a second screen.
+        await expect(page.locator('[data-composition-object]').nth(1)).toBeVisible();
+        await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+        await russian.setViewportSize(viewport);
+        await russian.goto(artifact.url);
+        await expect(russian.locator('html')).toHaveAttribute(
+          'lang',
+          artifact.russian ? 'ru' : 'en',
+        );
+        await expect(russian.locator('[data-composition-object]').nth(1)).toBeVisible();
+        expect(
+          await russian.evaluate(
+            () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+          ),
+          artifact.id,
+        ).toBe(true);
+        continue;
+      }
       if ((await page.locator('html').getAttribute('data-layout')) === 'slides') {
         expect(await page.locator('section[data-slide]').count()).toBeGreaterThanOrEqual(4);
       } else {
@@ -1011,6 +1039,7 @@ test('every shipped example stays substantial, localized, and contained on large
       ).toBe(true);
     }
   }
+  await russian.close();
 });
 
 for (const artifact of landingSectionArtifacts) {

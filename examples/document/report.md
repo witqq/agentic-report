@@ -1,7 +1,7 @@
 ---
 contractVersion: 1
 title: Release decision report
-description: A decision-ready report that turns evidence into an accountable delivery path.
+description: What we verified locally and what is left before publication.
 language: en
 localizations:
   ru: report.ru.md
@@ -16,13 +16,9 @@ scheme: system
 
 # Release decision report
 
-**Fictional sample.** Every metric, status, organization, and decision on this page exists only to
-demonstrate the report engine; replace it with verified project evidence before use.
+**Fictional sample.** We can prepare the release. A new user built the page and opened it from disk. Publication still needs a separate decision.
 
-This starter organizes a real review: the decision, the evidence behind it, the remaining risk, and the
-next accountable steps. Replace the sample facts while keeping the semantic structure.
-
-::::::section{title="Decision signal" id="signal" nav="Decision" recipe="hero"}
+::::::section{title="What we verified" id="signal" nav="Decision" recipe="hero"}
 
 :::callout{kind="success" title="Recommendation"}
 Proceed with the local release candidate. The documented first-use journey is complete and no blocking

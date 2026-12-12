@@ -40,7 +40,7 @@ describe('skill checklist', () => {
     const created = await createTestWorkspace('skill-checklist');
     workspaces.push(created);
     const page = path.join(created, 'page');
-    await initProject({ destination: page, starter: 'landing' });
+    await initProject({ destination: page, brief: true, starter: 'landing' });
     const brief = await readFile(path.join(page, 'brief.md'), 'utf8');
     await writeFile(
       path.join(page, 'brief.md'),
@@ -52,11 +52,14 @@ describe('skill checklist', () => {
 
     expect(await exitCode(['init', page])).toBe(0);
     const text = await readFile(path.join(page, 'checklist.md'), 'utf8');
-    const skill = await readFile(path.resolve('skills/agentic-report/SKILL.md'), 'utf8');
+    const skill = await readFile(
+      path.resolve('skills/agentic-report/references/process.md'),
+      'utf8',
+    );
     const rules = designRules(
       await readFile(path.resolve('skills/agentic-report/references/design-rules.md'), 'utf8'),
     ) as { rule: string }[];
-    expect(workSteps(skill).length).toBeGreaterThan(5);
+    expect(workSteps(skill)).toContain('Look');
     expect(rules.length).toBeGreaterThan(20);
     for (const { rule } of rules) expect(text).toContain(`\`${rule}\``);
     expect(text).toContain('`first-screen` answered with its source');
@@ -112,7 +115,7 @@ describe('skill checklist', () => {
     const created = await createTestWorkspace('skill-checklist-edition');
     workspaces.push(created);
     const page = path.join(created, 'page');
-    await initProject({ destination: page, starter: 'document' });
+    await initProject({ destination: page, brief: true, starter: 'document' });
     const brief = await readFile(path.join(page, 'brief.md'), 'utf8');
 
     expect(await exitCode(['init', page])).toBe(0);

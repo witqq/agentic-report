@@ -1,22 +1,19 @@
 # Make a theme of your own
 
-A built-in theme is a starting point, not the answer. When the brief's art direction names a look none of
+A built-in theme is a starting point, not the answer. When the desired art direction names a look none of
 the eleven themes has, write a theme before you build the page. A theme is data: the build checks it field by
 field, checks its contrast, and points at the line of a wrong field. `agentic-report schema --scope theme`
 returns the complete schema; this file says how to decide what goes in it.
 
 Choose the composition before refining theme fields: main visual, hierarchy, scale and chapter rhythm
 come first. A theme supports that idea. The table's cautions identify likely mismatches, not universal
-bans on a palette, typeface or genre; judge the combination against the brief and real material.
+bans on a palette, typeface or genre; judge the combination against the assignment and real material.
 
 ## Start from the closest theme
 
 Each built-in theme is a voice: its own display face over its own text face and code face, with its own
 weight, tracking and letter case for display headings, a signal accent and a quiet second one, and code
-colours for both schemes. Eight of them started as the themes of agentic-screencast; `neutral` and `frost` were added as themes without
-the fashionable clichés. The background, surfaces, text, borders, accents and the done and returned statuses of
-every built-in theme, in both schemes, come from one palette file shared with agentic-screencast, so a page and a
-film in the same theme and scheme wear the same colours.
+colours for both schemes. The palette file shared with Agentic Screencast gives a page and a clip using the same theme a common set of colours.
 
 | Built-in     | Type (display / text / code)                      | Character                                                        | Extend it for                                            | Do not take it for                                                                      |
 | ------------ | ------------------------------------------------- | ---------------------------------------------------------------- | -------------------------------------------------------- | --------------------------------------------------------------------------------------- |
@@ -126,7 +123,7 @@ When the product has its own colours, let the package place them instead of gues
 contrast:
 
 ```sh
-npx --yes agentic-report@0.22.0 theme --colors "#0b5fff,#ff7a00" --extends neutral --output ./my-page/brand-theme.yaml
+npx --yes agentic-report@0.23.0 theme --colors "#0b5fff,#ff7a00" --extends neutral --output ./my-page/brand-theme.yaml
 ```
 
 `--colors` takes one or two colours written `#rgb` or `#rrggbb`. The first becomes the accent family —
@@ -146,7 +143,7 @@ Then point the page at the file (`theme: brand-theme.yaml`), or extend it from a
 deciding type, density and shell as above. Read the result record before you build: a large
 `lightnessShift` means the page shows a darker or lighter colour than the brand, so say so to the person.
 
-Do not use it when the brief asks for a restrained page and the brand colour is loud (a saturated yellow or
+Do not use it when the reader asks for a restrained page and the brand colour is loud (a saturated yellow or
 magenta): an accent family such as `ochre` or `coral` near the brand reads better than the brand colour
 darkened into olive. Do not pass a second colour just because the brand guide lists one: the second accent
 serves eyebrows, so check that it supports hierarchy rather than competing with the action

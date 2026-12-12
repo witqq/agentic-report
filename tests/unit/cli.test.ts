@@ -432,11 +432,18 @@ describe('CLI transport', () => {
     });
     expect(machine.stdout.split('\n')).toHaveLength(2);
 
+    // The human summary must count the files this mode delivers. Opting in
+    // to project notes must add the blank brief and leave the rest unchanged.
+    expect(esm.files).not.toContain('brief.md');
+    const withNotes = await runCli(['init', path.join(workspace, 'with-notes'), '--brief']);
+    expect(withNotes).toMatchObject({ exitCode: 0, stderr: '' });
+    expect(JSON.parse(withNotes.stdout).files).toEqual([...esm.files, 'brief.md'].sort());
+
     const human = await runCli(['init', humanDestination, '--human']);
     expect(human).toEqual({
       exitCode: 0,
       stderr: '',
-      stdout: `Created ${humanDestination} from starter document (9 files)\n`,
+      stdout: `Created ${humanDestination} from starter document (${esm.files.length} files)\n`,
     });
   });
 

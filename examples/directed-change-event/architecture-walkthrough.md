@@ -1,5 +1,5 @@
 ---
-title: 'Как слово превращается в изменение кадра'
+title: 'Как страница восстанавливает состояние по времени'
 language: ru
 layout: dashboard
 theme: midnight
@@ -9,7 +9,7 @@ topbar: false
 attribution: false
 ---
 
-Фрагменты кода Agentic Report и Agentic Screencast объясняют передачу значения и привязку времени. Данные примера иллюстративные; показанные состояния модели не являются записью работающего продукта. Файлы и функции перечислены в [карте исходников](SOURCE-MAP.md). [Отдельный пример](../directed-code-execution/report.md) содержит полные функции Report и помощник для обновления их кода из установленного пакета.
+На странице есть исходный шаблон и его копия. Сначала поменяем тень у копии, затем вернёмся к началу. Почему прежняя тень появляется снова? Разберём на фрагментах кода Report. Значения для примера придуманы. В [карте исходников](SOURCE-MAP.md) перечислены функции, а [отдельный пример](../directed-code-execution/report.md) содержит их полные определения из установленного пакета.
 
 ::::composition{id="copy-runtime" title="Копия прибывает. Оригинал остаётся." kind="ownership"}
 :::object{id="layout" title="layout · исходный шаблон" role="source"}
@@ -48,9 +48,9 @@ else {
 
 ::::composition{id="runtime-layers" title="Время → состояние → видимый кадр" kind="pipeline"}
 :::object{id="clock" title="1 · часы страницы" role="source"}
-`seek(t)` → `timed.at(t)`
+`seek(t)` → `timed`
 
-Передаёт секунды; UI-время не идёт само.
+При перемотке часы получают секунды. Обработчик `timed` передаёт время в миллисекундах.
 :::
 :::object{id="model" title="2 · compositionFrame" role="result"}
 `ids + cues + time + resolve`
@@ -68,7 +68,9 @@ else {
 const frame = compositionFrame(
   [...objects.keys()],
   cues,
-  staticFrame ? Number.POSITIVE_INFINITY : time,
+  printing.matches || (still.matches && paused === undefined)
+    ? Number.POSITIVE_INFINITY
+    : (paused ?? time),
   resolve,
 );
 ```
@@ -76,7 +78,7 @@ const frame = compositionFrame(
 :::
 ::cue{at="b1" action="connect" target="clock" to="model" value="render(time)" duration="0.8"}
 ::cue{at="b1" action="focus" target="clock"}
-::cue{at="b2" action="focus" target="code" lines="1-5"}
+::cue{at="b2" action="focus" target="code" lines="1-7"}
 ::cue{at="b2" action="replace" target="model" value="objects: Map(layout, shape) · connections: [] · travels: [layout → shape]"}
 ::cue{at="b3" action="connect" target="model" to="view" value="возвращённый frame" duration="0.8"}
 ::cue{at="b3" action="replace" target="view" value="content() → scopedClone() → mounted region body · rect() → connectionRoute() → SVG"}
@@ -115,19 +117,23 @@ objects: new Map(
 ::cue{at="b4" action="focus" target="authored"}
 ::::
 
-::::composition{id="speech-clock" title="Не угаданные секунды. Реальное начало фразы." kind="diagram-code"}
-:::object{id="speech" title="Screencast · измеренная речь" role="source"}
+При каждом переходе Report заново собирает состояние из исходных значений и команд до выбранного момента. Поэтому при возврате к началу более позднее изменение тени исчезает.
+
+На самостоятельной странице метка `b2` соответствует третьей секунде. Внешняя программа может передать своё время через `window.__reportComposition.bind`. Пример ниже показывает договор вызова.
+
+::::composition{id="speech-clock" title="Как Report получает время от внешней программы" kind="diagram-code"}
+:::object{id="speech" title="Внешняя программа · время события" role="source"}
 `scene.starts[1]`
 
-Начало второго абзаца.
+Например, начало второго абзаца.
 :::
-:::object{id="binding" title="installReportComposition · мост" role="result"}
+:::object{id="binding" title="bind · привязка времени" role="result"}
 `b2 → times.get("b2")`
 :::
 :::object{id="frame" title="Report · render(time)" role="result"}
 Связь ещё не нарисована
 :::
-:::object{id="code" title="agentic-screencast / src/report-composition.ts · bind(resolve)" role="code"}
+:::object{id="code" title="Пример внешней привязки · bind(resolve)" role="code"}
 
 ```ts
 control.bind((anchor) => {
@@ -141,9 +147,9 @@ control.bind((anchor) => {
 ::cue{at="b1" action="connect" target="speech" to="binding" value="moment(anchor, starts, ...)"}
 ::cue{at="b1" action="focus" target="speech"}
 ::cue{at="b2" action="connect" target="binding" to="frame" value="resolve(cue.at)"}
-::cue{at="b2" action="replace" target="frame" value="Второй абзац начался → связь рисуется прямо сейчас"}
+::cue{at="b2" action="replace" target="frame" value="Второй абзац начался. Страница рисует связь."}
 ::cue{at="b2" action="focus" target="code" lines="1-4"}
-::cue{at="b3" action="replace" target="frame" value="Новое содержимое → новая высота объекта → rect() → route → стрелка остаётся на границе"}
+::cue{at="b3" action="replace" target="frame" value="После изменения высоты объекта rect() заново находит его границу для стрелки."}
 ::cue{at="b3" action="focus" target="frame"}
 ::cue{at="b4" action="compare" target="speech" to="binding"}
 ::::

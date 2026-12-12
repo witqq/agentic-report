@@ -75,6 +75,7 @@ interface BuildCommandOptions {
 
 interface InitCommandOptions {
   readonly starter?: string;
+  readonly brief?: boolean;
   readonly json?: boolean;
 }
 
@@ -126,12 +127,14 @@ program
   .description('Initialize a packaged declarative starter.')
   .argument('<destination>', 'Absent destination directory to create')
   .option('--starter <id>', 'Packaged starter ID')
+  .option('--brief', 'Include an optional blank brief for the selected category')
   .option('--json', 'Accepted; agent NDJSON is the default output')
   .option('--human', 'Emit prose for a human reader instead of agent NDJSON')
   .action(async (destination: string, commandOptions: InitCommandOptions) => {
     try {
       const result = await initProject({
         destination,
+        brief: commandOptions.brief === true,
         ...(commandOptions.starter === undefined ? {} : { starter: commandOptions.starter }),
       });
       writeInitSuccess(result, invocationRunId, outputMode);

@@ -14,9 +14,9 @@ Use Node.js 24.18.0 or newer. Initialize a starter, replace its declarative cont
 the result:
 
 ```sh
-npx --yes agentic-report@0.22.0 init ./my-page --starter landing --json
+npx --yes agentic-report@0.23.0 init ./my-page --starter landing --json
 # Edit ./my-page/report.md and its local assets.
-npx --yes agentic-report@0.22.0 build ./my-page --output ./my-page.html --json
+npx --yes agentic-report@0.23.0 build ./my-page --output ./my-page.html --json
 ```
 
 Open `my-page.html` directly through `file://`. Build validates the complete source before writing, so
@@ -81,7 +81,7 @@ When the user does not trust the published package, do not silently fall back to
 release tag, let the user inspect the repository, and run the locally compiled CLI:
 
 ```sh
-git clone --branch v0.22.0 --depth 1 https://github.com/witqq/agentic-report.git
+git clone --branch v0.23.0 --depth 1 https://github.com/witqq/agentic-report.git
 cd agentic-report
 git rev-parse HEAD
 git tag --points-at HEAD
@@ -157,7 +157,7 @@ technique working on one page with the Markdown of each under its result. Use
 Motion remains declarative: a section takes closed `transition`, `scene`, `interaction`, and `choreography`
 roles, and a flow diagram accepts `draw="scroll"`. Each role defaults to `none`
 unless a recipe supplies it; reduced motion leaves all content visible and coarse pointers receive no
-pointer effects. The frontmatter `motion: none | restrained | expressive` writes the brief's level, and
+pointer effects. The frontmatter `motion: none | restrained | expressive` sets the page's motion level, and
 the build refuses a technique above it; `layout: screens` moves one screen per gesture and
 `progress: nodes` draws the chapters as a row of nodes. The values, and the pairs that fail because two
 roles would move the same thing, are in
@@ -280,45 +280,51 @@ registry's current `latest` release.
 ## Choose a page category
 
 Each of the five categories — `document` (the default), `landing`, `dashboard`, `answer`, and
-`presentation` — has a starter of the same name with a `brief.md` to fill in before writing. A category is
+`presentation` — has a starter of the same name that you can edit directly. Add `--brief` only for a blank planning sheet. A category is
 a recommendation: any directive works on a page of any category. The subvariants of each category and the
 contents of each starter are in the
 [agent reference](../AGENT-REFERENCE.md#choose-a-page-category-and-initialize-its-starter).
 
-`npx --yes agentic-report examples --json` lists the installed starters, catalogs, workspaces, and showcase
-sources.
+`npx --yes agentic-report@0.23.0 examples --json` lists installed starters and examples. Find nested pages
+by title and absolute entry path in `companions`.
 
-## Check and look before handing over
+## Write and check the page
 
-The skill carries the craft: design rules, prose rules for English and Russian, a playbook per category,
-and scripts that check a page against them. The prose check reads the page's authored text and names
-each pattern of the prose catalogues it finds; the design check reads the page structure from `inspect`
-and the brief beside the source; `snapshot --measure` counts what a reader on a phone or in the dark
-scheme would meet. The hand-over gate runs all three with the page's checklist and prints one verdict,
-and the page is handed over only when it passes:
+For a lookup, lead with the answer. A lesson can start with a prediction the reader can test.
+See [worked revisions in English and Russian](../../skills/agentic-report/references/prose.md).
+Use [the question map](../../skills/agentic-report/references/knowledge.md) to choose between a diagram,
+a table, a player and other ways to show the evidence.
+The [architecture guide](../../skills/agentic-report/references/architecture.md) shows how to follow a call
+into the relevant lines of code. Its [alternate address](../../skills/agentic-report/references/architecture-films.md)
+serves the same guide.
+
+Open the built page from disk. Try its main action and inspect relevant views. From the package root
+you can run any of the following checks separately.
 
 ```sh
 node skills/agentic-report/scripts/prose-check.mjs ./my-page
 node skills/agentic-report/scripts/design-check.mjs ./my-page
 npx --yes playwright@1.62.1 install chromium
-npx --yes -p agentic-report@0.22.0 -p playwright@1.62.1 agentic-report snapshot ./my-page --out ./my-page-snapshots
-node skills/agentic-report/scripts/handover.mjs ./my-page
+npx --yes -p agentic-report@0.23.0 -p playwright@1.62.1 agentic-report snapshot ./my-page --out ./my-page-snapshots
+node skills/agentic-report/scripts/handover.mjs ./my-page --artifact ./my-page.html
 ```
 
 `node skills/agentic-report/scripts/craft.mjs <topic>` prints the rules that decide a choice — `table`,
 `landing-first-screen`, `motion`, a directive name, or a rule id — at the moment the agent makes it.
 
-These checks are advice on the skill's side; `build` and `validate` never run them. A rule that is wrong
-for one page is switched off by a line with its reason in that page's `brief.md`.
+The last command checks HTML bytes (only `index.html` for directories). Add `--code` for visible
+syntax colours. Integrations requiring the full review must request `init --brief`, prepare the
+[checklist](../../skills/agentic-report/references/process.md#strict-review) and pass `--strict`.
+Ordinary delivery needs no extra documents. Neither `build` nor `validate` enforces editorial advice.
 
 ## Inspect the contract
 
 Use the CLI as the runtime source of truth:
 
 ```sh
-npx --yes agentic-report@0.22.0 describe --json
-npx --yes agentic-report@0.22.0 schema --scope source
-npx --yes agentic-report@0.22.0 examples --json
+npx --yes agentic-report@0.23.0 describe --json
+npx --yes agentic-report@0.23.0 schema --scope source
+npx --yes agentic-report@0.23.0 examples --json
 ```
 
 Read the [complete agent reference](../AGENT-REFERENCE.md), the [declarative source contract](../product/source-contract.md),

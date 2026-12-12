@@ -10,15 +10,15 @@ Give each scene a change: identify an owner, make a relation visible, demonstrat
 
 ## Preserve identities and relations
 
-Keep component names, responsibilities and locations stable while example values develop in named slots or a separate region. Replace an object body when it is genuinely a changing value; do not rotate unrelated explanations through one architectural component. A copy preserves its original; a transfer empties its temporary source on arrival. A connector, direction of travel, corresponding position or repeated identity can show how two views relate. The viewer should be able to attribute a consequence to its cause, not reconstruct the relation from unrelated narration.
+Keep component names, responsibilities and locations stable while example values develop in named slots or a separate region. Replace an object body when it is genuinely a changing value; do not rotate unrelated explanations through one architectural component. A copy preserves its original; a transfer empties its temporary source on arrival. A connector, direction of travel, corresponding position or repeated identity can show how two views relate. Show the effect close to its cause.
 
 When readers need to locate a control, orient them with an overview, a navigation landmark or a spotlight. A cropped comparison can work on its own if the location is already clear and only the labels matter. A mechanism can begin with a result or a comparison with two states.
 
 ## Use an arrangement that gives the material room
 
-`diagram-code` places shorter code beside its mechanism. `pipeline`, `before-after` and `ownership` give a code object a full-width row below their visual objects, which suits longer lines and multi-result comparisons. `overview-detail` retains context while explaining a fragment. Choose another view or a reading close-up when a complex graph and many lines cannot both be read at film scale.
+`diagram-code` places shorter code beside its mechanism. `pipeline`, `before-after` and `ownership` give a code object a full-width row below their visual objects, which suits longer lines and multi-result comparisons. `overview-detail` retains context while explaining a fragment. Choose another view or a reading close-up when a complex graph and many lines cannot both be read at reading size.
 
-A real screenshot may have a perspective presentation without becoming fabricated evidence. Settle for detailed reading, keep evidence colors truthful and label reconstructed UI or pseudocode. Pointer depth/tilt is a reader interaction; it is not automatically a filmed camera orbit. Select timed composition actions for state change and the film tool's camera or loupe for a reading close-up.
+A real screenshot may have a perspective presentation without becoming fabricated evidence. Settle for detailed reading, keep evidence colors truthful and label reconstructed UI or pseudocode. Use the full-screen viewer for close reading.
 
 ## Alternatives for the same material
 
@@ -28,12 +28,8 @@ For a shared input producing two results, synchronized changes emphasize a commo
 
 ## Let data choose its picture
 
-Use a chart with a common scale, paired figures or a sourced before/after when the material is numerical. A transfer would imply an operation the data may not support. Keep units, period, sample and limitations beside the associated values, inside the filmed target; a long qualification should not dominate the main comparison. The `source` object role means a baseline or originating value, not a bibliographic citation. Put provenance in a source line or nearby note when it needs no action of its own.
+Use a chart with a common scale, paired figures or a sourced before/after when the material is numerical. A transfer would imply an operation the data may not support. Keep units, period, sample and limitations beside the associated values. Keep longer qualifications in a nearby disclosure. The `source` object role means a baseline or originating value, not a bibliographic citation. Put provenance in a source line or nearby note when it needs no action of its own.
 
-## Distinguish reading from filming
+## Give readers control
 
-A reader can scroll, pause, change a view or request reduced motion. A film viewer receives a fixed sequence, so narration, action and reading need deliberate timing. Bind filmed `bN` cues to measured narration; the standalone three-second convention is a preview. Give dependent actions enough arrival time and keep the completed state stable when it must be read. A still hold can establish, explain or emphasize a result; a static page with unrelated changing captions does not demonstrate a mechanism.
-
-Keep reduced-motion, print and script-free equivalents intact. Page guidance about restrained autonomous motion protects reading; it does not prohibit coordinated timed movements in a filmed explanation. A coherent expressive scene may combine a transfer, corresponding line focus, a connector and a following camera when those describe the same event.
-
-For an architecture or code film, use [architecture films](architecture-films.md): a concrete operation, its actual callers/callees, arguments/results, owners and event boundary develop together with the matching code. `midnight` with a dark scheme is the starting look for this material.
+Readers can scroll, pause or choose a view. Keep the final comparison meaningful with motion off and in print. For [code and architecture](architecture.md), show the call, owner and result together, and let readers return to the exact condition.

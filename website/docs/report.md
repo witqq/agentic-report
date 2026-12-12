@@ -30,13 +30,14 @@ Use Node.js 24.18.0 or newer. Start with the [agent quickstart](agent/index.html
 [direct Markdown version](agent/index.md), or install the [agent skill](../skills/agentic-report/SKILL.md).
 
 ```sh
-npx --yes agentic-report@0.22.0 init ./my-page --starter landing --json
+npx --yes agentic-report@0.23.0 init ./my-page --starter landing --json
 # Edit ./my-page/report.md and its local assets.
-npx --yes agentic-report@0.22.0 build ./my-page --output ./my-page.html --json
+npx --yes agentic-report@0.23.0 build ./my-page --output ./my-page.html --json
 ```
 
-Open `my-page.html` through `file://`. Build validates before publishing; use `validate` or `inspect` only
-when a separate diagnostic or source-inventory result is useful.
+Open `my-page.html` through `file://` and try the main action. You can also start with your own Markdown.
+`init --brief` adds an optional planning sheet. A normal build validates the source and needs no checklist.
+See [the question map](../skills/agentic-report/references/knowledge.md) to choose a visual explanation.
 
 ::::
 
@@ -60,7 +61,7 @@ If you prefer to inspect the implementation instead of executing the published `
 package, clone a specific release tag and run the compiler directly from its build:
 
 ```sh
-git clone --branch v0.22.0 --depth 1 https://github.com/witqq/agentic-report.git
+git clone --branch v0.23.0 --depth 1 https://github.com/witqq/agentic-report.git
 cd agentic-report
 git rev-parse HEAD
 git tag --points-at HEAD

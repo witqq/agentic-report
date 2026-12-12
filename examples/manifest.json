@@ -31,7 +31,7 @@
         },
         {
           "path": "brief.md",
-          "sha256": "988f46132548403344c00078b00d5c53645af10732513ce8d5377415a6554bca"
+          "sha256": "1620c0bba7f9517d622ad4c46436a68986bb66d0d78a2c967e836886000324b4"
         },
         {
           "path": "partials/findings.md",
@@ -43,11 +43,11 @@
         },
         {
           "path": "report.md",
-          "sha256": "2479e8fe0ee4c16c54cb9284a449306ddc967990876a9cd89a382a378d428a78"
+          "sha256": "894f60883b38b91e774604cb2aa63ec8a172f085c07e67aa5d15771940e75402"
         },
         {
           "path": "report.ru.md",
-          "sha256": "aac8915ad60766f6b788ca6ce520235a353c8843a668c577bebecd2f91d44244"
+          "sha256": "5b182cb166c11d0d38ccbee52e820e9d1a7ffd72e95e65b40c89346ca93ac7b4"
         }
       ]
     },
@@ -64,15 +64,15 @@
       "files": [
         {
           "path": "brief.md",
-          "sha256": "fcf03642054ab1597fa1ed9024199d56b3335044a8fd60164c0b6ebed65384ba"
+          "sha256": "c948159a54334004fd6c129dad4cafd2cb47418bffb912e4ee0497a6efa0d1a5"
         },
         {
           "path": "report.md",
-          "sha256": "3ae7c4569598eb4b0b5388f3909b3e36feba540a825eeff7b2531df29a4b8d51"
+          "sha256": "6cfac07ecb0b3afdbf801e11015958c3f8f81e9b7ae376551437b5f49132de4d"
         },
         {
           "path": "report.ru.md",
-          "sha256": "aaf31631d6c080b336c5e8c49d459b8ba1b8c9cc9ca81788d2bced88f9b9b001"
+          "sha256": "9398f8a30613e853190c1917af7d51ec59156b265e2b22a41a42e462090b1f18"
         }
       ]
     },
@@ -121,7 +121,11 @@
         },
         {
           "path": "brief.md",
-          "sha256": "0ce8b3d276dc456aa4ae28c571fe11f9c459dadae38def971a50fb72955a62f3"
+          "sha256": "316bf93698de95d5a04124fcca0a144ef28ea768ca98d485334665d6cd908a54"
+        },
+        {
+          "path": "pilot.md",
+          "sha256": "122d5d51ea4c0d5f07d930dca53b8dae8409da6c400f0ba6fee495496a7df3c3"
         },
         {
           "path": "reader.md",
@@ -129,11 +133,11 @@
         },
         {
           "path": "report.md",
-          "sha256": "ec51e5bb13c48b61b052cad28f97c6102c473a8f507c0a668e5a024980653893"
+          "sha256": "abea230ea34b17defd615441255bde9961e47fe1b8993279d42591fa15d7313d"
         },
         {
           "path": "report.ru.md",
-          "sha256": "ebe5c7488b8afc17e968c4fe88acb80b6a0398e1888fc1380fee29f720b21c0a"
+          "sha256": "87844cbf43a8881debf32a896b5cfa9e89687605320189e89bb413b6185d1070"
         }
       ]
     },
@@ -165,7 +169,7 @@
         },
         {
           "path": "brief.md",
-          "sha256": "cdd2c245a74c7196335b7784e8f844acc3b0938fadc8bf1ed856fd359c2696df"
+          "sha256": "f4a15b2eeb68015643bd1d25c2eac04028bd190f0472cb4cce38b45908ff21b5"
         },
         {
           "path": "partials/method.md",
@@ -177,11 +181,11 @@
         },
         {
           "path": "report.md",
-          "sha256": "b9208af002b82b864693b8c0dfdd298d2b79da99b6d76932cdcfdda861e278cb"
+          "sha256": "c6c710dd51cbfe433acedfb25bef4579fac8ef340f29576b660c9810a300ee24"
         },
         {
           "path": "report.ru.md",
-          "sha256": "8b4d462102138c9abe35535a7d294581a67746f6c7d40f7f77db808b8d691032"
+          "sha256": "9999e774c31d7276300c23be847e9dd9253030823c7fd3d8faccf87357155188"
         }
       ]
     },
@@ -213,7 +217,7 @@
         },
         {
           "path": "brief.md",
-          "sha256": "434c77c6eededd128a442e38fefb2e58377944fac0235bb45dbc7bb9f60231ce"
+          "sha256": "bbb16705d264975360594b3820a510847fac066cc92b9a015339f9c0cd82ed13"
         },
         {
           "path": "partials/decision.md",
@@ -245,7 +249,7 @@
       "files": [
         {
           "path": "brief.md",
-          "sha256": "c323bf40ce4763c4f009ad4558fad6a36e6b3bab81d0aa5deee5a7c41f784938"
+          "sha256": "10fed190401248ab148d1a1ec468113c217e22739978ef77171871cfd1d99ac1"
         },
         {
           "path": "report.md",
@@ -269,7 +273,7 @@
       "files": [
         {
           "path": "brief.md",
-          "sha256": "39db4447665dd018eeaff869275f5461b1505d4a3f60b77ab0aa5190a1e74fa7"
+          "sha256": "64c68bd9f864699cac601107330a45a9a707b55d6cfa40831fe4631300f8861a"
         },
         {
           "path": "report.md",
@@ -294,15 +298,15 @@
       "files": [
         {
           "path": "brief.md",
-          "sha256": "4a1792ead30932849a3c6933d54ce260a8d676df7dff9386f7a3849a34c0916d"
+          "sha256": "0df83712353ee10ab00a18dd48acb2c0239a05a0e688f82d14c80d1c8dd4acf0"
         },
         {
           "path": "report.md",
-          "sha256": "a22f17b1334b56ed34787de6d1c77e4b2f109f4d80d900bd2339810e9857c50c"
+          "sha256": "ca9b36bb0bc7e5aaaf433b2d4eac7e36b7dfdd25bc963aecc200309700dace22"
         },
         {
           "path": "report.ru.md",
-          "sha256": "f56cf67d72736b2cd18b9fc536019d3e776b3ba200d9300254dded51038c5381"
+          "sha256": "df2c7bb55477b9305548582e0300c32757c7fb424ea258f129411b7028084ae9"
         }
       ]
     },
@@ -319,15 +323,15 @@
       "files": [
         {
           "path": "brief.md",
-          "sha256": "bf66b23afb18f62066578ed6eca3974f09c6176f378b968ce811d7a3bc3171f1"
+          "sha256": "71e4e0d415a7136d64f675dde4aa0f2f49f5164bc232040c5c66b77e5ee6707c"
         },
         {
           "path": "report.md",
-          "sha256": "8d38c85343b35c7706624b21e261eee73cebd3a618a645b6cf9137894e0f645a"
+          "sha256": "6db7046edeabb043f3336e46673b65f12e21327c6d8182bce9a00a93ac20775d"
         },
         {
           "path": "report.ru.md",
-          "sha256": "872e5ed16b3c591ba8068cecd50ec6bde8778ea5c4e5e9cd9aa6762f88c09f9d"
+          "sha256": "8213e82100b7317b672f643cf72e554f334afecdeea7a0547e51213a386cb951"
         }
       ]
     },
@@ -343,7 +347,7 @@
       "files": [
         {
           "path": "brief.md",
-          "sha256": "0fe0da3ee6dcebb9bb58192d40b49e2f25c712f4adb2dbb1906f318baf07fd40"
+          "sha256": "1dbbb39f1759a66de425ec209b4cb8cc25e7c741004804b9b99003d3b727fb6d"
         },
         {
           "path": "page-model-dark.ru.svg",
@@ -383,7 +387,7 @@
       "files": [
         {
           "path": "brief.md",
-          "sha256": "8cc66086832f4d2b5f3d9e6709eb4d31f806f19f86dea386dd21379583f22588"
+          "sha256": "9dd80b09122bd8787fba56e322345bf743d53652578b42e906a5dc59af71e775"
         },
         {
           "path": "report.md",
@@ -407,7 +411,7 @@
       "files": [
         {
           "path": "brief.md",
-          "sha256": "eb3ccf305831277e7cc7ebc33c1d8f0d7211fa6dfcdca248ddfc7dca6667d7a1"
+          "sha256": "3e333e30b944870280c986764d3784c797e1a21df75f751e7e55002e82204568"
         },
         {
           "path": "report.md",
@@ -431,7 +435,7 @@
       "files": [
         {
           "path": "brief.md",
-          "sha256": "393ae9f9fe8a9a2bfffa5c5f8df2ae02e0bbe1d67d4fdf98f0cd95d94d38a777"
+          "sha256": "30dd3da0935b46fd508aae06c4b547971978c2aa55163f684aaaa2eb28a3b7b3"
         },
         {
           "path": "compare-after-dark.svg",
@@ -487,7 +491,7 @@
       "files": [
         {
           "path": "brief.md",
-          "sha256": "87fb2290ab1771f04490e9c2ca342fd2a0cbc23a27f808a6dbf2da4435efbb65"
+          "sha256": "b1d4e47691f35df89160d80cc1ec7cb6cff39f26e65d7af8d891ca5239e7cd77"
         },
         {
           "path": "report.md",
@@ -511,7 +515,7 @@
       "files": [
         {
           "path": "brief.md",
-          "sha256": "bd34f93886618f8c54c986d550f32f702cc3691a37e4c5d110af03f94d51d334"
+          "sha256": "b72b92155abceb486b73e3d3a39faae104dac20f70d4c01d779e3013f6f06086"
         },
         {
           "path": "prior-review.json",
@@ -539,7 +543,7 @@
       "files": [
         {
           "path": "brief.md",
-          "sha256": "b5599813ab196eda1e61e6a8f03e72fa9f7fdcbb2ef80f894330d41450edd82c"
+          "sha256": "9f17d99d4c3cf0f2da5d83526825fe729c983906de93a11f468c277b35fe6f76"
         },
         {
           "path": "report.md",
@@ -563,7 +567,7 @@
       "files": [
         {
           "path": "brief.md",
-          "sha256": "55d9fd0048de7ada90412f76102bc9f3b009f964839ea068160048771b9de2c5"
+          "sha256": "76ebfd952b7bdc2fb59041321b2439115761865f87f4c51261e18d5d691ff4c7"
         },
         {
           "path": "report.md",
@@ -587,7 +591,7 @@
       "files": [
         {
           "path": "brief.md",
-          "sha256": "4989c481f1de20e12af702f1d9f9390893a190e9cafa89f90b052aa5b0e971e4"
+          "sha256": "bb1522bbff299f269c008d8420572a8c67beefcc1125a6fa3a0a2243deaabd50"
         },
         {
           "path": "report.md",
@@ -627,7 +631,7 @@
         },
         {
           "path": "brief.md",
-          "sha256": "3bf41547088c76aeeb7455caa786105a6756c797c28e705081b0d1be2d4d0fa4"
+          "sha256": "9f40541ff0c4ad46c508b1eb738d20a37c630b8aa5bf01d23082504c4965b73a"
         },
         {
           "path": "partials/actions.md",
@@ -675,7 +679,7 @@
         },
         {
           "path": "brief.md",
-          "sha256": "add488f0e330f6e5d0093fe50c5d95b0ae9b282adb95eb5a06dbb34a406b5751"
+          "sha256": "7a100bbc3541eb67d18b5e55797615896cfc7a74d45e21c15de82af31066b7f5"
         },
         {
           "path": "partials/gates.md",
@@ -723,7 +727,7 @@
         },
         {
           "path": "brief.md",
-          "sha256": "dd30cdaa5ab27ff56b766ad3db5a0c3a302f15f8789de71e00b1d65a0871a2fa"
+          "sha256": "93e481ee17873315739bdd68f1f03dac07164fcad56f1bfd2f87e509e30f0608"
         },
         {
           "path": "partials/readiness-register.md",
@@ -755,7 +759,7 @@
       "files": [
         {
           "path": "brief.md",
-          "sha256": "7824f550b256e8a5c92b18998726175ac9b2f6d46381e667314262cde529c474"
+          "sha256": "2fd7a23caebdce9fcf6b7070c234e0d9e6d47fe24d90af27f7faa3fcd923485e"
         },
         {
           "path": "report.md",
@@ -795,7 +799,7 @@
         },
         {
           "path": "brief.md",
-          "sha256": "4dcec957e9544069cf357fc3211371531c5f3b1191126f5a863d631bfe0429f2"
+          "sha256": "f9cded7a4327c4dd2cce52208b19b9a28477dcf1eb93eb6d7e7bf32c49672240"
         },
         {
           "path": "report.md",
@@ -827,7 +831,7 @@
         },
         {
           "path": "brief.md",
-          "sha256": "97e4cc4f237c9c6f8e2783c2d68500cbab861756c7d05f4c7d56bc09ad7c2fa4"
+          "sha256": "2c817369fbc1a1f4ac2e53bddbfe4c084f4aff9dde74942d7bf390e8b81ecbe1"
         },
         {
           "path": "report.md",
@@ -871,7 +875,7 @@
         },
         {
           "path": "brief.md",
-          "sha256": "3611885a384c6f5bef5e1202e5023279a337df0a7bf912fdf89858b87732a501"
+          "sha256": "55d4e55ac362613682232a587b9d369bf978ce99430198fc676640fac5a7ea72"
         },
         {
           "path": "report.md",
@@ -895,7 +899,7 @@
       "files": [
         {
           "path": "brief.md",
-          "sha256": "e7c8bcb5318ac5e67ea7bef3ae5b078ad71bf04c87c4fd25b977d1d74f7c45ab"
+          "sha256": "59ab3280f39fa044701d44fe11863e7e4e752b7fc0abea54e294af5db3068033"
         },
         {
           "path": "data/run.json",
@@ -1003,7 +1007,7 @@
         },
         {
           "path": "brief.md",
-          "sha256": "09841353823c789d0be5641a4e5958e03b7af5d4d089190c8f0f486441ba9a61"
+          "sha256": "907cada3bf9e91894d7a0bbe35d385015c39bae04a725c412146cf6baad5be0a"
         },
         {
           "path": "data/network.json",
@@ -1052,14 +1056,14 @@
       "path": "directed-first-edit",
       "entry": "report.md",
       "title": "Directed first-edit",
-      "description": "A directed explanation with named objects and speech-ready cues; illustrative values and pseudocode.",
+      "description": "Follow a change between named objects with timed cues, sample values and pseudocode.",
       "classes": ["directed-composition"],
       "category": "document",
       "subvariant": "guide",
       "files": [
         {
           "path": "brief.md",
-          "sha256": "c202911a0a4c26920df757b19b36bdc75476a5b89f3c0a8cf5a5ae2d870e949f"
+          "sha256": "d4dd82de5bbd325c862cee80674465710ab35583da1bc40e835a7c7d144c70af"
         },
         {
           "path": "report.md",
@@ -1076,14 +1080,14 @@
       "path": "directed-theme-color",
       "entry": "report.md",
       "title": "Directed theme-color",
-      "description": "A directed explanation with named objects and speech-ready cues; illustrative values and pseudocode.",
+      "description": "Follow a change between named objects with timed cues, sample values and pseudocode.",
       "classes": ["directed-composition"],
       "category": "document",
       "subvariant": "guide",
       "files": [
         {
           "path": "brief.md",
-          "sha256": "11b6fc78ff877d6adefdcf4c59c908b0480dd34fb8bfc8815186e48c115e1eff"
+          "sha256": "c166eb1c68116a519848fd3616944062fa79c2f743b55c54e37030f8bb5765f4"
         },
         {
           "path": "report.md",
@@ -1100,18 +1104,18 @@
       "path": "directed-change-event",
       "entry": "report.md",
       "title": "Directed change-event",
-      "description": "A directed explanation with named objects and speech-ready cues; illustrative values and pseudocode.",
+      "description": "Follow a change between named objects with timed cues, sample values and pseudocode.",
       "classes": ["directed-composition"],
       "category": "document",
       "subvariant": "guide",
       "files": [
         {
           "path": "architecture-walkthrough.md",
-          "sha256": "235d14d004c3bd1bb02ecdf639f24491e3f82894d0f381c83dd6ca7134877652"
+          "sha256": "8221f94c6b83ebe0568b8d37a2950c1e5b20eb38e863bf980ac7cc1a4c37bb78"
         },
         {
           "path": "brief.md",
-          "sha256": "374f2f84856034043f39be7df20303e257cbc34b6f1d98a1d0e28c565c1549db"
+          "sha256": "4bd867baea320b022e95a024b9e11265388104c7df94fea415e84d99da560d00"
         },
         {
           "path": "report.md",
@@ -1123,11 +1127,11 @@
         },
         {
           "path": "SOURCE-MAP.md",
-          "sha256": "94009f2628e14c3a0281aa40c53a428b320d6d2a1c4368645e393fdad2d3a693"
+          "sha256": "617005194c63adda40d1da8f474003d7cab55ebae696a4e65dca32ff0639f90d"
         },
         {
           "path": "technical-views/cycle.md",
-          "sha256": "dcdfbc75064b7381b4a2535fc6e089d08cebd113faf8819a1dd14310e097bfc8"
+          "sha256": "3e48f0b08ba038ff1c508f42c0f804f0f39633787d21d4aaa52a5068d0f32901"
         },
         {
           "path": "technical-views/decision.md",
@@ -1139,11 +1143,15 @@
         },
         {
           "path": "technical-views/interface-boundary.md",
-          "sha256": "3946f268487fbc32a9cfb5ea472d461457ee501ee03a6dc4473a6cb69744fdde"
+          "sha256": "8e7c4874d2b5b624c8070859fd5923d29090845ca0076b208e4b4cd68b9a3285"
         },
         {
           "path": "technical-views/lifecycle.md",
           "sha256": "b5ce86fdc6ce5bd5d77d95e2da00de26e6ecee2671a295b379fe01ea2303f653"
+        },
+        {
+          "path": "technical-views/overlap.md",
+          "sha256": "76b355bccf2156bc2a59a54b341d1f8d0f4ab3e8ddee5adfc3ad318a85d4f53a"
         },
         {
           "path": "technical-views/policy.md",
@@ -1152,6 +1160,22 @@
         {
           "path": "technical-views/price.mjs",
           "sha256": "050c6d5438ea392a69a4a89c0da7fcf458ddbfea19b5d9b891ff0fabd1f74278"
+        },
+        {
+          "path": "technical-views/shadow-30.svg",
+          "sha256": "820e4516c8de4f65c0e7aa38a76e06d956d244f303838f82fb7b71db6a9caa78"
+        },
+        {
+          "path": "technical-views/shadow-45.svg",
+          "sha256": "4813a4e7303d3a84cd29d30cef5bd4f6a5ca4302a0b27f089d1d8407a54631d4"
+        },
+        {
+          "path": "technical-views/shadow-60.svg",
+          "sha256": "6dba30ba81b082bb920b25d591e9b1891daefcc46d58bca0e369b6cfe9f87498"
+        },
+        {
+          "path": "technical-views/shadow.md",
+          "sha256": "c922f099cc7f549eea55c53bf1de29462503ed6342b29a8aea5a48152830483c"
         }
       ]
     },
@@ -1167,7 +1191,7 @@
       "files": [
         {
           "path": "brief.md",
-          "sha256": "74da126d27572b13cd39f67f6396dda2ad579bd233f0eccc60bbce08a9bcfe1f"
+          "sha256": "ff74da5dd0fe4f1c0eb3f236fd0b8725a2d2f67223e3aee1a79ffb7d3a282087"
         },
         {
           "path": "report.md",
@@ -1187,7 +1211,7 @@
       "files": [
         {
           "path": "brief.md",
-          "sha256": "03b5fe35afd38d4230675945f57d70bb9891ce5f4a040c5d9781df0bf27aa186"
+          "sha256": "754dfdbe0f5f58829c515e0e30949045ad5857f985e3f43df75bb26df179700c"
         },
         {
           "path": "report.md",
@@ -1207,7 +1231,7 @@
       "files": [
         {
           "path": "brief.md",
-          "sha256": "e4da03977112c7e5718ccc05303646dc0edb412695f2e8d02a728879765ed23d"
+          "sha256": "3ec9f22d53f93bc97c5403e8e777ef134eab57a170b8dc231eb2efcd85bf0236"
         },
         {
           "path": "prepare.mjs",

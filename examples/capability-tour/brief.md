@@ -2,7 +2,7 @@
 
 Category: `document`. Explain a finding, a system or a procedure so the reader can check and act on it.
 
-Answer every dimension before writing the page. Ask the person only what you cannot derive from the request or the material; derive the rest and say how. Source is where the answer came from: `request` (stated in the request), `asked` (the person answered a question), `inferred` (derived from the material — name it).
+These notes document the example and its sources. A new page can start directly from its material.
 
 The category is a recommendation, not a limit: any directive, mode or effect of another category may appear on this page when the reader needs it.
 
@@ -24,26 +24,26 @@ The category is a recommendation, not a limit: any directive, mode or effect of 
 
 One row per file under `assets/`: where it came from and under which licence. Origin is `build-screenshot`, `screencast`, `diagram`, `photo`, `drawn`, `placeholder` (a stand-in for real material still to come, marked as such on the page), or `generated` with its reason in Source.
 
-| File                                | Origin           | Source                                                                                                                                                                                                             | Licence       |
-| ----------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------- |
-| `assets/coast.svg`                  | drawn            | drawn for this page: a fictional coast with stations K1–K6, light scheme                                                                                                                                           | project (MIT) |
-| `assets/coast-dark.svg`             | drawn            | dark-scheme variant of `assets/coast.svg`, the same drawing in dark colours                                                                                                                                        | project (MIT) |
-| `assets/film/season.h264.mp4`       | screencast       | H.264 encoding and the `season.web.json` manifest written by agentic-screencast 1.3.0 `web --mute` from frames of the English companion page `screens.md` taken with Playwright at 1280×720, joined with ffmpeg    | project (MIT) |
-| `assets/film/season.av1.mp4`        | screencast       | AV1 encoding of the same film, written by `agentic-screencast web`                                                                                                                                                 | project (MIT) |
-| `assets/film/season.vp9.webm`       | screencast       | VP9 encoding of the same film, written by `agentic-screencast web`                                                                                                                                                 | project (MIT) |
-| `assets/film/season.poster.jpg`     | screencast       | first frame of the same film as JPEG, written by `agentic-screencast web`                                                                                                                                          | project (MIT) |
-| `assets/film/season.poster.webp`    | screencast       | first frame of the same film as WebP, written by `agentic-screencast web`                                                                                                                                          | project (MIT) |
-| `assets/film/season.thumbs.jpg`     | screencast       | thumbnail sprite of the same film, written by `agentic-screencast web`                                                                                                                                             | project (MIT) |
-| `assets/film/season.thumbs.vtt`     | screencast       | thumbnail track of the same film, written by `agentic-screencast web`                                                                                                                                              | project (MIT) |
-| `assets/film-ru/season.h264.mp4`    | screencast       | H.264 encoding and the `season.web.json` manifest written by agentic-screencast 1.3.0 `web --mute` from frames of the Russian companion page `screens.ru.md` taken with Playwright at 1280×720, joined with ffmpeg | project (MIT) |
-| `assets/film-ru/season.av1.mp4`     | screencast       | AV1 encoding of the same film, written by `agentic-screencast web`                                                                                                                                                 | project (MIT) |
-| `assets/film-ru/season.vp9.webm`    | screencast       | VP9 encoding of the same film, written by `agentic-screencast web`                                                                                                                                                 | project (MIT) |
-| `assets/film-ru/season.poster.jpg`  | screencast       | first frame of the same film as JPEG, written by `agentic-screencast web`                                                                                                                                          | project (MIT) |
-| `assets/film-ru/season.poster.webp` | screencast       | first frame of the same film as WebP, written by `agentic-screencast web`                                                                                                                                          | project (MIT) |
-| `assets/film-ru/season.thumbs.jpg`  | screencast       | thumbnail sprite of the same film, written by `agentic-screencast web`                                                                                                                                             | project (MIT) |
-| `assets/film-ru/season.thumbs.vtt`  | screencast       | thumbnail track of the same film, written by `agentic-screencast web`                                                                                                                                              | project (MIT) |
-| `assets/season-poster-dark.webp`    | build-screenshot | the first screen of the English `screens.md` in the dark scheme, 1280×720, the dark poster of `assets/film`                                                                                                        | project (MIT) |
-| `assets/season-poster-dark.ru.webp` | build-screenshot | the first screen of the Russian `screens.ru.md` in the dark scheme, 1280×720, the dark poster of `assets/film-ru`                                                                                                  | project (MIT) |
+| File                                | Origin           | Source                                                                                                                               | Licence       |
+| ----------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------- |
+| `assets/coast.svg`                  | drawn            | drawn for this page: a fictional coast with stations K1–K6, light scheme                                                             | project (MIT) |
+| `assets/coast-dark.svg`             | drawn            | dark-scheme variant of `assets/coast.svg`, the same drawing in dark colours                                                          | project (MIT) |
+| `assets/film/season.h264.mp4`       | screencast       | H.264 encoding and the `season.web.json` manifest for the English companion page `screens.md`, 1280×720, Agentic Screencast 1.3.0    | project (MIT) |
+| `assets/film/season.av1.mp4`        | screencast       | AV1 encoding of the same film, written by `agentic-screencast web`                                                                   | project (MIT) |
+| `assets/film/season.vp9.webm`       | screencast       | VP9 encoding of the same film, written by `agentic-screencast web`                                                                   | project (MIT) |
+| `assets/film/season.poster.jpg`     | screencast       | first frame of the same film as JPEG, written by `agentic-screencast web`                                                            | project (MIT) |
+| `assets/film/season.poster.webp`    | screencast       | first frame of the same film as WebP, written by `agentic-screencast web`                                                            | project (MIT) |
+| `assets/film/season.thumbs.jpg`     | screencast       | thumbnail sprite of the same film, written by `agentic-screencast web`                                                               | project (MIT) |
+| `assets/film/season.thumbs.vtt`     | screencast       | thumbnail track of the same film, written by `agentic-screencast web`                                                                | project (MIT) |
+| `assets/film-ru/season.h264.mp4`    | screencast       | H.264 encoding and the `season.web.json` manifest for the Russian companion page `screens.ru.md`, 1280×720, Agentic Screencast 1.3.0 | project (MIT) |
+| `assets/film-ru/season.av1.mp4`     | screencast       | AV1 encoding of the same film, written by `agentic-screencast web`                                                                   | project (MIT) |
+| `assets/film-ru/season.vp9.webm`    | screencast       | VP9 encoding of the same film, written by `agentic-screencast web`                                                                   | project (MIT) |
+| `assets/film-ru/season.poster.jpg`  | screencast       | first frame of the same film as JPEG, written by `agentic-screencast web`                                                            | project (MIT) |
+| `assets/film-ru/season.poster.webp` | screencast       | first frame of the same film as WebP, written by `agentic-screencast web`                                                            | project (MIT) |
+| `assets/film-ru/season.thumbs.jpg`  | screencast       | thumbnail sprite of the same film, written by `agentic-screencast web`                                                               | project (MIT) |
+| `assets/film-ru/season.thumbs.vtt`  | screencast       | thumbnail track of the same film, written by `agentic-screencast web`                                                                | project (MIT) |
+| `assets/season-poster-dark.webp`    | build-screenshot | the first screen of the English `screens.md` in the dark scheme, 1280×720, the dark poster of `assets/film`                          | project (MIT) |
+| `assets/season-poster-dark.ru.webp` | build-screenshot | the first screen of the Russian `screens.ru.md` in the dark scheme, 1280×720, the dark poster of `assets/film-ru`                    | project (MIT) |
 
 ## Pages beside this one
 

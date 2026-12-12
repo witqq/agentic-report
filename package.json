@@ -1,6 +1,6 @@
 {
   "name": "agentic-report",
-  "version": "0.22.0",
+  "version": "0.23.0",
   "description": "Local declarative page builder for agent-authored interactive HTML artifacts.",
   "type": "module",
   "license": "MIT",
@@ -98,9 +98,9 @@
     "shiki": "4.4.3",
     "unified": "11.0.5",
     "unist-util-visit": "5.1.0",
-    "ws": "8.22.0",
+    "ws": "8.23.2",
     "yaml": "2.9.0",
-    "zod": "4.4.3"
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@babel/parser": "8.0.4",

@@ -198,8 +198,8 @@ command; only the test runs of it moved.
   their lines, and read the static stylesheet to prove no rule selects a theme by name; e2e builds a page for
   every built-in theme and for a child that extends it, and requires identical computed styles until the
   child changes one field, which then changes exactly one property. Page categories are checked as
-  registry facts and as behavior: unit tests initialize every category starter, build it, and compare
-  its `brief.md` rows with the category's brief dimensions; they build a landing page with answer and
+  registry facts and as behavior: unit tests build each category starter without notes, then compare
+  optional `init --brief` rows with the category's dimensions. In addition, they build a landing page with answer and
   review directives and a document with landing recipes to prove a category restricts nothing; they number
   unified-diff lines and refuse hunks that disagree with their headers at the directive's source line.
   `review-vocabulary.spec.ts` opens the diff, findings, and card status in both languages at 320 and 1280
@@ -259,7 +259,8 @@ command; only the test runs of it moved.
   output, the single source and warning in one file, chapter buttons, the background poster requirement and
   the manual mode; `video-modes.spec.ts` plays that real clip in both formats, compares `currentSrc` with the
   first source Chromium can decode, seeks by chapter, pauses the background video with its button, keeps a
-  manual video waiting, and plays nothing by itself under reduced motion. Real diagram and timeline checks preserve kind signals inside plain, accent and
+  manual video waiting, checks the active WebVTT cue after keyboard chapter selection through `file://`,
+  and plays nothing by itself under reduced motion. Real diagram and timeline checks preserve kind signals inside plain, accent and
   contrast contexts. Compact-operation checks observe unclipped bilingual labels, icons, touch targets and
   dialog focus return. Public action groups are checked for forced full-width expansion separately from
   naturally long text.
@@ -273,8 +274,9 @@ command; only the test runs of it moved.
   package starters are also opened in both profiles, exercise a declared interaction, assert responsive
   containment, and produce inspected captures. Registry-derived portfolio coverage additionally opens every
   shipped starter, layout example, catalog, workspace, and showcase at mobile and ultrawide sizes, switches
-  each artifact to Russian, and distinguishes horizontal overflow, disproportionate headings, pages that do
-  not occupy the viewport, missing semantic sections, and leaked directive fences. Dedicated semantic-tabs coverage builds every current
+  each toolbar-equipped page to Russian and opens standalone compositions with Russian browser preferences,
+  checking the primary language fallback for monolingual scenes. It distinguishes horizontal overflow, disproportionate headings, pages that do
+  not occupy the viewport, missing sections or composition objects, and leaked directive fences. Dedicated semantic-tabs coverage builds every current
   tab-bearing starter, example, and fixture for desktop and mobile `file://` artifacts; it asserts readable
   non-shrinking single-line labels, list-owned overflow where needed, document containment, and pointer and
   keyboard selection and focus. Route-derived layout-integrity coverage also opens the complete registered

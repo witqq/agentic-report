@@ -13,11 +13,7 @@ progress: page
 
 # From Markdown to a page worth sharing
 
-**Fictional sample.** Every metric, status, organization, and decision on this page exists only to
-demonstrate the report engine; replace it with verified project evidence before use.
-
-Give an agent a declarative source, not a frontend project. Build reports, research, architecture notes,
-tutorials, dashboards, and landing pages that open directly from disk.
+**Fictional sample.** Write the finding once. Send a page your reader can explore on the train, even when the signal drops.
 
 ::::actions{placement="edge"}
 ::action[See the workflow]{href="#workflow" kind="primary" effect="magnetic"}
@@ -42,8 +38,7 @@ A single HTML file that opens from disk.
 
 :::::section{title="Start with the work, not the framework" id="workflow" nav="Workflow" recipe="hero"}
 :::lead
-A :term[portable boundary]{key="portable-boundary"} keeps the opening thesis in normal reading flow while
-making the page's main claim easy to scan.
+What makes the page :term[portable]{key="portable-boundary"}? Open the attached file without a connection. The same diagrams and controls still work.
 :::
 
 :::callout{kind="success" title="One portable result"}
@@ -62,8 +57,8 @@ Build through one production path that validates before it writes.
 :::
 ::::
 
-:::glossary{key="portable-boundary" term="Portable boundary" placement="appendix"}
-The source remains declarative and the package owns rendering, interaction, confinement, and offline output.
+:::glossary{key="portable-boundary" term="Portable page" placement="appendix"}
+A page you can copy to another device with all the assets it needs to open offline.
 :::
 :::::
 
@@ -115,7 +110,7 @@ outside the portable trust boundary.
 
 :::actions{placement="bottom"}
 ::action[Back to workflow]{href="#workflow" kind="primary"}
-::action[Project documentation]{href="../../docs/product/source-contract.md" kind="secondary"}
-::action[Review the source contract]{href="../../docs/product/source-contract.md" kind="quiet"}
+::action[See the example]{href="#demo" kind="secondary"}
+::action[How it works]{href="#proof" kind="quiet"}
 :::
 ::::

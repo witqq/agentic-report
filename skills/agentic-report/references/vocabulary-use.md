@@ -4,7 +4,7 @@ Every recipe, motion technique, video mode, review tool, and presentation capabi
 place where it helps the reader and a place where it only decorates. Read the row before you reach for the
 tool. The rule identifiers such as `DR-UNIFORM-ENTRANCE` point at [`design-rules.md`](design-rules.md).
 
-Before choosing directives, establish the composition in the brief: main visual, hierarchy, scale and
+Before choosing directives, choose a composition: main visual, hierarchy, scale and
 chapter rhythm. Then select the components that realize it. These tables describe useful defaults;
 contextual aesthetic cautions do not replace the concept or the binding grammar and accessibility rules.
 
@@ -115,7 +115,7 @@ recipe brings by default.
 | `demo`      | The first screen of a landing that shows the product: a result, code beside it, a clip                       | Any section but the first; a demo that is a stock picture (`DR-REAL-MATERIAL`)                                 | nothing moves                             |
 
 A recipe's defaults count like attributes you wrote: they move the page and use up its decorative surfaces.
-Override one with an explicit value (`transition="none"`, `surface="plain"`) when the brief asks for less.
+Override one with an explicit value (`transition="none"`, `surface="plain"`) when the page calls for less.
 `evidence` shows its picture whole, because the picture is the proof; when a photograph needs cropping,
 set `media-fit` and `media-aspect` on the section yourself
 (`media="natural" media-fit="cover" media-aspect="landscape"`). Use `natural` for ordinary rectangular
@@ -131,7 +131,7 @@ Split and stage arrange only the opening blocks right after the title, with at m
 later block spans the whole track. Keep important reading order in source: layouts flatten on narrow
 screens. At most two chapters get a decorative surface (`DR-SURFACES`).
 
-The order of recipes is the argument of the page. Write it from the brief; a landing that keeps the
+The order of recipes is the argument of the page. Use the reader’s question. a landing that keeps the
 starter's order reads like every other page made from it (`DR-LANDING-ORDER`). The form catalog
 `layout-mixed`, the technique tour `capability-tour` (every technique working, with its Markdown under
 it), the examples in `examples --json`, and the exemplar list at the end of the playbook show complete
@@ -153,12 +153,10 @@ Motion comes from the same grammar: `transition` (`reveal`, `stagger`, `lines`, 
 and `effect="magnetic"` on one primary action. The theme's `motion.easing` and `motion.pace` set the
 character of all of it. Reduced motion always leaves every piece of content visible and still.
 
-The brief's `motion` row decides how much moves — `none`, `restrained` or `expressive` — and you write the
-answer as `motion:` in the frontmatter; the package's motion budget is only a floor of safety under it. The
+Set `motion` to `none`, `restrained` or `expressive` according to how much movement serves the task. The
 build holds the page to its level by the table below: at `none` nothing moves; a technique above the level
 fails with `MOTION_LEVEL_EXCEEDED` where it is written, and a value a recipe brought is named with its
-recipe — write that attribute as `"none"` or raise the level. Leave `motion` out only when the brief gives
-the whole vocabulary (`expressive`).
+recipe — write that attribute as `"none"` or raise the level. Omitting `motion` enables the full vocabulary (`expressive`).
 
 | Lowest level | Techniques                                                                                                                                                                                                                                                    |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -167,12 +165,9 @@ the whole vocabulary (`expressive`).
 | `restrained` | Any number of counts and small in-place movements: `:count`, `count-up` on a `chart`, `choreography="cascade"`, `:swap`, `:typing`, `:mark`, `spotlight`, `seam="fade"` on a `video`                                                                          |
 | `expressive` | Directed motion: `scene` `progress`, `steps` or `scrub`, `transition="staged"`, `draw="scroll"`, `pulse` and `zoom` on a `diagram`, `demo` with `play` (`time` or `scroll`), and extension effects; below this level extension effects draw their still state |
 
-For each moving element, say in one sentence what the
-movement explains, directs attention to or contributes to the chosen atmosphere (`DR-MOTION-MEANING`);
-remove competing or purposeless motion. An entrance
+Use movement for explanation, attention or atmosphere (`DR-MOTION-MEANING`). An entrance
 travels at most 16 pixels toward its source, and a meaningful gesture is large enough to see
-(`DR-MOTION-ORIGIN`). Most chapters simply are there (`DR-UNIFORM-ENTRANCE`); at most one pointer or magnetic
-effect per page (`DR-ONE-EFFECT`). Use the package fields rather than inventing CSS or browser code; directed composition cues accept their documented anchors and bounded durations.
+(`DR-MOTION-ORIGIN`). Most chapters simply are there (`DR-UNIFORM-ENTRANCE`); consider whether multiple pointer effects compete (`DR-ONE-EFFECT`). Use the package fields rather than inventing CSS or browser code; directed composition cues accept their documented anchors and bounded durations.
 
 The table says where each technique helps. The last two columns say what the reader gets under reduced motion and on a phone; a
 technique whose still version would lose the point does not belong on the page.
@@ -261,7 +256,7 @@ The cargo is aboard.
 
 ### Norms of motion
 
-These norms protect a page under reader control. For timed filmed explanations, see [directing](directing.md) and [combinations](combinations.md): several coordinated actions may express one event while the page still retains its static and reduced-motion equivalents.
+These norms protect a page under reader control. For coordinated page actions, see [directing](directing.md) and [combinations](combinations.md): several coordinated actions may express one event while the page still retains its static and reduced-motion equivalents.
 
 - **An entrance comes from somewhere and travels little.** At most 16 pixels toward its source, a scale only
   from 0.97 to 1 (a slide's `slide-transition="zoom"` from 0.94 and `appear` with `effect="pop"` from 0.9 are named
@@ -554,7 +549,7 @@ The parts an agent most often gets wrong:
 
 | Capability         | Where it fits                                                                                                   | Where it does not                                                                              |
 | ------------------ | --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `layout: slides`   | A demo, pitch, update, or lesson shown to people, live or filmed                                                | A document people read alone and search in                                                     |
+| `layout: slides`   | A demo, pitch, update, or lesson shown to people, live or individually                                          | A document people read alone and search in                                                     |
 | `layout: screens`  | A story or landing read alone, one idea per screen, one gesture per screen — a throughline, a manifesto         | A document people search, scan or come back to; a screen whose content does not fit the window |
 | `deck`             | A few slides inside a document — a summary to show in a meeting — paged in place and opened on the whole screen | A whole talk (use `layout: slides`); text people read alone                                    |
 | `appear`           | Points the speaker reveals one at a time while talking                                                          | Every block of every slide; content the audience needs at once                                 |

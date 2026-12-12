@@ -459,6 +459,8 @@ export interface GenerateSitemapResult {
 export interface InitProjectOptions {
   readonly destination: string;
   readonly starter?: string;
+  /** Include a blank category brief for workflows that request one. */
+  readonly brief?: boolean;
 }
 
 export interface InitProjectResult {

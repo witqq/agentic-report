@@ -27,13 +27,16 @@ export async function initProject(options: InitProjectOptions): Promise<InitProj
   await requireAbsentDestination(projectPath);
 
   const starterRoot = await resolveConfinedStarterRoot(resolvePackageExamplesRoot(), starter.path);
-  // В каталоге стартера лежит заполненный бриф его образца — пример того, как бриф выглядит готовым.
-  // Новый проект получает чистую заготовку брифа категории: заполнять её автору, а не наследовать
-  // ответы образца.
-  const preparedFiles = [
-    ...(await readStarterTree(starterRoot)).filter((file) => file.relativePath !== BRIEF_FILE),
-    { relativePath: BRIEF_FILE, bytes: Buffer.from(renderBriefTemplate(starter.category)) },
-  ].sort((left, right) => (left.relativePath < right.relativePath ? -1 : 1));
+  // A starter's filled example brief is never part of a new source.
+  const preparedFiles = (await readStarterTree(starterRoot)).filter(
+    (file) => file.relativePath !== BRIEF_FILE,
+  );
+  if (parsed.brief)
+    preparedFiles.push({
+      relativePath: BRIEF_FILE,
+      bytes: Buffer.from(renderBriefTemplate(starter.category)),
+    });
+  preparedFiles.sort((left, right) => compareNames(left.relativePath, right.relativePath));
   const files = preparedFiles.map((file) => file.relativePath);
   if (!files.includes(starter.entry)) {
     throw packageStarterError(
@@ -59,30 +62,34 @@ function validateInitOptions(options: InitProjectOptions): InitProjectOptions {
     const keys = Reflect.ownKeys(value);
     if (
       !Object.hasOwn(value, 'destination') ||
-      keys.some((key) => key !== 'destination' && key !== 'starter')
+      keys.some((key) => key !== 'destination' && key !== 'starter' && key !== 'brief')
     ) {
       throw invalidOptionsError();
     }
     const destinationDescriptor = Object.getOwnPropertyDescriptor(value, 'destination');
+    const briefDescriptor = Object.getOwnPropertyDescriptor(value, 'brief');
     const starterDescriptor = Object.getOwnPropertyDescriptor(value, 'starter');
     if (
       destinationDescriptor === undefined ||
       !('value' in destinationDescriptor) ||
+      (briefDescriptor !== undefined && !('value' in briefDescriptor)) ||
       (starterDescriptor !== undefined && !('value' in starterDescriptor))
     ) {
       throw invalidOptionsError();
     }
     const destination: unknown = destinationDescriptor.value;
+    const brief: unknown = briefDescriptor?.value;
     const starter: unknown = starterDescriptor?.value;
     if (
       typeof destination !== 'string' ||
       destination.trim().length === 0 ||
       destination.includes('\0') ||
+      (brief !== undefined && typeof brief !== 'boolean') ||
       (starter !== undefined && (typeof starter !== 'string' || !isRegistryIdentity(starter)))
     ) {
       throw invalidOptionsError();
     }
-    return starter === undefined ? { destination } : { destination, starter };
+    return { destination, ...(starter === undefined ? {} : { starter }), brief: brief === true };
   } catch (error) {
     if (error instanceof AgenticReportError) throw error;
     throw invalidOptionsError();
@@ -93,8 +100,10 @@ function invalidOptionsError(): AgenticReportError {
   return new AgenticReportError({
     level: 'error',
     code: 'INIT_OPTIONS_INVALID',
-    message: 'Initialization options must contain a destination and an optional safe starter ID.',
-    remediation: 'Pass { destination: string, starter?: string } using a listed starter ID.',
+    message:
+      'Initialization options must contain a destination, an optional safe starter ID and an optional boolean brief flag.',
+    remediation:
+      'Pass { destination: string, starter?: string, brief?: boolean } using a listed starter ID.',
     details: { supportedStarters: starterIds() },
   });
 }

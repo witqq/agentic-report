@@ -78,7 +78,7 @@ function enhanceTabs(node: Element, context: BlockEnhancementContext): void {
 }
 
 const VERTICAL_TABS_EXAMPLE =
-  '::::tabs{title="Scenarios" orientation="vertical"}\n:::tab{label="First run"}\nThe page is built from a brief.\n:::\n:::tab{label="A change"}\nOne chapter is rebuilt.\n:::\n::::\n';
+  '::::tabs{title="Scenarios" orientation="vertical"}\n:::tab{label="First run"}\nThe page is built from Markdown.\n:::\n:::tab{label="A change"}\nOne chapter is rebuilt.\n:::\n::::\n';
 
 const TABS_EXAMPLE =
   '::::tabs{title="Views"}\n:::tab{label="Summary"}\nShort.\n:::\n:::tab{label="Detail"}\nLong.\n:::\n::::\n';

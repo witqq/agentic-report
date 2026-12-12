@@ -12,17 +12,11 @@ scheme: system
 
 # Which search should the help centre use?
 
-**Fictional sample.** The options, numbers, and names below are demonstration data; replace them
-with the real question and its evidence before use.
-
-Support leads choose one search approach for the help centre before the March content migration.
-Read the three options, then answer in the form at the end and export the answer for the platform
-team.
+**Fictional sample.** We need to choose a search tool before we move the help articles in March. Compare three options, then export your choice for the platform team.
 
 ::::::section{title="The question" id="question" nav="Question" recipe="hero"}
 :::lead
-Readers find the right article on the first search in 58% of sessions. The migration is the
-cheapest moment to change how search works.
+Today 58% of searches lead to an article with no repeat search in the next five minutes. Did readers find what they needed or give up? The log cannot tell us.
 :::
 
 The platform team can ship any one of the options below before the migration. The choice decides

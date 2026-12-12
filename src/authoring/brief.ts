@@ -1,10 +1,6 @@
 import { PAGE_CATEGORIES, type PageCategoryId } from './registry.js';
 
-/**
- * Заготовка брифа стартера. Бриф — первый шаг работы агента: он отвечает на каждое измерение
- * категории до того, как писать страницу, и записывает, откуда взят ответ. Файл лежит рядом с
- * исходником и в сборку не входит.
- */
+/** Дополнительный шаблон для заданий, в которых нужен отдельный бриф. */
 export const BRIEF_FILE = 'brief.md';
 
 /** Откуда взят ответ на измерение. */
@@ -25,7 +21,7 @@ export function renderBriefTemplate(categoryId: PageCategoryId): string {
     '',
     `Category: \`${category.id}\`. ${category.purpose}`,
     '',
-    'Answer every dimension before writing the page. Ask the person only what you cannot derive from the request or the material; derive the rest and say how. Source is where the answer came from: `request` (stated in the request), `asked` (the person answered a question), `inferred` (derived from the material — name it).',
+    'Optional project notes. Use the rows relevant to the assignment. Record the source of a decision when it matters. The explicit strict workflow expects complete answers with a source such as `request`, `asked` or `inferred`.',
     '',
     'The category is a recommendation, not a limit: any directive, mode or effect of another category may appear on this page when the reader needs it.',
     '',

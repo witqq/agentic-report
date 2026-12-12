@@ -77,7 +77,7 @@ Frontmatter takes precedence. Supported fields are:
   [authoring catalog](../../skills/agentic-report/references/catalog.md#page-metadata) (`document` by
   default); `slides` turns the page into a presentation and `screens` into a page that moves one screen per
   gesture, both described under «Page navigation and motion»;
-- `motion`: `none`, `restrained` or `expressive` (default); how much the page moves, decided by the brief.
+- `motion`: `none`, `restrained` or `expressive` (default); how much the page moves, as set by the author.
   The build refuses a technique above the level with `MOTION_LEVEL_EXCEEDED` at the place it is written
   (a recipe value is named with its recipe): `none` allows no entrance, scene, pointer effect, count,
   cascade, `count-up`, `:swap`, `:typing`, `:mark`, `spotlight` or `seam="fade"`; `restrained` allows one
@@ -90,7 +90,7 @@ Frontmatter takes precedence. Supported fields are:
 - `themeSwitcher`: boolean; default `false`; adds a reader theme selector that swaps between the built-in
   themes and the page's own theme live without changing the color scheme;
 - `topbar`: boolean; default `true`; renders the package top bar (title, contents button, page controls).
-  `false` builds a page to be filmed as a scene: no `.topbar`, the root carries `data-topbar="none"`,
+  `false` omits `.topbar`, the root carries `data-topbar="none"`,
   nothing is reserved above the content in any layout, theme, scheme, width, or print, and anchors, the
   contents sidebar, and sticky or pinned elements measure from the top edge (`--topbar-clearance` is
   15 px). The scheme toggle, language selector, and changes list go with the bar; `review` (or a prior
@@ -151,26 +151,26 @@ language: ru
 ---
 ```
 
-The ESM `initProject({ destination, starter? })` operation initializes a registry-owned packaged starter
+The ESM `initProject({ destination, starter?, brief? })` operation initializes a registry-owned packaged starter
 into an absent directory whose immediate parent is an existing directory. A symbolic-link parent is
 resolved, and `projectPath` reports the resolved destination. It rejects
 unknown starters, unsafe runtime option shapes, symlinks and special files, then fully reads the complete
 local tree and verifies the registry entry before publication. The destination is claimed exclusively and
 ordinary files use no-overwrite creation. Existing destinations are rejected unchanged. A later write
 failure is structured and may leave the new destination incomplete; the operation never deletes or rolls
-back its contents. CLI `init <destination> [--starter <id>] [--json]` adapts the same operation. Starter
+back its contents. CLI `init <destination> [--starter <id>] [--brief] [--json]` adapts the same operation. Starter
 eligibility and the single-default flag are registry metadata shared by discovery and init. There is one
 starter per page category, named after it: `landing`, `document` (the default), `dashboard`, `answer`, and
-`presentation`;
-each tree holds `report.md`, its Russian alternate, and a `brief.md` whose table lists the category's
-brief dimensions. A starter is also a buildable example; there is no separate generator contract.
+`presentation`. Each new tree includes `report.md` and its Russian alternate. To also request a
+blank `brief.md` for project notes use `--brief` (Node `brief: true`, boolean, default `false`).
+The filled sheet from the packaged sample is never copied. A starter is also a buildable example; there is no separate generator contract.
 
 `page.categories` in `describe` lists the five categories with their purpose, recommended layout,
 subvariants, and brief dimensions, and every example in `examples` names its `category` and `subvariant`.
 A category is a recommendation: the compiler never checks or restricts which directives, modes, or
 effects a page of a given category uses.
 
-The normal first-use path is `init`, edit the generated Markdown and local assets, run one `build`, and open
+Start with your own Markdown or edit the files from `init`, then run `build` and open
 the resulting artifact through `file://`. Build runs the complete source and render preparation before it
 publishes output, so neither `validate` nor `inspect` is a prerequisite. Use those read-only operations only
 when their separate diagnostic or discovery result is useful.
@@ -956,8 +956,8 @@ it and empties it again on the way back; without motion and in print the thesis 
 time through a mask, measured after fonts load and again on width and language changes, so the title text
 and review targets are unchanged. `draw="scroll"` on a diagram draws its connections in flow order,
 backward connections last; solid kinds draw, dashed kinds fade in, and a marker rides the connection being
-drawn. A browser with scroll-driven timelines draws through CSS; one without them (Firefox, Safari) and a
-recording that sets `data-clock-progress` (0–1, the drawn share) on the figure draw through the page runtime
+drawn. A browser with scroll-driven timelines draws through CSS; one without them and an
+external controller that sets `data-clock-progress` (0–1, the drawn share) on the figure draw through the page runtime
 on the page clock. Without motion the diagram is complete and the marker stands at the end of the last
 connection. `pulse="a,b,c"` on a flow names a route of nodes joined in that order by connections: a pulse
 travels it three times when the diagram comes into view, and the route is marked in the accent colour, its
@@ -974,7 +974,7 @@ The vocabulary techniques run on the same page clock and have the same still end
 starts when half of it is on screen, plays each beat for its `seconds` times the theme pace, pauses when it
 leaves the screen or when the reader presses its button, stops on its last beat with a button to play again,
 and starts from its beginning when the closed tab that holds it opens again; a scroll `demo` is pinned on a
-screen at least 57rem wide while the reader passes about half a screen per beat, and a recording sets its
+screen at least 57rem wide while the reader passes about half a screen per beat, and an external controller sets its
 progress with `data-clock-progress`. Visible demo beats and diagram labels retain full theme contrast;
 the current beat has an accent rule and focused shapes and connections have heavier strokes. Unreached
 timed-demo beats and inactive overlapping scrub captions remain hidden until their turn.
@@ -1383,7 +1383,7 @@ a diagram's view — runs a View Transition when the browser has one: a diagram 
 views and a list row matches a diagram node with the same text, so both move to their new place; without
 View Transitions, under reduced motion and with `motion: none` the tab changes at once.
 `scene="progress"` moves its media on the browser's scroll timeline (`animation-timeline: view()`); a
-browser without it and a recording that sets `data-clock-progress` use the runtime and the page clock.
+browser without it and an external controller that sets `data-clock-progress` use the runtime and the page clock.
 Durations come from roles written next to the three easing curves: text 700 ms with 70 ms per line and a
 rise of 108 %, scene 1200 ms, a quicker 240 ms way back. Everything that measures text rebuilds its geometry
 through one helper: on a width change (not a height-only change), after fonts load, after the first screen

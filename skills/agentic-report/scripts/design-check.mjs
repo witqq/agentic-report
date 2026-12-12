@@ -10,7 +10,7 @@
 // the nearest node_modules/.bin above the page source — and only then the npx release pinned in SKILL.md,
 // so a project that builds with a local version is checked with the same version. Prints one JSON
 // document whose `advice` lists findings as { rule, id, message, hint }; exits 0 whether or not there is
-// advice — the hand-over gate (scripts/handover.mjs) is what fails on it.
+// advice — only scripts/handover.mjs --strict treats it as a failure.
 // --since names the previous edition the reader saw (see editionSince); without it the check takes the
 // `Previous edition:` line of brief.md. It is passed to `inspect --since`, so the page is read as the new
 // edition with its change layer, and the document gains `edition`: the path, the edition number and the

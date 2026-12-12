@@ -9,9 +9,9 @@ Use Node.js 24.18.0 or newer. Initialize a suitable packaged starter, replace it
 once, and open the result:
 
 ```bash
-npx --yes agentic-report@0.22.0 init ./my-report --starter document --json
+npx --yes agentic-report@0.23.0 init ./my-report --starter document --json
 # Edit ./my-report/report.md and its local assets.
-npx --yes agentic-report@0.22.0 build ./my-report --output ./my-report.html --json
+npx --yes agentic-report@0.23.0 build ./my-report --output ./my-report.html --json
 ```
 
 Open `my-report.html` through `file://`. Build runs the complete source and render preparation before
@@ -88,17 +88,17 @@ inferring unsupported fields.
 ## Choose a page category and initialize its starter
 
 A page belongs to one of five standard categories. The category names the reader's job, the starter
-`init` copies, and the dimensions of the brief the agent answers before writing. It is a recommendation,
+`init` copies, and questions for an optional planning sheet. It is a recommendation,
 not a limit: every directive, mode, and effect works on a page of any category, and Review Workspace is a
 mode of any category rather than a category of its own.
 
-| Category       | Reader's job                                                      | Subvariants                                                              |
-| -------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| `landing`      | Try, adopt, or remember something and take one next step          | `product`, `portfolio`, `showcase`, `launch`                             |
-| `document`     | Check and act on a finding, a system, or a procedure (default)    | `report`, `research`, `architecture`, `code-review`, `incident`, `guide` |
-| `dashboard`    | See the current state at a glance, detail one step away           | `metrics`, `charts`, `filters`, `statuses`                               |
-| `answer`       | Answer a question, pick an option, or fill in a form              | `choice`, `questions`, `survey`, `brief`                                 |
-| `presentation` | Watch something shown one slide at a time, live, alone or on film | `demo`, `pitch`, `update`, `lesson`                                      |
+| Category       | Reader's job                                                   | Subvariants                                                              |
+| -------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| `landing`      | Try, adopt, or remember something and take one next step       | `product`, `portfolio`, `showcase`, `launch`                             |
+| `document`     | Check and act on a finding, a system, or a procedure (default) | `report`, `research`, `architecture`, `code-review`, `incident`, `guide` |
+| `dashboard`    | See the current state at a glance, detail one step away        | `metrics`, `charts`, `filters`, `statuses`                               |
+| `answer`       | Answer a question, pick an option, or fill in a form           | `choice`, `questions`, `survey`, `brief`                                 |
+| `presentation` | Follow a talk or read slides at your own pace                  | `demo`, `pitch`, `update`, `lesson`                                      |
 
 `describe` publishes the categories under `page.categories`, each with its purpose, recommended layout,
 subvariants, and brief dimensions.
@@ -125,7 +125,7 @@ file, directory (including empty), or symlink at the destination itself is rejec
 refusal, not a rule about the parent, is what protects an existing tree. The three parent refusals name
 which check failed: the parent does not exist, is not a directory, or cannot be inspected.
 Initialization selects the `document` starter unless `starter` names another category. Each of the five
-starters is named after its category and contains `report.md`, its Russian alternate, and `brief.md`:
+starters is named after its category and includes `report.md` and its Russian alternate.
 
 | Starter        | Contents                                                                                           |
 | -------------- | -------------------------------------------------------------------------------------------------- |
@@ -135,11 +135,21 @@ starters is named after its category and contains `report.md`, its Russian alter
 | `answer`       | A question with options and trade-offs, then a response form that exports an answer                |
 | `presentation` | A short demo as slides: title slide, click steps, diagram, figure, code, a question, speaker notes |
 
-`brief.md` holds one table row per dimension of the category — subvariant, audience, reader task,
-material, languages, art direction, motion, delivery, and the category's own dimensions — with columns for
-the answer and its source (`request`, `asked`, or `inferred`). The agent fills it before writing the page
-and records there, with a reason, any design check or prose rule it deliberately switches off. The build
-ignores it; the skill's checks and its hand-over gate read it.
+You can also write Markdown directly. To generate a blank `brief.md`, add `init --brief` or
+`brief: true` to the Node options. This is the migration for integrations that read the sheet after
+initialisation. The compiler ignores it. The optional [strict review](../skills/agentic-report/references/process.md#strict-review)
+uses it for project decisions and exceptions to design or prose rules.
+
+From the skill folder, `node scripts/handover.mjs ./my-report --artifact ./my-report.html` compares the
+supplied HTML with a new build. For a directory it compares only `index.html`. Pass the same build
+options. Integrations that require syntax colour checking must also pass `--code`. To require the full
+design, writing, browser and checklist review, add `--strict`. Without any options the script checks
+a build only. A successful build alone does not establish that an existing artifact is current.
+
+For writing help see [opening and revising a page](../skills/agentic-report/references/prose.md).
+For visual decisions, run `node scripts/craft.mjs "who calls whom"` from the skill folder or open the
+[question map](../skills/agentic-report/references/knowledge.md). Each answer points to a source you can
+locate with `examples --json`.
 
 `examples --json` and `listExamples()` expose each example's `category`, `subvariant`, and, for each
 starter, `starter.default`. Other examples — research, architecture, tutorial, code review, incident,
@@ -513,7 +523,7 @@ are in the generated [authoring catalog](../skills/agentic-report/references/cat
 - `themeSwitcher`: boolean, default `false`; adds a reader theme selector that swaps between the built-in
   themes and the page's own live, without touching the scheme the reader chose;
 - `topbar`: boolean, default `true`; the package top bar with the title, the contents button and the page
-  controls. Set `false` to film the page as a scene: no bar, the first section at the top edge, anchors and
+  controls. Set `false` for a standalone view with no bar, the first section at the top edge, anchors and
   the contents sidebar measured from that edge. `review` or `themeSwitcher` with `topbar: false` fails
   with `INVALID_MANIFEST`, because their controls live only in the bar;
 - `review`: boolean, default `false`; ships Review Workspace. A build given a prior sidecar through
@@ -1299,7 +1309,7 @@ and focuses its section heading. Do not add `menu` keyboard behavior or persist 
 
 Set root metadata `progress: chapters` for a long page whose chapters the reader should see passing,
 `progress: nodes` for the same chapters as a row of nodes (passed, current, ahead), or `progress: page` when
-decorative reading progress is useful. Set `motion: none | restrained | expressive` from the brief: the build
+decorative reading progress is useful. Set `motion: none | restrained | expressive` for the intended pace. The build
 refuses a technique above the level where it is written (`MOTION_LEVEL_EXCEEDED`), `none` stills the page
 like reduced motion, and below `expressive` extension effects draw still. `layout: screens` moves one screen
 per wheel, trackpad or touch gesture and per key, with a screen switcher at the edge, the current screen in
