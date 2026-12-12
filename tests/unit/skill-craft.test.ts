@@ -70,6 +70,16 @@ describe('craft', () => {
     expect(craft(knowledge, 'nonsense-topic')).toBeUndefined();
   });
 
+  it('finds a reader decision in either language and treats punctuation as text', async () => {
+    const knowledge = await loadKnowledge();
+    const fromQuestion = craft(knowledge, 'Как понять, кто кого вызывает?');
+    expect(fromQuestion).toEqual(craft(knowledge, 'Who calls whom?'));
+    expect(fromQuestion).toContain('dispatch.md');
+    expect(fromQuestion).toContain('kind="swimlane"');
+    expect(craft(knowledge, '***(')).toBeUndefined();
+    expect(craft(knowledge, 'constructor')).toBeUndefined();
+  });
+
   it('exits 1 and lists the topics for a query it does not know', async () => {
     const listed = await run(process.execPath, [script]);
     expect(listed.stdout).toContain('landing-first-screen');

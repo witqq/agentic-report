@@ -2,7 +2,7 @@
 
 Category: `landing`. Convince a reader to try, adopt or remember something and send them to one next step.
 
-Answer every dimension before writing the page. Ask the person only what you cannot derive from the request or the material; derive the rest and say how. Source is where the answer came from: `request` (stated in the request), `asked` (the person answered a question), `inferred` (derived from the material — name it).
+These notes document the example and its sources. A new page can start directly from its material.
 
 The category is a recommendation, not a limit: any directive, mode or effect of another category may appear on this page when the reader needs it.
 
@@ -17,7 +17,7 @@ The category is a recommendation, not a limit: any directive, mode or effect of 
 | `motion`         | How much motion suits the page: none, restrained or expressive?                                                                      | Restrained: the hero and story scenes ease with scroll, one magnetic primary action.                                                                                      | inferred from the source                  |
 | `interactivity`  | What does the reader do on the page: only read, filter and switch views, comment (Review Workspace), or answer (Response Workspace)? | Only reads; disclosures open the detail.                                                                                                                                  | inferred from the source                  |
 | `delivery`       | How is the page delivered: one file, a published directory, public or private?                                                       | One HTML file built with `agentic-report build`; the public site also serves it as a page.                                                                                | inferred                                  |
-| `references`     | Which 5–10 real sites on the same subject were studied before the concepts, and what does each teach?                                | None studied: this is a package sample, not a page for a real product; a real page lists its 5–10 references and what each teaches here.                                  | inferred: sample page                     |
+| `references`     | Which references, if any, influenced this page and what did they change?                                                             | The material in this example was sufficient.                                                                                                                              | inferred: sample page                     |
 | `first-screen`   | What does the first screen show: the result, code beside the result, a diagram or a clip?                                            | Markdown source beside the callout it builds.                                                                                                                             | inferred from the demo section            |
 | `call-to-action` | What is the one action the reader should take?                                                                                       | See the workflow.                                                                                                                                                         | inferred from the primary action          |
 

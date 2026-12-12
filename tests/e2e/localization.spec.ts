@@ -1,8 +1,9 @@
-import { mkdir } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 import type { Download, Locator, Page } from '@playwright/test';
+import matter from 'gray-matter';
 
 import { expect, test } from './fixtures.js';
 
@@ -21,6 +22,29 @@ const visualizationFormats = [
   artifactUrl('visualization-catalog-directory/index.html'),
 ] as const;
 
+// Compare the visible page and its metadata with the authored locale, even when the copy changes.
+async function expectLandingLocale(page: Page, locale: 'ru' | 'en'): Promise<void> {
+  const file = locale === 'ru' ? 'report.ru.md' : 'report.md';
+  const { data, content } = matter(await readFile(path.resolve('website/landing', file), 'utf8'));
+  const heading = /^# (.+)$/mu.exec(content)?.[1];
+  const navigation = /^:+section\{[^\n]*?\bnav="([^"]+)"/mu.exec(content)?.[1];
+  if (
+    typeof data.title !== 'string' ||
+    typeof data.description !== 'string' ||
+    heading === undefined ||
+    navigation === undefined
+  )
+    throw new Error(`Missing landing page metadata, heading or navigation in ${file}.`);
+  await expect(page.locator('html')).toHaveAttribute('lang', locale);
+  await expect(page).toHaveTitle(data.title);
+  await expect(page.getByRole('heading', { name: heading, level: 1, exact: true })).toBeVisible();
+  await expect(page.locator('[data-navigation] a').first()).toHaveText(navigation);
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    'content',
+    data.description,
+  );
+}
+
 test('system locale selects Russian and the visible switcher changes the complete page', async ({
   page,
 }, info) => {
@@ -29,20 +53,8 @@ test('system locale selects Russian and the visible switcher changes the complet
 
   for (const [index, url] of landingFormats.entries()) {
     await page.goto(url);
-    await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
-    await expect(page).toHaveTitle('agentic-report — красивые интерактивные страницы из Markdown');
-    await expect(
-      page.getByRole('heading', {
-        name: 'Страница, которую хочется передать. Из Markdown.',
-        level: 1,
-      }),
-    ).toBeVisible();
-    await expect(page.locator('[data-navigation] a').first()).toHaveText('Демо');
+    await expectLandingLocale(page, 'ru');
     await expect(page.getByRole('combobox', { name: 'Язык' })).toHaveValue('ru');
-    await expect(page.locator('meta[name="description"]')).toHaveAttribute(
-      'content',
-      'Дайте агенту декларативный Markdown и получите готовую локальную страницу для человека.',
-    );
 
     if (index === 0) {
       await page.screenshot({
@@ -55,12 +67,7 @@ test('system locale selects Russian and the visible switcher changes the complet
     }
 
     await page.getByRole('combobox', { name: 'Язык' }).selectOption('en');
-    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-    await expect(page).toHaveTitle('agentic-report — polished interactive pages from Markdown');
-    await expect(
-      page.getByRole('heading', { name: 'A page worth handing over. From Markdown.', level: 1 }),
-    ).toBeVisible();
-    await expect(page.locator('[data-navigation] a').first()).toHaveText('Demo');
+    await expectLandingLocale(page, 'en');
     await expect(page.getByRole('combobox', { name: 'Language' })).toHaveValue('en');
     await expect(page.getByRole('combobox', { name: 'Language' })).toBeFocused();
 

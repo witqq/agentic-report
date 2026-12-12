@@ -100,7 +100,7 @@ export function checkMotionLevel(
           use.node,
           MOTION_LEVEL_CODE,
           `The page declares motion: ${level}, and ${use.written} ${level === 'none' ? 'moves' : 'is directed motion, which only motion: expressive allows'}.`,
-          `Remove ${use.written} (for a recipe default write the attribute with "none"), or raise motion in the frontmatter to ${MOTION_LEVEL_RULES[use.technique].from === 'expressive' ? 'expressive' : 'restrained or expressive'} if the brief asks for it.`,
+          `Remove ${use.written} (for a recipe default write the attribute with "none"), or raise motion in the frontmatter to ${MOTION_LEVEL_RULES[use.technique].from === 'expressive' ? 'expressive' : 'restrained or expressive'} if the reader needs that movement.`,
         ),
       );
       continue;
@@ -113,7 +113,7 @@ export function checkMotionLevel(
           use.node,
           MOTION_LEVEL_CODE,
           `The page declares motion: restrained, which allows one ${what}, and ${use.written} is another.`,
-          `Keep the ${what} on the chapter that changes the story and write the others with "none", or raise motion to expressive if the brief asks for it.`,
+          `Keep the ${what} on the chapter that changes the story and write the others with "none", or raise motion to expressive if the reader needs that movement.`,
         ),
       );
     }

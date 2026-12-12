@@ -101,6 +101,24 @@ const chartSeriesRules = declareAuthoredRules<ChartSeriesSubject>({
   subject: 'chart/series',
   rules: [
     {
+      id: 'value-or-gap',
+      check: ({ points, attributes, chartType, fail }) => {
+        const invalid = points.find((point) => {
+          const { missing, value } = attributes(point);
+          return missing === true
+            ? value !== undefined || chartType === 'pie'
+            : value === undefined;
+        });
+        return invalid === undefined
+          ? undefined
+          : fail(
+              invalid,
+              'A chart point requires a value or an explicit gap. Pie slices always need values.',
+              'Provide a number, including 0 for a measured zero, or use missing="true" alone in a line or bar chart.',
+            );
+      },
+    },
+    {
       id: 'unique-point-labels',
       check: ({ seriesNode, points, attributes, fail }) => {
         const labels = points.map((point) => String(attributes(point).label));
@@ -115,6 +133,7 @@ const chartSeriesRules = declareAuthoredRules<ChartSeriesSubject>({
     },
     {
       id: 'pie-values',
+      dependsOn: ['value-or-gap'],
       check: ({ seriesNode, points, chartType, attributes, fail }) => {
         if (chartType !== 'pie') return undefined;
         const values = points.map((point) => Number(attributes(point).value));

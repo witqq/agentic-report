@@ -7,10 +7,10 @@ language: ru
 
 # Страница, которая показывает себя сама
 
-**Вымышленный пример.** Пятиминутное демо продукта для командного обзора; замените утверждения своими.
+**Вымышленный пример.** Нужен доклад для встречи и отчёт для тех, кто её пропустит. Получится ли обойтись одним файлом?
 
 ::::section{title="Проблема" id="problem"}
-Отчёты доходят до людей файлами, которые никто не открывает.
+Почему прошлый отчёт так и не прочитали?
 
 :::appear
 
@@ -19,7 +19,7 @@ language: ru
 
 :::appear
 
-- Графику нужна исходная таблица.
+- График можно открыть только в исходной таблице.
   :::
 
 :::appear{effect="fade"}
@@ -48,10 +48,10 @@ language: ru
 ::::
 
 ::::section{title="Посмотрите, как это собирается" id="clip"}
-::video{src="assets/demo.h264.mp4" sources="assets/demo.av1.mp4, assets/demo.vp9.webm" poster="assets/demo.poster.jpg" chapters="assets/demo.chapters.vtt" caption="Короткий немой ролик, снятый agentic-screencast по сценарию из трёх сцен об этой странице."}
+::video{src="assets/demo.h264.mp4" sources="assets/demo.av1.mp4, assets/demo.vp9.webm" poster="assets/demo.poster.jpg" chapters="assets/demo.chapters.vtt" caption="Как из черновика в Markdown получается страница. Без звука, 18 секунд."}
 ::::
 
-::::section{title="12 слайдов, один файл" id="figure" recipe="statement" slide-transition="zoom"}
+::::section{title="7 слайдов, один файл" id="figure" recipe="statement" slide-transition="zoom"}
 Каждый слайд, изображение и схема находятся в одном HTML-файле, который открывается с диска.
 ::::
 

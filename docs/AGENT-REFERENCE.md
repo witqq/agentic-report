@@ -9,9 +9,9 @@ Use Node.js 24.18.0 or newer. Initialize a suitable packaged starter, replace it
 once, and open the result:
 
 ```bash
-npx --yes agentic-report@0.22.0 init ./my-report --starter document --json
+npx --yes agentic-report@0.23.0 init ./my-report --starter document --json
 # Edit ./my-report/report.md and its local assets.
-npx --yes agentic-report@0.22.0 build ./my-report --output ./my-report.html --json
+npx --yes agentic-report@0.23.0 build ./my-report --output ./my-report.html --json
 ```
 
 Open `my-report.html` through `file://`. Build runs the complete source and render preparation before
@@ -50,7 +50,9 @@ exercises optional validation and inspection independently.
 
 Start with the skill's [knowledge map](../skills/agentic-report/references/knowledge.md), [directing](../skills/agentic-report/references/directing.md) and [combinations](../skills/agentic-report/references/combinations.md) for material, viewer task, development and coordinated actions. The [generated atlas](../skills/agentic-report/references/atlas.md) relates every directive to complete native examples and reference extensions.
 
-From an installed package or compiled checkout, `node skills/agentic-report/scripts/build-atlas.mjs --out ./report-atlas` builds a browsable native gallery. The gallery is optional discovery, without an extra handoff gate. The contract commands below remain the authority for exact support.
+From an installed package or compiled checkout, `node skills/agentic-report/scripts/build-atlas.mjs --out ./report-atlas` builds a browsable native gallery. Open `report-atlas/index.html`. **Preview** displays a page beside the search results, **Open page** shows it on its own and **Source** opens the Markdown of a packaged example or companion. Reference extensions have previews and separate source locations in `examples --json`.
+
+Link to the index and move the whole folder together. Internal preview paths follow the example hierarchy so relative links, including the tour's return link and its edition comparison, work offline. A separate `build` processes only its own page and local assets. It does not publish other pages named in ordinary links. Use a matching installation or run `pnpm generate:authoring` in a reviewed checkout after changing the example sources. If the nearest compiler has no preview routes, select a matching installation with `--cli <command>`.
 
 ## Discover the contract
 
@@ -75,7 +77,7 @@ declares a dependency stays silent when that dependency refused, which is why on
 several violations of the same element yet none derived from a refused reading. `schema` defaults to the
 accepted manifest-input JSON Schema; `--scope directives` returns directive grammar and constraints, and
 `--scope source` describes a complete source object. `examples` returns installed example metadata plus
-absolute entry paths from the CLI adapter.
+absolute entry paths from the CLI adapter. Its `companions` list names further pages by parent `example`, page `title` and absolute `entry`. Build that file directly.
 
 The ESM API exposes the same data through `getSourceContract()`, `getAuthoringSchema(scope)`, and
 `listExamples()`. The first two return defensive values rather than public Zod instances; `listExamples()`
@@ -88,17 +90,17 @@ inferring unsupported fields.
 ## Choose a page category and initialize its starter
 
 A page belongs to one of five standard categories. The category names the reader's job, the starter
-`init` copies, and the dimensions of the brief the agent answers before writing. It is a recommendation,
+`init` copies, and questions for an optional planning sheet. It is a recommendation,
 not a limit: every directive, mode, and effect works on a page of any category, and Review Workspace is a
 mode of any category rather than a category of its own.
 
-| Category       | Reader's job                                                      | Subvariants                                                              |
-| -------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| `landing`      | Try, adopt, or remember something and take one next step          | `product`, `portfolio`, `showcase`, `launch`                             |
-| `document`     | Check and act on a finding, a system, or a procedure (default)    | `report`, `research`, `architecture`, `code-review`, `incident`, `guide` |
-| `dashboard`    | See the current state at a glance, detail one step away           | `metrics`, `charts`, `filters`, `statuses`                               |
-| `answer`       | Answer a question, pick an option, or fill in a form              | `choice`, `questions`, `survey`, `brief`                                 |
-| `presentation` | Watch something shown one slide at a time, live, alone or on film | `demo`, `pitch`, `update`, `lesson`                                      |
+| Category       | Reader's job                                                   | Subvariants                                                              |
+| -------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| `landing`      | Try, adopt, or remember something and take one next step       | `product`, `portfolio`, `showcase`, `launch`                             |
+| `document`     | Check and act on a finding, a system, or a procedure (default) | `report`, `research`, `architecture`, `code-review`, `incident`, `guide` |
+| `dashboard`    | See the current state at a glance, detail one step away        | `metrics`, `charts`, `filters`, `statuses`                               |
+| `answer`       | Answer a question, pick an option, or fill in a form           | `choice`, `questions`, `survey`, `brief`                                 |
+| `presentation` | Follow a talk or read slides at your own pace                  | `demo`, `pitch`, `update`, `lesson`                                      |
 
 `describe` publishes the categories under `page.categories`, each with its purpose, recommended layout,
 subvariants, and brief dimensions.
@@ -125,7 +127,7 @@ file, directory (including empty), or symlink at the destination itself is rejec
 refusal, not a rule about the parent, is what protects an existing tree. The three parent refusals name
 which check failed: the parent does not exist, is not a directory, or cannot be inspected.
 Initialization selects the `document` starter unless `starter` names another category. Each of the five
-starters is named after its category and contains `report.md`, its Russian alternate, and `brief.md`:
+starters is named after its category and includes `report.md` and its Russian alternate.
 
 | Starter        | Contents                                                                                           |
 | -------------- | -------------------------------------------------------------------------------------------------- |
@@ -135,11 +137,21 @@ starters is named after its category and contains `report.md`, its Russian alter
 | `answer`       | A question with options and trade-offs, then a response form that exports an answer                |
 | `presentation` | A short demo as slides: title slide, click steps, diagram, figure, code, a question, speaker notes |
 
-`brief.md` holds one table row per dimension of the category — subvariant, audience, reader task,
-material, languages, art direction, motion, delivery, and the category's own dimensions — with columns for
-the answer and its source (`request`, `asked`, or `inferred`). The agent fills it before writing the page
-and records there, with a reason, any design check or prose rule it deliberately switches off. The build
-ignores it; the skill's checks and its hand-over gate read it.
+You can also write Markdown directly. To generate a blank `brief.md`, add `init --brief` or
+`brief: true` to the Node options. This is the migration for integrations that read the sheet after
+initialisation. The compiler ignores it. The optional [strict review](../skills/agentic-report/references/process.md#strict-review)
+uses it for project decisions and exceptions to design or prose rules.
+
+From the skill folder, `node scripts/handover.mjs ./my-report --artifact ./my-report.html` compares the
+supplied HTML with a new build. For a directory it compares only `index.html`. Pass the same build
+options. Integrations that require syntax colour checking must also pass `--code`. To require the full
+design, writing, browser and checklist review, add `--strict`. Without any options the script checks
+a build only. A successful build alone does not establish that an existing artifact is current.
+
+For writing help see [opening and revising a page](../skills/agentic-report/references/prose.md).
+For visual decisions, run `node scripts/craft.mjs "who calls whom"` from the skill folder or open the
+[question map](../skills/agentic-report/references/knowledge.md). Each answer points to a source you can
+locate with `examples --json`.
 
 `examples --json` and `listExamples()` expose each example's `category`, `subvariant`, and, for each
 starter, `starter.default`. Other examples — research, architecture, tutorial, code review, incident,
@@ -217,8 +229,7 @@ plus:
   one paragraph) and of `linked` cards; `emojiHeadings`, how many headings and block titles carry an emoji;
   and `emptyBlocks`, how many `sections` have nothing but their title, `tables` a header and no rows, and
   `cardGroups` no cards — usually a data `each` over an empty list. These are data for the skill, not a
-  judgement of the content. It carries no titles, text, or identifiers, so advice built on it cannot judge the
-  author's words; the skill's design check reads it;
+  judgement of the content. For pages with named objects, `structure.compositions` also carries ids, object and slot addresses, and cue attributes (including any authored expression or value). The object bodies stay private.
 - sorted distinct `observed.directives` and image/download/font occurrence counts;
 - the registry-derived command, format, page, starter, and capability `catalog`;
 - sanitized `warnings`.
@@ -231,6 +242,14 @@ import { inspectReport, validateReport } from 'agentic-report';
 const validation = await validateReport({ input: './my-report' });
 const inspection = await inspectReport({ input: './my-report', format: 'directory' });
 ```
+
+For a single stage on the primary page, supply its id. For example, take the entry ending in `technical-views/policy.md` from `examples --json`.
+
+```sh
+agentic-report inspect examples/directed-change-event/technical-views/policy.md --composition boundary --at b2+1
+```
+
+The same selection in Node is `inspectReport({ input, composition: "boundary", at: "b2+1" })`. Read `state.objects` for the focused address, `sourceLines` and expression, in this case `formula`, `L6` and `count >= 20`. Omit `at` for final values. See the [selection contract](product/source-contract.md#directed-compositions) for the limits of this source projection.
 
 ## Apply the repairs the product computed
 
@@ -506,7 +525,7 @@ are in the generated [authoring catalog](../skills/agentic-report/references/cat
 - `themeSwitcher`: boolean, default `false`; adds a reader theme selector that swaps between the built-in
   themes and the page's own live, without touching the scheme the reader chose;
 - `topbar`: boolean, default `true`; the package top bar with the title, the contents button and the page
-  controls. Set `false` to film the page as a scene: no bar, the first section at the top edge, anchors and
+  controls. Set `false` for a standalone view with no bar, the first section at the top edge, anchors and
   the contents sidebar measured from that edge. `review` or `themeSwitcher` with `topbar: false` fails
   with `INVALID_MANIFEST`, because their controls live only in the bar;
 - `review`: boolean, default `false`; ships Review Workspace. A build given a prior sidecar through
@@ -631,7 +650,7 @@ agentic-report build ./examples/cinematic-story --format directory --output ./ci
 
 Open each single file or directory `index.html` through `file://`. For an installed package, first run
 `agentic-report examples --json`; the response contains an `examples` array whose items have an absolute
-`entry` value. Use the parent directory of that value as the build input. Build validates before writing;
+`entry` value. Use that file as the build input. Build validates before writing;
 use `validate` or `inspect` separately when diagnostics or the observed source inventory is the intended
 result.
 `single-file` remains the default; `directory` changes runtime and asset placement, not source semantics or
@@ -853,7 +872,8 @@ Open the result directly through `file://`.
 `chart.type` is `bar`, `line`, or `pie`. Charts accept 1–6 series with 1–12 points each; series share the
 same unique ordered labels. Pie charts accept exactly one non-negative series with a positive total. Every
 chart is compiled twice: the page view, and a narrower view that a phone shows instead, so the chart fits
-the column without sideways scrolling; category labels wrap onto two lines instead of being cut.
+the column. Labels wrap to two lines or use the row numbers in the expandable, printable data table.
+Use `::point{label="W2" missing="true"}` to leave a gap in a line or bar series. A measured zero is `value="0"`.
 `diagram.type` is `flow` by default or `sequence`. A flow accepts 1–20 unique nodes and up to 40 validated
 edges, and up to 5 non-empty groups. A group surrounds only the nodes that name it with `group`; a node
 without a group stands beside the groups, and a named group must be declared. A sequence accepts 2–6 node
@@ -885,7 +905,7 @@ tell apart, and it wraps item by item on a narrow screen.
 `direction="right|down"` is the older spelling of the same choice and cannot be combined with `layout`; any
 `layout` on a sequence fails.
 
-Four attributes say what the picture means without styling it:
+The following attributes say what the picture means without styling it:
 
 | Attribute                                   | Where     | Meaning                                                                                         |
 | ------------------------------------------- | --------- | ----------------------------------------------------------------------------------------------- |
@@ -957,13 +977,13 @@ write `recipe="hero" scene="none" interaction="depth"` and add a local image. Fo
 write `recipe="rail" scene="progress"` with image cards. The complete
 [`motion-showcase`](../examples/motion-showcase/report.md) demonstrates both without custom runtime code.
 
-### Directed compositions and filmed explanations
+### Directed compositions
 
-Use `::::composition{id="edit" title="First edit" kind="diagram-code"}` with direct `:::object{id="source" title="Source" role="source"}` containers and leaf `::cue{at="b2" action="copy" target="source" to="result"}` actions. The available kinds are `diagram-code`, `pipeline`, `decision`, `lifecycle`, `before-after`, `overview-detail` and `ownership`; the ten actions are `reveal`, `focus`, `connect`, `copy`, `transfer`, `replace`, `compare`, `camera`, `trace` and `annotate`. Objects contain ordinary Markdown, local pictures, diagrams or code. `copy` preserves the source, `transfer` empties it on arrival, and `replace` writes plain text while retaining the title. `focus` can name code `lines="2-4"`; omitting lines leaves the whole code readable. Pipeline, before-after and ownership compositions give code a full row beneath their visual objects. Connections and traveling values use stage coordinates even when its owner scales the page.
+Use `::::composition{id="edit" title="First edit" kind="diagram-code"}` with direct `:::object{id="source" title="Source" role="source"}` containers and leaf `::cue{at="b2" action="copy" target="source" to="result"}` actions. The available kinds are `diagram-code`, `pipeline`, `decision`, `lifecycle`, `before-after`, `overview-detail`, `ownership`, `layers` and `swimlane`; the ten actions are `reveal`, `focus`, `connect`, `copy`, `transfer`, `replace`, `compare`, `camera`, `trace` and `annotate`. Objects contain ordinary Markdown, local pictures, diagrams or code. `copy` preserves the source, `transfer` empties it on arrival, and `replace` writes plain text while retaining the title. `focus` can name code `lines="2-4"`; omitting lines leaves the whole code readable. Pipeline, before-after and ownership compositions give code a full row beneath their visual objects. Connections and traveling values use stage coordinates even when its owner scales the page.
 
-The [directed-scenes reference](../skills/agentic-report/references/directed-scenes.md) gives complete syntax, action semantics, movement durations, three worked examples and routes to existing effects. The [source contract](product/source-contract.md#directed-compositions) defines the bounds. Standalone `bN` anchors use three-second preview beats; a compatible Screencast `report` scene binds them to measured speech starts and ends. Reduced motion, print and static output contain final values. The pinned release supports this vocabulary; filming also requires a compatible Screencast composition bridge. Stable slots preserve owner definitions, scene groups arrange related objects, additive emphasis keeps context readable, typed connections and traces distinguish relationships, and code annotations explain operations without editing their source.
+The [directed-scenes reference](../skills/agentic-report/references/directed-scenes.md) gives complete syntax, action semantics, movement durations, three worked examples and routes to existing effects. The [source contract](product/source-contract.md#directed-compositions) defines the bounds. The page uses three seconds per `bN` step. A reader can return to an earlier step with the keyboard. Print shows final values, relationships, changes and notes. Stable slots preserve owner definitions, scene groups arrange related objects, additive emphasis keeps context readable, typed connections and traces distinguish relationships, and code annotations explain operations without editing their source.
 
-For every system interface, first show the complete application screen and establish the location of the detail before a zoom, crop or spotlight. Apply this to still pages, slides and films of every format. A page may keep the full screenshot beside its detail; a film can hold the overview during its first paragraph and approach the detail at `b2`. Report used only as film material follows the film's workflow, without a second standalone-page handoff process.
+When a detail needs orientation, keep a recognizable landmark in view. An `overview-detail` composition can show the complete application screen beside its enlarged detail.
 
 Objects and slots keep stable scoped review owners; their changing Markdown belongs to those owners. Selecting text within one region visibly opens a discussion for that whole region, exported without `selection`; a range crossing dynamic owners is not captured. Ordinary prose keeps precise selected-text anchors. Seeking preserves mounted region reading state. Copied controls use the package interaction lifecycle, unrevealed owners and decorative travellers are inert, and authored connections retain a visible accessible printable transcript of their source, destination, relationship and label.
 
@@ -1087,30 +1107,19 @@ scheme, shown by the same rule as an image's dark variant below.
 `::video{from=…}` takes a film from `agentic-screencast web` instead of `src`: the path of its
 `<film>.web.json` manifest, or of a directory that holds exactly one. The film gives every encoding in the
 manifest's order (directory output offers them all, one file embeds the most compatible without a warning),
-its WebP poster (JPEG when there is none), and its chapters, whose track takes the film's `lang`. Attributes
-written on the directive — `poster`, `dark-poster`, `chapters`, `sources`, and the rest — override the film.
+its WebP poster (JPEG when there is none), and optional `chapters` and `captions` tracks in the film’s `lang`. Attributes
+written on the directive — `poster`, `dark-poster`, `chapters`, `captions`, `sources`, and the rest — override the film.
 `from` with `src`, or a video with neither, fails with `INVALID_DIRECTIVE_ATTRIBUTE`; a missing, ambiguous,
 non-version-1 manifest, or one naming a missing file or a file outside the source root, fails with
 `INVALID_VIDEO_MANIFEST`. When the manifest's `type` or `audio` for an encoding disagrees with the file, the
 page uses the file and the build warns `VIDEO_MANIFEST_MISMATCH`.
 
-When a page needs a clip of a product, a finding, or the page itself, film it with the agentic-screencast
-CLI as a finished tool, from a working directory of your own and never inside the tool's checkout:
-
-```bash
-mkdir -p ./media/demo && cd ./media/demo            # your directory, not the tool's
-export AGENTIC_SCREENCAST_HOME="$PWD/.screencast"    # cache and build data stay here
-agentic-screencast build --source story.md --out demo.mp4 \
-  --voice-json '{"engine":"stub","name":"silent","cps":15}'
-agentic-screencast web demo.mp4 --out web --formats av1,vp9,h264 --width 1280
-```
-
-`web` writes the encodings, the poster frames, the chapters when the film has them, and the manifest
-`demo.web.json` that names them all. Copy the `web` directory into the page source and name it, without
-re-encoding:
+Use an existing permitted recording or [choose the role and hand off to Agentic Screencast](../skills/agentic-report/references/compose.md#show-a-recording). A caption names the player, captions carry timed text and chapters provide navigation. Direct WebVTT tracks use the page language. The player reads both tracks offline even in directory output. Keep an accessible summary or transcript alongside the video. For a working example see [the reader’s page](../examples/presentation/reader.md).
 
 ```markdown
-::video{from="media/demo/web" caption="What the clip shows."}
+::video{from="assets/exhibition" mode="manual" caption="A visit to the courtyard after dark."}
+
+::video{src="assets/guide.mp4" captions="assets/guide.vtt" poster="assets/hall.jpg" caption="The curator explains how the glass changes colour."}
 ```
 
 ### Presentations
@@ -1128,15 +1137,14 @@ horizontal swipe, or the buttons at the bottom corner. Without the runtime, in p
 motion every step is shown: printing puts each slide on its own page, and reduced motion turns without
 transitions.
 
-A presentation is made to be filmed. The address `#/<slide>/<step>` (slide from 1, step from 0) opens any
+The address `#/<slide>/<step>` (slide from 1, step from 0) opens any
 slide and step directly, and `?view=film` removes the top bar and the controls; `?view=presenter` shows the
 notes under each slide. `window.agenticSlides` offers `goto(slide, step)`, `next()`, `previous()`,
 `state()` — slide, step, steps, the duration of the running transition and whether it has finished —
 `durationOf(slide)` and `settled()`, a promise for the end of the running transition. Every transition has
 a fixed duration (fade 420 ms, push and wipe 520 ms, zoom 460 ms, a step 320 ms, each multiplied by the
 theme's `motion.pace`), published as `data-slide-duration` on the root; while it runs the root carries
-`data-slide-state="moving"`, then `settled`, and the document receives `agentic-slides:settled`. A recorder
-therefore opens an address or calls `next()`, waits for `settled()`, and takes the frame.
+`data-slide-state="moving"`, then `settled`, and the document receives `agentic-slides:settled`.
 
 A few slides inside an ordinary page are a `deck` block, not a presentation page. `::::deck{title id}` holds
 only `:::slide` directives (1–60); a slide is Markdown with the same `appear` steps and `notes`, and its
@@ -1303,7 +1311,7 @@ and focuses its section heading. Do not add `menu` keyboard behavior or persist 
 
 Set root metadata `progress: chapters` for a long page whose chapters the reader should see passing,
 `progress: nodes` for the same chapters as a row of nodes (passed, current, ahead), or `progress: page` when
-decorative reading progress is useful. Set `motion: none | restrained | expressive` from the brief: the build
+decorative reading progress is useful. Set `motion: none | restrained | expressive` for the intended pace. The build
 refuses a technique above the level where it is written (`MOTION_LEVEL_EXCEEDED`), `none` stills the page
 like reduced motion, and below `expressive` extension effects draw still. `layout: screens` moves one screen
 per wheel, trackpad or touch gesture and per key, with a screen switcher at the edge, the current screen in

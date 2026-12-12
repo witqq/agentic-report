@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "lang": "en",
+  "poster": {
+    "jpg": "demo.poster.jpg"
+  },
+  "sources": [
+    {
+      "src": "demo.av1.mp4"
+    },
+    {
+      "src": "demo.vp9.webm"
+    },
+    {
+      "src": "demo.h264.mp4"
+    }
+  ],
+  "chapters": "reader.chapters.vtt",
+  "captions": "reader.captions.vtt"
+}

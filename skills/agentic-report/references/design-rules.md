@@ -1,16 +1,6 @@
 # Design rules
 
-Each rule has a stable identifier, the reason behind it, a concrete counterexample, and the fix.
-Rules marked **fix on sight** justify an edit the
-first time you see the problem; the rest need judgement against the brief. The design check
-(`scripts/design-check.mjs`) applies the rules marked **checked** to the structure of a built page and
-names the rule it found broken. A rule is switched off for one page only by a line in that page's
-`brief.md` under «Checks switched off», with the reason — never in the page source.
-
-Aesthetic recommendations describe a failure to investigate, not a style to ban. Read them against the
-chosen composition and the reader's task. Keep accessibility, truthfulness, privacy and source-contract
-requirements binding. Checked thresholds still produce advice; a deliberate exception uses the existing
-reason in the brief. Empty advice is not evidence of visual coherence or expression.
+Use each counterexample to diagnose a specific reading problem. The labels “fix on sight” and “judgement” indicate the usual urgency when the defect is present. The optional design script flags structural clues for rules marked “checked”. A threshold is a prompt to examine context. Keep deliberate choices that serve the page. A strict review can record exceptions in project notes. Preserve accessibility, truthfulness, privacy and the source contract.
 
 ## Layout and first screen
 
@@ -18,7 +8,7 @@ reason in the brief. Empty advice is not evidence of visual coherence or express
 
 A landing page opens with its claim, not with its table of contents. The package keeps landing navigation
 in the top bar menu; do not add `::contents` or a card grid of links before the title.
-Counterexample: the 0.17 public landing opened with an «On this page» box across the full width above
+Counterexample: the public landing opened with an «On this page» box across the full width above
 «A page worth handing over», so the first thing a visitor read was a list of seven link labels.
 Fix: leave navigation to the top bar; put `::contents` after the first screen if the page needs it. A
 vertical list of chapters beside the title, in the margin rather than across the column above it, is
@@ -29,19 +19,19 @@ allowed: it does not stand between the reader and the claim.
 A visitor decides in the first screen whether the product is real. Before the first section, or as a
 first section with `recipe="demo"`, show a result: a screenshot, a clip, a diagram, or code beside what it
 produces.
-Counterexample: the 0.17 landing starter opened with a title, two paragraphs, and three buttons; the first
+Counterexample: the landing starter opened with a title, two paragraphs, and three buttons; the first
 picture of the product came two screens later.
 Fix: add `recipe="demo"` to the first section and put the product in it, or place an image, `video`,
 `diagram`, `timeline`, or a code block right after the introduction.
 
-### DR-LANDING-ORDER — do not keep the starter's order of recipes · checked
+### DR-LANDING-ORDER — order sections by the reader’s needs · checked
 
 The landing starter shows one possible order. A page that keeps it recipe for recipe reads like every
 other page made from the starter.
-Counterexample: every 0.17 landing example opened with `hero`, and the cinematic story, the terminal
+Counterexample: every landing example opened with `hero`, and the cinematic story, the terminal
 portfolio, and the motion showcase drew their chapters from the same five recipes — hero, story, rail,
 metrics, evidence — so the pages differed mostly in their words.
-Fix: order chapters by the argument in the brief — what the reader needs first, second, and last — and use
+Fix: order chapters by the argument — what the reader needs first, second, and last — and use
 the recipes that argument needs.
 
 ### DR-MAIN-SCENE-SIZE — the main scene takes a real share of the screen, on every width · judgement
@@ -58,7 +48,7 @@ purpose rather than letting it shrink.
 ### DR-LINE-LENGTH — reading lines stay between about 45 and 80 characters · fix on sight
 
 Long lines lose the reader at the line break; short lines chop sentences.
-Counterexample: a 0.17 response workspace at 304 pixels squeezed its answer column to four characters per
+Counterexample: a response workspace at 304 pixels squeezed its answer column to four characters per
 line.
 Fix: keep prose at `width="reading"` or the default track; widen only tables, code, diagrams, and galleries.
 
@@ -66,7 +56,7 @@ Fix: keep prose at `width="reading"` or the default track; widen only tables, co
 
 The page has one `#` title; every chapter is a `section` with its own title. Do not fake a heading or a
 status with a bold paragraph, and do not start a chapter with a third-level heading.
-Counterexample: the 0.17 dashboard starter opened each card with a bold one-word paragraph — «**Green**»,
+Counterexample: the dashboard starter opened each card with a bold one-word paragraph — «**Green**»,
 «**Covered**», «**Verified**», «**0**» — so the card title and a bold line competed for the heading role
 and the status was not machine-readable.
 Fix: turn the bold line into a `section` title, a real heading at the right level, or a `card status`.
@@ -78,7 +68,7 @@ Fix: turn the bold line into a `section` title, a real heading at the right leve
 A blurred blob used as a substitute for a main visual gives the page no subject. A gradient, glow or
 mesh can work as brand colour, light on material or atmosphere when it has a clear role and text stays
 readable. Do not remove it merely because the technique is common.
-Counterexample: the 0.17 `mesh` and `glow` surfaces drew blurred radial gradients behind the incident
+Counterexample: the `mesh` and `glow` surfaces drew blurred radial gradients behind the incident
 review's «Impact signal», the launch readiness page's «Launch signal», and the opening chapters of the layout
 examples.
 Fix: decide what the light or colour contributes. If it contributes nothing, use a plain section or a
@@ -88,7 +78,7 @@ the theme or declared extension contract and check both schemes and final text c
 ### DR-SURFACES — at most two chapters with a decorative surface · checked
 
 A surface marks a chapter as different. When most chapters have one, none of them is different.
-Counterexample: the 0.17 `layout-mixed` catalog put `mesh`, `glow`, `grain`, or `grid` on six of its eight
+Counterexample: the `layout-mixed` catalog put `mesh`, `glow`, `grain`, or `grid` on six of its eight
 chapters, and the visualization catalog put a surface on all five.
 Fix: keep surfaces for the one or two chapters that change the mood — an opening, a closing statement —
 and leave the rest plain.
@@ -98,7 +88,7 @@ and leave the rest plain.
 A gradient, badge and button that all compete for attention leave no clear focus. One action accent is
 a useful default; a richer brand palette can work when action, evidence, atmosphere and status remain
 distinct. A familiar accent can be a deliberate choice.
-Counterexample: the 0.17 default theme painted links, buttons, focus, and a glow behind the page in indigo
+Counterexample: the default theme painted links, buttons, focus, and a glow behind the page in indigo
 `#3856d8`, the stock accent of generated sites, so pages about unrelated subjects shared one colour.
 Fix: set the primary action accent in the theme (`accent`) and give additional colours consistent
 roles through supported theme fields. Let charts use the theme series and preserve status meaning and
@@ -138,14 +128,14 @@ text would fall below 11 pixels on a phone becomes a diagram drawn from the data
 
 The build checks the contrast of a theme's text, links, primary action, and focus in both schemes. Text on
 an image or a coloured band is your responsibility.
-Counterexample: in 0.17 the teal accent `#087f75` on the muted surface `#e8edf5` measured 4.15:1, below the
+Counterexample: the teal accent `#087f75` on the muted surface `#e8edf5` measured 4.15:1, below the
 4.5:1 AA threshold for text, and nothing checked the pair.
 Fix: put text beside the image, not on it, or use a section `tone` whose text colour the package owns.
 
 ### DR-TIGHT-TRACKING — display type must not fuse words · fix on sight
 
 Tight negative tracking on a large heading merges words, and Cyrillic suffers first.
-Counterexample: the 0.17 landing heading rendered «A page worth handing over» with −0.06em tracking so
+Counterexample: the landing heading rendered «A page worth handing over» with −0.06em tracking so
 the words read as «Apageworthhanding»; the Russian version fused worse.
 Fix: use a built-in theme (they cap tracking and add Cyrillic word spacing), and in your own theme keep
 `headingTracking` at −0.03 or looser.
@@ -154,21 +144,18 @@ Fix: use a built-in theme (they cap tracking and add Cyrillic word spacing), and
 
 Quotes «ёлочки», a non-breaking space after one- and two-letter words and before a dash, and no English
 quotes in Russian text. See [`typography-ru.md`](typography-ru.md).
-Counterexample: the 0.17 Russian architecture example wrote «…ограниченные partials и локальные ресурсы…»
+Counterexample: the Russian architecture example wrote «…ограниченные partials и локальные ресурсы…»
 and «…с помощью рендереров…» with ordinary spaces, so a narrow screen could leave «и» or «с» alone at the
 end of a line.
 Fix: put a non-breaking space after the short word.
 
 ## Content and material
 
-### DR-REAL-MATERIAL — real material, not stock or generated pictures · fix on sight
+### DR-REAL-MATERIAL — distinguish evidence from illustration · judgement
 
-A screenshot of the real product, a chart of the real numbers, or a diagram of the real system proves
-something; a generated illustration proves nothing.
-Counterexample: the 0.17 showcases used generated abstract art as their hero images.
-Fix: take a screenshot of the build, film the product with agentic-screencast, or draw the system with
-`diagram`. A generated picture is allowed only with its reason written in the brief, at most one per page.
-See [`assets.md`](assets.md).
+A screenshot can establish a visible state. An illustration can explain a mechanism or create a mood.
+Counterexample: a mock dashboard appears beside a claim about a real service with no label distinguishing its fictional values.
+Fix: use a verified capture or actual data for the claim. Label an illustration as such. See [assets](assets.md).
 
 ### DR-SCENE-CARRIES — an explanatory scene carries the mechanism or finding · judgement
 
@@ -215,7 +202,7 @@ export with `data` and `{{…}}`, guard each claimed count with `::expect`, writ
 A count in a title is the claim readers remember, so a wrong one is the most visible mistake on the page.
 Counterexample: a title says «Five paths back» and counts the «next unit» loop, which is
 not a path back; the flow has four.
-Fix: write the counting rule in the brief («returns to an earlier block, loops excluded»), derive the number
+Fix: state the counting rule («returns to an earlier block, loops excluded»), derive the number
 from the data by that rule, and check it against the source before handing over.
 
 ### DR-NAME-NOT-COUNT — name what a product can do instead of counting it · judgement
@@ -244,13 +231,13 @@ Counterexample: a quoted sentence carries the private text of a task, and a clip
 solid pills laid over the recorded data.
 Fix: show identifiers, names of steps, times, counts, and the text of an error; show a model's answer only
 as its length; crop or cover task titles in screenshots and clips; put annotations outside the data, beside
-the frame; record in the brief which fields were judged safe.
+the frame.
 
 ### DR-CARD-SAMENESS — cards differ by content, not only by words · checked
 
 Three cards with an icon, a two-word title, and one sentence each are a template, not information, and a
 long run of cards of one form is a wall the reader stops reading.
-Counterexample: the 0.17 landing starter's «Write naturally», «Add intent», «Ship static output» — three
+Counterexample: the landing starter's «Write naturally», «Add intent», «Ship static output» — three
 cards of two words and one sentence each, interchangeable in order and in content.
 Fix: give each card the fact that makes it different — a number, a status, a screenshot — or write the
 three sentences as a paragraph; split a long series into titled groups, a table, or a list. The check reads
@@ -273,7 +260,7 @@ header and no rows, and `cards` groups without cards; a list over empty data lea
 the page for a heading that introduces a list which is not there.
 A section that is only a title on purpose — a divider slide between parts of a deck, a closing «Questions?»
 screen — is not an empty state, but the check names it the same way. Give it a line when it has one to say
-(a `lead` with what the next part covers); when the title alone is the point, switch the rule off in
+(a `lead` with what the next part covers); when the title alone is the point, keep it. In strict mode only, record the exception in
 `brief.md` under «Checks switched off» with the reason, for example
 `- DR-EMPTY-STATE: the part dividers and the closing «Questions?» screen are titles by design`. The switch
 covers the whole page, so read the other chapters, tables and card groups for a real empty state yourself.
@@ -293,7 +280,7 @@ emoji-style character; letter-like signs such as © and ✓ do not count.
 ### DR-NUMBERS-UNITS — every number carries its unit and its date · fix on sight
 
 «74%» of what, measured when? A number without both is decoration.
-Counterexample: the 0.17 dashboard starter said «137 focused checks passed in the current environment» with
+Counterexample: the dashboard starter said «137 focused checks passed in the current environment» with
 no date, build, or source.
 A second counterexample: the «1» of a fifth return stands against «9 of 10 items» and reads as
 «1 9 of 10», and a label «0 · accepted» does not say zero of what.
@@ -307,7 +294,7 @@ with the number even when the data change.
 
 A picture has alternative text that says what it shows, and a caption when the reader needs to know why it
 is there, in the words the product uses for what is on screen.
-Counterexample: the 0.17 `layout-mixed` catalog showed one and the same `layout-map.svg` eight times under
+Counterexample: the `layout-mixed` catalog showed one and the same `layout-map.svg` eight times under
 eight different alternative texts — «Foundation layer», «Evidence layer», «Decision layer», «System view» —
 so the text described pictures the page did not have.
 A second counterexample: a recording uses slogans in place of captions and decorative
@@ -320,7 +307,7 @@ the frame in the product's own words — the step, the field, the result — nev
 ### DR-UNIFORM-ENTRANCE — not every chapter enters the same way · checked
 
 When every section reveals the same way, the reader learns to wait instead of reading.
-Counterexample: the 0.17 recipes gave hero, rail, and metrics a staggered entrance, so a page built from
+Counterexample: the recipes gave hero, rail, and metrics a staggered entrance, so a page built from
 them made every block fade up in turn.
 A second counterexample: every block enters the same way, so no movement marks the moment
 the story turns.
@@ -330,7 +317,7 @@ Fix: let most chapters simply be there; keep an entrance for the one or two chap
 
 Depth, tilt, and magnetic buttons each ask for attention. Two of them compete; three make the page a
 toy.
-Counterexample: the 0.17 executive brief combined pointer tilt on one section with magnetic pull on two
+Counterexample: the executive brief combined pointer tilt on one section with magnetic pull on two
 primary buttons, so three elements moved under the pointer on one screen.
 Fix: keep the one that carries meaning — usually on the hero — and remove the rest.
 
@@ -340,7 +327,7 @@ A diagram that draws its flow in order, a number that counts because it is new, 
 the step being explained: these carry meaning. A small entrance can guide attention; quiet material
 movement can support atmosphere on an expressive landing. Supporting motion stays subordinate to the
 main gesture and never delays reading or carries the only copy of essential information.
-Counterexample: the 0.17 motion showcase put pointer depth on the hero, tilt on a card, and a magnetic pull on
+Counterexample: the motion showcase put pointer depth on the hero, tilt on a card, and a magnetic pull on
 two buttons of one page; none of the movements told the reader anything about the subject.
 A second counterexample: a process — a plan returned by review, a refused answer, a fix — is shown
 as a static picture, so the order of events, which is the point, has to be read from labels.
@@ -396,7 +383,7 @@ controls in the flow of the page, beside the content they control, never on top 
 ### DR-PAGE-WEIGHT — the page fits its size budget · judgement
 
 Speed is part of a premium page, and a single file that carries several clips becomes too heavy to send.
-Counterexample: in 0.17 exceeding `output.maxInlineBytes` only warned, and the `cinematic-story` example
+Counterexample: exceeding `output.maxInlineBytes` only warned, and the `cinematic-story` example
 alone weighed 3.66 MB with one clip. A page with an 8 MB ceiling must refuse its bundle above that size.
 Fix: keep one file under the budget (the build now fails above `output.maxInlineBytes`), put a page with
 several clips in a directory build, follow the sizes in [`assets.md`](assets.md), and check the first
@@ -404,20 +391,15 @@ screen's bytes with `inspect` before handing over.
 
 ## Process
 
-### DR-BRIEF — the page has a filled brief beside its source · checked
+### DR-BRIEF — requested project notes identify their sources · checked
 
-`brief.md` records who the page is for, what the reader must do after reading, the material, the art
-direction, and every design check switched off with its reason. Without it the next agent cannot tell a
-decision from an accident.
-Counterexample: none of the 0.17 examples had a brief, so nothing recorded why the showcase used generated
-art or why the landing kept the starter's order; each later edit had to guess.
-Fix: copy the brief from the starter of the page's category and fill every dimension row with its answer and
-its source (`request`, `asked`, or `inferred`); the check names the rows left empty.
+Ordinary pages need no brief. This advice applies to an existing record.
+Counterexample: a strict assignment calls for a record, but its decision rows have no sources.
+Fix: when using strict review, complete the rows with `request`, `asked` or `inferred`. A new starter includes a blank record with `init --brief`.
 
 ### DR-BRIEF-MATCH — the page does what the brief decided · checked
 
-The brief is the decision; a page that contradicts it was built from a different decision nobody wrote
-down.
+A recorded motion preference should agree with the page.
 Counterexample: the brief requests no motion, but the built page animates its chapter entrances and
 numbers, and no check compares the two.
 Fix: when the brief answers motion «None», write `motion: none` in the manifest and drop the motion

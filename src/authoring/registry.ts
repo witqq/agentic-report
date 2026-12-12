@@ -90,8 +90,7 @@ export const PAGE_CATEGORIES = [
       ...COMMON_BRIEF_DIMENSIONS,
       {
         id: 'references',
-        question:
-          'Which 5–10 real sites on the same subject were studied before the concepts, and what does each teach?',
+        question: 'Which references, if any, influenced this page and what did they change?',
       },
       {
         id: 'first-screen',
@@ -137,15 +136,14 @@ export const PAGE_CATEGORIES = [
   {
     id: 'presentation',
     title: 'Presentation',
-    purpose:
-      'Show something to people one slide at a time — live, as a file to click through, or filmed — between a screencast and a slide deck.',
+    purpose: 'Present a sequence of slides live or let the reader advance at their own pace.',
     layout: 'slides',
     subvariants: ['demo', 'pitch', 'update', 'lesson'],
     dimensions: [
       ...COMMON_BRIEF_DIMENSIONS,
       {
         id: 'setting',
-        question: 'How is it shown: presented live, sent to click through alone, or filmed?',
+        question: 'How will readers see the slides, live or at their own pace?',
       },
       { id: 'length', question: 'How many slides and how many minutes does it have?' },
     ],
@@ -378,7 +376,13 @@ export const authoringRegistry = {
         },
       },
     },
-    resources: ['local images', 'downloadable local assets', 'local fonts'],
+    resources: [
+      'local images',
+      'local video and web packages',
+      'WebVTT chapters and captions',
+      'downloadable local assets',
+      'local fonts',
+    ],
   },
   output: OUTPUT_CONTRACT,
   page: PAGE_CONTRACT,
@@ -506,7 +510,7 @@ export const authoringRegistry = {
     {
       name: 'motion',
       description:
-        'How much the page moves, decided by the brief: none — everything is drawn in its final state; restrained — at most one chapter entrance and one pointer effect, no pinned scenes, diagram drawing, WebGL or staged entrance; expressive — the whole motion vocabulary. Reduced motion always stills the page.',
+        'How much the page moves: none — everything is drawn in its final state; restrained — at most one chapter entrance and one pointer effect, no pinned scenes, diagram drawing, WebGL or staged entrance; expressive — the whole motion vocabulary. Reduced motion always stills the page.',
       required: false,
       default: PAGE_CONTRACT.defaultMotion,
       constraint: { kind: 'enum', values: PAGE_CONTRACT.motionLevels },
@@ -530,7 +534,7 @@ export const authoringRegistry = {
     {
       name: 'topbar',
       description:
-        'Shows the package-owned top bar with the title, the contents button and the page controls; set false for a page filmed as a scene: the first section starts at the top edge, and review and themeSwitcher, which live in the bar, are refused.',
+        'Shows the package-owned top bar with the title, the contents button and the page controls; set false for a page without controls in the header: the first section starts at the top edge, and review and themeSwitcher, which live in the bar, are refused.',
       required: false,
       default: PAGE_CONTRACT.defaultTopbar,
       constraint: { kind: 'boolean' },
@@ -606,7 +610,7 @@ export const authoringRegistry = {
     },
     {
       id: 'init',
-      description: 'Initialize a packaged declarative starter without overwriting user content.',
+      description: 'Create a starter in a new directory. A blank brief is optional.',
     },
     {
       id: 'validate',
@@ -629,7 +633,7 @@ export const authoringRegistry = {
     },
     {
       id: 'init',
-      description: 'Initialize a packaged declarative starter without overwriting user content.',
+      description: 'Create a starter in a new directory. A blank brief is optional.',
     },
     {
       id: 'validate',
@@ -638,7 +642,7 @@ export const authoringRegistry = {
     {
       id: 'inspect',
       description:
-        'Inspect source usage and the available authoring catalog without writing output.',
+        'Inspect a complete source or select one composition and its state at a given moment.',
     },
     {
       id: 'review',
@@ -992,7 +996,7 @@ export const authoringRegistry = {
       entry: 'report.md',
       title: 'Directed first-edit',
       description:
-        'A directed explanation with named objects and speech-ready cues; illustrative values and pseudocode.',
+        'Follow a change between named objects with timed cues, sample values and pseudocode.',
       classes: ['directed-composition'],
       category: 'document',
       subvariant: 'guide',
@@ -1003,7 +1007,7 @@ export const authoringRegistry = {
       entry: 'report.md',
       title: 'Directed theme-color',
       description:
-        'A directed explanation with named objects and speech-ready cues; illustrative values and pseudocode.',
+        'Follow a change between named objects with timed cues, sample values and pseudocode.',
       classes: ['directed-composition'],
       category: 'document',
       subvariant: 'guide',
@@ -1014,7 +1018,7 @@ export const authoringRegistry = {
       entry: 'report.md',
       title: 'Directed change-event',
       description:
-        'A directed explanation with named objects and speech-ready cues; illustrative values and pseudocode.',
+        'Follow a change between named objects with timed cues, sample values and pseudocode.',
       classes: ['directed-composition'],
       category: 'document',
       subvariant: 'guide',

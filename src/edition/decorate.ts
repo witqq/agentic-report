@@ -130,13 +130,14 @@ export const rehypeEdition: Plugin<[EditionPassOptions], Root> = (options) => (t
   };
   const comparison = compareEditions(previous, next, options.language ?? options.locale);
   const edition = comparison.unchanged ? previous.edition : previous.edition + 1;
-  const strings = packageStrings(options.language ?? options.locale).edition;
+  const { edition: strings, noData } = packageStrings(options.language ?? options.locale);
   options.collector.layer = new Decorator(
     tree,
     collected,
     previous,
     comparison,
     strings,
+    noData,
     edition,
     localeAdded,
   ).run();
@@ -185,6 +186,7 @@ class Decorator {
     private readonly previous: EditionRecord,
     private readonly comparison: EditionComparison,
     private readonly strings: EditionStrings,
+    private readonly noData: string,
     private readonly edition: number,
     private readonly localeAdded: boolean,
   ) {
@@ -528,8 +530,8 @@ class Decorator {
             points.changed.map((point) =>
               this.strings.pointChanged(
                 this.strings.point(point.series, point.label),
-                point.previous,
-                point.value,
+                point.previous || this.noData,
+                point.value || this.noData,
               ),
             ),
           ),
@@ -749,7 +751,11 @@ class Decorator {
       ),
       ...(block.points ?? []).map((point) =>
         this.strings
-          .pointChanged(this.strings.point(point.series, point.label), '', point.value)
+          .pointChanged(
+            this.strings.point(point.series, point.label),
+            '',
+            point.value || this.noData,
+          )
           .replace(': → ', ': '),
       ),
       ...(block.media ?? []).map((media) => this.strings.image(media.alt)),

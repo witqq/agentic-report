@@ -1,15 +1,12 @@
 # Art direction
 
-Art direction is the decision about how the page looks and moves, made from the subject and the reader
-before any directive is written. On a page where the look decides the result — a landing, a showcase, a
-portfolio, a presentation — study references first, offer the person two or three concepts, and let the
-person choose. On a report or a dashboard, pick one yourself and write it in the brief.
+Choose one point of view for this reader and material. Use it straight away. Explore alternatives if the person wants to compare them or a real ambiguity in the assignment warrants a choice.
 
 ## Compose before choosing components
 
 Decide what the reader notices first, what makes it worth looking at, and how the next chapters develop
 it. Name the main visual, the hierarchy of title, material and action, the contrast of scales, and the
-rhythm of dense and quiet sections in the existing art-direction row of the brief. A report may center
+rhythm of dense and quiet sections. A report may center
 its conclusion and evidence; a landing may give most of the opening to the product or a material image.
 Then choose recipes, cards and effects that realize that composition. The starter supplies syntax;
 its component sequence does not supply the idea.
@@ -19,14 +16,9 @@ facts, and quiet movement can establish atmosphere. Keep a technique when it ser
 stays subordinate to the reading path. Accessibility, truthful evidence, privacy, both schemes, reduced
 motion and print remain binding. Use only supported fields and declared extensions.
 
-## Study references before the concepts
+## Study references when they resolve a choice
 
-For a landing or a showcase, look at 5–10 real sites on the same subject before writing a single concept,
-and write in the brief (the `references` row) what each one teaches: a technique to take, a measurement, and
-the cliché it carries. A first round built only from a list of things to avoid passes every ban and still
-looks cheap. References give rhythm and technique, not code: never copy a site's code or assets
-([`assets.md`](assets.md), licences). The measured sites in [`themes.md`](themes.md) and the exemplars in
-[`playbook.md`](playbook.md) are a starting set, not a substitute for sites on the page's own subject.
+A long title and a wide figure compete on a narrow phone. Look for an example that handles that constraint. Borrow the idea behind the hierarchy, not the code or assets. For starting points see [measured sites](themes.md), [examples](playbook.md) and [licences](assets.md). If the material already gives the page its shape, proceed directly.
 
 Squint at each reference until the words blur: a good page still shows one first, one second and one third
 thing, and that order of attention is what you take from it. A gallery of awarded sites (Awwwards «Site of
@@ -120,7 +112,7 @@ Oryzo (one object revealing its properties); Tyler Hobbs, «Flow fields».
 
 ## Write a concept
 
-A concept is ten lines, each of which could be wrong for another page:
+For a lab notebook, the waveform and the scale might settle the entire direction. Other choices below are useful when they affect this particular page.
 
 | Line           | Says                                                           | Example                                                           |
 | -------------- | -------------------------------------------------------------- | ----------------------------------------------------------------- |
@@ -135,51 +127,18 @@ A concept is ten lines, each of which could be wrong for another page:
 | At 400 px      | What the phone reader sees and what changes from the wide page | The trace above the title; the diagram in its `down` view         |
 | Cliché check   | The clichés nearest to this concept and why it avoids them     | «Cream + serif»: grey paper and a moss accent, no terracotta      |
 
-Two concepts differ when they differ in at least three of theme, first screen, order, and motion. «Dark»
-and «light» versions of the same page are one concept.
-
-Take the concept from the subject: a tool for accountants can look like a ledger, a hardware product like
-a lab notebook, a game studio like a level map. A concept that fits any product fits none.
-
-## Show concepts and let the person choose
-
-For a landing, a showcase, a portfolio, or a presentation, offer two or three concepts and let the person
-pick, unless the request already names the look — then the question is answered and you do not offer
-concepts. The concept choice counts toward the budget of questions ([`process.md`](process.md)), and the
-chosen concept also answers the brief's `first-screen` and `motion` rows (source `asked`), so do not ask
-about them separately. For other pages choose yourself and say so in the brief.
-
-The person chooses the concept; your own ranking is advice, not the decision. A first screen and one block
-leave the rest of a direction untested: on a page where the look decides, show each concept as a whole
-page with every chapter and its motion. A rough pass of
-the chosen concept with placeholders is your internal step, never the thing you show.
-
-Compare the concepts on the same axes, in one table, so the choice is between like and like:
-
-| Axis                         | Concept A | Concept B | Concept C |
-| ---------------------------- | --------- | --------- | --------- |
-| Main object                  |           |           |           |
-| Cliché risk                  |           |           |           |
-| Weight (bytes, WebGL, video) |           |           |           |
-| On a phone                   |           |           |           |
-| What shows the mechanism     |           |           |           |
-
-Send the variants in one message the person can forward, ending with the question which one to take; open a
-page with motion in a browser rather than recording it. Keep every version you have shown as its own
-artifact before changing it, and list them on an index of variants ([`playbook.md`](playbook.md)).
+For a requested comparison, show the same material under each treatment. A page that opens on a close trace invites diagnosis. Opening on a wide photograph of the device might work better in a field guide. A change of colour alone will not test that distinction.
 
 ## Clichés and their fixes
 
 These rows diagnose unconsidered combinations, not forbidden styles. Apply a fix when the named failure
 is present. A centred title, bento grid, serif, neon palette or glow may suit the subject; its presence
-alone is no reason to remove it. Keep readable contrast and clear attention, and use the existing brief
-to explain a deliberate exception to checked advice. The alternatives below are examples, not a new
-default template.
+alone is no reason to remove it. Judge the result on its reading hierarchy and contrast. In a strict review, explain deliberate exceptions in the project notes.
 
 | Cliché                                                              | Why it fails                                                      | Fix                                                                                                                              |
 | ------------------------------------------------------------------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
 | Violet-to-blue gradient behind a centred title                      | The signature of a generated page; says nothing about the subject | One accent from the subject, a plain surface (`DR-BLOBS`)                                                                        |
-| Hero, three feature cards with icons, testimonials, call to action  | Every landing made from a template has it                         | Order by the argument in the brief (`DR-LANDING-ORDER`)                                                                          |
+| Hero, three feature cards with icons, testimonials, call to action  | Every landing made from a template has it                         | Order by the reader’s question (`DR-LANDING-ORDER`)                                                                              |
 | Three cards of «Fast», «Secure», «Simple»                           | Claims without proof                                              | One claim with its evidence beside it (`recipe="evidence"`)                                                                      |
 | A bento grid of feature cards                                       | The same three cards in a fashionable box                         | One claim with its proof, or ruled cards that each carry a different fact                                                        |
 | Glassmorphism panels, glows, floating blobs                         | Decoration standing in for content                                | Real material on a quiet surface                                                                                                 |
@@ -218,18 +177,8 @@ default template.
 
 The original four-or-more heuristic is a prompt to examine the choices, not a quality verdict. A page about these effects may deliberately contain them; judge their purpose, hierarchy, real evidence and readability. Do not remove useful tools merely to reduce a count.
 
-Why the table holds:
+These are observations about combinations in the cited examples. The presence of a gradient, a card grid or a typeface cannot identify who wrote a page. An opening that promises speed may work best with one working command. The reader can try it immediately and the next section can show the result.
 
-- **The violet gradient and the indigo accent are averages, not choices.** Generators learned the web of
-  2015–2020, when violet-to-blue gradients stood for «modern», and the default palette of the most common CSS
-  framework (Tailwind's `indigo-500`, `#6366f1`, over `slate` neutrals) fills their training pages; a model
-  that is not told otherwise returns that mean. Renaming the shade keeps the mean.
-- **The generic landing has six tells together:** a title from the template «The AI-powered [category] for
-  modern [audience]»; a centred hero with a gradient blob and two buttons; a row of three identical cards
-  with thin-line icons or emoji and two-word titles; the default palette; the stock order hero → logos →
-  features → testimonial → pricing → call to action; and benefit copy («Save time. Work smarter.») that fits
-  any product. The fix for each is in the table above; the one that moves the page most is a left-aligned
-  title with the real product beside it.
 - **Letters split for animation break reading.** Each letter becomes its own element; tested screen readers
   then announce nothing (JAWS with Chrome, VoiceOver on iPadOS), only the first letter (Narrator with Edge),
   or the letters one by one (VoiceOver on macOS). An `aria-label` on the wrapper does not help, because a
@@ -258,7 +207,7 @@ These substitutions look like changes and leave the cliché in place:
 | Blurred colour blob behind the title | A glow, a blurred image behind text                              | `plain`, `grain`, or `blueprint`                                            |
 | Fade-up on every section             | Slide-in on every section                                        | Most sections still; one entrance where the story turns                     |
 | Stock photo of people at a laptop    | A generated picture of people at a laptop                        | A screenshot of what they would see on that laptop                          |
-| Starter order with new words         | Starter order with sections renamed                              | Order written from the brief's argument                                     |
+| Starter order with new words         | Starter order with sections renamed                              | Order by what the reader needs to know                                      |
 | Tailwind indigo accent               | Tailwind violet-500 or blue-600                                  | A named accent from the subject                                             |
 | Neon green on black                  | Neon cyan on black                                               | Graphite, grey text, one muted signal                                       |
 | Inter everywhere                     | Neue Montreal, Geist or Manrope everywhere                       | A pair chosen for the subject: display voice + text                         |
@@ -351,10 +300,4 @@ wide display face — spaced capitals, a wide sans, a monospace — usually look
 
 ## Check the direction with snapshots
 
-Build, take snapshots at 390, 768, and 1440 pixels in both schemes, and look at them as a stranger would:
-does the first screen say what the page is about, and does its composition belong to this subject?
-Judge hierarchy, main visual scale, chapter rhythm and visual coherence separately from readability
-and defects. Explain what makes this page distinctive, whether bold or quiet, using visible choices.
-Compare those choices with the references in the brief; passing checks or counting fewer clichés does
-not settle this judgement. Before each further iteration, reread
-this file and [`design-rules.md`](design-rules.md).
+Inspect the view where the design might fail. On a phone, can the reader still see the waveform and identify its unit? In a dark scheme, do the labels compete with the trace? For a complex page, compare snapshots at 390, 768 and 1440 pixels. Keep the treatment when its visual hierarchy serves the material. Change the part that hides the point.

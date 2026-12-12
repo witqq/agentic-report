@@ -300,8 +300,28 @@ function describeConstraint(definition: unknown): string {
 }
 
 async function createExampleManifest() {
+  // The installed gallery follows public links and edition comparisons without
+  // requiring a site checkout. Project only routes for packaged example pages.
+  const { routes } = JSON.parse(
+    await readFile(path.join(projectRoot, 'website/routes.json'), 'utf8'),
+  ) as {
+    routes: { kind: string; source: string; href: string; since?: string; review?: string }[];
+  };
+  const inventory = listExamples();
+  const previews = routes
+    .filter((route) => route.kind === 'page' && route.source.startsWith('../examples/'))
+    .map((route) => {
+      const source = route.source.slice(3);
+      const primary = inventory.find((example) => source === `examples/${example.path}`);
+      return {
+        entry: primary ? `${source}/${primary.entry}` : source,
+        href: route.href,
+        ...(route.since ? { since: path.posix.join('website', route.since) } : {}),
+        ...(route.review ? { review: route.review } : {}),
+      };
+    });
   const examples = [];
-  for (const example of listExamples()) {
+  for (const example of inventory) {
     const directory = path.join(projectRoot, 'examples', example.path);
     const files = await recursiveFiles(directory);
     examples.push({
@@ -333,6 +353,7 @@ async function createExampleManifest() {
     contractVersion: getSourceContract().contractVersion,
     showcaseContract: 'showcase-contract.json',
     examples,
+    previews,
     status: missingShowcaseClasses.length === 0 ? 'complete' : 'incomplete',
     missingShowcaseClasses,
   };

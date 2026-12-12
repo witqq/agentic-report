@@ -71,6 +71,7 @@ Additional evidence is visible initially.
 ::point{label="One" value="2.5"}
 ::point{label="Two" value="4"}
 ::point{label="Three" value="7.5"}
+::point{label="Four" missing="true"}
 :::
 ::::
 

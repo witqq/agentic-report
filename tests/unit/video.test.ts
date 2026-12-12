@@ -118,10 +118,12 @@ describe('embedded video', () => {
     const videoError = await buildFailure(badVideo);
     expect(videoError.diagnostic).toMatchObject({
       code: 'INVALID_VIDEO_SOURCE',
-      remediation: expect.stringContaining('WebM or MP4'),
+      remediation: expect.stringContaining('src'),
       source: expect.objectContaining({ line: 7 }),
     });
 
+    expect(videoError.diagnostic.remediation).toContain('WebM');
+    expect(videoError.diagnostic.remediation).toContain('MP4');
     const badPoster = await videoWorkspace('::video{src="playback.webm" poster="playback.webm"}');
     const posterError = await buildFailure(badPoster);
     expect(posterError.diagnostic).toMatchObject({

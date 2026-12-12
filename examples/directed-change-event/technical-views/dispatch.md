@@ -47,4 +47,6 @@ topbar: false
 ::::
 ::cue{at="0" action="connect" target="receive" to="pending" relation="data" value="поставить K7"}
 ::cue{at="0" action="connect" target="pending" to="current" relation="data" value="выдать K7"}
+::cue{at="b2@enqueue" action="trace" target="receive" to="pending" duration="0.8" effect="beam"}
+::cue{at="b3@take" action="trace" target="pending" to="current" duration="0.8" effect="packet"}
 :::::

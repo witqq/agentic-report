@@ -370,7 +370,7 @@ exposes the same operation as `init <destination> [--starter <id>] [--json]`. Th
 optional format and confined prior-review overrides. Both run production preparation without output publication. Validation reports
 project/entry identity, format, runtime placement, and warnings. Inspection adds relative source inventory,
 observed directives/resources, the page `structure` (section properties and media counts collected by
-`src/render/page-structure.ts` from the rendered tree of the primary variant, with no author text), and a
+`src/render/page-structure.ts` from the rendered tree of the primary variant, including stage addresses and authored cue attributes), and a
 registry-derived authoring catalog. `src/core/snapshot.ts` builds a page and photographs it through a
 Playwright the user installs beside the package; it imports only the fixed package names `playwright`,
 `playwright-core` and `@playwright/test`, and the package declares none of them as a dependency.
@@ -399,9 +399,10 @@ revision before replacing any visible state. Clipboard and file downloads serial
 The package-owned starter trees, one per page category (`PAGE_CATEGORIES` in
 `src/authoring/registry.ts`), are ordinary buildable examples carrying registry `starter` metadata;
 `document` is the default. Registry integrity requires exactly one starter per category, named after it.
-The `brief.md` inside a starter tree is a filled sample of that page's brief. Init does not copy it: it
-writes a blank brief rendered from the category's brief dimensions by `renderBriefTemplate`
-(`src/authoring/brief.ts`) in its place. Discovery exposes identity, category, subvariant, and default
+`initProject` omits each starter's filled `brief.md` after reading the confined tree. Only `brief: true`
+(CLI `init --brief`) adds a blank sheet via `renderBriefTemplate` in `src/authoring/brief.ts`.
+The skill can separately check a build, compare an HTML artifact or run strict review. The compiler
+never requires project notes or reads a checklist. Discovery exposes identity, category, subvariant, and default
 status; init uses the same metadata and copies the selected tree rather than invoking a separate template
 generator. Categories carry no
 compile-time rule: the compiler never restricts directives by category.
@@ -533,7 +534,7 @@ panels before reading text.
 The registry owns a closed data vocabulary for `chart`/`series`/`point`,
 `diagram`/`group`/`node`/`edge`/`legend`/`legend-item`, and
 `timeline`/`event`. Charts support `bar`, `line`, and `pie`; series are bounded, share an ordered category
-domain, and use finite numeric values. Flow diagrams contain up to twenty uniquely identified nodes, bounded
+domain, and use finite numeric values. A bar or line point may declare an explicit gap. The series validator enforces the exclusive choice and rejects gaps in pie charts. The chart renderer uses a null value for a gap, splits line segments there and skips the mark. The same series feed the accessible description and a table with full labels. Narrow drawings can refer to its row numbers. Flow diagrams contain up to twenty uniquely identified nodes, bounded
 directed references, and up to five subsystem groups around some of the nodes; a node without a group stands
 beside them. Every connection has one of four package-drawn kinds (`call`, `data`, `event`, `dependency`),
 and a node may carry a smaller `detail` line. A diagram mixing two or more connection kinds gets a legend of
@@ -569,7 +570,7 @@ drive the diagram description and every view, so the text never depends on the v
 Two build-time engines draw those layers; neither adds browser code, network access, or an output-format
 branch.
 
-- [dagre](https://github.com/dagrejs/dagre) (`@dagrejs/dagre` 3.1.1, MIT) draws the two layered views,
+- [dagre](https://github.com/dagrejs/dagre) (`@dagrejs/dagre` 3.1.5, MIT) draws the two layered views,
   `down` and `right`, in `src/render/flow-layout.ts`. It receives the layers through its `ranker` hook and
   does node order inside a layer, coordinates, subsystem groups as clusters, and a label node on the middle
   rank of every labelled connection, so a label never lands on a node or another label. The package runs
@@ -582,7 +583,7 @@ branch.
   stacked labels: dagre 3.1 loses the coordinates of its dummy nodes when three parallel connections leave a
   group. Its in-layer `constraints` option is not used for the same reason: it gives two nodes of one layer
   the same order and one of them no coordinates.
-- [ELK](https://github.com/kieler/elkjs) (`elkjs` 0.12.0, dual-licensed EPL-2.0 or GPL-3.0; this package uses
+- [ELK](https://github.com/kieler/elkjs) (`elkjs` 0.12.2, dual-licensed EPL-2.0 or GPL-3.0; this package uses
   it under EPL-2.0) draws the `orthogonal` view in `src/render/flow-elk.ts`: its layered algorithm with
   right-angle routing, groups as nested nodes, and labels placed on their own connection
   (`elk.edgeLabels.inline` is read from each label, not from the graph). Top to bottom, connections enter a
@@ -889,9 +890,19 @@ resize, short-final and document-bottom ownership through bounded terminal geome
 
 ## Directed composition scenes
 
-`src/blocks/composition.ts` declares composition, object, scene-group, slot and cue as one block family, validates local references and action-specific fields, and prepares static final content plus inert original templates. `src/composition.ts` owns the composition identities, ten actions, speech-anchor syntax and pure frame reconstruction. Copy and transfer commit on arrival, transfer empties its source, and replacing a value never rewrites its owner's title. Named slots retain stable owner definitions; scene groups express containment with independent responsive arrangements. Object review identities are scoped through the registry ownership contract before HAST enhancement.
+`src/blocks/composition.ts` declares composition, object, scene-group, slot and cue as one block family, validates local references and action-specific fields, and prepares static final content plus inert original templates. `src/composition.ts` owns the composition identities, ten actions, step syntax and pure frame reconstruction. Copy and transfer commit on arrival, transfer empties its source, and replacing a value never rewrites its owner's title. Named slots retain stable owner definitions; scene groups express containment with independent responsive arrangements. Object review identities are scoped through the registry ownership contract before HAST enhancement.
 
-The `composition` page feature bundles `src/browser/features/composition.ts` and `src/blocks/composition.css` only where used. The controller reads the existing page clock, reconstructs values on seeks, reuses original fragments, draws typed connections between object boundaries and moves transfer ghosts and transient traces along their routes. Additive attention keeps context readable; explicit dimming remains an authored choice. Code annotations occupy a separate responsive presentation region with source-line locators, without changing the code or its copy control. Camera transforms are bounded by the actual visible stage. Static/reduced-motion/print show final values and every authored annotation without moving overlays. The runtime exposes `window.__reportComposition.anchors(id?)` and `bind(resolve, id?)`; a compatible Screencast composition bridge supplies measured stage-local speech-anchor resolution without an authored script or a second clock. The directive schema/catalog and packaged examples are generated from this same block registry.
+The `composition` page feature bundles `src/browser/features/composition.ts` and `src/blocks/composition.css` only where used. The controller reads the existing page clock, reconstructs values on seeks, reuses original fragments, draws typed connections between object boundaries and moves transfer ghosts and transient traces along their routes. Additive attention keeps context readable; explicit dimming remains an authored choice. Code annotations occupy a separate responsive presentation region with source-line locators, without changing the code or its copy control. Camera transforms are bounded by the actual visible stage. The page initially presents the result under reduced motion. Printing shows that result, every annotation and the chronological changes. Both the changes and the chart table use the disclosure print controller. The runtime exposes `window.__reportComposition.anchors(id?)` and `bind(resolve, id?)` for hosts. Standalone controls use the real page clock and keep a local paused position. A bound or external clock owns its own navigation.
+
+`src/render/page-structure.ts` collects addresses from the enhanced page. Inspection and static markup read the same cue fields. `compositionCueFrom` in `src/composition.ts` converts those fields or the live dataset into the same inputs to `compositionFrame`. The selected inspection projects the resulting values without exposing original Markdown or measuring browser layout.
+
+`companionPages` in `src/authoring/example-path.ts` supplies both the generated atlas and CLI discovery with nested titled examples. The installed gallery reads those entries from the selected compiler.
+The generated `examples/manifest.json` projects public example routes from `website/routes.json` into
+`previews`, including previous-edition and review inputs. The gallery verifies local example sources
+against the installed manifest and copies listed files except the brief. It builds from these copies.
+Examples without a public route keep their local directory, so two pages can each link to their own
+`report.md`. Reference extensions still build from their installed examples. Gallery controls live only
+in the index.
 
 ## Page assets
 
@@ -1077,7 +1088,7 @@ content column, the text column of a two-column first screen, and each timeline 
 containers, so the cap holds on phones, tablets, desktops and portrait monitors alike. A width container
 scopes CSS counters to itself, so figure numbers are not a counter: `src/render/figure-numbers.ts` numbers
 charts, diagrams, and timelines in document order at compile time and writes `data-figure-number` on the
-caption, which the stylesheet shows as «Fig. 01». Chapter numbers come from the same list that builds the
+caption, which the stylesheet shows as «Fig. 01» or «Рис. 01». Chapter numbers come from the same list that builds the
 contents block and the navigation: `src/render/navigation.ts` writes each chapter's place in that list as
 `data-chapter-number` on its heading, so a chapter carries one number everywhere, including the section
 the first screen moves out of the article. Only counters that live inside one list remain CSS counters. That width belongs to the typeface:
@@ -1407,7 +1418,7 @@ fonts loaded, the end of a section's or the first screen's entrance, the tab bec
 coalesced in a microtask; the effect's `rebuild()` runs, or, without one, the effect is
 unmounted and mounted again. The drawing after a rebuild comes in the next frame, not in the task that
 rebuilt, so measuring and building and the strokes of a frame do not add up to one long task. Under a
-recording clock (`manual`, `external`) frames come only with a seek, so there the rebuilt effect is drawn
+controlled clock (`manual`, `external`) frames come only with a seek, so there the rebuilt effect is drawn
 at once and the picture after a seek is the rebuilt one. More than six rebuilds of one effect within one clock second are treated as a
 loop: further ones wait and the status counts `loopGuard`. A change of the document that changes the set of
 hosts — a section deleted, reordered or duplicated, a language switch — remounts the effect with the new

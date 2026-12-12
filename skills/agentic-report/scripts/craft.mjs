@@ -172,7 +172,7 @@ export const TOPICS = {
     ],
   },
   brief: {
-    about: 'the brief and what the page decided',
+    about: 'optional project notes for a strict review',
     rules: ['DR-BRIEF', 'DR-BRIEF-MATCH', 'DR-PRIVACY', 'DR-HEADING-COUNT'],
   },
   headings: {
@@ -187,7 +187,7 @@ export const TOPICS = {
     ],
   },
   'prose-ru': {
-    about: 'Russian prose: the hard bans and the most frequent signs',
+    about: 'Russian prose patterns for a contextual edit',
     rules: [
       'PR-NOT-X-BUT-Y',
       'PR-DASH',
@@ -339,17 +339,76 @@ export function measureBullet(text, field) {
   return bullet.join(' ').replace(/^- /u, '');
 }
 
+function readChoices(text) {
+  const choices = new Map();
+  for (const row of text.split('\n')) {
+    const cells = row.split('|').map((cell) => cell.trim());
+    if (cells.length !== 8 || !cells[1].startsWith('`') || !cells[6].startsWith('`')) continue;
+    const [, topic, question, also, answer, example, syntax] = cells;
+    const name = topic.slice(1, -1);
+    choices.set(name, {
+      question,
+      terms: [name, question, ...also.split(',')].map(normalize),
+      answer,
+      example,
+      syntax,
+    });
+  }
+  return choices;
+}
+
+function normalize(text) {
+  return text
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim();
+}
+
+function findChoice(choices, query) {
+  const key = normalize(query);
+  if (!key) return;
+  let found,
+    score = 0;
+  for (const entry of choices.values())
+    for (const term of entry.terms) {
+      if (term === key) return entry;
+      if (term.length > 3 && term.length > score && (' ' + key + ' ').includes(' ' + term + ' ')) {
+        found = entry;
+        score = term.length;
+      }
+    }
+  return found;
+}
+
+function renderChoice(choice) {
+  const directive = choice.syntax.slice(1).replace(/^:+/u, '').split('{')[0];
+  return [
+    '## ' + choice.question,
+    '',
+    choice.answer,
+    '',
+    'Find ' + choice.example + ' in `agentic-report examples --json`.',
+    'Line from that example: ' +
+      choice.syntax +
+      '. See references/catalog.md under `' +
+      directive +
+      '` for required fields.',
+  ].join('\n');
+}
+
 export async function loadKnowledge() {
   const read = (name) => readFile(path.join(skillRoot, 'references', name), 'utf8');
-  const [design, ru, en, vocabulary, catalog, processText] = await Promise.all([
+  const [design, ru, en, vocabulary, catalog, processText, decisions] = await Promise.all([
     read('design-rules.md'),
     read('prose-ru.md'),
     read('prose-en.md'),
     read('vocabulary-use.md'),
     read('catalog.md'),
     read('process.md'),
+    read('knowledge.md'),
   ]);
   return {
+    choices: readChoices(decisions),
     design: designRuleSections(design),
     prose: catalogueRules(ru, en),
     vocabulary,
@@ -396,7 +455,7 @@ export function renderRule(knowledge, id) {
       '',
       state === undefined
         ? 'No script finds this rule: judge it on the page and in the snapshots.'
-        : `The check: ${state}; switch it off only in brief.md with the reason.`,
+        : `The check: ${state}; strict review can record an exception in brief.md.`,
       `Source: references/design-rules.md.`,
     ].join('\n');
   }
@@ -406,7 +465,7 @@ export function renderRule(knowledge, id) {
     if (prose.ru !== undefined) lines.push(`Russian (references/prose-ru.md): ${prose.ru}`, '');
     if (prose.en !== undefined) lines.push(`English (references/prose-en.md): ${prose.en}`, '');
     lines.push(
-      `The check: ${proseState(id)}. A deliberate use is recorded in brief.md under «Checks switched off»: \`- ${id} <file>:<line>: reason\`.`,
+      `The check: ${proseState(id)}. For strict review a deliberate use is recorded in brief.md under «Checks switched off»: \`- ${id} <file>:<line>: reason\`.`,
     );
     return lines.join('\n');
   }
@@ -426,6 +485,7 @@ export function renderTopic(knowledge, name) {
 }
 
 export function renderDirective(knowledge, name) {
+  if (!/^[a-z][a-z0-9-]*$/u.test(name)) return undefined;
   const description = knowledge.directives.get(name);
   const rows = vocabularyRows(knowledge.vocabulary, name);
   const section = vocabularySection(knowledge.vocabulary, name);
@@ -444,14 +504,21 @@ export function renderDirective(knowledge, name) {
     }
     lines.push('');
   }
-  const topic = ALIASES[name] ?? (TOPICS[name] === undefined ? undefined : name);
+  const topic = Object.hasOwn(ALIASES, name)
+    ? ALIASES[name]
+    : Object.hasOwn(TOPICS, name)
+      ? name
+      : undefined;
   if (topic !== undefined) lines.push(renderTopic(knowledge, topic));
   else lines.push('Attributes and values: references/catalog.md.');
   return lines.join('\n');
 }
 
-export function renderIndex() {
+export function renderIndex(knowledge) {
   return [
+    'Questions and examples',
+    ...Array.from(knowledge?.choices ?? [], ([key, choice]) => `- ${key} — ${choice.question}`),
+    '',
     'Topics:',
     '',
     ...Object.entries(TOPICS).map(([name, topic]) => `- ${name} — ${topic.about}`),
@@ -464,7 +531,9 @@ export function craft(knowledge, query) {
   const key = query.trim();
   if (/^(?:DR|PR)-[A-Z0-9-]+$/u.test(key)) return renderRule(knowledge, key);
   const lower = key.toLowerCase();
-  if (TOPICS[lower] !== undefined) {
+  const choice = findChoice(knowledge.choices, lower);
+  if (choice) return renderChoice(choice);
+  if (Object.hasOwn(TOPICS, lower)) {
     // A topic that is also a directive shows where the directive fits first.
     return knowledge.directives.has(lower)
       ? renderDirective(knowledge, lower)
@@ -472,19 +541,21 @@ export function craft(knowledge, query) {
   }
   const direct = renderDirective(knowledge, lower);
   if (direct !== undefined) return direct;
-  if (ALIASES[lower] !== undefined) return renderTopic(knowledge, ALIASES[lower]);
+  if (Object.hasOwn(ALIASES, lower)) return renderTopic(knowledge, ALIASES[lower]);
   return undefined;
 }
 
-async function main([query]) {
-  if (query === undefined) {
-    process.stdout.write(`${renderIndex()}\n`);
+async function main(args) {
+  const query = args.join(' ').trim();
+  const knowledge = await loadKnowledge();
+  if (!query || query === '--help' || query === '-h') {
+    process.stdout.write(`${renderIndex(knowledge)}\n`);
     return;
   }
-  const text = craft(await loadKnowledge(), query);
+  const text = craft(knowledge, query);
   if (text === undefined) {
     process.stderr.write(
-      `craft.mjs knows no topic, directive or rule «${query}».\n\n${renderIndex()}\n`,
+      `craft.mjs knows no topic, directive or rule «${query}».\n\n${renderIndex(knowledge)}\n`,
     );
     process.exitCode = 1;
     return;

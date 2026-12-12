@@ -1,6 +1,6 @@
 # Compose the page
 
-How to write the source once the brief is settled: what the product boundary allows, how chapters are
+How to write a source from the material at hand, what the product boundary allows, how chapters are
 structured, how a call to action, a diagram, a recording, a presentation, and the review and answer
 workspaces are written. The complete accepted surface — every frontmatter field, every directive with its
 attributes and allowed values, the built-in themes and theme fields, visualization limits, output formats,
@@ -26,7 +26,7 @@ all, including which directive answers which question of the reader and what eac
   ```
 
   `layout` is `document` (default), `dashboard`, `landing`, `mixed`, `slides`, or `screens` (one screen per
-  gesture). `motion` is the brief's level — `none`, `restrained`, or `expressive` (default); the build
+  gesture). `motion` sets the movement level — `none`, `restrained`, or `expressive` (default); the build
   refuses a technique above it. A frontmatter value
   outside its domain fails with `INVALID_MANIFEST`, and the diagnostic lists the allowed values in
   `details.issues`. `contractVersion` names the source-contract major the source is written for; omit it
@@ -301,49 +301,37 @@ A mock with invented names, times or numbers takes `illustrative="true"`: the pa
 
 ## Show a recording
 
+Give video a job on the page. A genre does not decide placement. An interview can open a portrait, support one claim or be the whole reason to visit. A silent story can span sections, run as a background or reward a deliberate click. Leave room for other forms.
+
+| What the reader came for                               | Where motion helps                                                                                                                                                                     | When to leave it out                                                                                                   |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Decide whether to try something on a landing page      | Show the change beside the promise or a quiet loop below the headline. Leave the action available immediately.                                                                         | A finished photograph conveys the entire result, or the loop competes with the button.                                 |
+| Read a story, watch a performance or hear an interview | Put a manual player by the invitation. For a story through several sections, place each existing excerpt where it changes the reader’s question. Give every section a readable bridge. | The same long file would load repeatedly. Offer one player with chapters and use stills or text in the other sections. |
+| Check a claim in a report or investigation             | Put the relevant passage of a recording next to the claim, with its source and what the passage establishes.                                                                           | Exact numbers need a table. A diagram keeps relationships visible together. A quote alone may answer the question.     |
+| Inspect a change in a guide or code review             | A recording can establish a transient symptom. Keep the condition and the fix in selectable code.                                                                                      | A screenshot locates a control. An interactive composition lets readers follow a value at their own pace.              |
+| Use a dashboard, complete a form or follow slides      | Offer optional help beside a difficult choice or a manual clip on the relevant slide.                                                                                                  | People repeatedly scan values, must hear the speaker or need to keep their place. Avoid automatic playback here.       |
+
+For a musical loop where the sound matters, choose manual playback so the listener can start it with sound. The page’s automatic loops are muted. A background carries atmosphere and can lose its edges to cropping. Never leave instructions or the only evidence there. Include a useful poster and keep the result, context or a transcript available without playback. Test the actual page on a phone when text in a clip matters.
+
+### Get the right material
+
+Use an existing permitted clip if it answers the question. The page also works on its own. If a new piece would add something specific, use the [Agentic Screencast skill](https://github.com/witqq/agentic-screencast/blob/main/skills/agentic-screencast/SKILL.md). Pass the reader’s question, the role and space on the page, the available sources and any privacy, language or size limits. Ask for the complete local web package with a readable poster, language, timed captions for speech and chapters where readers need to jump. For example, “A visitor considering the night exhibition should feel what the courtyard is like. Use the approved exterior pictures only. The opening hours and ticket link remain on the page. Return a silent background with a poster that also works on its own.” If the skill is unavailable, keep a still or another suitable form and identify any requested film that remains outstanding.
+
+### Place a package or an existing file
+
 ```markdown
-::video{from="assets/film" caption="The page is built from its source in one command."}
-::video{src="assets/demo.h264.mp4" sources="assets/demo.av1.mp4, assets/demo.vp9.webm" poster="assets/demo.poster.jpg" chapters="assets/demo.chapters.vtt" caption="The same clip, named file by file."}
+::video{from="assets/exhibition" mode="background" caption="The courtyard after dark."}
+
+::video{src="assets/guide.mp4" mode="manual" poster="assets/hall.jpg" captions="assets/guide.vtt" chapters="assets/stops.vtt" caption="The curator explains why the glass changes colour."}
 ```
 
-A film made with agentic-screencast is named by `from` on `video`: the path of the `<film>.web.json`
-manifest that `agentic-screencast web` writes, or of the directory that holds exactly one. The film gives
-every encoding in the manifest's order, its WebP poster (JPEG when there is none), and its chapters, whose
-track takes the film's language; `poster`, `dark-poster`, `chapters`, `sources`, `caption`, `mode`, and
-the loop attributes written on the directive override the film. `from` replaces `src`: both together, or
-neither, fail. A manifest that is missing, not version 1, ambiguous (a directory with two manifests), or
-names a file that is missing or outside the source directory fails with `INVALID_VIDEO_MANIFEST` and says
-which file to fix.
+Copy the whole package inside the source folder. `from` names its `*.web.json` or the folder containing exactly one. Paths inside the version 1 manifest are relative to that manifest. Use `src` for one recording. Direct attributes use paths under the page source and override the package. A missing file, an ambiguous package or an escaped path fails the build.
 
-`mode` is `clip` (muted, looping, playing while visible, with controls), `background` (muted loop without
-controls, with a pause button; `poster` required), or `manual` (sound and controls, plays only when
-pressed). Without `mode`, the build listens to the file: a recording that carries sound — a voice-over — is
-`manual`, so the voice is heard, and a silent one is a `clip`. A silent audio track does not count, so a
-film without voice stays a clip; `start`, `seam="fade"`, or `expand` keep a video a clip; a `mode` you write
-always wins. `sources` lists further encodings in order of preference; directory output offers them all,
-single-file output embeds only the most compatible one and warns. Each source's `type` names the codecs the
-build reads from the file — profile, level, and the audio codec — so the browser picks one it can play; when
-a film manifest says otherwise, the file wins and the build warns `VIDEO_MANIFEST_MISMATCH`. `chapters` is a WebVTT file shown as a
-chapter list the reader can jump by. Clips count toward `output.maxInlineBytes`, the size budget of one file:
-above it the build fails (`INLINE_SIZE_BUDGET_EXCEEDED`), so build a page with several clips as a directory.
-A poster that is a frame of a light or dark screen takes `dark-poster`, its frame in the other scheme
-([`assets.md`](assets.md#pictures-in-both-schemes)). Where each mode fits is in
-[`vocabulary-use.md`](vocabulary-use.md#video); encoding sizes are in [`assets.md`](assets.md#sizes).
+`caption` labels the player. On `video`, `captions` is a local UTF-8 WebVTT track with timed text, and `chapters` gives jump buttons. Manifest tracks use its language when supplied. Replacement tracks use the page language. Both work from disk. For a complete example, find `presentation/reader.md` in the companions returned by `agentic-report examples --json`. Open the second chapter to see the caption change while the player label stays put.
 
-To film a product for the page, use agentic-screencast as a finished tool: install it
-(`npm install --global agentic-screencast`, then `npx playwright install chromium`), write its scenario in
-a working directory outside the page source, build the film, and run
-`agentic-screencast web film.mp4 --out <page>/assets/film --formats av1,vp9,h264`; a film with a voice-over
-becomes a `manual` video with sound, a film without one a muted `clip` (`--mute` drops its silent track and
-makes the files smaller). Then write
-`::video{from="assets/film"}` and record the run in the brief's «Media» table. Its own skill explains the
-scenario.
+[Video modes](vocabulary-use.md#video) explain playback. If a package exceeds `output.maxInlineBytes`, use `--format directory` and deliver the whole directory. A single HTML file carries one encoding. Directory output keeps the alternatives.
 
-To film a page of your own as a scene of such a film, build it with `topbar: false` in the frontmatter:
-the page has no top bar, the first section starts at the top edge, and anchors, the contents sidebar and
-motion work as on any page. The scheme toggle and the language selector go with the bar, and `review` and
-`themeSwitcher`, whose controls live only there, are refused. A deck is filmed with `?view=film` instead
-([Make a presentation](#make-a-presentation)).
+`topbar: false` gives a page without the bar or its scheme and language switches. Anchors and motion still work. Do not combine it with `review` or `themeSwitcher`, whose controls require the bar.
 
 ## Make a presentation
 
@@ -352,11 +340,7 @@ title slide. `appear{effect="rise|fade|wipe|pop"}` reveals a block as a step, `n
 says, and `slide-transition` (`fade` default, `push`, `wipe`, `zoom`, `none`) sets how a slide arrives.
 Arrows, space, and clicks move through steps and slides; the address `#/3/2` opens slide 3 at step 2.
 
-`?view=presenter` shows the notes under each slide. `?view=film` removes every control for recording: drive
-it with `window.agenticSlides.goto(slide, step)`, `next()`, `previous()`, and wait for
-`window.agenticSlides.settled()` (or the `agentic-slides:settled` event, or `data-slide-state="settled"` on
-the root) before each frame, because every transition has a fixed duration published as
-`data-slide-duration`.
+`?view=presenter` shows speaker notes. The clean view `?view=film` hides the controls. Hosts can use `window.agenticSlides.goto(slide, step)`, `next()`, `previous()` and `settled()`. The root exposes `data-slide-state` and `data-slide-duration` and the page emits `agentic-slides:settled`.
 
 ### Slides inside a document
 

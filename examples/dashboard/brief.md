@@ -2,7 +2,7 @@
 
 Category: `dashboard`. Show the current state of something at a glance, with the detail one step away.
 
-Answer every dimension before writing the page. Ask the person only what you cannot derive from the request or the material; derive the rest and say how. Source is where the answer came from: `request` (stated in the request), `asked` (the person answered a question), `inferred` (derived from the material — name it).
+These notes document the example and its sources. A new page can start directly from its material.
 
 The category is a recommendation, not a limit: any directive, mode or effect of another category may appear on this page when the reader needs it.
 

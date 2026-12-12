@@ -77,7 +77,7 @@ Frontmatter takes precedence. Supported fields are:
   [authoring catalog](../../skills/agentic-report/references/catalog.md#page-metadata) (`document` by
   default); `slides` turns the page into a presentation and `screens` into a page that moves one screen per
   gesture, both described under «Page navigation and motion»;
-- `motion`: `none`, `restrained` or `expressive` (default); how much the page moves, decided by the brief.
+- `motion`: `none`, `restrained` or `expressive` (default); how much the page moves, as set by the author.
   The build refuses a technique above the level with `MOTION_LEVEL_EXCEEDED` at the place it is written
   (a recipe value is named with its recipe): `none` allows no entrance, scene, pointer effect, count,
   cascade, `count-up`, `:swap`, `:typing`, `:mark`, `spotlight` or `seam="fade"`; `restrained` allows one
@@ -90,7 +90,7 @@ Frontmatter takes precedence. Supported fields are:
 - `themeSwitcher`: boolean; default `false`; adds a reader theme selector that swaps between the built-in
   themes and the page's own theme live without changing the color scheme;
 - `topbar`: boolean; default `true`; renders the package top bar (title, contents button, page controls).
-  `false` builds a page to be filmed as a scene: no `.topbar`, the root carries `data-topbar="none"`,
+  `false` omits `.topbar`, the root carries `data-topbar="none"`,
   nothing is reserved above the content in any layout, theme, scheme, width, or print, and anchors, the
   contents sidebar, and sticky or pinned elements measure from the top edge (`--topbar-clearance` is
   15 px). The scheme toggle, language selector, and changes list go with the bar; `review` (or a prior
@@ -151,26 +151,28 @@ language: ru
 ---
 ```
 
-The ESM `initProject({ destination, starter? })` operation initializes a registry-owned packaged starter
+The ESM `initProject({ destination, starter?, brief? })` operation initializes a registry-owned packaged starter
 into an absent directory whose immediate parent is an existing directory. A symbolic-link parent is
 resolved, and `projectPath` reports the resolved destination. It rejects
 unknown starters, unsafe runtime option shapes, symlinks and special files, then fully reads the complete
 local tree and verifies the registry entry before publication. The destination is claimed exclusively and
 ordinary files use no-overwrite creation. Existing destinations are rejected unchanged. A later write
 failure is structured and may leave the new destination incomplete; the operation never deletes or rolls
-back its contents. CLI `init <destination> [--starter <id>] [--json]` adapts the same operation. Starter
+back its contents. CLI `init <destination> [--starter <id>] [--brief] [--json]` adapts the same operation. Starter
 eligibility and the single-default flag are registry metadata shared by discovery and init. There is one
 starter per page category, named after it: `landing`, `document` (the default), `dashboard`, `answer`, and
-`presentation`;
-each tree holds `report.md`, its Russian alternate, and a `brief.md` whose table lists the category's
-brief dimensions. A starter is also a buildable example; there is no separate generator contract.
+`presentation`. Each new tree includes `report.md` and its Russian alternate. To also request a
+blank `brief.md` for project notes use `--brief` (Node `brief: true`, boolean, default `false`).
+The filled sheet from the packaged sample is never copied. A starter is also a buildable example. The example inventory in `examples/manifest.json` records file
+hashes and the local gallery’s public preview paths, including previous editions when applicable.
+These are package data. A normal page build does not copy other pages addressed by relative links.
 
 `page.categories` in `describe` lists the five categories with their purpose, recommended layout,
 subvariants, and brief dimensions, and every example in `examples` names its `category` and `subvariant`.
 A category is a recommendation: the compiler never checks or restricts which directives, modes, or
 effects a page of a given category uses.
 
-The normal first-use path is `init`, edit the generated Markdown and local assets, run one `build`, and open
+Start with your own Markdown or edit the files from `init`, then run `build` and open
 the resulting artifact through `file://`. Build runs the complete source and render preparation before it
 publishes output, so neither `validate` nor `inspect` is a prerequisite. Use those read-only operations only
 when their separate diagnostic or discovery result is useful.
@@ -181,7 +183,7 @@ production source and render preparation without output publication. CLI `valida
 functions. Validation reports resolved project/entry identity, output format, derived runtime placement,
 and warnings. Inspection also reports sorted relative source files, the page `structure` (layout, motion level, media
 shown before the first section, per section its resolved recipe, place, surface, motion attributes,
-and media counts, and per card group its card, form, plain-card and linked-card counts, with no author text), observed directives and local-resource occurrence counts, and the
+and media counts, and per card group its card, form, plain-card and linked-card counts, and the ids, addresses and cue attributes of its compositions), observed directives and local-resource occurrence counts, and the
 registry-derived command/format/starter/capability catalog.
 
 `snapshot [input] --out <directory> [--widths <list>] [--schemes <list>] [--motion <list>] [--measure] [--json]` builds
@@ -773,7 +775,7 @@ rewriting their historical targets. Invalid sidecars fail before authoritative o
 - `filter`: text filtering for directly authored list items with optional `title` and `placeholder`;
 - `toggle`: switch-controlled content with required `label`, optional `title`, and `default` state;
 - `chart`, nested `series`, and nested leaf `point`: compile-time `bar`, `line`, or `pie` SVG from bounded
-  labelled numeric values; `count-up="true"` grows the marks from zero when the chart comes into view;
+  labelled numbers or explicit gaps. `count-up="true"` grows the marks from zero when the chart comes into view;
 - `diagram` with leaf `group`, `node`, `edge`, `legend`, and `legend-item` children and at most one `zoom`
   container: compile-time layered flow or ordered sequence SVG with validated identities and references, a
   legend, and the diagram in words;
@@ -795,8 +797,8 @@ rewriting their historical targets. Invalid sidecars fail before authoritative o
   the picture, 0–100), `zoom` (1.5–4, default 2) and optional `title`: a loupe over that point, the rest
   dimmed, the explanation beside;
 - `asset`: downloadable local resource with required `src`;
-- `video`: embedded local `.webm`, `.mp4`, `.m4v`, or `.ogv` recording with required `src`, optional image
-  `poster`, and optional `caption`; a Markdown image whose file is one of those video types becomes the same
+- `video`: embedded local `.webm`, `.mp4`, `.m4v`, or `.ogv` recording with `src` or a web package with `from`, optional image
+  `poster` (required for background), `captions`, `chapters` and visible `caption`; a Markdown image whose file is one of those video types becomes the same
   player without a caption;
 - `font`: local WOFF2, WOFF, TTF, OTF, or other MIME-detected font resource with required `src` and
   validated `family`.
@@ -956,8 +958,8 @@ it and empties it again on the way back; without motion and in print the thesis 
 time through a mask, measured after fonts load and again on width and language changes, so the title text
 and review targets are unchanged. `draw="scroll"` on a diagram draws its connections in flow order,
 backward connections last; solid kinds draw, dashed kinds fade in, and a marker rides the connection being
-drawn. A browser with scroll-driven timelines draws through CSS; one without them (Firefox, Safari) and a
-recording that sets `data-clock-progress` (0–1, the drawn share) on the figure draw through the page runtime
+drawn. A browser with scroll-driven timelines draws through CSS; one without them and an
+external controller that sets `data-clock-progress` (0–1, the drawn share) on the figure draw through the page runtime
 on the page clock. Without motion the diagram is complete and the marker stands at the end of the last
 connection. `pulse="a,b,c"` on a flow names a route of nodes joined in that order by connections: a pulse
 travels it three times when the diagram comes into view, and the route is marked in the accent colour, its
@@ -974,7 +976,7 @@ The vocabulary techniques run on the same page clock and have the same still end
 starts when half of it is on screen, plays each beat for its `seconds` times the theme pace, pauses when it
 leaves the screen or when the reader presses its button, stops on its last beat with a button to play again,
 and starts from its beginning when the closed tab that holds it opens again; a scroll `demo` is pinned on a
-screen at least 57rem wide while the reader passes about half a screen per beat, and a recording sets its
+screen at least 57rem wide while the reader passes about half a screen per beat, and an external controller sets its
 progress with `data-clock-progress`. Visible demo beats and diagram labels retain full theme contrast;
 the current beat has an accent rule and focused shapes and connections have heavier strokes. Unreached
 timed-demo beats and inactive overlapping scrub captions remain hidden until their turn.
@@ -1050,7 +1052,7 @@ Do not put credentials in authored paths; share-safe output is not a general sec
 
 Top-level visuals require `title` and `description`. A chart accepts 1–6 `series`; each series accepts 1–12
 leaf `point` values, and every series must use the same unique labels in the same order. Values are finite
-decimal numbers between `-999999999` and `999999999`, with at most four decimal places. Pie charts require
+decimal numbers between `-999999999` and `999999999`, with at most four decimal places. For an unmeasured category in a bar or line chart, omit `value` and set `missing="true"` on the point. Supplying both, neither or a pie gap fails with `INVALID_VISUALIZATION_DATA`. A gap interrupts a line and leaves a bar absent. The chart exposes an expandable table of values with missing readings identified in words. The table opens for print. If category labels exceed two lines, the axis uses the table row numbers. Pie charts require
 one series, non-negative values, and at least one positive value. `diagram.type` defaults to `flow`. A flow
 accepts 1–20 unique nodes, up to 40 edges, and up to 5 groups; every declared group needs a member, a node's
 `group` must name a declared group, and a node without `group` stands outside every group. Every flow is
@@ -1222,7 +1224,7 @@ each, in authored order and before `src`; single-file output embeds only the mos
 `VIDEO_SOURCES_SINGLE_FILE`. `chapters="film.chapters.vtt"` adds a `kind="chapters"` track, embedded as data
 in both formats because a sibling file on `file://` is a foreign origin, and renders one button per cue that
 seeks to its start; a file that is not WebVTT with a titled cue per chapter fails with
-`INVALID_VIDEO_CHAPTERS`.
+`INVALID_VIDEO_CHAPTERS`. `captions="speech.vtt"` adds a separate default `kind="captions"` track in the same way, without chapter buttons. The visible `caption` names the player. A malformed caption track fails with `INVALID_VIDEO_CAPTIONS`. Use a UTF-8 WebVTT file with blank lines separating timed cues, nondecreasing start times, later ends and nonempty text. Validation covers structure and timing only. Printed pages show the light poster when supplied, even after playback.
 
 Every `<source>` has a `type` built from the file's track list, not from its name: `video/mp4;
 codecs="avc1.640016, mp4a.40.2"`. The build reads the sample entries of an MP4 or M4V (`avcC` gives
@@ -1236,12 +1238,7 @@ type and ranks last for single-file output.
 `from="film.web.json"` (or a directory holding exactly one `*.web.json`) replaces `src` with a film written
 by `agentic-screencast web`; `from` and `src` together, or a video with neither, fail with
 `INVALID_DIRECTIVE_ATTRIBUTE`. The manifest is JSON version 1, every path relative to its directory:
-`{version: 1, film, width, height, duration, audio, lang?, poster: {jpg, webp}, sources: [{src, type,
-format, width, height, bytes}], chapters?, thumbnails?: {sprite, vtt}, gif?}`, sources in order of
-preference. The film expands before the video step into `sources` (every entry, in manifest order), `poster`
-(`webp`, else `jpg`), and `chapters`, whose track takes `srclang` from `lang`; `poster`, `dark-poster`,
-`chapters`, and `sources` written on the directive override the film, and the other attributes apply as
-usual. Directory output offers every source; single-file output embeds the most compatible one without
+`{version: 1, film?, width?, height?, duration?, audio?, lang?, poster: {jpg?, webp?}, sources: [{src, type?, format?, width?, height?, bytes?}], chapters?, captions?, thumbnails?: {sprite, vtt}, gif?}`. Supply at least one source and a poster in WebP or JPEG. The page uses the first available poster in that order. `chapters` and `captions` are separate optional paths to local WebVTT files. The manifest’s `lang` names its tracks, falling back to the page language or `und`. Direct attributes override the corresponding entries. Local tracks use the page language or `und`. Directory output offers every source; single-file output embeds the most compatible one without
 `VIDEO_SOURCES_SINGLE_FILE`, which stays for sources the author listed. A source keeps the manifest's `type`
 when it names the same container and codecs as the file (in any order and letter case) or when the file
 cannot be read; otherwise the file's type is written and the build warns `VIDEO_MANIFEST_MISMATCH`, which it
@@ -1253,23 +1250,23 @@ entry that is missing or leaves the source root fails with `INVALID_VIDEO_MANIFE
 
 ## Directed compositions
 
-`composition`, `object`, `scene-group`, `slot` and `cue` are a package-owned timed scene family. A composition requires a stable `id`, accepts an optional `title`, and selects `kind="diagram-code|pipeline|decision|lifecycle|before-after|overview-detail|ownership"`, default `diagram-code`. It holds 1–16 objects in total, directly or inside direct scene groups, and at most 64 direct cues. A scene group requires its own stage-local `id`, accepts a title and holds one or more direct objects. Compositions and scene groups cannot nest. Both compositions and groups accept `layout="auto|row|column|grid"` (default `auto`) and `align="start|center|stretch"` (default `start`); arrangement is independent of the composition kind.
+`composition`, `object`, `scene-group`, `slot` and `cue` are a package-owned timed scene family. A composition requires a page-unique `id`, accepts an optional `title`, and selects `kind="diagram-code|pipeline|decision|lifecycle|before-after|overview-detail|ownership|layers|swimlane"`, default `diagram-code`. It holds 1–16 objects in total, directly or inside direct scene groups, and at most 64 direct cues. A scene group requires its own stage-local `id`, accepts a title and holds one or more direct objects. Compositions and scene groups cannot nest. Both compositions and groups accept `layout="auto|row|column|grid"` (default `auto`) and `align="start|center|stretch"` (default `start`); arrangement is independent of the composition kind.
 
 Each object requires a stage-local unique `id`, accepts a title and `role="visual|code|source|result|detail"` (default `visual`), and holds ordinary Markdown. Direct `slot` containers give an object named changing values with optional titles; slot ids are unique within that object. Address the slot rather than replacing or transferring the complete owner whenever that owner contains slots. `slot` selects the source/target value; `toSlot` selects the destination of copy/transfer. Only value actions accept these fields. Object review identities are scoped by composition id, so independent stages may reuse local object names. Changing a value leaves its owner's title and responsibility intact.
 
 A leaf cue requires `at`, `action` and `target`. `at` is a non-negative decimal second with optional `s`, or `bN`, `bN.end` and a signed decimal offset with N beginning at 1. All targets belong to the same composition. The action-specific fields are:
 
-| Action              | Fields and behavior                                                                                                                                    |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `reveal`            | Shows its initially hidden target.                                                                                                                     |
-| `focus`             | Emphasizes its target; optional `lines` addresses code lines.                                                                                          |
-| `compare`           | Requires another object in `to`; emphasizes both.                                                                                                      |
-| `connect`           | Requires another object in `to`; optional `value` labels the connection and `relation="relation                                                        | call  | data                                                         | event | dependency | ownership"` identifies its meaning. |
-| `trace`             | Requires another object in `to`; `effect="beam                                                                                                         | pulse | packet"`selects a transient directional pass, default`beam`. |
-| `copy` / `transfer` | Require `to`; optional `slot` / `toSlot` address named value regions. Source and destination must differ, including their slot addresses.              |
-| `replace`           | Requires escaped plain-text `value`; optional `slot` selects a value region.                                                                           |
-| `annotate`          | Requires a code target and plain-text `value`; optional `lines`, another object in `to`, and `until` specify the excerpt, relationship and end anchor. |
-| `camera`            | Moves toward its target within the stage viewport.                                                                                                     |
+| Action              | Fields and behavior                                                                                                                                                 |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `reveal`            | Shows its initially hidden target.                                                                                                                                  |
+| `focus`             | Emphasizes its target; optional `lines` addresses code lines.                                                                                                       |
+| `compare`           | Requires another object in `to`; emphasizes both.                                                                                                                   |
+| `connect`           | Requires another object in `to`; optional `value` labels the connection and `relation="relation\|call\|data\|event\|dependency\|ownership"` identifies its meaning. |
+| `trace`             | Requires another object in `to`; `effect="beam\|pulse\|packet"` selects a transient directional pass, default `beam`.                                               |
+| `copy` / `transfer` | Require `to`; optional `slot` / `toSlot` address named value regions. Source and destination must differ, including their slot addresses.                           |
+| `replace`           | Requires escaped plain-text `value`; optional `slot` selects a value region.                                                                                        |
+| `annotate`          | Requires a code target and plain-text `value`; optional `lines`, another object in `to`, and `until` specify the excerpt, relationship and end anchor.              |
+| `camera`            | Moves toward its target within the stage viewport.                                                                                                                  |
 
 Other combinations of these action-specific fields are refused. `focus` and `compare` accept `emphasis="outline|halo|brackets|underline|dim|none"`, default `outline`: additive treatments retain readable context, `dim` explicitly isolates a subject and `none` releases attention. `lines` accepts comma-separated line numbers/ranges from 1 through 999 and belongs only to code focus or annotation. `duration` is a decimal from 0.1 to 3 seconds, default 0.6. Code objects accept `notes="beside|below"` (default `below`) and positive integer `lineStart` for the first original source line. Beside notes fall below when the code's own content width is under 40rem. An annotation uses the presentation region without changing its code fence or copied code text; `until` uses the same anchor syntax as `at` and must resolve later than its start. Without `until`, a note remains until the next annotation of that code object; static, reduced-motion and print output retain every authored annotation.
 
@@ -1279,7 +1276,9 @@ Objects and slots own scoped review targets; Markdown inside each changing regio
 
 A focus cue can name an exact expression in a single stable code excerpt. For `foo(x, x)`, use `lines="1" expression="x" column="8"` to select the second argument. Lines are relative to the excerpt and columns count UTF-16 code units starting at one. Omit the column for a unique expression. The compiler rejects ambiguous matches and changes to the addressed body. Values in separate slots may change.
 
-The scene state is reconstructed from authored values at each clock seek. Standalone speech anchors use three-second preview beats. `window.__reportComposition.anchors(id?)` returns authored anchors and `bind(resolve, id?)` binds them to a host clock; a compatible Agentic Screencast build resolves them through measured narration starts and ends. An id scopes binding to one stage. Reduced motion, `motion: none`, print and static compiled markup show final values without moving overlays, transient traces or camera transforms. The author writes no JavaScript or CSS. The [directing reference](../../skills/agentic-report/references/directed-scenes.md) has copyable source and worked examples, and the generated directive schema defines exact lexical bounds.
+The page reconstructs state from the initial objects on each seek. An ordinal `bN` starts at (N − 1) × 3 seconds. A suffix such as `@handoff` identifies the same step to a host. `window.__reportComposition.anchors(id?)` returns the anchors and `bind(resolve, id?)` delegates their resolution to an external clock, optionally for one composition. Standalone steps offer previous and next buttons for deliberate reading, plus pause, resume and replay in normal motion. With reduced motion or `motion: none`, the page starts at the result and navigation changes steps immediately. Print shows the final state, connections, changes and every annotation. For examples see the [composition reference](../../skills/agentic-report/references/directed-scenes.md).
+
+`inspect --composition <id> [--at <moment>]` selects one stage on the primary page. The Node equivalent is `inspectReport({ input, composition, at })`. The moment accepts a cue time or `final` (default). The result carries `entryPath`, `contractVersion`, `warnings`, `composition` (id, kind, cues) and `state` in place of the ordinary inventory. Each `state.objects` item identifies an object or slot by `address` (the rendered `data-scene-target`), its role, revealed state, focus and content. Content identifies an original region by `source`, a replacement by `text`, or an emptied region by `empty: true`. A selected line range uses the offset in `lineStart`. `connections`, `traces` and `travels` describe relations, passing signals and moving values. These results have `basis: "source"` and `layout: "unmeasured"`. They cannot establish unobscured pixels, live viewport geometry or host timing.
 
 ## Interactive reader contract
 
@@ -1386,7 +1385,7 @@ a diagram's view — runs a View Transition when the browser has one: a diagram 
 views and a list row matches a diagram node with the same text, so both move to their new place; without
 View Transitions, under reduced motion and with `motion: none` the tab changes at once.
 `scene="progress"` moves its media on the browser's scroll timeline (`animation-timeline: view()`); a
-browser without it and a recording that sets `data-clock-progress` use the runtime and the page clock.
+browser without it and an external controller that sets `data-clock-progress` use the runtime and the page clock.
 Durations come from roles written next to the three easing curves: text 700 ms with 70 ms per line and a
 rise of 108 %, scene 1200 ms, a quicker 240 ms way back. Everything that measures text rebuilds its geometry
 through one helper: on a width change (not a height-only change), after fonts load, after the first screen

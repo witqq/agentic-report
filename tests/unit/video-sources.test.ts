@@ -4,7 +4,7 @@ import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { buildReport } from '../../src/index.js';
-import { parseChapters, readVideoStreams } from '../../src/render/video-media.js';
+import { parseWebVtt, readVideoStreams } from '../../src/render/video-media.js';
 import { createTestWorkspace, removeTestWorkspace } from '../helpers/workspace.js';
 
 /**
@@ -104,14 +104,12 @@ describe('video sources', () => {
       '<button type="button" class="video-chapter ui-row" data-video-seek="0" data-ui-size="md"><time datetime="PT0S">0:00</time> One Markdown source</button>',
     );
     expect(
-      parseChapters(
-        'WEBVTT\n\n00:01.500 --> 00:04.000\nIntro\n\n1:02:03.000 --> 1:02:05.000\nEnd\n',
-      ),
+      parseWebVtt('WEBVTT\n\n00:01.500 --> 00:04.000\nIntro\n\n1:02:03.000 --> 1:02:05.000\nEnd\n'),
     ).toEqual([
       { start: 1.5, title: 'Intro' },
       { start: 3723, title: 'End' },
     ]);
-    expect(parseChapters('not vtt')).toBeUndefined();
+    expect(parseWebVtt('not vtt')).toBeUndefined();
   });
 
   it('renders a background video without controls behind a pause button, and requires its poster', async () => {
@@ -124,7 +122,7 @@ describe('video sources', () => {
       /<video class="semantic-video-player" playsinline muted loop preload="none" data-video-autoplay="" data-video-background="" poster=/u,
     );
     expect(html).toContain(
-      '<button type="button" class="video-toggle ui-button" data-video-toggle="" aria-pressed="false" aria-label="Pause video" data-ui-variant="secondary" data-ui-size="sm">Pause video</button>',
+      '<button type="button" class="video-toggle ui-button" data-video-toggle="" aria-label="Play video" data-ui-variant="secondary" data-ui-size="sm">Play video</button>',
     );
 
     const bare = await workspace('::video{src="demo.h264.mp4" mode="background"}');

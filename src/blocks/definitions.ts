@@ -412,7 +412,7 @@ export function integerAttribute(
 }
 
 export function pathAttribute(
-  name: 'src' | 'from' | 'poster' | 'dark-poster' | 'chapters',
+  name: 'src' | 'from' | 'poster' | 'dark-poster' | 'chapters' | 'captions',
   description: string,
   renderProperty:
     | 'dataLocalAsset'
@@ -421,7 +421,8 @@ export function pathAttribute(
     | 'dataVideoFrom'
     | 'dataVideoPoster'
     | 'dataVideoDarkPoster'
-    | 'dataVideoChapters',
+    | 'dataVideoChapters'
+    | 'dataVideoCaptions',
   required = true,
 ): DirectiveAttributeDefinition {
   return {

@@ -170,29 +170,29 @@ The build refuses a theme whose colours fail these contrast pairs in any scheme 
 
 Every accepted field; anything else is refused as an unknown field.
 
-| Field             | Type             | Default                                             | Meaning                                                                                                                                                                                                                                                                                                       |
-| ----------------- | ---------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `contractVersion` | integer          | `1`                                                 | Authored source-contract major; omitted legacy source is interpreted as version 1.                                                                                                                                                                                                                            |
-| `title`           | string           | —                                                   | Document title.                                                                                                                                                                                                                                                                                               |
-| `description`     | string           | —                                                   | Plain-text document description for metadata.                                                                                                                                                                                                                                                                 |
-| `language`        | string           | `"und"`                                             | Language tag using the supported 2-8 letter primary and optional 2-8 character alphanumeric subtags.                                                                                                                                                                                                          |
-| `localizations`   | object           | —                                                   | Confined alternate Markdown entries for package-supported reader locales; the primary entry is the fallback.                                                                                                                                                                                                  |
-| `url`             | string           | —                                                   | Absolute public http(s) URL of the page; enables canonical, OpenGraph and Twitter card metadata.                                                                                                                                                                                                              |
-| `image`           | string           | —                                                   | Local PNG, JPEG, WebP, GIF or AVIF social preview image; published as og:image by a directory build with a public URL.                                                                                                                                                                                        |
-| `theme`           | string or object | `"neutral"`                                         | Visual theme: a built-in theme name, a relative path to a .yaml/.yml/.json theme file, or a theme object with extends and the fields it changes.                                                                                                                                                              |
-| `scheme`          | string           | `"system"`                                          | Initial colour scheme: follow the reader system, or light, or dark.                                                                                                                                                                                                                                           |
-| `layout`          | string           | `"document"`                                        | Responsive page composition selected from the package-owned layout catalog; screens moves one whole screen per gesture, with a screen switcher, keys and anchors, and scrolls normally under reduced motion.                                                                                                  |
-| `progress`        | string           | `"none"`                                            | Page-wide progress element at the top edge: none, one bar for the whole page, one segment per chapter that fills as the reader moves through it and jumps to the chapter on click, or a row of nodes, one per chapter, marking the chapters passed and the current one.                                       |
-| `motion`          | string           | `"expressive"`                                      | How much the page moves, decided by the brief: none — everything is drawn in its final state; restrained — at most one chapter entrance and one pointer effect, no pinned scenes, diagram drawing, WebGL or staged entrance; expressive — the whole motion vocabulary. Reduced motion always stills the page. |
-| `opening`         | string           | `"center"`                                          | Alignment of the page title, introduction and actions on a landing page: centered, or aligned to the start edge.                                                                                                                                                                                              |
-| `attribution`     | boolean          | `true`                                              | Shows the package-owned “Made with Agentic Report” footer link; set false to omit it.                                                                                                                                                                                                                         |
-| `topbar`          | boolean          | `true`                                              | Shows the package-owned top bar with the title, the contents button and the page controls; set false for a page filmed as a scene: the first section starts at the top edge, and review and themeSwitcher, which live in the bar, are refused.                                                                |
-| `schemeToggle`    | boolean          | `true`                                              | Shows the package-owned light and dark control; set false for a page that must stay in the scheme it was built with.                                                                                                                                                                                          |
-| `themeSwitcher`   | boolean          | `false`                                             | Shows a package-owned selector that swaps the page between the built-in themes and its own; the colour scheme stays where the reader put it.                                                                                                                                                                  |
-| `review`          | boolean          | `false`                                             | Enables the package-owned review workspace; off by default so an ordinary page ships as a document rather than a review surface.                                                                                                                                                                              |
-| `extensions`      | array            | —                                                   | Extension manifests the page declares (blocks, providers, effects, islands), relative to the source root.                                                                                                                                                                                                     |
-| `data`            | array            | —                                                   | JSON data files the page reads at build time, relative to the source root; each is addressed by its name without .json, as in {{run.total}}.                                                                                                                                                                  |
-| `output`          | object           | `{"format":"single-file","maxInlineBytes":5000000}` | Default output settings; command-line flags can override the format.                                                                                                                                                                                                                                          |
+| Field             | Type             | Default                                             | Meaning                                                                                                                                                                                                                                                                                 |
+| ----------------- | ---------------- | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `contractVersion` | integer          | `1`                                                 | Authored source-contract major; omitted legacy source is interpreted as version 1.                                                                                                                                                                                                      |
+| `title`           | string           | —                                                   | Document title.                                                                                                                                                                                                                                                                         |
+| `description`     | string           | —                                                   | Plain-text document description for metadata.                                                                                                                                                                                                                                           |
+| `language`        | string           | `"und"`                                             | Language tag using the supported 2-8 letter primary and optional 2-8 character alphanumeric subtags.                                                                                                                                                                                    |
+| `localizations`   | object           | —                                                   | Confined alternate Markdown entries for package-supported reader locales; the primary entry is the fallback.                                                                                                                                                                            |
+| `url`             | string           | —                                                   | Absolute public http(s) URL of the page; enables canonical, OpenGraph and Twitter card metadata.                                                                                                                                                                                        |
+| `image`           | string           | —                                                   | Local PNG, JPEG, WebP, GIF or AVIF social preview image; published as og:image by a directory build with a public URL.                                                                                                                                                                  |
+| `theme`           | string or object | `"neutral"`                                         | Visual theme: a built-in theme name, a relative path to a .yaml/.yml/.json theme file, or a theme object with extends and the fields it changes.                                                                                                                                        |
+| `scheme`          | string           | `"system"`                                          | Initial colour scheme: follow the reader system, or light, or dark.                                                                                                                                                                                                                     |
+| `layout`          | string           | `"document"`                                        | Responsive page composition selected from the package-owned layout catalog; screens moves one whole screen per gesture, with a screen switcher, keys and anchors, and scrolls normally under reduced motion.                                                                            |
+| `progress`        | string           | `"none"`                                            | Page-wide progress element at the top edge: none, one bar for the whole page, one segment per chapter that fills as the reader moves through it and jumps to the chapter on click, or a row of nodes, one per chapter, marking the chapters passed and the current one.                 |
+| `motion`          | string           | `"expressive"`                                      | How much the page moves: none — everything is drawn in its final state; restrained — at most one chapter entrance and one pointer effect, no pinned scenes, diagram drawing, WebGL or staged entrance; expressive — the whole motion vocabulary. Reduced motion always stills the page. |
+| `opening`         | string           | `"center"`                                          | Alignment of the page title, introduction and actions on a landing page: centered, or aligned to the start edge.                                                                                                                                                                        |
+| `attribution`     | boolean          | `true`                                              | Shows the package-owned “Made with Agentic Report” footer link; set false to omit it.                                                                                                                                                                                                   |
+| `topbar`          | boolean          | `true`                                              | Shows the package-owned top bar with the title, the contents button and the page controls; set false for a page without controls in the header: the first section starts at the top edge, and review and themeSwitcher, which live in the bar, are refused.                             |
+| `schemeToggle`    | boolean          | `true`                                              | Shows the package-owned light and dark control; set false for a page that must stay in the scheme it was built with.                                                                                                                                                                    |
+| `themeSwitcher`   | boolean          | `false`                                             | Shows a package-owned selector that swaps the page between the built-in themes and its own; the colour scheme stays where the reader put it.                                                                                                                                            |
+| `review`          | boolean          | `false`                                             | Enables the package-owned review workspace; off by default so an ordinary page ships as a document rather than a review surface.                                                                                                                                                        |
+| `extensions`      | array            | —                                                   | Extension manifests the page declares (blocks, providers, effects, islands), relative to the source root.                                                                                                                                                                               |
+| `data`            | array            | —                                                   | JSON data files the page reads at build time, relative to the source root; each is addressed by its name without .json, as in {{run.total}}.                                                                                                                                            |
+| `output`          | object           | `{"format":"single-file","maxInlineBytes":5000000}` | Default output settings; command-line flags can override the format.                                                                                                                                                                                                                    |
 
 ## Directives
 
@@ -400,7 +400,7 @@ Forms: text. Children: label-or-generated-label.
 
 ### `cue`
 
-One declarative action at a time or speech anchor.
+One declarative action at a time or step.
 
 Forms: leaf. Children: none. Required parent: `composition`.
 
@@ -792,14 +792,15 @@ Forms: text. Children: label-or-generated-label.
 
 ### `point`
 
-One labelled numeric value in a chart series.
+A labelled measurement or an explicit gap in a chart series.
 
 Forms: leaf. Children: none. Required parent: `series`.
 
 | Attribute | Values                              | Required | Default |
 | --------- | ----------------------------------- | -------- | ------- |
 | `label`   | text (min 1, max 160)               | yes      | —       |
-| `value`   | number from -999999999 to 999999999 | yes      | —       |
+| `value`   | number from -999999999 to 999999999 | no       | —       |
+| `missing` | true or false                       | no       | `false` |
 
 ### `popover`
 
@@ -1079,6 +1080,7 @@ Forms: leaf. Children: none.
 | `sources`     | text (min 1, max 600)          | no       | —       |
 | `mode`        | `clip`, `background`, `manual` | no       | —       |
 | `chapters`    | text (min 1, max 200)          | no       | —       |
+| `captions`    | text (min 1, max 200)          | no       | —       |
 | `poster`      | text (min 1, max 200)          | no       | —       |
 | `dark-poster` | text (min 1, max 200)          | no       | —       |
 | `caption`     | text (min 1, max 300)          | no       | —       |
@@ -1180,9 +1182,9 @@ Forms: container. Children: zoom-part-directives. Required parent: `diagram`.
 ```json
 {
   "serve": "Serve a local living document attached to the current Codex session; standalone explicitly starts a separate agent, and none watches manual source edits.",
-  "init": "Initialize a packaged declarative starter without overwriting user content.",
+  "init": "Create a starter in a new directory. A blank brief is optional.",
   "validate": "Validate a project without writing an output artifact.",
-  "inspect": "Inspect source usage and the available authoring catalog without writing output.",
+  "inspect": "Inspect a complete source or select one composition and its state at a given moment.",
   "review": "Resolve a confined review artifact without changing report sources.",
   "build": "Compile a source into a default or share-safe static artifact.",
   "fix": "Apply the replacements the product computed exactly, and nothing else.",
@@ -1200,7 +1202,7 @@ Forms: container. Children: zoom-part-directives. Required parent: `diagram`.
 
 - {"subject":"actions","rules":[{"id":"action-children-only","dependsOn":[]}]}
 - {"subject":"chart","rules":[{"id":"pie-single-series","dependsOn":[]}]}
-- {"subject":"chart/series","rules":[{"id":"unique-point-labels","dependsOn":[]},{"id":"pie-values","dependsOn":[]},{"id":"aligned-categories","dependsOn":["unique-point-labels"]}]}
+- {"subject":"chart/series","rules":[{"id":"value-or-gap","dependsOn":[]},{"id":"unique-point-labels","dependsOn":[]},{"id":"pie-values","dependsOn":["value-or-gap"]},{"id":"aligned-categories","dependsOn":["unique-point-labels"]}]}
 - {"subject":"diagram/edge","rules":[{"id":"known-endpoints","dependsOn":[]},{"id":"self-connection","dependsOn":[]}]}
 - {"subject":"diagram/flow","rules":[{"id":"layout-or-direction","dependsOn":[]},{"id":"node-count","dependsOn":[]},{"id":"edge-count","dependsOn":[]},{"id":"group-count","dependsOn":[]}]}
 - {"subject":"diagram/flow/node","rules":[{"id":"group-assignment","dependsOn":[]}]}

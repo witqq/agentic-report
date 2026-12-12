@@ -18,6 +18,14 @@ import {
 } from './prepare-report.js';
 import { DEFAULT_MOTION_LEVEL } from '../page-motion.js';
 import { validateSinceOption } from './compiler.js';
+import {
+  COMPOSITION_ANCHOR,
+  compositionCueFrom,
+  compositionFrame,
+  compositionTime,
+  compositionLineLabel,
+} from '../composition.js';
+import { isRegistryIdentity } from '../authoring/registry-identity.js';
 
 export async function validateReport(
   options: ValidateReportOptions,
@@ -33,7 +41,95 @@ export async function validateReport(
   });
 }
 
-export async function inspectReport(options: InspectReportOptions): Promise<InspectReportResult> {
+interface Selection extends InspectReportOptions {
+  readonly composition: string;
+  readonly at?: string;
+}
+
+async function selectedComposition(options: unknown, id: string, at: string) {
+  const prepared = await prepareAnalysis(options);
+  const stages = prepared.variants[0].markdown.structure.compositions ?? [];
+  const matches = stages.filter((stage) => stage.id === id);
+  const [stage] = matches;
+  if (!stage || matches.length !== 1)
+    throw new AgenticReportError({
+      level: 'error',
+      code: stage ? 'COMPOSITION_AMBIGUOUS' : 'COMPOSITION_NOT_FOUND',
+      message: `Expected a single composition named ${id}, found ${matches.length}.`,
+      remediation:
+        'Choose one of the composition ids in the primary page, giving duplicate stages distinct names.',
+      details: { available: stages.map((s) => s.id) },
+    });
+  const { objects, ...composition } = stage;
+  const seconds = at === 'final' ? Number.POSITIVE_INFINITY : compositionTime(at);
+  const frame = compositionFrame(
+    objects.map((o) => o.address),
+    stage.cues.map(compositionCueFrom),
+    seconds,
+  );
+  const state = {
+    at,
+    ...(Number.isFinite(seconds) ? { seconds } : {}),
+    objects: objects.map((object) => {
+      const current = frame.objects.get(object.address);
+      if (!current) throw new Error('Incomplete composition state.');
+      const owner = object.address.split(':')[0] ?? object.address;
+      const annotation = frame.annotations.get(object.address);
+      const lines = current.lines ?? annotation?.lines;
+      return {
+        ...object,
+        content: current.content,
+        revealed: current.visible && frame.objects.get(owner)?.visible === true,
+        focus: current.focus,
+        ...(lines === undefined
+          ? {}
+          : { sourceLines: compositionLineLabel(lines, object.lineStart) }),
+        ...(current.expressionCue === undefined
+          ? {}
+          : { expression: current.expressionCue.expression }),
+        ...(annotation === undefined ? {} : { annotation }),
+      };
+    }),
+    connections: frame.connections,
+    traces: frame.traces,
+    travels: frame.travels,
+    ...(frame.camera === undefined ? {} : { camera: frame.camera }),
+  };
+  return sanitizeTransportValue({
+    contractVersion: authoringRegistry.contract.major,
+    entryPath: prepared.source.entryPath,
+    basis: 'source' as const,
+    layout: 'unmeasured' as const,
+    composition,
+    state,
+    warnings: prepared.warnings.map(sanitizeDiagnostic),
+  });
+}
+
+export function inspectReport(options: Selection): ReturnType<typeof selectedComposition>;
+export function inspectReport(options: InspectReportOptions): Promise<InspectReportResult>;
+export async function inspectReport(
+  options: InspectReportOptions | Selection,
+): Promise<InspectReportResult | Awaited<ReturnType<typeof selectedComposition>>> {
+  if (isRecord(options) && Object.hasOwn(options, 'composition')) {
+    const descriptors = Object.getOwnPropertyDescriptors(options);
+    const id: unknown = descriptors.composition?.value;
+    const at: unknown = descriptors.at === undefined ? 'final' : descriptors.at.value;
+    if (
+      typeof id !== 'string' ||
+      !isRegistryIdentity(id) ||
+      typeof at !== 'string' ||
+      (at !== 'final' && (!COMPOSITION_ANCHOR.test(at) || at.length > 40))
+    )
+      throw new AgenticReportError({
+        level: 'error',
+        code: 'ANALYSIS_OPTIONS_INVALID',
+        message: 'Expected a composition id and an optional standalone moment.',
+        remediation: 'Use a page composition id with seconds, a step like b2+1 or final.',
+      });
+    const { composition: _id, at: _at, ...rest } = descriptors;
+    return selectedComposition(Object.defineProperties({}, rest), id, at);
+  }
   const prepared = await prepareAnalysis(options);
   return sanitizeTransportValue({
     contractVersion: authoringRegistry.contract.major,
@@ -78,19 +174,18 @@ export async function inspectReport(options: InspectReportOptions): Promise<Insp
   });
 }
 
-async function prepareAnalysis(options: ValidateReportOptions | InspectReportOptions) {
+async function prepareAnalysis(options: unknown) {
   const parsed = validateAnalysisOptions(options);
   return await prepareReport(parsed);
 }
 
-function validateAnalysisOptions(options: ValidateReportOptions | InspectReportOptions): {
+function validateAnalysisOptions(value: unknown): {
   readonly input: string;
   readonly format?: OutputFormat;
   readonly review?: string;
   readonly url?: string;
   readonly since?: string;
 } {
-  const value: unknown = options;
   if (!isRecord(value)) throw analysisOptionsError();
   try {
     const keys = Reflect.ownKeys(value);

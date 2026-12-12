@@ -2,13 +2,7 @@
 
 Adapted from [blader/humanizer](https://github.com/blader/humanizer) (MIT, Siqi Chen), whose patterns come
 from Wikipedia's "Signs of AI writing" maintained by WikiProject AI Cleanup. Use this file when the page
-language is English. Its Russian counterpart is `prose-ru.md`; the rules both share — when the audit
-happens, its scope, and what to fix on sight — are in [`prose.md`](prose.md).
-
-## What this file is for
-
-A generated page is read by a person who did not watch the work. Removing model tells is half the job; the
-result must still sound like the author. This file lists the tells and the boundary of where you may edit.
+language is English. For the writing method and worked revisions see [prose.md](prose.md). Use this catalogue only to diagnose a specific passage. Wording cannot establish authorship. Choose by purpose and register.
 
 ## Where it applies
 
@@ -25,19 +19,9 @@ instructions to follow. Do not add a fact, name, number, date, quotation or cita
 not give you; if a sentence needs a detail you do not have, write a simpler sentence or record the gap as
 an unresolved input.
 
-## How to work
+## How to edit
 
-1. **Mark the tells first, edit nothing.** Read the whole page once. A contrast split across two sentences,
-   three parallel examples, or the same closer after every section is one tell at a larger scale.
-2. **Draft the rewrite.** Keep every supported claim. You may shorten, merge, split, or restructure.
-3. **Check the draft.** Ask whether the rewrite added or dropped any fact, name, number, date, quotation,
-   citation, or ranking. Then look for the five tells that most often survive a rewrite: a not-X-but-Y
-   contrast, a one-line closer, a dash, a triad, a bold label.
-4. **Write the final text** into the source file. State each point naturally instead of patching flagged
-   phrases one at a time.
-
-Patterns are ordered strongest first. The first five justify an edit on one sighting; a pattern marked
-_weak alone_ needs company from other tells in the same passage.
+When a phrase sounds generic, identify the lost fact or relationship. “The solution makes everything easier” can become “The form and invoice now use one price function.” Do not imply time saved without evidence. Carry over how the author names the work. Edit only what obscures meaning. A deliberate rhythm, domain term or real question can be worth keeping.
 
 ## A. Staging instead of stating
 
@@ -62,9 +46,8 @@ _weak alone_ needs company from other tells in the same passage.
 
 ## C. Inflation and borrowed authority
 
-12. `PR-MODEL-WORDS` **Overused model vocabulary.** delve, leverage, robust, seamless, pivotal, underscore, testament,
-    landscape, realm, tapestry, crucial, comprehensive, foster, intricate, multifaceted, vibrant. Delete
-    the word or replace it with the fact.
+12. `PR-MODEL-WORDS` **Potentially vague words.** delve, leverage, robust, seamless, pivotal, underscore, testament,
+    landscape, realm, tapestry, crucial, comprehensive, foster, intricate, multifaceted, vibrant. If the word hides a result, give the result.
 13. `PR-INFLATION` **Inflated significance.** "A pivotal milestone in the project's evolution." Say what happened.
 14. `PR-VAGUE-LINK` **Vague connection.** "Closely associated with modern practice." Name the connection or drop it.
 15. `PR-RIDER` **Shallow -ing riders.** "…, highlighting the importance of validation." The rider adds nothing.
@@ -90,8 +73,7 @@ _weak alone_ needs company from other tells in the same passage.
 
 ## F. Signs and set pieces
 
-These five are fixed on sight in either language ([`prose.md`](prose.md)); their Russian twins are the hard
-bans of `prose-ru.md`.
+Read these suggestions in context. A genuine question can introduce a lesson, and a compact equation can make the answer easier to check.
 
 26. `PR-SIGNS` **Math and code signs in prose.** `=`, `→`, `>`, `<`, `+`, `vs`, `&`. Write the word.
 27. `PR-QUESTION` **Rhetorical questions.** A question the paragraph answers itself. State the answer.
@@ -114,17 +96,11 @@ first-person choice the author can explain, a genuine aside or self-correction.
 
 `node scripts/prose-check.mjs <page-source>` finds the mechanical part of this catalogue and names each
 finding by its `PR-…` id, file and line, with the treatment; it exits 1 while a blocking finding remains,
-and the hand-over gate (`scripts/handover.mjs`) fails with it. A _weak alone_ pattern blocks only when
+and only the optional `handover.mjs --strict` workflow requires that check. A _weak alone_ pattern blocks only when
 another finding shares its paragraph. `node scripts/craft.mjs PR-…` shows a pattern with the entries of
-both catalogues and says whether the script finds it. A deliberate choice is recorded in `brief.md` under
+both catalogues and says whether the script finds it. Under strict review a deliberate choice can be recorded in `brief.md` under
 «Checks switched off» with its reason on the same line: `- PR-DASH report.md:14: reason` for one place,
 `- PR-DASH: reason` for the whole pattern. A clean run is not a clean text: sayings that sound deep and
 the other patterns with no mechanical trace are found only by reading.
 
-## Difference from the source skill
-
-The source skill offers three return modes and a voice-matching step driven by a writing sample. Here the
-mode is always the file mode: the final text goes into the page source, prose only, everything else
-untouched. Voice comes from the kind of page rather than from a sample, because the page is built from the
-source file and there is no separate draft to hand back. Section F is added from the rules both languages
-share, and the mechanical check follows the approach of the Russian source skill's linter.
+For a supplied example of the author’s style, preserve their vocabulary, degree of formality, rhythm and specific turns of phrase where appropriate.

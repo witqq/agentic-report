@@ -22,7 +22,11 @@ export interface FeatureSlots {
   /** Initialize package content in one actual DOM instance; its owner releases it on destruction. */
   readonly content: (scope: HTMLElement) => Cleanup;
   readonly diagramMotion: (scope: HTMLElement) => Cleanup;
-  readonly composition: (page: HTMLElement, still: MediaQueryList) => Cleanup;
+  readonly composition: (
+    page: HTMLElement,
+    still: MediaQueryList,
+    strings: PackageStrings,
+  ) => Cleanup;
   readonly gallery: {
     readonly create: (page: HTMLElement, strings: () => PackageStrings) => Destroyable | undefined;
     readonly keydown: (event: KeyboardEvent, target: Element) => boolean;
@@ -141,4 +145,38 @@ export function contentElements<ElementType extends Element = HTMLElement>(
     const owner = element.closest('[data-content-scope], [data-composition-content]');
     return owner === null || owner === scope;
   });
+}
+
+/** Apply a print-only DOM change for both real printing and media emulation. */
+export function onPrint(show: () => void, restore: Cleanup): Cleanup {
+  const print = window.matchMedia('print');
+  const controller = new AbortController();
+  const options = { signal: controller.signal };
+  let beforePrint = false;
+  const sync = () => {
+    if (beforePrint || print.matches) show();
+    else restore();
+  };
+  print.addEventListener('change', sync, options);
+  window.addEventListener(
+    'beforeprint',
+    () => {
+      beforePrint = true;
+      sync();
+    },
+    options,
+  );
+  window.addEventListener(
+    'afterprint',
+    () => {
+      beforePrint = false;
+      sync();
+    },
+    options,
+  );
+  if (print.matches) show();
+  return () => {
+    controller.abort();
+    restore();
+  };
 }

@@ -41,8 +41,10 @@ locale. Single-language review export is version 3; multilingual export is versi
 - Complete agent reference: docs/AGENT-REFERENCE.md
 - Declarative source contract: docs/product/source-contract.md
 - Agent skill: skills/agentic-report/SKILL.md
+- Choose by reader question: skills/agentic-report/references/knowledge.md
+- Edit one draft in English or Russian: skills/agentic-report/references/prose.md
 - Generated authoring catalog: skills/agentic-report/references/catalog.md
-- Directed compositions, speech timing and whole-interface orientation: skills/agentic-report/references/directed-scenes.md
+- Directed compositions, external timing and whole-interface orientation: skills/agentic-report/references/directed-scenes.md
 - Extending the vocabulary: skills/agentic-report/references/extensions.md
 - Reference extensions: extensions/key-figure/README.md, extensions/product-theatre/README.md,
   extensions/loom/README.md,
@@ -60,11 +62,12 @@ locale. Single-language review export is version 3; multilingual export is versi
 
 Requires Node.js 24.18.0 or newer. The first npx run requires npm registry access. Start with:
 
-    npx --yes agentic-report@0.22.0 init ./my-page --starter landing --json
-    npx --yes agentic-report@0.22.0 build ./my-page --output ./my-page.html --json
+    npx --yes agentic-report@0.23.0 init ./my-page --starter landing --json
+    npx --yes agentic-report@0.23.0 build ./my-page --output ./my-page.html --json
 
-Edit `my-page/report.md` between the two commands and open `my-page.html` through `file://`. Build validates
-the complete source before publishing. Use `validate` for separate diagnostics, `inspect` for source/catalog
+Start with your own Markdown or edit `my-page/report.md` between the two commands and open `my-page.html` through `file://`. Build validates
+the source before writing. Only `init --brief` creates a blank planning sheet. Full handover checks
+require explicit `--strict`, visible syntax colour checks use `--code` with `--artifact`. Use `validate` for separate diagnostics, `inspect` for source/catalog
 discovery, and `fix` only for exact compiler-provided replacements.
 
 Generated reports include a bottom Made with Agentic Report link by default. Set root metadata

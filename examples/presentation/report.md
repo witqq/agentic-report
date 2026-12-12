@@ -12,7 +12,7 @@ scheme: system
 
 # A page that presents itself
 
-**Fictional sample.** A five-minute product demo for a team review; replace the claims with your own.
+**Fictional sample.** Your team needs a report for the meeting and a copy for those who miss it. Can one file do both?
 
 ::::section{title="The problem" id="problem"}
 Reports reach people as files nobody opens.
@@ -53,10 +53,10 @@ The same source also builds a document; only the layout changes.
 ::::
 
 ::::section{title="See it built" id="clip"}
-::video{src="assets/demo.h264.mp4" sources="assets/demo.av1.mp4, assets/demo.vp9.webm" poster="assets/demo.poster.jpg" chapters="assets/demo.chapters.vtt" caption="A short silent film made with agentic-screencast from a three-scene story about this page."}
+::video{src="assets/demo.h264.mp4" sources="assets/demo.av1.mp4, assets/demo.vp9.webm" poster="assets/demo.poster.jpg" chapters="assets/demo.chapters.vtt" caption="How the Markdown draft becomes a page. Silent, 18 seconds."}
 ::::
 
-::::section{title="12 slides, one file" id="figure" recipe="statement" slide-transition="zoom"}
+::::section{title="7 slides, one file" id="figure" recipe="statement" slide-transition="zoom"}
 Every slide, picture and diagram travels in a single HTML file that opens from disk.
 ::::
 

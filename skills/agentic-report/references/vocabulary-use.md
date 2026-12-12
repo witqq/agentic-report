@@ -4,38 +4,38 @@ Every recipe, motion technique, video mode, review tool, and presentation capabi
 place where it helps the reader and a place where it only decorates. Read the row before you reach for the
 tool. The rule identifiers such as `DR-UNIFORM-ENTRANCE` point at [`design-rules.md`](design-rules.md).
 
-Before choosing directives, establish the composition in the brief: main visual, hierarchy, scale and
+Before choosing directives, choose a composition: main visual, hierarchy, scale and
 chapter rhythm. Then select the components that realize it. These tables describe useful defaults;
 contextual aesthetic cautions do not replace the concept or the binding grammar and accessibility rules.
 
 ## Choose the directive by the question the reader is asking
 
-| The reader wants                                              | Reach for                                                                                                |
-| ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| to see the shape of the page before reading it                | `contents`, and `section` with a short `nav` label                                                       |
-| the point of a chapter in one paragraph                       | `lead` at the top of the section                                                                         |
-| a warning or a consequence they must not miss                 | `callout` with `kind`                                                                                    |
-| to compare a handful of options side by side                  | `cards` with `card`, or a GFM table for dense values ([layout](#choose-a-table-layout))                  |
-| the state of each item on a dashboard                         | `card` with `status`                                                                                     |
-| an ordered procedure                                          | `steps`                                                                                                  |
-| what something looks like inside                              | a fenced code block, plus `source-link` to open the real file                                            |
-| one change, line by line                                      | `diff`                                                                                                   |
-| the verdict of a review or incident                           | `findings` with `finding` and a severity                                                                 |
-| how parts hand work to each other                             | `diagram` with `type="flow"`                                                                             |
-| a value changing, copying or moving with a spoken explanation | `composition` with named `object` values and timed `cue` actions ([directed scenes](directed-scenes.md)) |
-| the order of calls in time                                    | `diagram` with `type="sequence"`                                                                         |
-| what changed between two pictures                             | `compare`                                                                                                |
-| to watch a behaviour or a recorded run                        | `video`                                                                                                  |
-| how a number moved                                            | `chart`                                                                                                  |
-| figures that come from an export                              | `data` with `{{…}}`, `each` and `expect` ([`compose.md`](compose.md#build-a-page-from-data))             |
-| which data or footage a block shows, and when                 | `source-line` under the block                                                                            |
-| a count with its noun, a time in a known zone                 | `plural`, `time`                                                                                         |
-| what a notification or an agent dialog looks like             | `message`, `conversation` with `illustrative="true"` for a mock                                          |
-| when things happened                                          | `timeline`                                                                                               |
-| a definition they will meet again                             | `glossary` with `term`                                                                                   |
-| detail that only some readers need                            | `disclosure`, `tabs`, `modal`, or `popover`                                                              |
-| to give you a structured answer back                          | `response` with `question`, `bucket`, `option`, `item`                                                   |
-| to discuss a fragment with you                                | `review: true` in the frontmatter, then Review Workspace                                                 |
+| The reader wants                                   | Reach for                                                                                                |
+| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| to see the shape of the page before reading it     | `contents`, and `section` with a short `nav` label                                                       |
+| the point of a chapter in one paragraph            | `lead` at the top of the section                                                                         |
+| a warning or a consequence they must not miss      | `callout` with `kind`                                                                                    |
+| to compare a handful of options side by side       | `cards` with `card`, or a GFM table for dense values ([layout](#choose-a-table-layout))                  |
+| the state of each item on a dashboard              | `card` with `status`                                                                                     |
+| an ordered procedure                               | `steps`                                                                                                  |
+| what something looks like inside                   | a fenced code block, plus `source-link` to open the real file                                            |
+| one change, line by line                           | `diff`                                                                                                   |
+| the verdict of a review or incident                | `findings` with `finding` and a severity                                                                 |
+| how parts hand work to each other                  | `diagram` with `type="flow"`                                                                             |
+| a value changing, copying or moving between owners | `composition` with named `object` values and timed `cue` actions ([directed scenes](directed-scenes.md)) |
+| the order of calls in time                         | `diagram` with `type="sequence"`                                                                         |
+| what changed between two pictures                  | `compare`                                                                                                |
+| to watch a behaviour or a recorded run             | `video`                                                                                                  |
+| how a number moved                                 | `chart`                                                                                                  |
+| figures that come from an export                   | `data` with `{{…}}`, `each` and `expect` ([`compose.md`](compose.md#build-a-page-from-data))             |
+| which data or footage a block shows, and when      | `source-line` under the block                                                                            |
+| a count with its noun, a time in a known zone      | `plural`, `time`                                                                                         |
+| what a notification or an agent dialog looks like  | `message`, `conversation` with `illustrative="true"` for a mock                                          |
+| when things happened                               | `timeline`                                                                                               |
+| a definition they will meet again                  | `glossary` with `term`                                                                                   |
+| detail that only some readers need                 | `disclosure`, `tabs`, `modal`, or `popover`                                                              |
+| to give you a structured answer back               | `response` with `question`, `bucket`, `option`, `item`                                                   |
+| to discuss a fragment with you                     | `review: true` in the frontmatter, then Review Workspace                                                 |
 
 A directive earns its place when it answers a question the prose cannot. Three `callout` blocks in a row
 mean none of them is a warning any more. How to write a diagram, a recording, and a presentation is in
@@ -115,7 +115,7 @@ recipe brings by default.
 | `demo`      | The first screen of a landing that shows the product: a result, code beside it, a clip                       | Any section but the first; a demo that is a stock picture (`DR-REAL-MATERIAL`)                                 | nothing moves                             |
 
 A recipe's defaults count like attributes you wrote: they move the page and use up its decorative surfaces.
-Override one with an explicit value (`transition="none"`, `surface="plain"`) when the brief asks for less.
+Override one with an explicit value (`transition="none"`, `surface="plain"`) when the page calls for less.
 `evidence` shows its picture whole, because the picture is the proof; when a photograph needs cropping,
 set `media-fit` and `media-aspect` on the section yourself
 (`media="natural" media-fit="cover" media-aspect="landscape"`). Use `natural` for ordinary rectangular
@@ -131,7 +131,7 @@ Split and stage arrange only the opening blocks right after the title, with at m
 later block spans the whole track. Keep important reading order in source: layouts flatten on narrow
 screens. At most two chapters get a decorative surface (`DR-SURFACES`).
 
-The order of recipes is the argument of the page. Write it from the brief; a landing that keeps the
+The order of recipes is the argument of the page. Use the reader’s question. a landing that keeps the
 starter's order reads like every other page made from it (`DR-LANDING-ORDER`). The form catalog
 `layout-mixed`, the technique tour `capability-tour` (every technique working, with its Markdown under
 it), the examples in `examples --json`, and the exemplar list at the end of the playbook show complete
@@ -139,9 +139,9 @@ pages to copy from.
 
 ## Directed explanations and interface context
 
-Read [directed scenes](directed-scenes.md) when the reader must see a mechanism happen or a source is being filmed. Choose `diagram-code` for a model beside the responsible code, `pipeline` for travel, `decision` for a predicate and its outcomes, `lifecycle` for event-labelled states, `before-after` for comparison, `overview-detail` for location and detail, or `ownership` for a value passing between owners. Use reveal/focus/connect/copy/transfer/replace/compare/camera cues on speech anchors instead of rebuilding another static diagram for every paragraph. The guide includes complete source, timing, static behavior and compositions with existing effects.
+Use [directed scenes](directed-scenes.md) to show what changes between owners or why one condition picks a branch. `layers` groups components by responsibility. `swimlane` groups steps by participant. The reader can step back to a highlighted expression or a passing signal, or open the history of value changes. A full screenshot beside the detail keeps an unfamiliar control in context.
 
-Every system interface first appears as its complete application screen in any format, then its detail is highlighted or magnified. Establish the location before a crop. For a still page retain the full screenshot before or beside the close-up; for a film reserve an opening narration beat for orientation, then use the film camera or a loupe. A native portrait screen needs the same introduction. A pointer depth effect does not create a filmed 3D shot; use a Screencast perspective/layers scene when depth carries the explanation.
+For time series, a missing reading and a zero answer different questions. Mark a gap with `::point{label="11:00" missing="true"}`. Use `value="0"` only for a measured zero. The chart includes a printable table with full labels. Find `technical-views/cycle.md` under `companions` in `examples --json`.
 
 ## Motion
 
@@ -153,12 +153,10 @@ Motion comes from the same grammar: `transition` (`reveal`, `stagger`, `lines`, 
 and `effect="magnetic"` on one primary action. The theme's `motion.easing` and `motion.pace` set the
 character of all of it. Reduced motion always leaves every piece of content visible and still.
 
-The brief's `motion` row decides how much moves — `none`, `restrained` or `expressive` — and you write the
-answer as `motion:` in the frontmatter; the package's motion budget is only a floor of safety under it. The
+Set `motion` to `none`, `restrained` or `expressive` according to how much movement serves the task. The
 build holds the page to its level by the table below: at `none` nothing moves; a technique above the level
 fails with `MOTION_LEVEL_EXCEEDED` where it is written, and a value a recipe brought is named with its
-recipe — write that attribute as `"none"` or raise the level. Leave `motion` out only when the brief gives
-the whole vocabulary (`expressive`).
+recipe — write that attribute as `"none"` or raise the level. Omitting `motion` enables the full vocabulary (`expressive`).
 
 | Lowest level | Techniques                                                                                                                                                                                                                                                    |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -167,12 +165,9 @@ the whole vocabulary (`expressive`).
 | `restrained` | Any number of counts and small in-place movements: `:count`, `count-up` on a `chart`, `choreography="cascade"`, `:swap`, `:typing`, `:mark`, `spotlight`, `seam="fade"` on a `video`                                                                          |
 | `expressive` | Directed motion: `scene` `progress`, `steps` or `scrub`, `transition="staged"`, `draw="scroll"`, `pulse` and `zoom` on a `diagram`, `demo` with `play` (`time` or `scroll`), and extension effects; below this level extension effects draw their still state |
 
-For each moving element, say in one sentence what the
-movement explains, directs attention to or contributes to the chosen atmosphere (`DR-MOTION-MEANING`);
-remove competing or purposeless motion. An entrance
+Use movement for explanation, attention or atmosphere (`DR-MOTION-MEANING`). An entrance
 travels at most 16 pixels toward its source, and a meaningful gesture is large enough to see
-(`DR-MOTION-ORIGIN`). Most chapters simply are there (`DR-UNIFORM-ENTRANCE`); at most one pointer or magnetic
-effect per page (`DR-ONE-EFFECT`). Use the package fields rather than inventing CSS or browser code; directed composition cues accept their documented anchors and bounded durations.
+(`DR-MOTION-ORIGIN`). Most chapters simply are there (`DR-UNIFORM-ENTRANCE`); consider whether multiple pointer effects compete (`DR-ONE-EFFECT`). Use the package fields rather than inventing CSS or browser code; directed composition cues accept their documented anchors and bounded durations.
 
 The table says where each technique helps. The last two columns say what the reader gets under reduced motion and on a phone; a
 technique whose still version would lose the point does not belong on the page.
@@ -261,7 +256,7 @@ The cargo is aboard.
 
 ### Norms of motion
 
-These norms protect a page under reader control. For timed filmed explanations, see [directing](directing.md) and [combinations](combinations.md): several coordinated actions may express one event while the page still retains its static and reduced-motion equivalents.
+These norms protect a page under reader control. For coordinated page actions, see [directing](directing.md) and [combinations](combinations.md): several coordinated actions may express one event while the page still retains its static and reduced-motion equivalents.
 
 - **An entrance comes from somewhere and travels little.** At most 16 pixels toward its source, a scale only
   from 0.97 to 1 (a slide's `slide-transition="zoom"` from 0.94 and `appear` with `effect="pop"` from 0.9 are named
@@ -480,54 +475,22 @@ Sources: the sites and write-ups named above.
 
 ## Video
 
-| `video` attribute   | Where it fits                                                                                        | Where it does not                                                                   |
-| ------------------- | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `mode="clip"`       | A short silent loop that shows a behaviour: a screen recording, a result (the default without sound) | Anything with speech or that needs the reader's attention from the start            |
-| `mode="background"` | A calm silent loop behind a landing chapter that sets a mood with meaning                            | Behind text that must be read; a loop with cuts; a page without a poster            |
-| `mode="manual"`     | A walkthrough with sound the reader chooses to watch (the default for a file that carries sound)     | The first screen of a landing — a video that waits is a closed box                  |
-| `from`              | A film from `agentic-screencast web`: sources, poster, and chapters come from its manifest           | A single recording file of your own — that is `src`                                 |
-| `sources`           | Every published clip: AV1 and VP9 before H.264 for a smaller download                                | A single-file handoff — only the most compatible source is embedded                 |
-| `chapters`          | A clip longer than a minute with distinct parts                                                      | A loop under 20 seconds                                                             |
-| `start`             | A recording whose useful part begins after a few seconds of setup: the loop starts and returns there | A manual video — it does not loop (the build refuses it)                            |
-| `seam="fade"`       | A loop whose end and start differ: the last half-second dims and the first brightens                 | A loop that already joins cleanly; a background whose cut is the point              |
-| `expand="true"`     | A clip too small to read in the column: Expand opens it large with full controls and sound           | A background or a manual video (the build refuses it); a clip already at full width |
+A player may be the destination, evidence next to a claim, one chapter of a longer story or a background. [Pick a role and place the material](compose.md#show-a-recording). Keep manual controls whenever the reader needs sound, a precise start or undivided attention.
 
-Without motion a clip waits on its poster for the reader to press play; on a phone it plays inline, muted.
+| `video` attribute   | Where it fits                                                                | Where it does not                                                  |
+| ------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `mode="clip"`       | A silent repeat with controls, for example a mechanism in motion             | A one-time reveal, speech or music                                 |
+| `mode="background"` | An optional silent loop in a section, with a poster and pause button         | A claim, legible text, a task requiring concentration              |
+| `mode="manual"`     | A film, interview, lesson or listening experience, even at the top of a page | Pure decoration                                                    |
+| `from`              | A complete Screencast web package with a poster and optional tracks          | A ready file on its own, which takes `src`                         |
+| `sources`           | Alternate encodings of the same recording for directory output               | One HTML file embeds only one encoding                             |
+| `chapters`          | A list of places to jump to                                                  | A substitute for dialogue                                          |
+| `captions`          | Timed text in a local WebVTT file, separate from the visible `caption`       | A substitute for explaining a finding to readers who skip the clip |
+| `start`             | Set a loop's return point in seconds                                         | Manual video                                                       |
+| `seam="fade"`       | Dim a noticeable join as the loop repeats                                    | An already smooth or deliberate cut                                |
+| `expand="true"`     | A clip needs more room or optional sound in a dialog                         | Background or manual mode                                          |
 
-- **A poster, always,** whatever the mode: it is what the reader sees before the clip plays, under reduced
-  motion, when the phone refuses to autoplay, and in print.
-- **Video or reconstruction.** A clip proves that the product is real and shows complex behaviour cheaply;
-  a reconstruction from directives (code, a diagram, cards, `scene="steps"`) explains a mechanism, stays
-  sharp, weighs kilobytes, and can be searched and translated. Video for proof, reconstruction for
-  explanation.
-- **Cut for meaning.** One clip, one action, 4–12 seconds; cut the pauses, move in on the action, end on the
-  result. A loop runs 15–30 seconds at most (under 20 is the package's advice for a `clip`); an explaining
-  video of 60–90 seconds plays only when the reader presses it.
-- **Captions are required:** people watch without sound, so the text on screen or a WebVTT track says what
-  happens.
-- **Establish the screen, then make its detail readable.** Show the complete editor first as a map. Record on a high-density screen and approach the subject until its text is 13–14 pixels on the reader's screen; keep the full view beside a detail when location must stay visible.
-- **Scrub only a physical object.** Scrolling through a clip suits an object turning in space; a recording
-  of an interface is an action in time, and a wheel turns it into jerky rewinding.
-- **Do not:** a video as a WebGL texture only to show a clip (it costs a WebGL context), image sequences in
-  a canvas, a YouTube embed on the first screen (the player weighs more than the clip).
-
-- **The first five seconds carry the clip.** Open on the strongest moment — the product doing its job —
-  and end on the finished result; cut loading spinners, typing delays and a wandering cursor. The poster is
-  a real frame, usually that result, not a frame caught mid-motion.
-- **Weight.** A 15–30-second demo at 1080p fits in 2–5 MB with VP9 or AV1 and an H.264 fallback, audio
-  stripped from a silent loop; a YouTube player adds roughly 800 kB before its first frame. Background clip
-  sizes are in [`assets.md`](assets.md) (sizes).
-- **A scrubbed clip needs frequent key frames.** A browser can show at once only the frames it can decode
-  from a key frame; with one every 100 frames the scrub jumps. A key frame every 5–10 frames makes it smooth
-  and the file five to six times larger (measured: 146 kB against 845 kB for H.264). This is one more reason
-  to scrub only a short clip of an object.
-- **Several clips, one at a time.** A list of features where opening one item plays its clip (as on Zed's
-  home page) shows several behaviours without a wall of players: one clip plays, the others wait on their
-  posters.
-
-Sources: Swarmify, «Video landing page» (lengths, the YouTube weight); SmoothCapture, «Landing page
-video» (the first five seconds, sizes, cutting); John Beales, «Performant video hero backgrounds»; Muffin
-Man, «Scrubbing videos using JavaScript» (key-frame intervals and sizes); Zed's home page.
+Without `mode`, audible material defaults to manual, silent material to clip. A silent track alone does not count as sound. Setting `start` above zero, `seam="fade"` or `expand="true"` selects a clip unless you give a mode. These loop settings cannot be used with manual playback. Automatic playback waits until half the player is visible and stays off with reduced motion. Give a clear poster for the resting view and print. If you have an alternative for dark mode, add `dark-poster`.
 
 ## Detail on demand
 
@@ -558,7 +521,7 @@ The parts an agent most often gets wrong:
 | `decision`            | `decision-option{id label}` per option; `required="true"` marks the decision required on the page                                                                                                                 | Every option the reader weighs, the recommended one first                           |
 | `checklist`           | `check-item{id label required}`                                                                                                                                                                                   | A static list of conditions; for answers the reader returns use `response`          |
 | `tabs`                | `tab{label}` per panel                                                                                                                                                                                            | Parallel views of one thing; never the only place of a key number                   |
-| `chart`               | `type` (`bar`, `line`, `pie`), `description`, `x-label`, `y-label`, `count-up`; `series{label}` with `point{value}`                                                                                               | Axis labels carry the unit and the date of the slice (`DR-DATA-SLICE`)              |
+| `chart`               | `type` (`bar`, `line`, `pie`), `description`, `x-label`, `y-label`, `count-up`; `series{label}` with `point{label value}` or `point{label missing="true"}` for a gap in a line or bar chart                       | Axis labels carry the unit and the date of the slice (`DR-DATA-SLICE`)              |
 | `findings`            | `finding{severity location}` with `blocking`, `major`, `minor` or `note`                                                                                                                                          | `location` names the file and line the finding is about                             |
 | `question`            | `kind` (`bucket`, `item-single`, `item-multi`, `single`, `order`, `number`, `text`) and `prompt`; `min`, `max`, `step` on a `number` question; answers go into `bucket`, `option`, `item{note meta href comment}` | `comment` lets the reader explain a choice; `href` points at the thing being ranked |
 | `compare`             | `before`, `after` images of the same frame                                                                                                                                                                        | Two states of one screen, not two different screens                                 |
@@ -586,13 +549,13 @@ The parts an agent most often gets wrong:
 
 | Capability         | Where it fits                                                                                                   | Where it does not                                                                              |
 | ------------------ | --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `layout: slides`   | A demo, pitch, update, or lesson shown to people, live or filmed                                                | A document people read alone and search in                                                     |
+| `layout: slides`   | A demo, pitch, update, or lesson shown to people, live or individually                                          | A document people read alone and search in                                                     |
 | `layout: screens`  | A story or landing read alone, one idea per screen, one gesture per screen — a throughline, a manifesto         | A document people search, scan or come back to; a screen whose content does not fit the window |
 | `deck`             | A few slides inside a document — a summary to show in a meeting — paged in place and opened on the whole screen | A whole talk (use `layout: slides`); text people read alone                                    |
 | `appear`           | Points the speaker reveals one at a time while talking                                                          | Every block of every slide; content the audience needs at once                                 |
 | `notes`            | What the speaker says but the slide does not show                                                               | Text the audience should read                                                                  |
 | `slide-transition` | On a `section`: `fade` by default; `push` for moving forward in a sequence; `zoom` into a detail                | A different transition on every slide                                                          |
-| `?view=film`       | Recording the deck with agentic-screencast or any browser recorder                                              | Presenting to people — they need the controls                                                  |
+| `?view=film`       | Showing a deck inside an external host without overlapping controls                                             | Presenting to people — they need the controls                                                  |
 | `?view=presenter`  | The speaker's own screen during a talk                                                                          | The screen the audience sees                                                                   |
 
 A `layout: screens` page keeps scrolling but stops at every top-level section: one wheel, trackpad or touch

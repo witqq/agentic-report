@@ -23,14 +23,14 @@ function videoDefinition(): DirectiveDefinition {
       ),
       pathAttribute(
         'from',
-        'A film made by agentic-screencast web: its <film>.web.json manifest, or the directory holding exactly one. The film gives every encoding in the manifest order, the poster, and the chapters; poster, dark-poster, chapters, and sources written here override the film. Use instead of src.',
+        'Relative path to an Agentic Screencast web manifest or a folder with one *.web.json. It supplies the encodings, poster and optional chapters and captions. Local attributes override these defaults. Use instead of src.',
         'dataVideoFrom',
         false,
       ),
       {
         name: 'sources',
         description:
-          'Further encodings of the same video, separated by commas, in order of preference (for example AV1 and VP9 from agentic-screencast web); directory output offers all of them before src, one file embeds only the most compatible.',
+          'Further encodings of the same video, separated by commas, in order of preference (for example AV1 and VP9); directory output offers all of them before src, one file embeds only the most compatible.',
         required: false,
         constraint: { kind: 'string', normalization: 'trim', minLength: 1, maxLength: 600 },
         renderProperty: 'dataVideoSources',
@@ -48,8 +48,14 @@ function videoDefinition(): DirectiveDefinition {
       },
       pathAttribute(
         'chapters',
-        'Relative WebVTT chapters file (.vtt), such as the one agentic-screencast web writes; the chapters appear as buttons under the video that jump to each chapter.',
+        'Relative WebVTT chapters file (.vtt). Each chapter appears as a button that seeks to its start.',
         'dataVideoChapters',
+        false,
+      ),
+      pathAttribute(
+        'captions',
+        'Relative WebVTT file (.vtt) of timed captions in the page language. The player displays them separately from the visible caption and chapter buttons.',
+        'dataVideoCaptions',
         false,
       ),
       pathAttribute(
@@ -114,6 +120,7 @@ function videoDefinition(): DirectiveDefinition {
         'dataVideoSources',
         'dataMode',
         'dataVideoChapters',
+        'dataVideoCaptions',
         'dataVideoPoster',
         'dataVideoDarkPoster',
         'dataVideoCaption',
@@ -194,7 +201,7 @@ const videoSourceRules = declareAuthoredRules<VideoSourceSubject>({
               )
             : fail(
                 'A video needs its recording: src="clip.mp4" or from="film.web.json".',
-                'Add src with a video file, or from with the manifest agentic-screencast web wrote.',
+                'Add src with a video file, or from with a web manifest.',
               )
           : undefined,
     },

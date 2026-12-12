@@ -10,10 +10,47 @@
     margin-bottom: 1.5rem;
   }
   .composition-relations {
+    overflow-wrap: anywhere;
     margin-block: 1rem 0;
     padding-inline-start: 1.5rem;
     color: var(--color-text-muted);
     font-size: var(--text-sm);
+  }
+  .composition-controls {
+    display: flex;
+    gap: 0.65rem;
+    align-items: center;
+    flex-wrap: wrap;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .composition-controls button[aria-disabled='true'] {
+    border-style: dashed;
+    color: var(--color-text-muted);
+  }
+  .composition-controls button:focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+  .composition-controls button[hidden] {
+    display: none;
+  }
+  .composition-controls button:last-child {
+    margin-inline-start: auto;
+  }
+  .composition-history {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    overflow-wrap: anywhere;
+    margin-top: 1rem;
+  }
+  .composition-history summary {
+    cursor: pointer;
+    font-weight: var(--weight-strong);
+  }
+  .semantic-composition :is(.semantic-title, .composition-content, .composition-annotation) {
+    overflow-wrap: anywhere;
   }
   .composition-stage {
     position: relative;
@@ -23,6 +60,13 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
     transform-origin: center;
+  }
+  @media screen and (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion-level='none'])
+      .semantic-composition:has(> [data-action='camera'])
+      > .composition-stage {
+      margin: clamp(1.5rem, 4%, 3rem) clamp(3%, 8% - 1.5rem, 5%);
+    }
   }
   .semantic-scene-group {
     padding: 1.25rem;
@@ -448,7 +492,9 @@
     }
     /* Leave a return lane beside the stacked alternatives. Code below the
        decision can still occupy the full reading width. */
-    [data-composition='decision']:where([data-layout='auto'])
+    :is([data-composition='decision'], [data-composition='before-after']):where(
+        [data-layout='auto']
+      )
       > .composition-stage
       > :is([data-role='source'], [data-role='result']) {
       width: auto;
@@ -473,6 +519,9 @@
     box-shadow: inset 0 -0.15em var(--color-accent);
   }
   @media print {
+    .composition-history::details-content {
+      content-visibility: visible;
+    }
     .composition-stage {
       /* biome-ignore lint/complexity/noImportantStyles: print must override inline camera and entrance transforms even without a media event */
       transform: none !important;
@@ -483,6 +532,7 @@
       /* biome-ignore lint/complexity/noImportantStyles: print must override inline camera and entrance transforms even without a media event */
       transform: none !important;
     }
+    .composition-controls,
     .composition-connections,
     .composition-travel {
       display: none;

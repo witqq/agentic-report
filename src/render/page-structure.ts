@@ -1,5 +1,7 @@
 import type { Element, ElementContent, Root } from 'hast';
 import type { Plugin } from 'unified';
+import { cueFields } from '../blocks/composition.js';
+import { visit } from 'unist-util-visit';
 
 import type {
   PageCardGroup,
@@ -11,8 +13,7 @@ import type {
 
 /**
  * Строение готовой страницы: какие секции и с какими свойствами, что показано до первой секции,
- * сколько действий с магнитом. Только имена свойств и счётчики — ни заголовков, ни текста автора,
- * ни его идентификаторов, поэтому совет по ремеслу, построенный на этом строении, не судит слова.
+ * сколько действий с магнитом. У композиций дополнительно доступны адреса и команды без содержимого блоков.
  */
 export interface PageStructureCollector {
   structure?: Omit<PageStructure, 'layout' | 'motion'>;
@@ -65,16 +66,24 @@ export const rehypePageStructure: Plugin<[PageStructureCollector], Root> =
       if (element.properties.dataSemantic === 'composition') {
         const cues = element.children.flatMap((child) => {
           if (child.type !== 'element' || child.properties.dataSemantic !== 'cue') return [];
-          const cue: Record<string, string> = {};
-          for (const [key, value] of Object.entries(child.properties)) {
-            if (key.startsWith('data') && key !== 'dataSemantic' && value != null) {
-              cue[key.charAt(4).toLowerCase() + key.slice(5)] = String(value);
-            }
-          }
-          return [cue];
+          return [cueFields(child)];
+        });
+        const objects: NonNullable<PageStructure['compositions']>[number]['objects'][number][] = [];
+        visit(element, 'element', (node: Element) => {
+          const { dataSceneTarget, dataRole, dataLineStart, dataCompositionGroup } =
+            node.properties;
+          if (typeof dataSceneTarget !== 'string') return;
+          objects.push({
+            address: dataSceneTarget,
+            role: String(dataRole ?? 'slot'),
+            ...(dataLineStart === undefined ? {} : { lineStart: Number(dataLineStart) }),
+            ...(dataCompositionGroup === undefined ? {} : { group: String(dataCompositionGroup) }),
+          });
         });
         compositions.push({
           id: String(element.properties.dataCompositionId ?? element.properties.dataId),
+          kind: String(element.properties.dataComposition),
+          objects,
           cues,
         });
       }

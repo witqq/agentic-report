@@ -30,13 +30,14 @@ Use Node.js 24.18.0 or newer. Start with the [agent quickstart](agent/index.html
 [direct Markdown version](agent/index.md), or install the [agent skill](../skills/agentic-report/SKILL.md).
 
 ```sh
-npx --yes agentic-report@0.22.0 init ./my-page --starter landing --json
+npx --yes agentic-report@0.23.0 init ./my-page --starter landing --json
 # Edit ./my-page/report.md and its local assets.
-npx --yes agentic-report@0.22.0 build ./my-page --output ./my-page.html --json
+npx --yes agentic-report@0.23.0 build ./my-page --output ./my-page.html --json
 ```
 
-Open `my-page.html` through `file://`. Build validates before publishing; use `validate` or `inspect` only
-when a separate diagnostic or source-inventory result is useful.
+Open `my-page.html` through `file://` and try the main action. You can also start with your own Markdown.
+`init --brief` adds an optional planning sheet. A normal build validates the source and needs no checklist.
+See [the question map](../skills/agentic-report/references/knowledge.md) to choose a visual explanation.
 
 ::::
 
@@ -60,7 +61,7 @@ If you prefer to inspect the implementation instead of executing the published `
 package, clone a specific release tag and run the compiler directly from its build:
 
 ```sh
-git clone --branch v0.22.0 --depth 1 https://github.com/witqq/agentic-report.git
+git clone --branch v0.23.0 --depth 1 https://github.com/witqq/agentic-report.git
 cd agentic-report
 git rev-parse HEAD
 git tag --points-at HEAD
@@ -106,6 +107,8 @@ destination, and still refuses every existing destination.
 Authors write declarative source rather than application code. Use Markdown for content, frontmatter or a
 manifest for page settings, allowlisted semantic directives for components, confined Markdown partials
 for composition, and local assets for media and downloads.
+
+A video can play from disk with subtitles, chapter buttons and a poster for print. The [reader example](../examples/presentation/reader.md) uses a local package. A single clip with `src` works independently.
 
 A top-level `section` composes a package-owned arrangement from closed attributes: composition, viewport
 rhythm, density, typography, media treatment, independent image and video fit/aspect/focal point, and a
@@ -192,11 +195,13 @@ runtime truth.
 
 :::::
 
-::::section{title="Compose a filmed explanation" id="directed-scenes" nav="Directed scenes"}
+::::section{title="Explore a mechanism" id="directed-scenes" nav="Directed scenes"}
 
-A `composition` arranges named Markdown objects as a diagram beside code, a pipeline, before/after, an overview with detail, or owners passing a value. Cues reveal, focus, connect, copy, transfer, replace, compare, move the camera, trace a directional pass and annotate code. A compatible Screencast report scene binds them to measured narration. Read the [directing guide](../skills/agentic-report/references/directed-scenes.md) for complete source and existing effects, or open the [first-edit example](../examples/directed-first-edit/index.html), [two color paths](../examples/directed-theme-color/index.html) and [event delivery](../examples/directed-change-event/index.html). The pinned release supports this vocabulary; filming also requires a compatible Screencast bridge. Named slots preserve stable owners, scene groups arrange related objects, and code annotations explain exact operations while keeping their source intact.
+To explain a decision, give one input to both branches and put the results next to the condition. A [composition](../skills/agentic-report/references/directed-scenes.md) keeps each object in place. Readers can use the step buttons to return to the exact code or read how the values changed in order. Open [the first edit](../examples/directed-first-edit/index.html), [two color paths](../examples/directed-theme-color/index.html) or [event delivery](../examples/directed-change-event/index.html).
 
-Every system interface first appears as its complete application screen, then the reader or viewer moves into a detail. Preserve the detail's location in a still page, presentation or film of any format. The guide provides the recipes.
+For the print shop example, find `policy.md` under `companions` in `agentic-report examples --json`. Pass its entry to `inspect` with `--composition boundary --at b2+1` to locate the condition in the source. Open the built page to see how wide the code column is on a phone. To follow links across several examples offline, build the folder described in [the atlas](../skills/agentic-report/references/atlas.md) and start from its index.
+
+For measured values, include the unit in the chart label. Leave a gap with `::point{label="11:00" missing="true"}` if no reading exists. A zero is a reading. The expandable data table keeps each value available in print.
 
 ::::
 

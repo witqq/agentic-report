@@ -59,7 +59,7 @@ import { rehypePageStructure, type PageStructureCollector } from './page-structu
 import {
   compatibilityRank,
   formatClock,
-  parseChapters,
+  parseWebVtt,
   readVideoStreams,
   sameSourceType,
   sourceTypeOf,
@@ -862,7 +862,6 @@ async function processVideoTarget(
     options.collector.sourceFiles.add(film.manifestPath);
     options.collector.resourceDigests.set(film.manifestPath, film.sha256);
     node.properties.dataVideoPoster ??= film.poster;
-    node.properties.dataVideoChapters ??= film.chapters;
   }
   // Источники — по порядку предпочтения автора, а `src` — последним, запасным; у фильма — по порядку
   // его манифеста.
@@ -956,12 +955,16 @@ async function processVideoTarget(
       : typeof node.properties.dataVideoCaption === 'string'
         ? node.properties.dataVideoCaption
         : undefined;
-  const chapters = await prepareChapters(node.properties.dataVideoChapters, options);
-  // Дорожку глав фильма называет язык фильма; главы, написанные автором, — язык страницы.
-  const chaptersLanguage =
-    film?.lang !== undefined && node.properties.dataVideoChapters === film.chapters
-      ? film.lang
-      : options.language;
+  const chapters = await prepareTrack(
+    'chapters',
+    node.properties.dataVideoChapters ?? film?.chapters,
+    options,
+  );
+  const captions = await prepareTrack(
+    'captions',
+    node.properties.dataVideoCaptions ?? film?.captions,
+    options,
+  );
   // Начало петли и мягкий стык ведёт рантайм пакета: он возвращает ролик к началу петли сам.
   const loopStart = Number(node.properties.dataVideoStart ?? '0');
   const loopShape =
@@ -972,23 +975,31 @@ async function processVideoTarget(
           ...(node.properties.dataSeam === 'fade' ? { dataVideoSeam: 'fade' } : {}),
         };
   const expandable = mode === 'clip' && node.properties.dataExpand === 'true';
-  const tracks: Element[] =
-    chapters === undefined
-      ? []
-      : [
-          {
-            type: 'element',
-            tagName: 'track',
-            properties: {
-              kind: 'chapters',
-              src: chapters.url,
-              label: strings.videoChapters,
-              default: true,
-              ...(chaptersLanguage === undefined ? {} : { srcLang: chaptersLanguage }),
-            },
-            children: [],
-          },
-        ];
+  const tracks: Element[] = [];
+  const addTrack = (
+    kind: 'chapters' | 'captions',
+    track: { url: string } | undefined,
+    label: string,
+  ) => {
+    if (!track) return;
+    const authored =
+      kind === 'chapters' ? node.properties.dataVideoChapters : node.properties.dataVideoCaptions;
+    const language = authored === undefined ? (film?.lang ?? options.language) : options.language;
+    tracks.push({
+      type: 'element',
+      tagName: 'track',
+      properties: {
+        kind,
+        src: track.url,
+        label,
+        default: kind === 'captions' || captions === undefined,
+        srcLang: language ?? 'und',
+      },
+      children: [],
+    });
+  };
+  addTrack('chapters', chapters, strings.videoChapters);
+  addTrack('captions', captions, strings.videoCaptions);
   const player: Element = {
     type: 'element',
     tagName: 'video',
@@ -1027,10 +1038,9 @@ async function processVideoTarget(
               type: 'button',
               className: ['video-toggle'],
               dataVideoToggle: '',
-              ariaPressed: 'false',
-              ariaLabel: strings.pauseVideo,
+              ariaLabel: strings.playVideo,
             },
-            children: [{ type: 'text', value: strings.pauseVideo }],
+            children: [{ type: 'text', value: strings.playVideo }],
           },
         ]
       : [];
@@ -1180,7 +1190,7 @@ function sourceType(
           ? `The film manifest ${film.manifest} gives ${candidate.reference} the type ${mismatch.manifest}, and the file holds ${mismatch.file}; the page uses the file's type.`
           : `The film manifest ${film.manifest} says audio: ${String(mismatch.manifest)}, and ${candidate.reference} ${mismatch.file ? 'has' : 'has no'} audio track; the page follows the file.`,
       remediation:
-        'Rerun `agentic-screencast web` so the manifest describes its encodings; if it still disagrees, report it to agentic-screencast.',
+        'Check that the web manifest and all referenced encodings belong to the same package.',
       details: { film: film.manifest, source: candidate.reference, ...mismatch },
     });
   }
@@ -1228,8 +1238,7 @@ async function probeVideo(reference: string, options: AssetPluginOptions): Promi
       level: 'error',
       code: 'INVALID_VIDEO_SOURCE',
       message: `A video must be a .webm, .mp4, .m4v, or .ogv file: ${reference}`,
-      remediation:
-        'Convert the recording to WebM or MP4 (Playwright recordVideo writes WebM) and point src at it.',
+      remediation: 'Point src at a local WebM, MP4, M4V or OGV file.',
     });
   }
   const resource = await resolveLocalResource(reference, { ...options, format: 'directory' });
@@ -1237,35 +1246,35 @@ async function probeVideo(reference: string, options: AssetPluginOptions): Promi
   return { reference, baseType, streams };
 }
 
-async function prepareChapters(
+async function prepareTrack(
+  kind: 'captions' | 'chapters',
   reference: unknown,
   options: AssetPluginOptions,
 ): Promise<{ readonly url: string; readonly list: readonly VideoChapter[] } | undefined> {
   if (typeof reference !== 'string') return undefined;
-  if (path.extname(reference.split(/[?#]/, 1)[0] ?? '').toLowerCase() !== '.vtt') {
-    throw new AgenticReportError({
+  const invalid = () =>
+    new AgenticReportError({
       level: 'error',
-      code: 'INVALID_VIDEO_CHAPTERS',
-      message: `Video chapters must be a WebVTT .vtt file: ${reference}`,
-      remediation:
-        'Point chapters at the .chapters.vtt file agentic-screencast web writes next to the video.',
+      code: kind === 'chapters' ? 'INVALID_VIDEO_CHAPTERS' : 'INVALID_VIDEO_CAPTIONS',
+      message: `Expected a WebVTT file with timed text for video ${kind}: ${reference}`,
+      remediation: `Use a local UTF-8 .vtt file starting with WEBVTT. Separate cues by blank lines and give each a start, a later end and text.`,
     });
+  if (path.extname(reference.split(/[?#]/, 1)[0] ?? '').toLowerCase() !== '.vtt') throw invalid();
+  // file:// treats a sibling track as cross-origin. Validate and embed the same bytes in both formats.
+  const source = await resolveLocalResource(reference, { ...options, format: 'directory' });
+  const bytes = source.file?.bytes;
+  if (!bytes || source.extension !== '.vtt') throw invalid();
+  let text: string;
+  try {
+    text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  } catch {
+    throw invalid();
   }
-  const probe = await resolveLocalResource(reference, { ...options, format: 'directory' });
-  const list = parseChapters(await readFile(probe.sourcePath, 'utf8'));
-  if (list === undefined) {
-    throw new AgenticReportError({
-      level: 'error',
-      code: 'INVALID_VIDEO_CHAPTERS',
-      message: `The chapters file is not WebVTT with a titled cue per chapter: ${reference}`,
-      remediation: 'Start the file with WEBVTT and give every cue a start time and a title line.',
-    });
-  }
-  // Дорожка из соседнего файла на `file://` для браузера чужая и не загружается: главы — несколько
-  // строк текста, поэтому они всегда встроены данными.
-  const resource = await materializeLocalAsset(reference, { ...options, format: 'single-file' });
-  countEmbedded(resource, options);
-  return { url: resource.url, list };
+  const list = parseWebVtt(text);
+  if (!list) throw invalid();
+  const url = `data:text/vtt;base64,${bytes.toString('base64')}`;
+  countEmbedded({ ...source, url }, options);
+  return { url, list };
 }
 
 function countEmbedded(

@@ -123,7 +123,7 @@ const triggers: Record<string, Parameters<typeof check>[0]> = {
     structure: page({ emptyBlocks: { ...noEmpty, tables: 1 } }),
   },
   'DR-HEADING-EMOJI': { ...clean, structure: page({ emojiHeadings: 1 }) },
-  'DR-BRIEF': { ...clean, brief: { present: false } },
+  'DR-BRIEF': { ...clean, brief: { present: true, text: '# Brief' } },
   'DR-BRIEF-MATCH': {
     structure: page({ sections: [section({ transition: 'reveal' }), section(), section()] }),
     brief: {
@@ -194,13 +194,9 @@ describe('design check', () => {
 
       const briefText = `${FILLED_BRIEF}\n## Checks switched off\n\n- ${rule}: the page does this on purpose.\n`;
       const off = check({ ...input, brief: { present: true, text: briefText } });
-      if (rule === 'DR-BRIEF') {
-        // Без брифа нечем и отключать: правило про сам бриф отключается только его появлением.
-        expect(off.advice).toEqual([]);
-      } else {
-        expect(off.advice).toEqual([]);
-        expect(off.switchedOff).toEqual([{ rule, reason: 'the page does this on purpose.' }]);
-      }
+
+      expect(off.advice).toEqual([]);
+      expect(off.switchedOff).toEqual([{ rule, reason: 'the page does this on purpose.' }]);
     });
   }
 
@@ -487,7 +483,7 @@ ${words[10]} ${words[11]}.
       (await run(process.execPath, [script, root, '--cli', cli])).stdout,
     ) as CheckResult & { brief: string | null };
     expect(first.brief).toBeNull();
-    expect(first.advice.map((entry) => entry.rule)).toEqual(['DR-SURFACES', 'DR-BRIEF']);
+    expect(first.advice.map((entry) => entry.rule)).toEqual(['DR-SURFACES']);
 
     await writeFile(
       path.join(root, 'brief.md'),
@@ -600,7 +596,7 @@ ${words[10]} ${words[11]}.
     );
     const script = path.resolve('skills/agentic-report/scripts/design-check.mjs');
     const local = JSON.parse((await run(process.execPath, [script, page])).stdout) as CheckResult;
-    expect(local.advice.map((entry) => entry.rule)).toContain('DR-BRIEF');
+    expect(local.advice.map((entry) => entry.rule)).not.toContain('DR-BRIEF');
     expect(await readFile(marker, 'utf8')).toBe('');
 
     // Явный путь с пробелом — один путь, а не две части команды.
@@ -610,7 +606,7 @@ ${words[10]} ${words[11]}.
     const explicit = JSON.parse(
       (await run(process.execPath, [script, page, '--cli', spaced])).stdout,
     ) as CheckResult;
-    expect(explicit.advice.map((entry) => entry.rule)).toContain('DR-BRIEF');
+    expect(explicit.advice.map((entry) => entry.rule)).not.toContain('DR-BRIEF');
   });
 
   it('stays outside the compiler: build and validate never produce design advice', async () => {

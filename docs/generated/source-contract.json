@@ -37,7 +37,13 @@
         }
       }
     },
-    "resources": ["local images", "downloadable local assets", "local fonts"]
+    "resources": [
+      "local images",
+      "local video and web packages",
+      "WebVTT chapters and captions",
+      "downloadable local assets",
+      "local fonts"
+    ]
   },
   "directives": {
     "eyebrow": {
@@ -1823,7 +1829,7 @@
       "handoffs": ["semantic-document"]
     },
     "point": {
-      "description": "One labelled numeric value in a chart series.",
+      "description": "A labelled measurement or an explicit gap in a chart series.",
       "forms": ["leaf"],
       "attributes": {
         "label": {
@@ -1840,8 +1846,14 @@
           "maximum": 999999999,
           "multipleOf": 0.0001,
           "lexicalPattern": "^-?(?:0|[1-9]\\d{0,8})(?:\\.\\d{1,4})?$",
-          "required": true,
-          "description": "Finite numeric value between -999999999 and 999999999."
+          "required": false,
+          "description": "Finite value between -999999999 and 999999999. Required unless missing is true."
+        },
+        "missing": {
+          "kind": "boolean",
+          "required": false,
+          "default": false,
+          "description": "For a bar or line chart, leave a gap at this category. Omit value when true."
         }
       },
       "children": "none",
@@ -2319,7 +2331,7 @@
           "maxLength": 64,
           "pattern": "^[a-z][a-z0-9-]{0,63}$",
           "required": true,
-          "description": "Composition id for film selection."
+          "description": "Stable composition id for selection and inspection."
         },
         "layout": {
           "kind": "enum",
@@ -2418,7 +2430,7 @@
       "handoffs": ["semantic-document", "reader-runtime"]
     },
     "cue": {
-      "description": "One declarative action at a time or speech anchor.",
+      "description": "One declarative action at a time or step.",
       "forms": ["leaf"],
       "attributes": {
         "at": {
@@ -2428,7 +2440,7 @@
           "maxLength": 40,
           "pattern": "^(?:\\d+(?:\\.\\d+)?s?|b[1-9]\\d*(?:\\.end)?(?:[+-]\\d+(?:\\.\\d+)?)?(?:@[a-z][a-z0-9-]*)?)$",
           "required": true,
-          "description": "Seconds or speech anchor b2, b2.end, b2+0.3. Add @name to bind a film speech moment by name; the page uses the ordinal at three seconds per beat."
+          "description": "Seconds or a step such as b2, b2.end or b2+0.3. Optional @name identifies the moment for an external clock. Standalone pages use the ordinal at three seconds per step."
         },
         "action": {
           "kind": "enum",
@@ -2530,7 +2542,7 @@
           "maxLength": 40,
           "pattern": "^(?:\\d+(?:\\.\\d+)?s?|b[1-9]\\d*(?:\\.end)?(?:[+-]\\d+(?:\\.\\d+)?)?(?:@[a-z][a-z0-9-]*)?)$",
           "required": false,
-          "description": "Optional narration anchor or seconds at which this annotation disappears."
+          "description": "Optional step or seconds at which this annotation disappears."
         },
         "relation": {
           "kind": "enum",
@@ -2668,7 +2680,7 @@
           "maxLength": 200,
           "format": "relative-local-path",
           "required": false,
-          "description": "A film made by agentic-screencast web: its <film>.web.json manifest, or the directory holding exactly one. The film gives every encoding in the manifest order, the poster, and the chapters; poster, dark-poster, chapters, and sources written here override the film. Use instead of src."
+          "description": "Relative path to an Agentic Screencast web manifest or a folder with one *.web.json. It supplies the encodings, poster and optional chapters and captions. Local attributes override these defaults. Use instead of src."
         },
         "sources": {
           "kind": "string",
@@ -2676,7 +2688,7 @@
           "minLength": 1,
           "maxLength": 600,
           "required": false,
-          "description": "Further encodings of the same video, separated by commas, in order of preference (for example AV1 and VP9 from agentic-screencast web); directory output offers all of them before src, one file embeds only the most compatible."
+          "description": "Further encodings of the same video, separated by commas, in order of preference (for example AV1 and VP9); directory output offers all of them before src, one file embeds only the most compatible."
         },
         "mode": {
           "kind": "enum",
@@ -2691,7 +2703,16 @@
           "maxLength": 200,
           "format": "relative-local-path",
           "required": false,
-          "description": "Relative WebVTT chapters file (.vtt), such as the one agentic-screencast web writes; the chapters appear as buttons under the video that jump to each chapter."
+          "description": "Relative WebVTT chapters file (.vtt). Each chapter appears as a button that seeks to its start."
+        },
+        "captions": {
+          "kind": "string",
+          "normalization": "trim",
+          "minLength": 1,
+          "maxLength": 200,
+          "format": "relative-local-path",
+          "required": false,
+          "description": "Relative WebVTT file (.vtt) of timed captions in the page language. The player displays them separately from the visible caption and chapter buttons."
         },
         "poster": {
           "kind": "string",
@@ -3013,7 +3034,7 @@
           },
           {
             "id": "references",
-            "question": "Which 5–10 real sites on the same subject were studied before the concepts, and what does each teach?"
+            "question": "Which references, if any, influenced this page and what did they change?"
           },
           {
             "id": "first-screen",
@@ -3110,7 +3131,7 @@
       {
         "id": "presentation",
         "title": "Presentation",
-        "purpose": "Show something to people one slide at a time — live, as a file to click through, or filmed — between a screencast and a slide deck.",
+        "purpose": "Present a sequence of slides live or let the reader advance at their own pace.",
         "layout": "slides",
         "subvariants": ["demo", "pitch", "update", "lesson"],
         "dimensions": [
@@ -3143,7 +3164,7 @@
           },
           {
             "id": "setting",
-            "question": "How is it shown: presented live, sent to click through alone, or filmed?"
+            "question": "How will readers see the slides, live or at their own pace?"
           },
           { "id": "length", "question": "How many slides and how many minutes does it have?" }
         ]
@@ -5303,8 +5324,9 @@
     {
       "subject": "chart/series",
       "rules": [
+        { "id": "value-or-gap", "dependsOn": [] },
         { "id": "unique-point-labels", "dependsOn": [] },
-        { "id": "pie-values", "dependsOn": [] },
+        { "id": "pie-values", "dependsOn": ["value-or-gap"] },
         { "id": "aligned-categories", "dependsOn": ["unique-point-labels"] }
       ]
     },
@@ -5519,16 +5541,16 @@
   ],
   "capabilities": {
     "live": "Explicit loopback hosting with watched source editions, contextual questions, a visible cancellable waiting queue and reader view controls; discussion streams to the existing author Codex session by default, separate agent mode is explicit and ordinary builds remain offline.",
-    "init": "Initialize a packaged declarative starter without overwriting user content.",
+    "init": "Create a starter in a new directory. A blank brief is optional.",
     "validate": "Validate a project through the production preparation pipeline.",
     "inspect": "Inspect a valid project through the production preparation pipeline.",
     "review": "Resolve a versioned review artifact to current Markdown source locations."
   },
   "commands": {
     "serve": "Serve a local living document attached to the current Codex session; standalone explicitly starts a separate agent, and none watches manual source edits.",
-    "init": "Initialize a packaged declarative starter without overwriting user content.",
+    "init": "Create a starter in a new directory. A blank brief is optional.",
     "validate": "Validate a project without writing an output artifact.",
-    "inspect": "Inspect source usage and the available authoring catalog without writing output.",
+    "inspect": "Inspect a complete source or select one composition and its state at a given moment.",
     "review": "Resolve a confined review artifact without changing report sources.",
     "build": "Compile a source into a default or share-safe static artifact.",
     "fix": "Apply the replacements the product computed exactly, and nothing else.",

@@ -1,7 +1,7 @@
 /**
  * The film manifest that `agentic-screencast web` writes next to its encodings: `::video{from="…"}`
  * reads it and expands into the same shape an author writes by hand — the encodings as `sources` in
- * the manifest's order, a poster, and a chapters file — before the video step embeds or copies them.
+ * the manifest's order, a poster and any chapters and captions — before the video step embeds or copies them.
  *
  * `from` names either the manifest (`<film>.web.json`) or a directory that holds exactly one. The
  * manifest is version 1; every path in it is relative to the manifest's directory and must stay under
@@ -54,6 +54,7 @@ const manifestSchema = z.object({
     )
     .min(1),
   chapters: relativeFile.optional(),
+  captions: relativeFile.optional(),
   thumbnails: z.object({ sprite: relativeFile, vtt: relativeFile }).optional(),
   gif: relativeFile.optional(),
 });
@@ -75,7 +76,8 @@ export interface ScreencastFilm {
   readonly audio?: boolean;
   readonly poster: string;
   readonly chapters?: string;
-  /** Language of the film; it names the chapters track. */
+  readonly captions?: string;
+  /** The language of the tracks supplied by this manifest. */
   readonly lang?: string;
 }
 
@@ -110,7 +112,7 @@ async function locateManifest(
   if (found === undefined) {
     throw manifestError(
       `from names nothing: ${reference}`,
-      'Point from at the <film>.web.json that `agentic-screencast web` wrote, or at the directory that holds it.',
+      'Point from at <film>.web.json or the directory that holds it.',
       target,
     );
   }
@@ -126,7 +128,7 @@ async function locateManifest(
           ? `The directory ${reference} holds no ${SCREENCAST_MANIFEST_SUFFIX} film manifest.`
           : `The directory ${reference} holds ${manifests.length} film manifests (${manifests.join(', ')}); from cannot choose.`,
         manifests.length === 0
-          ? 'Run `agentic-screencast web` into this directory, or point from at the manifest file.'
+          ? 'Point from at the web manifest or its directory.'
           : `Name the film itself: from="${path.posix.join(reference, manifests[0] ?? '')}".`,
         target,
       );
@@ -135,7 +137,7 @@ async function locateManifest(
   } else if (!target.endsWith('.json')) {
     throw manifestError(
       `from must name a ${SCREENCAST_MANIFEST_SUFFIX} film manifest or a directory with one: ${reference}`,
-      'Use src="…" for a video file; from reads what `agentic-screencast web` wrote.',
+      'Use src="…" for a video file or from for a web manifest.',
       target,
     );
   }
@@ -165,7 +167,7 @@ async function manifestEntry(
   ) {
     throw manifestError(
       `The film manifest ${manifest.relative} names ${field} "${entry}" outside the report source directory.`,
-      'Keep the whole `agentic-screencast web` output under the report source directory; its paths are relative to the manifest.',
+      'Keep the whole web package under the report source directory. Use paths relative to its manifest.',
       manifest.absolute,
     );
   }
@@ -173,7 +175,7 @@ async function manifestEntry(
   if (!(await statOrUndefined(file))?.isFile()) {
     throw manifestError(
       `The film manifest ${manifest.relative} names ${field} "${entry}", and ${joined} is missing.`,
-      'Copy the whole `agentic-screencast web` output directory, or rerun it, so every file the manifest names sits next to it.',
+      'Copy the whole web package, including every referenced file.',
       manifest.absolute,
     );
   }
@@ -192,7 +194,7 @@ export async function readScreencastFilm(
   } catch {
     throw manifestError(
       `The film manifest ${manifest.relative} is not JSON.`,
-      'Rerun `agentic-screencast web`; the manifest is its machine-written output and is not edited by hand.',
+      'Use a valid JSON manifest from the web package.',
       manifest.absolute,
     );
   }
@@ -203,7 +205,7 @@ export async function readScreencastFilm(
   if (version !== SCREENCAST_MANIFEST_VERSION) {
     throw manifestError(
       `The film manifest ${manifest.relative} has version ${JSON.stringify(version)}; this agentic-report reads version ${SCREENCAST_MANIFEST_VERSION}.`,
-      'Build the film with an agentic-screencast that writes manifest version 1, or update agentic-report.',
+      'Use a version 1 manifest or update agentic-report.',
       manifest.absolute,
     );
   }
@@ -212,7 +214,7 @@ export async function readScreencastFilm(
     const issue = parsed.error.issues[0];
     throw manifestError(
       `The film manifest ${manifest.relative} is not a version-1 film manifest: ${issue?.path.join('.') || 'manifest'} — ${issue?.message ?? 'invalid'}.`,
-      'Rerun `agentic-screencast web`; the manifest needs sources with src and a poster with jpg or webp.',
+      'Use a web manifest with sources containing src and a poster with jpg or webp.',
       manifest.absolute,
     );
   }
@@ -236,6 +238,10 @@ export async function readScreencastFilm(
     film.chapters === undefined
       ? undefined
       : await manifestEntry(film.chapters, 'chapters', manifest, sourceRoot);
+  const captions =
+    film.captions === undefined
+      ? undefined
+      : await manifestEntry(film.captions, 'captions', manifest, sourceRoot);
   return {
     manifest: manifest.relative,
     manifestPath: manifest.absolute,
@@ -245,6 +251,7 @@ export async function readScreencastFilm(
     ...(film.audio === undefined ? {} : { audio: film.audio }),
     poster,
     ...(chapters === undefined ? {} : { chapters }),
+    ...(captions === undefined ? {} : { captions }),
     ...(film.lang === undefined ? {} : { lang: film.lang }),
   };
 }

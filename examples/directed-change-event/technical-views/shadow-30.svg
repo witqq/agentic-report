@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 405 260" width="810" height="520" role="img" aria-label="Шест 1 м. Угол 30°. Тень 1,73 м.">
+  <rect width="405" height="260" fill="#faf7ec"/>
+  <path d="M22 193H379" stroke="#69797a" stroke-width="2"/>
+  <path d="M65 193H342.13L65 33Z" fill="#f3e8c9"/>
+  <path d="M65 33L342.13 193" stroke="#af6915" stroke-width="3"/>
+  <path d="M65 33V193H342.13" stroke="#164751" stroke-width="7" fill="none"/>
+  <circle cx="65" cy="33" r="5" fill="#164751"/>
+  <circle cx="342.13" cy="193" r="5" fill="#164751"/>
+  <g fill="#164751" font-family="sans-serif" font-size="18">
+    <text x="17" y="115">1 м</text>
+    <text x="204" y="229" text-anchor="middle" font-weight="bold">1,73 м</text>
+    <text x="277" y="181" text-anchor="end">30°</text>
+    <text x="381" y="42" text-anchor="end">Тень от шеста</text>
+  </g>
+</svg>

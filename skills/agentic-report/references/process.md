@@ -1,18 +1,10 @@
-# The process around a page
+# Working with a page
 
-[`SKILL.md`](../SKILL.md) lists the order of work; this file explains each stage that is about the work
-rather than the page source: the brief and the questions, versions shown to the person, the design check,
-looking at the result, reviews, verified claims, privacy, trusted builds, and the hand-over. How to write
-the source itself is in [`compose.md`](compose.md) and [`vocabulary-use.md`](vocabulary-use.md).
+Start from the request and existing source. This reference explains operations you can choose as needed. [Write a page](compose.md), [choose an approach](knowledge.md) or go straight to [delivery](#hand-over).
 
 ## Build a reproducible page
 
-Use the release pinned in `SKILL.md`; its commands block has the exact `init`, `build`, and `snapshot`
-lines. `init` copies the starter and its `brief.md` into an absent destination whose parent exists. `build`
-validates the complete source before it writes output; resolve every structured diagnostic at its reported
-file and range, then rerun. Open the result through `file://`. Use `validate` for a diagnostic-only run,
-`inspect` for the source's structure and the catalog, and `--format directory` only when multi-file output
-is needed (several clips, a published site).
+Use the installed CLI or the release pinned in `SKILL.md`. A Markdown file is enough. If you want a starter, `init` needs a new destination with an existing parent. Add `--brief` only for an assignment that uses a separate brief. `build` validates before writing. Fix the issue at the reported location. Use `validate` for diagnostics, `inspect` for the whole structure or `inspect source.md --composition boundary --at b2+1` for one state. See [the scene reference](directed-scenes.md). Open the result from disk. Use `--format directory` for larger media.
 
 Every command answers an agent without a flag and accepts `--json` as the name of that default: the run
 commands `serve`, `init`, `build`, `validate`, `inspect`, `fix`, `review`, `sitemap`, `snapshot`, `effect-check`, and `theme` write NDJSON
@@ -23,7 +15,7 @@ form for a person. One failed run lists every independent violation it found, so
 
 Use `serve` when the reader wants to discuss and revise the original document with the agent that is
 already authoring it. Launch from that Codex session's shell so its identity is available in the environment.
-The pinned release supports this command: `npx --yes agentic-report@0.22.0 serve ../my-page --human`. From a reviewed source checkout, build the package and start the same local reader:
+The pinned release supports this command: `npx --yes agentic-report@0.23.0 serve ../my-page --human`. From a reviewed source checkout, build the package and start the same local reader:
 
 ```sh
 pnpm build
@@ -181,14 +173,9 @@ option, not a CLI flag or a field to write into Markdown.
   installation, source authoring, validation, inspection, build, snapshots, artifact review, and local
   hosting when the reader asks for a living document. Existing Codex authentication stays with Codex.
 
-## Start with the brief
+## Optional project notes
 
-A page is good for someone and for something. Before writing, pick the category (the table in `SKILL.md`,
-and [`playbook.md`](playbook.md) for each one) and answer every dimension of the category in `brief.md`, the
-file `init` puts beside the source.
-
-The brief has one row per dimension with the answer and its source: `request` (stated in the request),
-`asked` (the person answered), `inferred` (derived from the material — name it).
+An ordinary page needs no form. If a parent workflow explicitly requests a brief, `init --brief` gives a blank template. Fill it from the request, supplied evidence and decisions already made. Ask only if a missing answer materially changes the result. Strict review expects the rows to identify their source as `request`, `asked` or `inferred`.
 
 | Dimension        | Categories   | Question                                                                                                                             |
 | ---------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
@@ -201,7 +188,7 @@ The brief has one row per dimension with the answer and its source: `request` (s
 | `motion`         | all          | How much motion suits the page: none, restrained or expressive?                                                                      |
 | `interactivity`  | all          | What does the reader do on the page: only read, filter and switch views, comment (Review Workspace), or answer (Response Workspace)? |
 | `delivery`       | all          | How is the page delivered: one file, a published directory, public or private?                                                       |
-| `references`     | landing      | Which 5–10 real sites on the same subject were studied before the concepts, and what does each teach?                                |
+| `references`     | landing      | Which references, if any, influenced this page and what did they change?                                                             |
 | `first-screen`   | landing      | What does the first screen show: the result, code beside the result, a diagram or a clip?                                            |
 | `call-to-action` | landing      | What is the one action the reader should take?                                                                                       |
 | `depth`          | document     | Does the reader need the conclusion only, or the full evidence behind it?                                                            |
@@ -210,51 +197,23 @@ The brief has one row per dimension with the answer and its source: `request` (s
 | `freshness`      | dashboard    | When was the data taken, and from which source?                                                                                      |
 | `respondent`     | answer       | Who answers, and how much context do they have?                                                                                      |
 | `handoff`        | answer       | Where do the answers go after export, and who reads them?                                                                            |
-| `setting`        | presentation | How is it shown: presented live, sent to click through alone, or filmed?                                                             |
+| `setting`        | presentation | How will readers see the slides, live or at their own pace?                                                                          |
 | `length`         | presentation | How many slides and how many minutes does it have?                                                                                   |
-
-### Ask only what you cannot derive
-
-Fill from the request and the material first, and confirm what you derived in one line («One private
-file, in English — inferred from the request») instead of asking it. Ask the person the rest in one round,
-with the host's structured-input tool when it has one: two to four options per question, the recommended
-one first and marked «(Recommended)», because a choice is easier to answer than free text. Keep to a budget
-of at most three calls of four questions each, the concept choice included; when more questions are open
-than fit, confirm the derived ones in a line and put the rest on one decision page (for example the host's
-`decide` skill, if it has one). Never ask about a dimension the request already answered. A content gap
-outside the dimensions — a list the page needs but nobody gave, a number without its unit — goes in the
-same round when the page cannot be honest without it; otherwise show a labelled example and record the
-gap. Re-check `subvariant` and `reader-task` after the answers arrive. Some dimensions have a default you
-may infer and record: `language` is the language of the request, `delivery` is one private local file
-unless the request mentions publishing, and `subvariant` usually follows from what the page is about.
-
-### Study references and choose a concept
-
-For a landing or a showcase, study 5–10 real sites on the same subject and write what each teaches in the
-brief's `references` row, before any concept. On a page where the look decides the result, offer two or
-three concepts and let the person choose; for other pages choose yourself and say so in the brief. How to
-study references, write a concept, and show concepts is in [`art-direction.md`](art-direction.md).
-Name the main visual, hierarchy, scale and rhythm of chapters in the existing art-direction row before
-selecting recipes. The starter is syntax scaffolding; composition determines the component sequence.
 
 ## Collect the material
 
-Collect real screenshots, numbers, code, and clips. Record where each file came from in the brief's
-«Media» table, keep only safe fields, and take copy verbatim from the source the person named, marking
-your own headings in the brief. What to use, licences, and sizes are in [`assets.md`](assets.md).
+Preserve sources, permissions, units and relevant limitations. Use the requested words if the owner supplied approved copy. [Assets](assets.md) covers media and licensing. A reference can help solve a specific problem, such as placing an unusually long title. Use [art direction](art-direction.md) for such choices.
 
-## Freeze every version you show
+## Keep a previous edition when useful
 
-Keep each shown version as its own artifact before changing it, and when there are several, give the
-person an index of variants with the date and reason of each (the recipe is in
-[`playbook.md`](playbook.md)).
+Keep an earlier artifact when the reader needs to compare or recover it. If the assignment calls for alternatives, name the actual choice, such as showing the evidence first or opening with a live example. One well-developed page is the default.
 
 ## Show what changed since the last edition
 
-When the person already saw a page and asked questions or left notes, rebuild with the page they saw last:
+When the reader wants changes marked, rebuild with the page they saw last:
 
 ```sh
-npx --yes agentic-report@0.22.0 build ./my-page --output ./my-page.html --since ./my-page.html --json
+npx --yes agentic-report@0.23.0 build ./my-page --output ./my-page.html --since ./my-page.html --json
 ```
 
 Every page (except one built with `--url`) carries a record of its edition; `--since` reads it from the
@@ -270,46 +229,9 @@ margin bar on every changed block, inserted words underlined and removed words s
 blocks as collapsed ghosts with the old text, a changed code block line by line, and moved blocks with a
 link from where they stood.
 
-- **Pass `--since` whenever** the reader of the new edition saw the previous one. Pass the page the person
-  saw last, not the last one you built for yourself.
-- **Build without `--since`** for the first edition, for a reader who never saw the previous one, for a
-  public page, and when more than half of the blocks were rewritten — then say in the chat that the page
-  was rewritten.
-- **Text removed for privacy or because it was wrong is built without `--since`**: otherwise it stays on
-  the page as a ghost. `--share` together with removed blocks warns `EDITION_REMOVED_TEXT_SHARED`.
-- **Tell the person what changed** from `changes` in the build result (`inspect --since` gives it without
-  building): one sentence per changed section — what changed, from `changes`, and which question it
-  answers, from the conversation. `changes` carries counts, kinds and source lines, never the text; open
-  the named lines yourself. Say that the changes are marked on the page and switch off with the toggle.
-- `EDITION_UNCHANGED` means nothing the reader sees changed; `EDITION_RECORD_MISSING` means the previous
-  page carries no record — pass its source instead.
-- Before handover, look at the change layer in the light and dark scheme, at 390 and 1440, and with the
-  toggle switched off.
+Use `--since` only when comparison helps the reader. Removed content survives in the change layer, so omit the flag for redactions, corrections that must disappear and public pages. The `changes` result identifies blocks and source lines. Explain important changes in the reader’s terms. If an optional brief contains `Previous edition: ../my-page.html`, design-check, checklist and strict handover use that as their fallback. Ordinary handover uses only the explicit `--since` flag.
 
-Record the edition in `brief.md`, one line outside the dimension table, with the path of the page the person
-saw last, relative to the page folder:
-
-```markdown
-Previous edition: ../my-page.html
-```
-
-The line makes the page a new edition for the skill's scripts. `checklist.mjs init` adds an «Edition» section
-with three items — built with `--since` that page, the change list told to the person, the change layer
-looked at — and `checklist.mjs check` keeps an item open while the brief, or a `--since` passed to it or to
-`handover.mjs`, names an edition the checklist has no items for. `design-check.mjs` and `handover.mjs` read the page with `--since` that edition, so the design
-check sees the page with its change layer, `snapshot --measure` measures the strip, the marks and the ghosts
-like the rest of the page, and the design check prints `edition` with the totals of changed, added, removed
-and moved blocks. `--since <path>` on any of the three scripts names the edition instead of the brief. An
-edition that does not exist stops the design check. For the first edition, a reader who never saw the
-previous one, or a page built without `--since` on purpose, leave the line out or write `Previous edition:
-none`.
-
-## Keep the brief with the source
-
-It records who the page is for, the chosen concept, the «Media» provenance table (empty, with a sentence
-saying so, when the page has no files under `assets/`), every design check switched off with its reason,
-and the unresolved content facts. It describes what was built: when the page changes, the brief changes
-with it, and before handover you check one against the other.
+## Keep material local
 
 Keep `brief.md`, `checklist.md` and included Markdown inside the canonical page source directory. All
 skill checks refuse a path or symbolic link that leaves that directory before reading page-owned text;
@@ -318,11 +240,7 @@ missing. Explicit `--cli`, `--since` and snapshot-frame paths remain the paths t
 
 ## Check every claim about the product
 
-List the page's statements about what the product does; give each the file and line of the code or
-document that shows it, or the wording the person approved in the brief. A claim with neither comes out. A
-count in a heading follows a stated rule (`DR-HEADING-COUNT`); a property of an example is said of that
-example (`DR-EXAMPLE-SCOPE`). Treat missing content facts as unresolved inputs; do not invent operational
-evidence, identities, or metrics.
+Check claims against the actual source or user-supplied evidence. Distinguish results observed in a single example from broader claims. Name the scope, uncertainties and relevant counterexample. An unsupported number should be removed or clearly marked as an assumption.
 
 ## Keep private things off the page
 
@@ -333,10 +251,9 @@ private text out of screenshots and clips (`DR-PRIVACY`; the media side is in
 ## A product that does not exist yet has no screenshots
 
 Show it with what the package draws from the source — code, a diagram, a table, a card — label invented
-examples as examples on the page, and never invent metrics, customers, or dates. Record what is missing
-under «Unresolved content facts».
+examples as examples on the page, and never invent metrics, customers, or dates. Explain any material gap.
 
-## Trim the starter to the brief
+## Trim the starter to the task
 
 For a single-language page, delete the starter's `report.ru.md` (or `report.en.md`) and the
 `localizations` key. A link the product does not have yet, such as a sign-up address, uses an
@@ -344,8 +261,7 @@ For a single-language page, delete the starter's `report.ru.md` (or `report.en.m
 
 ## Check the prose
 
-The prose rules are checked by a script as well as by reading. Run it from the skill folder over the page
-source:
+Read [prose.md](prose.md) for meaning and continuity. For a requested language audit this optional script locates patterns for inspection. It cannot determine authorship, accuracy or style.
 
 ```sh
 node scripts/prose-check.mjs ./my-page
@@ -363,14 +279,14 @@ calls _weak alone_ blocks only when another finding shares its paragraph. What t
 sayings that sound deep, a paragraph skeleton, jargon — is still yours to read for
 ([`prose.md`](prose.md)).
 
-A finding you keep on purpose is switched off in `brief.md` under «Checks switched off», never in the
+For strict review, a finding you keep on purpose can be switched off in `brief.md` under «Checks switched off», never in the
 source, with the reason on the same line: `- PR-DASH report.ru.md:14: the dash stands between subject and
 predicate` for one place, `- PR-DASH: reason` for the whole rule. A line with an unknown rule or without a
 reason switches nothing off and is reported.
 
 ## Ask for the rules at the point of decision
 
-`node scripts/craft.mjs <topic>` prints the three to seven rules that decide a choice, taken from the
+`node scripts/craft.mjs <topic>` finds a decision, example and syntax by question, or returns advice for a topic from the
 references as they are: `table`, `landing-first-screen`, `dashboard`, `diagram`, `media`, `motion`,
 `colour`, `phone`, `prose-ru`, `prose-en` and the other topics it lists without an argument. A directive
 name (`chart`, `video`, `section`) prints where the directive fits from [`vocabulary-use.md`](vocabulary-use.md)
@@ -379,8 +295,7 @@ whether a script finds it. The script is [`scripts/craft.mjs`](../scripts/craft.
 
 ## Check the design
 
-The compiler does not judge content; craft advice lives in this skill. After a successful build, run the
-design check from the skill folder:
+The compiler does not judge content; craft advice lives in this skill. For optional design advice, run the script from the skill folder.
 
 ```sh
 node scripts/design-check.mjs ./my-page
@@ -404,14 +319,7 @@ shape every check of the skill uses — `rule` (the `DR-…` id), `id` (the chec
 and fix. Beside `advice` the document carries `cliches`: how many of the findings are rows of the cliché
 table in [`art-direction.md`](art-direction.md) (a title with buttons and no product, the template landing
 order, decorative surfaces everywhere, every block fading up, competing effects, a wall of identical cards,
-emoji as icons), which rows, and `average: true` from three of them — with the clichés of colour, type and
-texture that only your eye counts, that is the table's four. The design check itself exits 0 with advice; the
-hand-over gate is what fails on it. The field `average` is a structural heuristic, not a quality
-verdict. Inspect the actual composition and purpose of the findings; for a deliberate exception use
-the existing reasoned switch in the brief rather than deleting a useful technique to lower the count.
-
-Act on the advice. When a rule is wrong for this page, switch it off in `brief.md`, never in the source,
-with the reason on the same line:
+emoji as icons). The compatibility field `average` flags three recurring patterns. It cannot establish quality. Keep deliberate choices that serve this page. In the strict workflow only, explain exceptions in the brief.
 
 ```markdown
 ## Checks switched off
@@ -424,15 +332,20 @@ switches nothing off.
 
 ## Look at the result
 
-A page is not done until you have seen it. The `snapshot` command (its exact lines are in the commands
-block of `SKILL.md`) builds the page and photographs it at 390, 768, and 1440 pixels, in the light and dark
+Open the actual result when possible. For a layout risk, choose the relevant width and state. The optional `snapshot` command builds the page and photographs it at 390, 768, and 1440 pixels, in the light and dark
 schemes, with normal and reduced motion, and writes a contact sheet of first screens. Shots with motion are
 taken on the page's own clock, stopped at the moment every entrance, count and transition has finished, so
 two runs on an unchanged page give identical frames: a frame that changed between rounds means the page
 changed.
 
-The first of the two lines installs the browser once per machine; the second runs the command with
-Playwright beside it, because the package does not ship a browser. Use the same Playwright version in both
+When this evidence matters and the environment permits browser installation, use the matching Playwright release.
+
+```sh
+npx --yes playwright@1.66.0 install chromium
+npx --yes -p agentic-report@0.23.0 -p playwright@1.66.0 agentic-report snapshot ./my-page --out ./shots --widths 390,1440
+```
+
+Use the same Playwright version in both
 lines. Without Playwright the command fails with `SNAPSHOT_BROWSER_MISSING` and the command to run.
 `--widths`, `--schemes`, and `--motion` narrow the set. Every shot switches the page to its scheme, as the
 reader's scheme toggle does, so a page that starts in `scheme: light` or `dark` is seen in both; a theme with
@@ -452,15 +365,14 @@ effect call, colours only from theme tokens, no decoration on text, four widths,
 states in every render mode, print, and two unlike examples. Fix every failed line; the frames it writes
 (`frame-390.png` … `frame-1920.png`) show the effect at each width.
 
-Look economically: what a check can say in words is cheaper than a frame. Read the build diagnostics and the
-design check first, then run `snapshot` with `--measure`: it writes no pictures and prints, per width,
+For a specific layout concern try `snapshot` with `--measure`. it writes no pictures and prints, per width,
 scheme and motion, the numbers a reviewer would otherwise read off frames — sideways overflow, text under
 11 px (page text on a phone under 12 px), text below its contrast minimum with every `opacity` applied (a ghost at 0.18 is caught), text under
 a fixed or sticky element, empty bands, clipped headings (a card heading past the window inside a sideways-scrolling rail is reachable, not
 clipped), whether the title and the primary action are on
 the first screen and how much of it the main scene takes, stops that do not fit, page errors, placeholders
 and unloaded fonts. `defects` adds them up, and counts a title outside the first screen and a primary
-action that the page has but not on its first screen. Fix every non-zero `defects`; then take only the
+action that the page has but not on its first screen. Investigate the actual symptom. Take only the
 frames you still need with `--widths`, `--schemes` and `--motion`, not every frame on every round. Like
 every `snapshot`, `--measure` needs an absent or empty `--out` directory: give each round a fresh one.
 
@@ -526,88 +438,30 @@ the scroll length of a pinned scene or a `zoom` flight; a full-page frame taken 
 still show it blank. Text the reader cannot see, such as the inside of a zoomed node before the camera
 flies in, is not counted as small text.
 
-Measurements establish readability and observable correctness; they do not establish visual quality.
-In the same look, judge coherence and expression separately: can you identify the main visual and the
-order of attention, do scale and chapter rhythm develop the argument, and do colour, type and motion
-belong to one concept? A quiet document can have a strong point of view. Do not add effects merely to
-appear expressive, or remove purposeful ones merely to pass a cliché count. Record concrete visible
-choices in the existing Look evidence; no extra check or artifact is needed.
-
-Open `contact-sheet.png` and each `*-full.png` and look as a stranger would:
-
-- Does the first screen say what the page is about and show it, or could it belong to a different product?
-- Does empty space direct attention or leave the opening without a main visual?
-- Is the main effect noticeable at a normal scrolling speed, and does the main visual asset survive on a
-  phone?
-- Does anything overlap, overflow, or read badly at 390 pixels; does the dark scheme hold?
-- Which choices from [`art-direction.md`](art-direction.md) serve this subject, and what visible
-  decisions make the page coherent and distinctive compared with its references?
-
-A page with motion is judged in a browser, not from frames: open it and scroll at a normal speed. Before
-each round of fixes, reread [`design-rules.md`](design-rules.md) and [`art-direction.md`](art-direction.md).
-Fix what you see, rebuild, and look again.
-
-## Review before you hand over
-
-Two independent reviews guard the page: one of the brief and the data before the first build, one of the
-built page before handover. The reviewer is another agent or a person who did not write the page, because
-an author checks the text against what they remember, not what is there. The first review checks the
-brief and the material: numbers against their source, claims about the product against the code. For the
-second, give the reviewer the files, the brief with its references, and a fixed list of questions for every
-frame: what the frame shows, whether each number has its unit, date and source, what overlaps or is cut
-off, and whether this beats the references in the brief. The reviewer returns the findings as text by
-severity — blocking, major, minor — with the checksums of the files read. Besides correctness, the review
-judges hierarchy, main visual scale, chapter rhythm and visual coherence against the brief and its
-references, separately from readability and factual correctness. A green gate or a small cliché count
-does not answer that judgement. Hand over only when no blocking or major finding is
-open.
-
-A check proves something only if it tells apart the two states you care about: a check that would stay
-green whether the page was done as intended or done another way proves nothing. Before trusting a check,
-make it fail once on a counterexample.
-
-## Keep the page checklist
-
-`node scripts/checklist.mjs init <page-directory>` (the script is
-[`scripts/checklist.mjs`](../scripts/checklist.mjs)) writes `checklist.md` beside the page, with the steps of
-the order of work, the dimensions of the page's brief, the edition items when the brief names a previous
-edition («Show what changed since the last edition»), the design rules, and the three gates of the
-hand-over, all taken from the skill at that moment; a rule switched off in the brief starts closed as n/a
-with the brief's reason. Close an item with its evidence after an arrow — `- [x] item → evidence`, or
-`- [n/a] item → reason` — because a tick without a reason counts as open. The gates — the design check,
-the prose check and `snapshot --measure` — close only with the stamp `handover.mjs` writes when the check
-passes: the stamp carries a fingerprint of the page source, so a stamp written by hand, or one left from
-before the page changed, counts as open. The Look step closes only with the path of a snapshot frame
-(`.png`) taken after the last change of the page source and what it shows, such as
-`- [x] Look → shots/390-dark-normal-full.png: the table turns into cards, nothing cut`; a look written
-without a frame, or from a frame of an earlier version, stays open.
-`node scripts/checklist.mjs check <page-directory>` exits with an
-error while any item is open, and refuses a checklist with no items or without its gates.
+A measurement can flag a likely overlap. Look at the actual page to judge it. Follow the reader’s attention from the opening through the main visual to the next action. For movement, use the browser at reading speed. Check that the meaning survives a small screen and reduced motion. For a local correction, focus on the affected section. If you cannot inspect a view, report the limitation.
 
 ## Hand over
 
-Run the hand-over gate from the skill folder:
+Return the finished path, any material caveat and the action the reader needs. For a response form explain how to export and return `response.json`. Keep source for requested edits. Do not start a server for a file.
+
+When evidence is requested, [handover](../scripts/handover.mjs) builds in a temporary location. Add `--artifact ./page.html` to compare HTML bytes with that build. A directory checks only `index.html`, so keep the assets together and inspect them separately as needed. Repeat `--format`, `--review`, `--url`, `--share` or `--since` overrides. Specify `--cli` to match a particular compiler. Add `--code` only with an artifact when the caller requires a visible syntax colour check. It uses Chromium via Playwright in the package or working folder. At least one code block must be visible and every measured block must have distinct syntax colours. This does not test hidden blocks, all viewports or conceptual correctness.
 
 ```sh
-node scripts/handover.mjs ./my-page
+node scripts/handover.mjs ./my-page --artifact ./page.html
 ```
 
-The script is [`scripts/handover.mjs`](../scripts/handover.mjs). It runs the design check, the prose
-check, `snapshot --measure` over every width, scheme and motion, and `checklist.mjs check`, writes the
-result of the first three into the gates of `checklist.md`, and prints one record: `verdict` (`pass` or
-`fail`) and `checks`, each with `name`, `passed` and its `findings` in the `rule`, `id`, `message`, `hint`
-shape. It exits 1 unless every check passed, and the page is not handed over until it passes. `--cli`
-names the agentic-report command as for the design check; for a new edition the design check and the
-measure run with `--since` the previous edition, and the record names it as `since`. The measure needs Playwright and its Chromium
-(the install line is in the commands block of `SKILL.md`); where no browser can run, `--no-browser
-"<reason>"` skips it, and the reason is written into the checklist and the verdict so the person sees the
-page was not measured.
+Keep the [syntax colour check](../scripts/check-code-page.mjs), [source safeguards](../scripts/source-files.mjs) and [entry detection](../scripts/cli-entry.mjs) with the other scripts when installing the skill.
 
-Hand over only when the gate passes, the composition has been judged for coherence and expression,
-and no blocking or major review finding is open. Check that the brief
-describes what was built, then report the source path, artifact path, starter, languages, warnings, the
-advice and prose rules you switched off and why, and unresolved content facts. For a page with Response
-Workspace, tell the user to copy or download `response.json` after completing the page.
+## Strict review
+
+Use only when the assignment explicitly asks for a full review. Start with `init --brief` and complete the record. [Checklist](../scripts/checklist.mjs) reads these steps and the applicable rows.
+
+1. **Evidence.** Check facts and permissions against the named source.
+2. **Build.** Use the delivery options requested by the caller.
+3. **Look.** Inspect the result, including motion and small screens where relevant.
+4. **Delivery.** Check the artifact and explain any remaining limits.
+
+Run `node scripts/checklist.mjs init ./my-page` in the skill folder. Mark each applicable item with `- [x] item → evidence` or `- [n/a] item → reason`. For Look, name a current PNG frame and what it shows. A previous edition adds comparison items. `node scripts/handover.mjs ./my-page --strict` runs design, prose and browser measurements, stamps their results in the checklist, then checks open items. `checklist.mjs check` reports what is left. If the browser cannot run, `--no-browser "reason"` skips only measurement, recording this limitation. It cannot replace a requested visual inspection or code colour check. A verdict of `fail` exits with status 1. Independent review is useful for contested evidence or a requirement from the caller.
 
 ## Respect source-review requirements
 

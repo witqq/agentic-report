@@ -1,8 +1,6 @@
 # Assets, licences, and provenance
 
-Every picture, clip, font, icon and piece of effect code on a page comes from somewhere. Record where, so the
-reader can trust it and the next agent can replace or re-shoot it. This is not legal advice: for a
-commercial release, show the owner the «Media» table and any doubtful file.
+Keep the source and licence for each asset. The owner may need to verify permission, credit an author or replace a file. Confirm uncertain terms before use.
 
 ## Three questions before any file goes on the page
 
@@ -15,11 +13,11 @@ commercial release, show the owner the «Media» table and any doubtful file.
 
 If any answer is «I don't know», the file does not go on the page.
 
-## What to use, in order of preference
+## Match the asset to the task
 
 1. **A screenshot of the real thing,** taken from a build: the product, the page, the terminal. Take it with
    the snapshot command or a browser, at 2× density, and crop it to what the text talks about.
-2. **A clip filmed with agentic-screencast** for behaviour that a still cannot show. Keep its protocol path.
+2. **A permitted clip** when the action, voice or mood matters. [Choose a role](compose.md#show-a-recording).
 3. **A diagram or chart** drawn by the package from the real system or the real numbers.
 4. **A photo with a licence** that allows the use: your own, the user's, or one under CC0, CC BY, or the
    Unsplash licence. Record the author and the link.
@@ -27,29 +25,28 @@ If any answer is «I don't know», the file does not go on the page.
    object for an icon (Resend draws its section icons this way), or a stylised render of the page's
    metaphor. Stylisation looks more considered than photorealism. It is the page's own material: record it
    as `drawn`, with the tool and the scene file in `Source`.
-6. **A generated picture,** only when nothing real exists, with the reason in the brief, at most one per page
-   (`DR-REAL-MATERIAL`). Recognisable «AI art» sets such as DeepMind's «Visualising AI» read as stock.
+6. **An original illustration** for a concept or imagined subject. Distinguish illustration from evidence and keep the provenance clear.
 
 Never take a picture from a website without its licence, and never use a logo you were not given.
 
 ## Where to find files, and what each source allows
 
-| Source                           | Licence                           | Credit                           | Note                                                               |
-| -------------------------------- | --------------------------------- | -------------------------------- | ------------------------------------------------------------------ |
-| Unsplash                         | Unsplash License                  | Appreciated, not required        | No model or property release; Unsplash+ images are paid            |
-| Pexels                           | Pexels License                    | Appreciated, not required        | No selling unaltered copies                                        |
-| Pixabay                          | Pixabay Content License           | Not required                     | No standalone redistribution, even cropped                         |
-| Wikimedia Commons                | Per file                          | Usually required                 | CC BY-SA makes your page share-alike                               |
-| The Met Open Access              | CC0 for works marked open access  | Not required                     | Check the object's own page                                        |
-| Smithsonian Open Access          | CC0 for items marked CC0          | Not required                     | Includes 3D scans                                                  |
-| SMK, National Gallery of Denmark | Public domain works and 3D models | Not required                     | Scan the World and similar collections: check each object          |
-| Lucide                           | ISC                               | Licence text beside copied files |                                                                    |
-| Heroicons, Tabler, Phosphor      | MIT                               | Licence text beside copied files |                                                                    |
-| Material Symbols                 | Apache 2.0                        | Licence text beside copied files |                                                                    |
-| Iconify                          | Per icon set                      | Per set                          | A CC BY or CC BY-SA set needs a credit; brand logos are trademarks |
-| Google Fonts                     | OFL, Apache, UFL                  | Not required                     | Keep the licence beside the font file                              |
-| Fontsource                       | The font's own, usually OFL       | Not required                     | Files for offline use; its API returns each font's licence         |
-| Fontshare                        | ITF Free Font License             | Not required                     | Use allowed, redistribution forbidden: do not commit it            |
+| Source                           | Licence                           | Credit                           | Note                                                                |
+| -------------------------------- | --------------------------------- | -------------------------------- | ------------------------------------------------------------------- |
+| Unsplash                         | Unsplash License                  | Appreciated, not required        | No model or property release; Unsplash+ images are paid             |
+| Pexels                           | Pexels License                    | Appreciated, not required        | No selling unaltered copies                                         |
+| Pixabay                          | Pixabay Content License           | Not required                     | No standalone redistribution, even cropped                          |
+| Wikimedia Commons                | Per file                          | Usually required                 | Check what share-alike terms cover for the asset and any adaptation |
+| The Met Open Access              | CC0 for works marked open access  | Not required                     | Check the object's own page                                         |
+| Smithsonian Open Access          | CC0 for items marked CC0          | Not required                     | Includes 3D scans                                                   |
+| SMK, National Gallery of Denmark | Public domain works and 3D models | Not required                     | Scan the World and similar collections: check each object           |
+| Lucide                           | ISC                               | Licence text beside copied files |                                                                     |
+| Heroicons, Tabler, Phosphor      | MIT                               | Licence text beside copied files |                                                                     |
+| Material Symbols                 | Apache 2.0                        | Licence text beside copied files |                                                                     |
+| Iconify                          | Per icon set                      | Per set                          | A CC BY or CC BY-SA set needs a credit; brand logos are trademarks  |
+| Google Fonts                     | OFL, Apache, UFL                  | Not required                     | Keep the licence beside the font file                               |
+| Fontsource                       | The font's own, usually OFL       | Not required                     | Files for offline use; its API returns each font's licence          |
+| Fontshare                        | ITF Free Font License             | Not required                     | Use allowed, redistribution forbidden: do not commit it             |
 
 Emoji are not icons on a page ([`art-direction.md`](art-direction.md), clichés).
 
@@ -73,10 +70,9 @@ its licence notice.
 Sites such as Linear, Apple, Zed or shader.se are references for technique only: their code is not
 licensed for reuse.
 
-## Provenance in `brief.md`
+## Provenance in project notes
 
-Every exemplar and every page you hand over carries a «Media» section in its `brief.md`, one row per file
-under `assets/`:
+Keep the necessary attribution with the material. If a separate record is required, the package examples use this format in `brief.md`.
 
 ```markdown
 ## Media
@@ -92,7 +88,7 @@ under `assets/`:
 
 `Origin` is one of `build-screenshot`, `screencast`, `diagram`, `photo`, `drawn`, `placeholder`, `generated`. A
 `placeholder` stands in for real material that exists but is not in hand yet; the page labels it as a
-placeholder and the brief lists the real file as an unresolved fact. A `generated` row says its reason in
+placeholder and identifies the missing material. A `generated` row says its reason in
 `Source`.
 
 ## Privacy in media
@@ -109,18 +105,7 @@ it. Shoot production screens only with the owner's permission and without changi
 - A screenshot must stay readable on a phone: at 390 pixels wide its text must be at least 11 pixels
   on screen. If it would be smaller, crop to the part that matters, or draw the thing as a `diagram` from its
   data instead.
-- Clips: see [`compose.md`](compose.md#show-a-recording) and [`vocabulary-use.md`](vocabulary-use.md). Offer AV1 and VP9
-  before H.264 with `sources`; keep a loop under 20 seconds; always give a `poster`. Encode a recording at
-  30 fps, H.264 High with CRF 23–28 and `faststart`, 1600–2000 pixels wide, with AV1 as a second source.
-- A background clip: 720–1080p, 5–10 seconds, 2–5 MB at most, silent, with a poster. A 720p VP9 file at
-  about 512 kbit/s, encoded in two passes without audio, is enough behind content; a 1 px blur on the clip
-  hides the grain of the low bit rate. Keep an H.264 MP4 as the second source.
-- A transparent clip: HEVC with alpha first for Safari, then VP9 with alpha in WebM for Chrome and Firefox;
-  a «stacked alpha» AV1 file is far smaller but needs a small player component. Measured on one interface
-  clip: VP9 with alpha 1.1 MB, HEVC with alpha 3.4 MB, stacked AV1 460 kB. Stacked alpha is one video of
-  double height — the colour on top, the transparency below as grey brightness — that a WebGL shader
-  recombines; hardware AV1 decoding is still missing on many Apple devices, so keep the HEVC source for
-  them. Animated AVIF with transparency renders wrongly in Safari.
+- For video, check the size of the actual page. [Playback and captions](compose.md#show-a-recording) work offline. Provide a clear poster and the information a reader needs when they skip playback.
 - Single-file output embeds every byte and counts it against `output.maxInlineBytes`, the size budget of one
   file; above it the build fails, so a page with several clips builds as a directory (`DR-PAGE-WEIGHT`).
 
@@ -167,9 +152,4 @@ beside the font. Three traps:
 
 A face without Cyrillic (Instrument Serif, Bricolage Grotesque) cannot set a Russian page at all.
 
-Sources: agentic-screencast's list of free visual assets (`docs/visual-assets.md` in that project); Creative
-Commons, «Recommended practices for attribution» (title, author, source, licence — TASL — and the change
-made); Jake Archibald, «Video with alpha transparency on the web» (the format support and sizes above);
-the `stacked-alpha-video` player; John Beales, «Performant video hero backgrounds» (a 720p VP9 file at
-512 kbit/s); type.today, «Why the price» (licences by monthly visitors); the web licences of Contrast
-Foundry and Pangram Pangram.
+Sources include Creative Commons, «Recommended practices for attribution» (title, author, source, licence and any change), type.today, «Why the price», and the web licences of Contrast Foundry and Pangram Pangram. Check the current licence for the chosen file.

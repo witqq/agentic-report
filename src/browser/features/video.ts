@@ -16,6 +16,12 @@ const root = document.documentElement;
 /** Стык гасит последние полсекунды петли и проявляет первые. */
 export const VIDEO_SEAM_SECONDS = 0.5;
 
+// WebVTT timestamps have millisecond resolution. On an exact cut Chromium can keep
+// both adjacent cues visible until the next cut. Seek inside the first millisecond.
+function seekTime(video: HTMLVideoElement, at: number): number {
+  return at > 0 && video.querySelector('track[kind="captions"]') ? at + 0.0005 : at;
+}
+
 function installVideoLoop(video: HTMLVideoElement): Cleanup {
   const start = Number(video.dataset.videoStart ?? '0') || 0;
   const fade = video.dataset.videoSeam === 'fade';
@@ -24,7 +30,7 @@ function installVideoLoop(video: HTMLVideoElement): Cleanup {
   video.loop = false;
   const toStart = (): void => {
     if (start > 0 && start < (video.duration || Number.POSITIVE_INFINITY))
-      video.currentTime = start;
+      video.currentTime = seekTime(video, start);
   };
   const onMetadata = (): void => {
     if (video.currentTime < start) toStart();
@@ -119,7 +125,7 @@ function toggle(button: HTMLButtonElement): void {
 function seek(button: HTMLButtonElement): void {
   const video = button.closest('figure')?.querySelector('video');
   if (video instanceof HTMLVideoElement) {
-    video.currentTime = Number(button.dataset.videoSeek ?? '0');
+    video.currentTime = seekTime(video, Number(button.dataset.videoSeek ?? '0'));
     void video.play().catch(() => undefined);
   }
 }

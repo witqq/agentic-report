@@ -257,8 +257,12 @@ Original details.
 ::cue{at="1" action="replace" target="source" value="Final"}
 ::::`);
     const visible = result.html.replace(/<template\b[\s\S]*?<\/template>/gu, '');
-    expect(visible).toContain('Stable owner');
-    expect(visible).not.toContain('Evidence');
+    const current =
+      visible.match(/<section class="semantic-object"[^>]*>[\s\S]*?<\/section>/u)?.[0] ?? '';
+    expect(current).toContain('Stable owner');
+    expect(current).toContain('Final');
+    expect(current).not.toContain('Evidence');
+    expect(visible).toMatch(/<details class="composition-history"[^>]*>[\s\S]*Evidence/u);
     expect(result.html).toMatch(
       /<template data-composition-original(?:="")?><h3\b[^>]*id="evidence"[^>]*>Evidence<\/h3>/u,
     );

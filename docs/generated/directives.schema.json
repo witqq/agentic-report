@@ -2535,10 +2535,15 @@
               "minimum": -999999999,
               "maximum": 999999999,
               "multipleOf": 0.0001,
-              "description": "Finite numeric value between -999999999 and 999999999."
+              "description": "Finite value between -999999999 and 999999999. Required unless missing is true."
+            },
+            "missing": {
+              "type": "boolean",
+              "description": "For a bar or line chart, leave a gap at this category. Omit value when true.",
+              "default": false
             }
           },
-          "required": ["label", "value"]
+          "required": ["label"]
         }
       },
       "required": ["name", "form", "attributes"]
@@ -2951,7 +2956,7 @@
             "id": {
               "type": "string",
               "pattern": "^\\s*(?:(?=(?:[a-z][a-z0-9-]{0,63})(?<!\\s)\\s*$)(?:\\S|\\S[\\s\\S]{0,62}\\S))\\s*$",
-              "description": "Composition id for film selection."
+              "description": "Stable composition id for selection and inspection."
             },
             "layout": {
               "type": "string",
@@ -3047,7 +3052,7 @@
             "at": {
               "type": "string",
               "pattern": "^\\s*(?:(?=(?:(?:\\d+(?:\\.\\d+)?s?|b[1-9]\\d*(?:\\.end)?(?:[+-]\\d+(?:\\.\\d+)?)?(?:@[a-z][a-z0-9-]*)?))(?<!\\s)\\s*$)(?:\\S|\\S[\\s\\S]{0,38}\\S))\\s*$",
-              "description": "Seconds or speech anchor b2, b2.end, b2+0.3. Add @name to bind a film speech moment by name; the page uses the ordinal at three seconds per beat."
+              "description": "Seconds or a step such as b2, b2.end or b2+0.3. Optional @name identifies the moment for an external clock. Standalone pages use the ordinal at three seconds per step."
             },
             "action": {
               "type": "string",
@@ -3118,7 +3123,7 @@
             "until": {
               "type": "string",
               "pattern": "^\\s*(?:(?=(?:(?:\\d+(?:\\.\\d+)?s?|b[1-9]\\d*(?:\\.end)?(?:[+-]\\d+(?:\\.\\d+)?)?(?:@[a-z][a-z0-9-]*)?))(?<!\\s)\\s*$)(?:\\S|\\S[\\s\\S]{0,38}\\S))\\s*$",
-              "description": "Optional narration anchor or seconds at which this annotation disappears."
+              "description": "Optional step or seconds at which this annotation disappears."
             },
             "relation": {
               "type": "string",
@@ -3244,12 +3249,12 @@
               "type": "string",
               "pattern": "^\\s*(?:(?:\\S|\\S[\\s\\S]{0,198}\\S))\\s*$",
               "format": "relative-local-path",
-              "description": "A film made by agentic-screencast web: its <film>.web.json manifest, or the directory holding exactly one. The film gives every encoding in the manifest order, the poster, and the chapters; poster, dark-poster, chapters, and sources written here override the film. Use instead of src."
+              "description": "Relative path to an Agentic Screencast web manifest or a folder with one *.web.json. It supplies the encodings, poster and optional chapters and captions. Local attributes override these defaults. Use instead of src."
             },
             "sources": {
               "type": "string",
               "pattern": "^\\s*(?:(?:\\S|\\S[\\s\\S]{0,598}\\S))\\s*$",
-              "description": "Further encodings of the same video, separated by commas, in order of preference (for example AV1 and VP9 from agentic-screencast web); directory output offers all of them before src, one file embeds only the most compatible."
+              "description": "Further encodings of the same video, separated by commas, in order of preference (for example AV1 and VP9); directory output offers all of them before src, one file embeds only the most compatible."
             },
             "mode": {
               "type": "string",
@@ -3260,7 +3265,13 @@
               "type": "string",
               "pattern": "^\\s*(?:(?:\\S|\\S[\\s\\S]{0,198}\\S))\\s*$",
               "format": "relative-local-path",
-              "description": "Relative WebVTT chapters file (.vtt), such as the one agentic-screencast web writes; the chapters appear as buttons under the video that jump to each chapter."
+              "description": "Relative WebVTT chapters file (.vtt). Each chapter appears as a button that seeks to its start."
+            },
+            "captions": {
+              "type": "string",
+              "pattern": "^\\s*(?:(?:\\S|\\S[\\s\\S]{0,198}\\S))\\s*$",
+              "format": "relative-local-path",
+              "description": "Relative WebVTT file (.vtt) of timed captions in the page language. The player displays them separately from the visible caption and chapter buttons."
             },
             "poster": {
               "type": "string",

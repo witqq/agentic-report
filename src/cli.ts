@@ -5,6 +5,8 @@ import { fileURLToPath } from 'node:url';
 
 import { Command, CommanderError, InvalidArgumentError } from 'commander';
 import { formatInstalledExamples } from './cli-examples.js';
+import { companionPages, resolveInstalledExampleEntry } from './authoring/example-path.js';
+import { resolveConfinedStarterRoot } from './authoring/starter-path.js';
 import {
   OutputFormatSchema,
   type BuildReportResult,
@@ -43,6 +45,7 @@ import {
   type OutputMode,
 } from './cli-output.js';
 import {
+  AgenticReportError,
   exitCodeForDiagnostic,
   sanitizeTransportPath,
   sanitizeTransportValue,
@@ -72,6 +75,7 @@ interface BuildCommandOptions {
 
 interface InitCommandOptions {
   readonly starter?: string;
+  readonly brief?: boolean;
   readonly json?: boolean;
 }
 
@@ -91,6 +95,8 @@ interface SnapshotCommandOptions {
 }
 
 interface AnalysisCommandOptions {
+  readonly composition?: string;
+  readonly at?: string;
   readonly format?: OutputFormat;
   readonly json?: boolean;
   readonly review?: string;
@@ -121,12 +127,14 @@ program
   .description('Initialize a packaged declarative starter.')
   .argument('<destination>', 'Absent destination directory to create')
   .option('--starter <id>', 'Packaged starter ID')
+  .option('--brief', 'Include an optional blank brief for the selected category')
   .option('--json', 'Accepted; agent NDJSON is the default output')
   .option('--human', 'Emit prose for a human reader instead of agent NDJSON')
   .action(async (destination: string, commandOptions: InitCommandOptions) => {
     try {
       const result = await initProject({
         destination,
+        brief: commandOptions.brief === true,
         ...(commandOptions.starter === undefined ? {} : { starter: commandOptions.starter }),
       });
       writeInitSuccess(result, invocationRunId, outputMode);
@@ -311,6 +319,8 @@ program
 program
   .command('inspect')
   .description('Inspect source usage and the available authoring catalog without writing output.')
+  .option('--composition <id>', 'Inspect a single composition, its addresses, actions and state')
+  .option('--at <moment>', 'Standalone composition time in seconds, a step like b2+1, or final')
   .argument('[input]', 'Markdown file or directory containing report.md/index.md', '.')
   .option('--format <format>', 'single-file or directory', parseFormat)
   .option('--review <path>', 'Confined prior review JSON sidecar')
@@ -323,13 +333,28 @@ program
   .option('--human', 'Emit the indented catalog for a human reader instead of agent NDJSON')
   .action(async (input: string, commandOptions: AnalysisCommandOptions) => {
     try {
-      const result = await inspectReport({
+      if (commandOptions.at !== undefined && commandOptions.composition === undefined)
+        throw new AgenticReportError({
+          level: 'error',
+          code: 'ANALYSIS_OPTIONS_INVALID',
+          message: '--at requires --composition <id>.',
+          remediation: 'Select a composition on the primary page or omit --at.',
+        });
+      const options = {
         input,
         ...(commandOptions.format === undefined ? {} : { format: commandOptions.format }),
         ...(commandOptions.review === undefined ? {} : { review: commandOptions.review }),
         ...(commandOptions.url === undefined ? {} : { url: commandOptions.url }),
         ...(commandOptions.since === undefined ? {} : { since: commandOptions.since }),
-      });
+      };
+      const result =
+        commandOptions.composition === undefined
+          ? await inspectReport(options)
+          : await inspectReport({
+              ...options,
+              composition: commandOptions.composition,
+              ...(commandOptions.at === undefined ? {} : { at: commandOptions.at }),
+            });
       writeInspectSuccess(result, invocationRunId, outputMode);
     } catch (error) {
       const diagnostic = toDiagnostic(error);
@@ -500,9 +525,24 @@ program
   .option('--json', 'Accepted; compact agent JSON is the default output')
   .option('--human', 'Emit prose for a human reader instead of compact agent JSON')
   .action(async () => {
-    const examplesRoot = sanitizeTransportPath(
-      fileURLToPath(new URL('../../examples/', import.meta.url)),
-    );
+    const root = fileURLToPath(new URL('../../examples/', import.meta.url));
+    const examplesRoot = sanitizeTransportPath(root);
+    const examples = listExamples();
+    const companions = (
+      await Promise.all(
+        examples.map(async (example) => {
+          const directory = await resolveConfinedStarterRoot(root, example.path);
+          return (await companionPages(directory, example.entry)).map((page) => ({
+            example: example.id,
+            title: page.title,
+            entry: resolveInstalledExampleEntry(examplesRoot, {
+              path: example.path,
+              entry: page.path,
+            }),
+          }));
+        }),
+      )
+    ).flat();
     const extensions = (
       await listReferenceExtensions(fileURLToPath(new URL('../../extensions/', import.meta.url)))
     ).map((extension) => ({
@@ -515,9 +555,10 @@ program
       formatInstalledExamples(
         examplesRoot,
         getSourceContract().contractVersion,
-        listExamples(),
+        examples,
         outputMode === 'agent',
         extensions,
+        sanitizeTransportValue(companions),
       ),
     );
   });
@@ -648,7 +689,11 @@ function writeSitemapSuccess(result: GenerateSitemapResult, runId: string, mode:
   );
 }
 
-function writeInspectSuccess(result: InspectReportResult, runId: string, mode: OutputMode): void {
+function writeInspectSuccess(
+  result: Pick<InspectReportResult, 'warnings'>,
+  runId: string,
+  mode: OutputMode,
+): void {
   emitWarnings(result.warnings, runId, mode);
   if (mode === 'agent') {
     emitResultRecord(result, runId);

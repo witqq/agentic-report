@@ -16,7 +16,7 @@ type ParameterContract = Assert<
 type ReturnContract = Assert<
   Equal<Awaited<ReturnType<typeof initProject>>, InitProjectResult>
 >;
-type OptionsKeys = Assert<Equal<keyof InitProjectOptions, 'destination' | 'starter'>>;
+type OptionsKeys = Assert<Equal<keyof InitProjectOptions, 'destination' | 'starter' | 'brief'>>;
 type ResultKeys = Assert<
   Equal<
     keyof InitProjectResult,
@@ -25,7 +25,7 @@ type ResultKeys = Assert<
 >;
 
 const defaultStarter: InitProjectOptions = { destination: './project' };
-const namedStarter: InitProjectOptions = { destination: './project', starter: 'document' };
+const namedStarter: InitProjectOptions = { destination: './project', starter: 'document', brief: true };
 const completeResult: InitProjectResult = {
   starterId: 'document',
   starterTitle: 'Document starter',

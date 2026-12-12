@@ -12,13 +12,18 @@ import {
   COMPOSITION_RELATIONS,
   COMPOSITION_ANCHOR,
   compositionFrame,
+  compositionTime,
   compositionAddress,
   expressionOffset,
   compositionLineLabel,
   compositionReference,
-  type CompositionCue,
+  compositionCueFrom,
 } from '../composition.js';
-import { defineBlock, type BlockValidationContext } from './define-block.js';
+import {
+  defineBlock,
+  type BlockValidationContext,
+  type BlockDocumentContext,
+} from './define-block.js';
 import {
   enumAttribute,
   identityAttribute,
@@ -46,7 +51,7 @@ function definition(
             ? 'Named changing value inside a stable object; content is independent of its owner.'
             : name === 'scene-group'
               ? 'A meaningful group of scene objects with a responsive package-owned arrangement.'
-              : 'One declarative action at a time or speech anchor.',
+              : 'One declarative action at a time or step.',
     forms: leaf ? ['leaf'] : ['container'],
     attributes,
     children: leaf ? 'none' : 'markdown',
@@ -64,7 +69,7 @@ function definition(
 const at: DirectiveAttributeDefinition = {
   ...textAttribute(
     'at',
-    'Seconds or speech anchor b2, b2.end, b2+0.3. Add @name to bind a film speech moment by name; the page uses the ordinal at three seconds per beat.',
+    'Seconds or a step such as b2, b2.end or b2+0.3. Optional @name identifies the moment for an external clock. Standalone pages use the ordinal at three seconds per step.',
     true,
   ),
   constraint: {
@@ -107,6 +112,20 @@ function validate(node: DirectiveNode, context: BlockValidationContext): 'accept
         'Use named objects and compatible cue fields inside one composition.',
       ),
     );
+  const stageId = context.attributes(node)?.id;
+  if (stageId !== undefined) {
+    let seen = false;
+    visit(context.document, (candidate) => {
+      if (
+        !isDirectiveNode(candidate) ||
+        candidate.name !== 'composition' ||
+        context.attributes(candidate)?.id !== stageId
+      )
+        return;
+      if (candidate === node && seen) fail(node, 'Composition ids must be unique on the page.');
+      seen = true;
+    });
+  }
   visit(node, (candidate) => {
     if (candidate !== node && isDirectiveNode(candidate) && candidate.name === 'composition')
       fail(
@@ -258,32 +277,14 @@ function validate(node: DirectiveNode, context: BlockValidationContext): 'accept
   }
   return 'accepted';
 }
-function cueOf(n: Element): CompositionCue {
-  return {
-    at: String(n.properties.dataAt),
-    action: String(n.properties.dataAction) as CompositionCue['action'],
-    target: String(n.properties.dataTarget),
-    duration: Number(n.properties.dataDuration ?? 0.6),
-    ...(n.properties.dataTo === undefined ? {} : { to: String(n.properties.dataTo) }),
-    ...(n.properties.dataSlot === undefined ? {} : { slot: String(n.properties.dataSlot) }),
-    ...(n.properties.dataToSlot === undefined ? {} : { toSlot: String(n.properties.dataToSlot) }),
-    ...(n.properties.dataValue === undefined ? {} : { value: String(n.properties.dataValue) }),
-    ...(n.properties.dataLines === undefined ? {} : { lines: String(n.properties.dataLines) }),
-    ...(n.properties.dataExpression === undefined
-      ? {}
-      : { expression: String(n.properties.dataExpression) }),
-    ...(n.properties.dataColumn === undefined ? {} : { column: Number(n.properties.dataColumn) }),
-    ...(n.properties.dataUntil === undefined ? {} : { until: String(n.properties.dataUntil) }),
-    ...(n.properties.dataRelation === undefined
-      ? {}
-      : { relation: String(n.properties.dataRelation) as NonNullable<CompositionCue['relation']> }),
-    ...(n.properties.dataEmphasis === undefined
-      ? {}
-      : { emphasis: String(n.properties.dataEmphasis) as NonNullable<CompositionCue['emphasis']> }),
-    ...(n.properties.dataEffect === undefined
-      ? {}
-      : { effect: String(n.properties.dataEffect) as NonNullable<CompositionCue['effect']> }),
-  };
+/** Carry the checked cue metadata unchanged to inspection and to the frame model. */
+export function cueFields(node: Element): Record<string, string> {
+  const fields: Record<string, string> = {};
+  for (const [key, value] of Object.entries(node.properties)) {
+    if (key.startsWith('data') && key !== 'dataSemantic' && value !== undefined && value !== null)
+      fields[key.charAt(4).toLowerCase() + key.slice(5)] = String(value);
+  }
+  return fields;
 }
 function cloneContent(children: Element['children'], prefix: string): Element['children'] {
   const root: Root = { type: 'root', children: structuredClone(children) };
@@ -328,7 +329,7 @@ function objectLabel(object: Element | undefined, id: string): string {
   const title = object?.children.find(compositionTitle);
   return title === undefined ? id : hastText(title);
 }
-function finalize(tree: Root): void {
+function finalize(tree: Root, { strings }: BlockDocumentContext): void {
   visit(tree, 'element', (stage: Element) => {
     if (stage.properties.dataSemantic !== 'composition') return;
     const objects = stage.children.flatMap((c) =>
@@ -376,11 +377,74 @@ function finalize(tree: Root): void {
         ),
       ]),
     );
-    const frame = compositionFrame(
-      [...originals.keys()],
-      cueNodes.map(cueOf),
-      Number.POSITIVE_INFINITY,
-    );
+    const cues = cueNodes.map((node) => compositionCueFrom(cueFields(node)));
+    // A final state alone loses both the initial value and who handed it over.
+    const changes = cues
+      .filter((c) => ['copy', 'replace', 'transfer'].includes(c.action))
+      .sort((a, b) => compositionTime(a.at) - compositionTime(b.at));
+    const name = (object: string, slot?: string) => {
+      const owner = objectLabel(
+        objects.find((o) => o.properties.dataId === object),
+        object,
+      );
+      if (slot === undefined) return owner;
+      return (
+        owner +
+        ' · ' +
+        objectLabel(regions.find((r) => r.id === compositionAddress(object, slot))?.node, slot)
+      );
+    };
+    const history: Element[] = [];
+    if (changes.length) {
+      const words = strings.compositionSteps;
+      const initial = new Set(
+        changes.flatMap((c) => [
+          compositionAddress(c.target, c.slot),
+          ...(c.to ? [compositionAddress(c.to, c.toSlot)] : []),
+        ]),
+      );
+      const rows = [...initial].flatMap((id) => {
+        const [owner, slot] = id.split(':');
+        const value = hastText({
+          type: 'element',
+          tagName: 'div',
+          properties: {},
+          children: originals.get(id) ?? [],
+        });
+        return value && owner ? [`${name(owner, slot)} — ${value}`] : [];
+      });
+      for (const cue of changes)
+        rows.push(
+          cue.action === 'replace'
+            ? `${words.replaced} · ${name(cue.target, cue.slot)} → ${cue.value}`
+            : `${cue.action === 'copy' ? words.copied : words.moved} · ${name(cue.target, cue.slot)} → ${name(cue.to ?? '', cue.toSlot)}`,
+        );
+      history.push({
+        type: 'element',
+        tagName: 'details',
+        properties: { className: ['composition-history'], dataPrintDetails: '' },
+        children: [
+          {
+            type: 'element',
+            tagName: 'summary',
+            properties: { className: ['semantic-disclosure-summary'] },
+            children: [{ type: 'text', value: words.changes }],
+          },
+          {
+            type: 'element',
+            tagName: 'ol',
+            properties: {},
+            children: rows.map((value) => ({
+              type: 'element',
+              tagName: 'li',
+              properties: {},
+              children: [{ type: 'text', value }],
+            })),
+          },
+        ],
+      });
+    }
+    const frame = compositionFrame([...originals.keys()], cues, Number.POSITIVE_INFINITY);
     for (const { node: object, id, slots } of regions) {
       object.properties[
         object.properties.dataSemantic === 'slot' ? 'dataCompositionSlot' : 'dataCompositionObject'
@@ -421,9 +485,7 @@ function finalize(tree: Root): void {
     for (const object of objects) {
       const id = String(object.properties.dataId);
       object.properties.id ??= `composition-${stage.properties.dataId}-${id}`;
-      const annotations = cueNodes
-        .map(cueOf)
-        .filter((c) => c.action === 'annotate' && c.target === id);
+      const annotations = cues.filter((c) => c.action === 'annotate' && c.target === id);
       if (annotations.length === 0) continue;
       object.properties.dataCompositionAnnotated = '';
       object.children.push({
@@ -490,6 +552,8 @@ function finalize(tree: Root): void {
       const members = group.children.filter(
         (c): c is Element => c.type === 'element' && c.properties.dataSemantic === 'object',
       );
+      for (const member of members)
+        member.properties.dataCompositionGroup = group.properties.dataId;
       group.children = [
         ...group.children.filter(compositionTitle),
         {
@@ -501,7 +565,7 @@ function finalize(tree: Root): void {
       ];
     }
     for (const cue of cueNodes) cue.properties.hidden = true;
-    const connections = cueNodes.map(cueOf).filter((cue) => cue.action === 'connect');
+    const connections = cues.filter((cue) => cue.action === 'connect');
     const transcript: Element[] =
       connections.length === 0
         ? []
@@ -523,7 +587,7 @@ function finalize(tree: Root): void {
                     )} → ${objectLabel(
                       objects.find((object) => object.properties.dataId === cue.to),
                       cue.to ?? '',
-                    )}${cue.relation === undefined ? '' : ` (${cue.relation})`}${cue.value === undefined ? '' : `: ${cue.value}`}`,
+                    )}${cue.relation === undefined ? '' : ` (${strings.compositionRelations[cue.relation]})`}${cue.value === undefined ? '' : `: ${cue.value}`}`,
                   },
                 ],
               })),
@@ -555,6 +619,7 @@ function finalize(tree: Root): void {
       },
       ...cueNodes,
       ...transcript,
+      ...history,
     ];
   });
 }
@@ -616,7 +681,7 @@ export const compositionSlot = defineBlock({
 });
 export const composition = defineBlock({
   definition: definition('composition', [
-    identityAttribute('id', 'Composition id for film selection.'),
+    identityAttribute('id', 'Stable composition id for selection and inspection.'),
     ...layoutAttributes,
     titleAttribute,
     enumAttribute(
@@ -722,7 +787,7 @@ export const compositionCue = defineBlock({
         name: 'until',
         required: false,
         renderProperty: 'dataUntil',
-        description: 'Optional narration anchor or seconds at which this annotation disappears.',
+        description: 'Optional step or seconds at which this annotation disappears.',
       },
       {
         ...textAttribute(

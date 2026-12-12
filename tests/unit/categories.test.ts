@@ -107,7 +107,7 @@ describe('page categories', () => {
     const root = await workspace('category-starters');
     for (const category of PAGE_CATEGORIES) {
       const destination = path.join(root, category.id);
-      const result = await initProject({ destination, starter: category.id });
+      const result = await initProject({ destination, starter: category.id, brief: true });
       expect(result.starterId).toBe(category.id);
       expect(result.files).toContain(BRIEF_FILE);
       const brief = await readFile(path.join(destination, BRIEF_FILE), 'utf8');

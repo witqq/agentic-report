@@ -43,7 +43,23 @@ export interface PackageStrings {
   readonly pauseVideo: string;
   readonly playVideo: string;
   readonly expandVideo: string;
+  readonly videoCaptions: string;
   readonly videoChapters: string;
+  readonly noData: string;
+  readonly compositionRelations: Readonly<
+    Record<'call' | 'data' | 'ownership' | 'event' | 'dependency' | 'relation', string>
+  >;
+  readonly compositionSteps: {
+    readonly previous: string;
+    readonly next: string;
+    readonly replay: string;
+    readonly resume: string;
+    readonly pause: string;
+    readonly changes: string;
+    readonly copied: string;
+    readonly moved: string;
+    readonly replaced: string;
+  };
   readonly titleSlide: string;
   readonly slideCounter: (slide: number, total: number) => string;
   readonly previousSlide: string;

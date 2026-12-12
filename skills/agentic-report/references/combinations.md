@@ -4,7 +4,7 @@ A composition can combine several actions. The limit is the viewer's ability to 
 
 ## Give movements different roles
 
-The leading action carries the current discovery. Supporting movements identify its operation, destination or consequence. Ambient motion gives atmosphere and remains subordinate. A copy, connector and code highlight can show one causal event. Two moving paragraphs about unrelated concepts split the reading task. Allocate emphasis with scale, position, contrast, duration and, in a film, sound.
+The leading action carries the current discovery. Supporting movements identify its operation, destination or consequence. Ambient motion gives atmosphere and remains subordinate. A copy, connector and code highlight can show one causal event. Two moving paragraphs about unrelated concepts split the reading task. Allocate emphasis with scale, position, contrast and duration.
 
 Combine same-event actions in parallel when their relation is already legible. Separate them when the viewer must learn their identities first, when one state depends on another arriving, or when both require close reading. Stable object titles, a shared axis and a retained source help the eye follow the event.
 
@@ -34,14 +34,14 @@ Same-anchor cues are applied in source order. `replace` takes effect at the anch
 
 ## Keep space and reading coherent
 
-A following camera can support a transfer when source, destination and direction remain recognizable. A close-up that hides the source too soon can make a copy look like a replacement. Keep both scales, retain an overview or settle into the reading close-up after arrival. Report's restrained `camera` action and the film camera are different tools; independent paths with contradictory destinations obscure the relation.
+A following camera can support a transfer when source, destination and direction remain recognizable. A close-up that hides the source too soon can make a copy look like a replacement. Keep both scales, retain an overview or settle into the reading close-up after arrival. Use the page’s `camera` action for a restrained shift towards one object.
 
-A code panel may stay still beside a travelling value while its relevant line is highlighted. If both the moving value and the code need close reading, separate their reading moments. Use a full code row for long lines, or a short diagram-code view for simultaneous mechanism and operation. A valid layout alone does not prove that its text is readable in the final video.
+A code panel may stay still beside a travelling value while its relevant line is highlighted. If both the moving value and the code need close reading, separate their reading moments. Use a full code row for long lines, or a short diagram-code view for simultaneous mechanism and operation. A valid layout alone does not prove that its text is readable on a phone.
 
 ## Combine the existing vocabulary
 
-Diagram `draw`, `pulse`, beat `focus`, code `lines`, `:count`, chart `count-up`, text `:typing`/`:mark`, section entrances, screen transitions and declared effect extensions provide different expressive roles. Browse [vocabulary use](vocabulary-use.md) for their purposes and examples. Scroll and pointer effects need the appropriate reader or filming input; a static capture does not make them move.
+Diagram `draw`, `pulse`, beat `focus`, code `lines`, `:count`, chart `count-up`, text `:typing`/`:mark`, section entrances, screen transitions and declared effect extensions provide different expressive roles. Browse [vocabulary use](vocabulary-use.md) for their purposes and examples. Try scroll and pointer effects with their actual input.
 
-Preserve static final values and reduced-motion behavior. In a film, let measured narration anchors carry timing, let actions establish cause and let a calm hold carry reading. Repetition can teach a recurring mechanism or form a motif; change its staging when repetition no longer contributes understanding.
+Preserve static final values and reduced-motion behavior. Repetition can teach a recurring mechanism or form a motif; change its staging when repetition no longer contributes understanding.
 
 Use `trace` to carry a transient beam, pulse or packet along a known relation, then move attention to its receiving object or corresponding code. Use outline, halo, brackets or underline according to the emphasis; preserve full diagram context unless an explicit dim treatment serves the material. `connect` establishes topology, `trace` shows a pass, and slot copy/transfer demonstrates data or ownership. They may combine to explain one event, without replacing stable component definitions.

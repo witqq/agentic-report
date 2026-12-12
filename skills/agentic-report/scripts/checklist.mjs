@@ -6,8 +6,8 @@
 //   node scripts/checklist.mjs check <page-directory> [--since <previous-edition>]
 //                                                       exits 1 while any item is open
 //
-// `init` takes the items from the skill as it is at that moment: the steps of «The order of work» in
-// SKILL.md, every dimension of the page's brief.md, every rule heading of references/design-rules.md, and
+// `init` takes the items from the skill as it is at that moment: the steps of «Strict review» in
+// references/process.md, every dimension of the page's brief.md, every rule heading of references/design-rules.md, and
 // the three gates of the hand-over. A rule switched off in the brief's «Checks switched off» starts closed
 // as n/a with the brief's reason.
 //
@@ -46,11 +46,11 @@ export const GATES = [
   { name: 'prose-check', label: '`prose-check.mjs` reports no blocking finding' },
   { name: 'snapshot-measure', label: '`snapshot --measure` counts no defect' },
 ];
-const GATES_HEADING = '## Gates — closed only by `node scripts/handover.mjs`';
+const GATES_HEADING = '## Gates — closed only by `node scripts/handover.mjs --strict`';
 
-/** The bold titles of the numbered steps under «The order of work». */
+/** The bold titles of the numbered steps under «Strict review». */
 export function workSteps(skillText) {
-  const section = /^## The order of work\n([\s\S]*?)(?=^## )/mu.exec(skillText)?.[1] ?? '';
+  const section = /^## Strict review\n([\s\S]*?)(?=^## )/mu.exec(skillText)?.[1] ?? '';
   return [...section.matchAll(/^\d+\.\s+\*\*([^*]+?)\.?\*\*/gmu)].map((match) => match[1]);
 }
 
@@ -98,7 +98,7 @@ export function renderChecklist({ skillText, rulesText, briefText, since }) {
     '# Checklist',
     '',
     'Close an item with its evidence after an arrow: `- [x] item → what shows it is done`, or',
-    '`- [n/a] item → why it does not apply`. The gates close only when `node scripts/handover.mjs`',
+    '`- [n/a] item → why it does not apply`. The gates close only when `node scripts/handover.mjs --strict`',
     'passes; hand the page over when it does.',
     '',
     '## Steps',
@@ -255,7 +255,7 @@ export async function checkChecklist(directory, { since } = {}) {
   const look = items.find((item) => item.label === LOOK_STEP && item.closed && item.mark === 'x');
   const lookIssue = look === undefined ? undefined : await lookProblem(root, look.evidence);
   const labels = open.map((item) =>
-    item.gate === undefined ? item.label : `${item.label} (run node scripts/handover.mjs)`,
+    item.gate === undefined ? item.label : `${item.label} (run node scripts/handover.mjs --strict)`,
   );
   if (lookIssue !== undefined) labels.push(`${LOOK_STEP} (${lookIssue})`);
   // A page that became a new edition after the checklist was written still needs the edition items,
@@ -294,7 +294,7 @@ async function main(argv) {
   const target = path.join(root, CHECKLIST_FILE);
   if (command === 'init') {
     const [skillText, rulesText, briefText] = await Promise.all([
-      readFile(path.join(skillRoot, 'SKILL.md'), 'utf8'),
+      readFile(path.join(skillRoot, 'references', 'process.md'), 'utf8'),
       readFile(path.join(skillRoot, 'references', 'design-rules.md'), 'utf8'),
       readPageMarkdown(path.join(root, 'brief.md'), root, { optional: true }),
     ]);

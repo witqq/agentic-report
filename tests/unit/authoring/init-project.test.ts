@@ -173,7 +173,6 @@ describe('starter initialization', () => {
         'assets/architecture-dark.svg',
         'assets/architecture.ru.svg',
         'assets/architecture.svg',
-        'brief.md',
         'partials/findings.md',
         'partials/findings.ru.md',
         'report.md',
@@ -195,7 +194,6 @@ describe('starter initialization', () => {
         'assets/architecture-dark.svg',
         'assets/architecture.ru.svg',
         'assets/architecture.svg',
-        'brief.md',
         'partials/findings.md',
         'partials/findings.ru.md',
         'report.md',
@@ -223,7 +221,7 @@ describe('starter initialization', () => {
     ]);
     for (const starter of starters) {
       const destination = path.join(workspace, starter.id);
-      const result = await initProject({ destination, starter: starter.id });
+      const result = await initProject({ destination, starter: starter.id, brief: true });
       expect(result).toMatchObject({
         starterId: starter.id,
         starterTitle: starter.title,
@@ -234,7 +232,7 @@ describe('starter initialization', () => {
         Object.keys(await fileBytes(path.resolve('examples', starter.path))),
       );
       expect(await fileBytes(destination)).toEqual(
-        await starterBytes(path.resolve('examples', starter.path), starter.category),
+        await starterBytes(path.resolve('examples', starter.path), starter.category, true),
       );
     }
   });
@@ -256,6 +254,8 @@ describe('starter initialization', () => {
       { destination: '   ' },
       { destination: 'bad\0path' },
       { destination, starter: 1 },
+      { destination, brief: 'false' },
+      Object.defineProperty({ destination }, 'brief', { get: () => true }),
       { destination, starter: '../unsafe' },
       { destination, starter: 'document/escape' },
       { destination, starter: 'document\0suffix' },
@@ -309,7 +309,7 @@ describe('starter initialization', () => {
         starterTitle: 'Second starter',
         projectPath: path.join(workspace, 'named-project'),
         entryPath: path.join(workspace, 'named-project/findings.md'),
-        files: ['brief.md', 'findings.md', 'findings.ru.md'],
+        files: ['findings.md', 'findings.ru.md'],
       });
       await expect(
         readFile(path.join(workspace, 'named-project/findings.md'), 'utf8'),
@@ -459,7 +459,6 @@ describe('starter initialization', () => {
       'assets/architecture-dark.svg',
       'assets/architecture.ru.svg',
       'assets/architecture.svg',
-      'brief.md',
     ]);
     expect((await readdir(workspace)).sort()).toEqual(['project']);
   });
@@ -563,7 +562,6 @@ describe('starter initialization', () => {
       'assets/architecture-dark.svg',
       'assets/architecture.ru.svg',
       'assets/architecture.svg',
-      'brief.md',
       'partials/findings.md',
       'partials/findings.ru.md',
       'report.md',
@@ -613,18 +611,16 @@ async function createWorkspace(prefix: string): Promise<string> {
   return value;
 }
 
-/**
- * Что init кладёт в проект: дерево стартера, где заполненный бриф образца заменён чистой заготовкой
- * брифа категории.
- */
 async function starterBytes(
   root: string,
   category: ExampleDefinition['category'],
+  brief = false,
 ): Promise<Readonly<Record<string, string>>> {
-  return {
-    ...(await fileBytes(root)),
-    [BRIEF_FILE]: Buffer.from(renderBriefTemplate(category)).toString('base64'),
-  };
+  const files = await fileBytes(root);
+  const source = Object.fromEntries(Object.entries(files).filter(([key]) => key !== BRIEF_FILE));
+  return brief
+    ? { ...source, [BRIEF_FILE]: Buffer.from(renderBriefTemplate(category)).toString('base64') }
+    : source;
 }
 
 async function fileBytes(root: string): Promise<Readonly<Record<string, string>>> {
