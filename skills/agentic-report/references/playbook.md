@@ -26,8 +26,7 @@ Choose the category by the reader’s task. Reuse an established structure when 
 - **WebGL, video, presentation.** Choose the medium that shows what changes. Use a declared effect extension when the
   subject requires WebGL and the same idea remains clear without it; a product screenshot should stay
   readable. A launch presented live becomes a `presentation` built from the same material.
-- **Typical mistakes.** The starter's order kept (`DR-LANDING-ORDER`); three identical feature cards
-  (`DR-CARD-SAMENESS`); blurred colour substituting for a main visual (`DR-BLOBS`); a claim without a number or a date; a
+- **Typical mistakes.** A copied sequence that buries the decision (`DR-LANDING-ORDER`), interchangeable claims in three cards (`DR-CARD-SAMENESS`), blurred colour substituting for a main visual (`DR-BLOBS`); a claim without a number or a date; a
   clever title instead of a promise; the same primitive repeated section after section. These are
   diagnoses of weak use, not bans on a grid, gradient or restrained visual direction.
 - **Examples.** `landing` (product), `terminal-portfolio` (portfolio), `cinematic-story` (showcase),

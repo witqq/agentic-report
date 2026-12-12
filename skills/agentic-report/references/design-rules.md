@@ -20,8 +20,6 @@ For a working product, show the result where readers first encounter the claim. 
 Counterexample: a page promises an editable preview, but readers have to scroll past introductory copy and buttons to see it.
 Fix: when proof matters, place a screenshot, code and result, clip or diagram near the claim. Use `recipe="demo"` if it fits. Keep a direct text opening when the words already answer the reader’s question. Never add decorative media to silence advice.
 
-`diagram`, `timeline`, or a code block right after the introduction.
-
 ### DR-LANDING-ORDER — order sections by the reader’s needs · checked
 
 Repetition helps readers compare a series. Reconsider the order when a new purpose calls for a different first decision.
@@ -229,8 +227,7 @@ the frame.
 
 ### DR-CARD-SAMENESS — cards differ by content, not only by words · checked
 
-Three cards with an icon, a two-word title, and one sentence each are a template, not information, and a
-long run of cards of one form is a wall the reader stops reading.
+A repeated card format helps readers compare like items. When the claims are interchangeable, give each one distinct evidence or combine them.
 Counterexample: the landing starter's «Write naturally», «Add intent», «Ship static output» — three
 cards of two words and one sentence each, interchangeable in order and in content.
 Fix: give each card the fact that makes it different — a number, a status, a screenshot — or write the

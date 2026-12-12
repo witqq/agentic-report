@@ -289,8 +289,7 @@ reason switches nothing off and is reported.
 `node scripts/craft.mjs <topic>` finds a decision by question, with an example and syntax when useful, or returns advice for a topic from the
 references as they are: `table`, `landing-first-screen`, `dashboard`, `diagram`, `media`, `motion`,
 `colour`, `phone`, `prose-ru`, `prose-en` and the other topics it lists without an argument. A directive
-name (`chart`, `video`, `section`) prints where the directive fits from [`vocabulary-use.md`](vocabulary-use.md)
-and the rules that govern it; a rule id (`DR-SURFACES`, `PR-DASH`) prints that rule in full and says
+name (`chart`, `video`, `section`) shows usage and points to further detail. A rule id (`DR-SURFACES`, `PR-DASH`) prints that rule in full and says
 whether a script finds it. The script is [`scripts/craft.mjs`](../scripts/craft.mjs).
 
 ## Check the design
@@ -309,7 +308,7 @@ The script is [`scripts/design-check.mjs`](../scripts/design-check.mjs); its rul
 [`scripts/design-rules.mjs`](../scripts/design-rules.mjs). It reads the page's structure from
 `agentic-report inspect` (section recipes, surfaces, transitions, effects, and what the first screen shows —
 never your words) and `brief.md` beside the entry. It prints one JSON document whose `advice` lists each
-broken rule with its identifier, what it found, and what to change. It checks `DR-OPENING-MEDIA`,
+observation with its identifier and a possible response. It checks `DR-OPENING-MEDIA`,
 `DR-LANDING-ORDER`, `DR-SURFACES`, `DR-UNIFORM-ENTRANCE`, `DR-ONE-EFFECT`, `DR-CARD-SAMENESS`,
 `DR-EMPTY-STATE` (a chapter, table or cards group that reached the page empty), `DR-HEADING-EMOJI`,
 `DR-BRIEF`, and `DR-BRIEF-MATCH`. `--cli <command>`

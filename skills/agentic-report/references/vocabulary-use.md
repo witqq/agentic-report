@@ -123,13 +123,9 @@ frontmatter aligns that screen to the start. Overrides: `composition`, `viewport
 `frame`, `tone`, `width`, `align`. Do not combine `composition="mosaic|stack"` with `media="layers|gallery"`.
 Split and stage arrange only the opening blocks right after the title, with at most one picture; every
 later block spans the whole track. Keep important reading order in source: layouts flatten on narrow
-screens. At most two chapters get a decorative surface (`DR-SURFACES`).
+screens. Reserve decorative surfaces for changes of emphasis (`DR-SURFACES`).
 
-The order of recipes is the argument of the page. Use the reader’s question. a landing that keeps the
-starter's order reads like every other page made from it (`DR-LANDING-ORDER`). The form catalog
-`layout-mixed`, the technique tour `capability-tour` (every technique working, with its Markdown under
-it), the examples in `examples --json`, and the exemplar list at the end of the playbook show complete
-pages to copy from.
+Keep the starter order when it supports the reader’s question. Move a section when a decision depends on information that arrives too late (`DR-LANDING-ORDER`). For worked examples see `layout-mixed` for forms, `capability-tour` for techniques with their Markdown, or the playbook’s exemplars. Borrow only what fits.
 
 ## Directed explanations and interface context
 
