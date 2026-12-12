@@ -1,6 +1,6 @@
 # Find the real implementation
 
-The Report excerpts identify the relevant functions in the source repository. The external host binding is an illustrative caller of the Report interface. Values and displayed states are examples. For complete installed functions see [real code](../directed-code-execution/report.md) and its [preparation helper](../directed-code-execution/prepare.mjs).
+The Report excerpts identify the relevant functions in the source repository. The external host binding is an illustrative caller of the Report interface. Values and displayed states are examples. For complete definitions of two supporting functions, `compositionAddress` and `compositionLineLabel`, see [real code](../directed-code-execution/report.md) and its [preparation helper](../directed-code-execution/prepare.mjs).
 
 | Repository / file                                    | Function and responsibility                | Concrete boundary                                                                                                                                 |
 | ---------------------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |

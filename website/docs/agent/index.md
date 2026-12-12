@@ -102,7 +102,7 @@ and use an isolated environment when the user's threat model calls for one.
 
 ## Discover staging and examples
 
-Read the [knowledge map](../../skills/agentic-report/references/knowledge.md), [directing](../../skills/agentic-report/references/directing.md) and [combinations](../../skills/agentic-report/references/combinations.md) to choose development and staging for the actual material and viewer. The [complete atlas](../../skills/agentic-report/references/atlas.md) connects the directive vocabulary to native examples and reference extensions. From a compiled checkout or installed package, `node skills/agentic-report/scripts/build-atlas.mjs --out ./report-atlas` builds their interactive gallery. Use it for discovery; it adds no handoff gate and prescribes no common story structure.
+Read the [knowledge map](../../skills/agentic-report/references/knowledge.md), [directing](../../skills/agentic-report/references/directing.md) and [combinations](../../skills/agentic-report/references/combinations.md) to choose development and staging for the actual material and viewer. The [complete atlas](../../skills/agentic-report/references/atlas.md) connects the directive vocabulary to native examples and reference extensions. From a compiled checkout or installed package, `node skills/agentic-report/scripts/build-atlas.mjs --out ./report-atlas` builds their interactive gallery. Open `report-atlas/index.html`. Each regular example and companion has a Source link. Keep the folder together for links to other examples and their Markdown. A single-page build does not prepare those neighbours.
 
 ## Show a change in context
 

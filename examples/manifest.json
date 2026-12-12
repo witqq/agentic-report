@@ -1111,7 +1111,7 @@
       "files": [
         {
           "path": "architecture-walkthrough.md",
-          "sha256": "8221f94c6b83ebe0568b8d37a2950c1e5b20eb38e863bf980ac7cc1a4c37bb78"
+          "sha256": "b7367a78541e03b89f660971056bc181e08b615cc557976bb422330b1fff560f"
         },
         {
           "path": "brief.md",
@@ -1127,7 +1127,7 @@
         },
         {
           "path": "SOURCE-MAP.md",
-          "sha256": "617005194c63adda40d1da8f474003d7cab55ebae696a4e65dca32ff0639f90d"
+          "sha256": "4f189f7df46707043841174549d3e263a1c15f35a16043428c5bf47e07d473c6"
         },
         {
           "path": "technical-views/cycle.md",
@@ -1242,6 +1242,97 @@
           "sha256": "9c825a68f387fc2d96c1076e12c0d8cd3b487318778d8d29338b6dfe109cf6b2"
         }
       ]
+    }
+  ],
+  "previews": [
+    {
+      "entry": "examples/incident-review/report.md",
+      "href": "examples/incident-review/index.html"
+    },
+    {
+      "entry": "examples/review-workspace/report.md",
+      "href": "examples/review-workspace/index.html",
+      "review": "prior-review.json"
+    },
+    {
+      "entry": "examples/response-workspace/report.md",
+      "href": "examples/response-workspace/index.html"
+    },
+    {
+      "entry": "examples/question-review/report.md",
+      "href": "examples/question-review/index.html"
+    },
+    {
+      "entry": "examples/vendor-decision/report.md",
+      "href": "examples/vendor-decision/index.html"
+    },
+    {
+      "entry": "examples/launch-readiness/report.md",
+      "href": "examples/launch-readiness/index.html"
+    },
+    { "entry": "examples/run-report/report.md", "href": "examples/run-report/index.html" },
+    {
+      "entry": "examples/capability-tour/report.md",
+      "href": "examples/capability-tour/index.html"
+    },
+    {
+      "entry": "examples/capability-tour/screens.md",
+      "href": "examples/capability-tour/screens/index.html"
+    },
+    {
+      "entry": "examples/capability-tour/edition-1.md",
+      "href": "examples/capability-tour/edition-1/index.html"
+    },
+    {
+      "entry": "examples/capability-tour/edition-2.md",
+      "href": "examples/capability-tour/edition-2/index.html",
+      "since": "examples/capability-tour/edition-1.md"
+    },
+    { "entry": "examples/document/report.md", "href": "examples/document/index.html" },
+    { "entry": "examples/answer/report.md", "href": "examples/answer/index.html" },
+    { "entry": "examples/code-review/report.md", "href": "examples/code-review/index.html" },
+    { "entry": "examples/presentation/report.md", "href": "examples/presentation/index.html" },
+    { "entry": "examples/research/report.md", "href": "examples/research/index.html" },
+    { "entry": "examples/architecture/report.md", "href": "examples/architecture/index.html" },
+    { "entry": "examples/tutorial/report.md", "href": "examples/tutorial/index.html" },
+    { "entry": "examples/dashboard/report.md", "href": "examples/dashboard/index.html" },
+    { "entry": "examples/landing/report.md", "href": "examples/landing/index.html" },
+    { "entry": "examples/layout-mixed/report.md", "href": "examples/visual-catalog/index.html" },
+    {
+      "entry": "examples/interactive-catalog/report.md",
+      "href": "examples/interactive-catalog/index.html"
+    },
+    {
+      "entry": "examples/visualization-catalog/report.md",
+      "href": "examples/visualization-catalog/index.html"
+    },
+    {
+      "entry": "examples/executive-brief/report.md",
+      "href": "examples/executive-brief/index.html"
+    },
+    {
+      "entry": "examples/motion-showcase/report.md",
+      "href": "examples/motion-showcase/index.html"
+    },
+    {
+      "entry": "examples/terminal-portfolio/report.md",
+      "href": "examples/terminal-portfolio/index.html"
+    },
+    {
+      "entry": "examples/cinematic-story/report.md",
+      "href": "examples/cinematic-story/index.html"
+    },
+    {
+      "entry": "examples/directed-first-edit/report.md",
+      "href": "examples/directed-first-edit/index.html"
+    },
+    {
+      "entry": "examples/directed-theme-color/report.md",
+      "href": "examples/directed-theme-color/index.html"
+    },
+    {
+      "entry": "examples/directed-change-event/report.md",
+      "href": "examples/directed-change-event/index.html"
     }
   ],
   "status": "complete",

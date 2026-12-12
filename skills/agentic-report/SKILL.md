@@ -40,7 +40,7 @@ For a mechanism, keep the input, responsible operation and result visible togeth
 
 If movement matters, [choose a role and place for video](references/compose.md#show-a-recording). Use a ready clip or pass the page goal and permitted material to the Agentic Screencast skill for a new one. Keep the essential information readable without playback. The tools work independently.
 
-From this skill folder, `node scripts/craft.mjs balance` or `node scripts/craft.mjs "кто кого вызывает"` returns a choice, a common mistake, an example and syntax. Use the [question map](references/knowledge.md), [vocabulary](references/vocabulary-use.md) or [atlas](references/atlas.md) when needed. `examples --json` lists installed sources, including `companions`. The [gallery builder](scripts/build-atlas.mjs) opens a route to visual comparison. For exact support see [catalog](references/catalog.md), `describe` or `schema --scope directives`. Use a declared [extension](references/extensions.md) for genuinely custom work.
+From this skill folder, `node scripts/craft.mjs balance` or `node scripts/craft.mjs "кто кого вызывает"` returns a choice, a common mistake, an example and syntax. Use the [question map](references/knowledge.md), [vocabulary](references/vocabulary-use.md) or [atlas](references/atlas.md) when needed. `examples --json` lists installed sources, including `companions`. Run the [gallery builder](scripts/build-atlas.mjs) with `--out ./gallery` and open `gallery/index.html`. Move the whole folder to keep links between examples and their sources working. For exact support see [catalog](references/catalog.md), `describe` or `schema --scope directives`. Use a declared [extension](references/extensions.md) for genuinely custom work.
 
 ## Deliver or check
 

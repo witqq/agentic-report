@@ -163,7 +163,9 @@ eligibility and the single-default flag are registry metadata shared by discover
 starter per page category, named after it: `landing`, `document` (the default), `dashboard`, `answer`, and
 `presentation`. Each new tree includes `report.md` and its Russian alternate. To also request a
 blank `brief.md` for project notes use `--brief` (Node `brief: true`, boolean, default `false`).
-The filled sheet from the packaged sample is never copied. A starter is also a buildable example; there is no separate generator contract.
+The filled sheet from the packaged sample is never copied. A starter is also a buildable example. The example inventory in `examples/manifest.json` records file
+hashes and the local gallery’s public preview paths, including previous editions when applicable.
+These are package data. A normal page build does not copy other pages addressed by relative links.
 
 `page.categories` in `describe` lists the five categories with their purpose, recommended layout,
 subvariants, and brief dimensions, and every example in `examples` names its `category` and `subvariant`.

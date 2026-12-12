@@ -199,7 +199,7 @@ runtime truth.
 
 To explain a decision, give one input to both branches and put the results next to the condition. A [composition](../skills/agentic-report/references/directed-scenes.md) keeps each object in place. Readers can use the step buttons to return to the exact code or read how the values changed in order. Open [the first edit](../examples/directed-first-edit/index.html), [two color paths](../examples/directed-theme-color/index.html) or [event delivery](../examples/directed-change-event/index.html).
 
-For the print shop example, find `policy.md` under `companions` in `agentic-report examples --json`. Pass its entry to `inspect` with `--composition boundary --at b2+1` to locate the condition in the source. Open the built page to see how wide the code column is on a phone.
+For the print shop example, find `policy.md` under `companions` in `agentic-report examples --json`. Pass its entry to `inspect` with `--composition boundary --at b2+1` to locate the condition in the source. Open the built page to see how wide the code column is on a phone. To follow links across several examples offline, build the folder described in [the atlas](../skills/agentic-report/references/atlas.md) and start from its index.
 
 For measured values, include the unit in the chart label. Leave a gap with `::point{label="11:00" missing="true"}` if no reading exists. A zero is a reading. The expandable data table keeps each value available in print.
 

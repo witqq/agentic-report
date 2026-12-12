@@ -896,7 +896,13 @@ The `composition` page feature bundles `src/browser/features/composition.ts` and
 
 `src/render/page-structure.ts` collects addresses from the enhanced page. Inspection and static markup read the same cue fields. `compositionCueFrom` in `src/composition.ts` converts those fields or the live dataset into the same inputs to `compositionFrame`. The selected inspection projects the resulting values without exposing original Markdown or measuring browser layout.
 
-`companionPages` in `src/authoring/example-path.ts` supplies both the generated atlas and CLI discovery with nested titled examples. The installed gallery reads those entries from the selected compiler. Its index lives beside the built examples and adds no script to their pages.
+`companionPages` in `src/authoring/example-path.ts` supplies both the generated atlas and CLI discovery with nested titled examples. The installed gallery reads those entries from the selected compiler.
+The generated `examples/manifest.json` projects public example routes from `website/routes.json` into
+`previews`, including previous-edition and review inputs. The gallery verifies local example sources
+against the installed manifest and copies listed files except the brief. It builds from these copies.
+Examples without a public route keep their local directory, so two pages can each link to their own
+`report.md`. Reference extensions still build from their installed examples. Gallery controls live only
+in the index.
 
 ## Page assets
 

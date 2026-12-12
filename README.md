@@ -96,7 +96,7 @@ From a compiled checkout or installed package, render the native gallery:
 node skills/agentic-report/scripts/build-atlas.mjs --out ./report-atlas
 ```
 
-Open `report-atlas/index.html` to compare actual pages. A separately installed skill uses the nearest consumer-installed compiler, or the release pinned in its SKILL.md through npx; `--cli <compiler command>` selects a reviewed checkout explicitly. Search by title or example name and preview a page beside the list.
+Open `report-atlas/index.html` to compare actual pages. A separately installed skill uses the nearest consumer-installed compiler, or the release pinned in its SKILL.md through npx; `--cli <compiler command>` selects a reviewed checkout explicitly. Search by title or example name and preview a page beside the list. **Source** opens the Markdown for each regular example and companion. Keep the whole gallery folder together so links between pages and their sources still work offline.
 
 ## Show how a rule changes the result
 

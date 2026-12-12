@@ -50,7 +50,9 @@ exercises optional validation and inspection independently.
 
 Start with the skill's [knowledge map](../skills/agentic-report/references/knowledge.md), [directing](../skills/agentic-report/references/directing.md) and [combinations](../skills/agentic-report/references/combinations.md) for material, viewer task, development and coordinated actions. The [generated atlas](../skills/agentic-report/references/atlas.md) relates every directive to complete native examples and reference extensions.
 
-From an installed package or compiled checkout, `node skills/agentic-report/scripts/build-atlas.mjs --out ./report-atlas` builds a browsable native gallery. The gallery is optional discovery, without an extra handoff gate. The contract commands below remain the authority for exact support.
+From an installed package or compiled checkout, `node skills/agentic-report/scripts/build-atlas.mjs --out ./report-atlas` builds a browsable native gallery. Open `report-atlas/index.html`. **Preview** displays a page beside the search results, **Open page** shows it on its own and **Source** opens the Markdown of a packaged example or companion. Reference extensions have previews and separate source locations in `examples --json`.
+
+Link to the index and move the whole folder together. Internal preview paths follow the example hierarchy so relative links, including the tour's return link and its edition comparison, work offline. A separate `build` processes only its own page and local assets. It does not publish other pages named in ordinary links. Use a matching installation or run `pnpm generate:authoring` in a reviewed checkout after changing the example sources. If the nearest compiler has no preview routes, select a matching installation with `--cli <command>`.
 
 ## Discover the contract
 
