@@ -132,8 +132,7 @@ If the reader has requested several alternatives and needs to revisit them, link
   `architecture` — boundary, parts, flows, alternatives, rollout; `code-review` — verdict, findings by
   severity, the diff, steps to merge; `incident` — impact, timeline, cause, recovery, owned follow-up;
   `guide` — goal, prerequisites, steps with code, what to do when it fails.
-- **First screen.** The title, the verdict or goal in one paragraph, and where the reader is going
-  (`contents` or the sidebar).
+- **First screen.** Give the finding and its consequence when established. For an investigation, explain what prompted it and why the outcome matters. Use `contents` or the sidebar for navigation.
 - **In the tool.** `lead`, `callout`, `cards`, `diagram`, `chart`, `timeline`, `diff`, `findings`,
   `steps`, `tabs`, `glossary`, `copyable`, `review: true` when someone will comment in place.
 - **Real material.** Logs, measurements, commits, the diff itself, the real system's parts; each number
@@ -194,7 +193,7 @@ If the reader has requested several alternatives and needs to revisit them, link
 - **Reader's task.** Watch something shown to them, live or at their own pace, one idea per slide.
 - **Form.** A title slide, one idea per slide, the steps of each idea revealed as the speaker talks
   (`appear`), notes for the speaker (`notes`). `demo` shows the product working. A `pitch` can explore directions or argue for a specific commitment. An `update` reports progress against a plan. A `lesson` teaches one skill.
-- **First screen.** The title slide: what this is about and for whom.
+- **First screen.** Give the audience a way into the subject. A live speaker can supply context. A deck shared on its own must carry that context in the visible material.
 - **In the tool.** `layout: slides`, `appear`, `notes`, `slide-transition`, `statement` for a figure,
   `diagram`, `video`, `compare`, `response` for a question to the room.
 - **Real material.** Use the actual product, findings or source behind the decision.
@@ -209,7 +208,7 @@ If the reader has requested several alternatives and needs to revisit them, link
 
 ### Present an open question
 
-Start with what the reader needs to understand and which possibilities the supplied material covers. Give headings enough meaning to compare on a skim. Show who benefits, the trade-off and the limit of the evidence beside each option. Use a table for comparable attributes and separate passages for differences that require explanation. Label a recommendation as such and say what could change it.
+Explain what prompted the choice and why it matters before introducing a candidate. If you set the first option aside, a reader should still recognise the need and the range of possibilities. Give headings enough meaning to compare on a skim. Show who benefits, the trade-off and the limit of the evidence beside each option. Use a table for comparable attributes and separate passages for differences that require explanation. Label a recommendation as such and say what could change it.
 
 **Explain an option before illustrating it.** A reader arriving at that heading should be able to say who would do what and why it helps. A feature list, imagined scene or catchy name rarely supplies all three. Distinguish the beneficiary from the buyer or operator when their motives differ. If the author provided a model of clarity, borrow that level of explanation. Keep the subject open unless the author chose it.
 
@@ -217,7 +216,7 @@ Start with what the reader needs to understand and which possibilities the suppl
 
 For example, suppose a garden uses water overnight. “Repair leaks” skips the possibility that a timer opened a valve. A more useful comparison explains when to inspect pipes and when to adjust irrigation. If the meter moves with the irrigation isolated and all other outlets closed, inspect for a leak first. With only a daily total, the cause remains open. A demo of the meter can start directly with the reading.
 
-When space is tight, shorten the worked example before dropping a direction or its caveat. Keep the comparison visible and move supporting details into a disclosure or a supplied appendix. If removing the example would erase the wider argument, restore the missing connection. If only one case was supplied for a survey, identify the uncovered scope for the lead agent.
+When space is tight, shorten the worked example before dropping the premise, a direction or its caveat. Keep the comparison visible and move supporting details into a disclosure or a supplied appendix. If removing the example would erase the wider argument, restore the missing connection. If only one case was supplied for a survey, identify the uncovered scope for the lead agent.
 
 ### Pick the right pitch
 

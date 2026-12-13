@@ -4,6 +4,10 @@ Write for someone who has not seen the conversation. Answer the question that br
 
 ## Choose an opening
 
+Find the distance between what readers bring and what the page promises. Work back from the conclusion, action or feeling to the earliest point the audience can recognise. Start there. A label, a striking fact or a finished example may draw attention while leaving its significance unexplained. Use a scene, a constraint or an observation from the material to make that significance clear. Where the motive is unknown, describe the choice without inventing a backstory.
+
+For a sustained explanation, write the connected passage before dividing it into sections, cards or slides. Read it without the brief. At each turn, ask privately what readers now understand that makes the next point useful. Carry the consequence forward. When the evidence runs out, show what remains unresolved. In a story, an intentional gap can invite curiosity if readers can follow the action and recognise the payoff. A familiar task may need only a direct answer.
+
 A duty manager scans headings. A student can benefit from making a prediction before the explanation. Both need the same facts, in a different order.
 
 **Before**
@@ -32,7 +36,7 @@ In both versions the log must cover every inflow and outflow. Two readings alone
 
 **Для разбора кода**
 
-«Мастерская обещала взять за 20 оттисков 60 монет. Откуда в счёте 80? В счёте проверяли, что оттисков больше двадцати. Ровно двадцать под это условие не попадает, и ставка осталась прежней. Четыре монеты за штуку вместо трёх и дали разницу в двадцать монет».
+«Мастерская обещала взять за 20 оттисков 60 монет. В счёте оказалось 80. Форма заказа давала скидку за двадцать оттисков и больше. А при выставлении счёта программа проверяла, что оттисков строго больше двадцати. Поэтому за каждый оттиск она начислила четыре монеты вместо трёх».
 
 Назовите действие, которое спряталось за словом «проверка». Верните точный порог. Свяжите выбор ставки с суммой. Если обе формы теперь получают результат одной функции, совпадение сумм ещё не доказывает правильность тарифа. Сверьте его с правилом мастерской на 19, 20 и 21 оттиске. В `node scripts/craft.mjs branch` есть подходящий пример.
 
@@ -44,7 +48,7 @@ In both versions the log must cover every inflow and outflow. Two readings alone
 
 **After**
 
-“We know friends solved one puzzle together. We don’t know whether they’ll return for another. Before paying for a series, invite the same pairs back in two days and record how many accept.”
+“The friends solved one puzzle together. A series depends on them coming back. There’s no evidence of that yet. Before paying for a series, invite the same pairs back in two days and record how many accept.”
 
 The draft jumped from participation to demand. State what is unknown and choose a reversible test. Returning for a free puzzle still tells us little about willingness to pay. For a pitch, say which decision is on the table and what would change your recommendation. See [the playbook](playbook.md#pick-the-right-pitch).
 

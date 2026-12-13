@@ -1,6 +1,6 @@
 # Working with a page
 
-Keep the current source, style and delivery format when revising. For a new page use [composition](compose.md). For an editorial question use [the knowledge map](knowledge.md). If the page is already built, jump to [handoff](#hand-over). Use the live-document section only for a continuing discussion. Do not turn the operations below into a sequence of mandatory checks.
+Keep the current source, style and delivery format when revising. For a new page decide [where the reader starts](prose.md#choose-an-opening) before [composition](compose.md). For an editorial question use [the knowledge map](knowledge.md). If the page is already built, jump to [handoff](#hand-over). Use the live-document section only for a continuing discussion. Do not turn the operations below into a sequence of mandatory checks.
 
 ## Build a reproducible page
 
@@ -15,7 +15,7 @@ form for a person. One failed run lists every independent violation it found, so
 
 Use `serve` when the reader wants to discuss and revise the original document with the agent that is
 already authoring it. Launch from that Codex session's shell so its identity is available in the environment.
-The pinned release supports this command: `npx --yes agentic-report@0.24.2 serve ../my-page --human`. From a reviewed source checkout, build the package and start the same local reader:
+The pinned release supports this command: `npx --yes agentic-report@0.24.3 serve ../my-page --human`. From a reviewed source checkout, build the package and start the same local reader:
 
 ```sh
 pnpm build
@@ -213,7 +213,7 @@ Keep an earlier artifact when the reader needs to compare or recover it. If the 
 When the reader wants changes marked, rebuild with the page they saw last:
 
 ```sh
-npx --yes agentic-report@0.24.2 build ./my-page --output ./my-page.html --since ./my-page.html --json
+npx --yes agentic-report@0.24.3 build ./my-page --output ./my-page.html --since ./my-page.html --json
 ```
 
 Every page (except one built with `--url`) carries a record of its edition; `--since` reads it from the
@@ -286,7 +286,7 @@ reason switches nothing off and is reported.
 
 ## Ask for the rules at the point of decision
 
-Use `node scripts/craft.mjs overview` to keep multiple directions visible or `node scripts/craft.mjs pitch` to distinguish a proposal from a demo.
+Use `node scripts/craft.mjs opening` for the reader’s starting point, `node scripts/craft.mjs overview` to keep multiple directions visible or `node scripts/craft.mjs pitch` to distinguish a proposal from a demo.
 
 `node scripts/craft.mjs <topic>` finds a decision by question, with an example and syntax when useful, or returns advice for a topic from the
 references as they are: `table`, `landing-first-screen`, `dashboard`, `diagram`, `media`, `motion`,
@@ -343,7 +343,7 @@ When this evidence matters and the environment permits browser installation, use
 
 ```sh
 npx --yes playwright@1.66.0 install chromium
-npx --yes -p agentic-report@0.24.2 -p playwright@1.66.0 agentic-report snapshot ./my-page --out ./shots --widths 390,1440
+npx --yes -p agentic-report@0.24.3 -p playwright@1.66.0 agentic-report snapshot ./my-page --out ./shots --widths 390,1440
 ```
 
 Use the same Playwright version in both
