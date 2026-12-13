@@ -211,7 +211,11 @@ If the reader has requested several alternatives and needs to revisit them, link
 
 Start with what the reader needs to understand and which possibilities the supplied material covers. Give headings enough meaning to compare on a skim. Show who benefits, the trade-off and the limit of the evidence beside each option. Use a table for comparable attributes and separate passages for differences that require explanation. Label a recommendation as such and say what could change it.
 
-For example, a garden log shows how much water was used. A page about reducing consumption might compare detecting leaks with changing the watering schedule, if both are in the brief. Place the log under the question it helps answer. It establishes usage but cannot identify its cause. A demo of the log can start directly with the reading and show how to reconcile the total.
+**Explain an option before illustrating it.** A reader arriving at that heading should be able to say who would do what and why it helps. A feature list, imagined scene or catchy name rarely supplies all three. Distinguish the beneficiary from the buyer or operator when their motives differ. If the author provided a model of clarity, borrow that level of explanation. Keep the subject open unless the author chose it.
+
+**Connect evidence to the decision.** Say what changed in your judgement because of an observation. Keep the relevant population, period and comparison with the claim. An existing service shows a mechanism is feasible. Its audience alone cannot establish demand for a different offer. If several explanations fit, name the alternative that would change the recommendation. Leave unsupported points open for the lead agent.
+
+For example, suppose a garden uses water overnight. “Repair leaks” skips the possibility that a timer opened a valve. A more useful comparison explains when to inspect pipes and when to adjust irrigation. If the meter moves with the irrigation isolated and all other outlets closed, inspect for a leak first. With only a daily total, the cause remains open. A demo of the meter can start directly with the reading.
 
 When space is tight, shorten the worked example before dropping a direction or its caveat. Keep the comparison visible and move supporting details into a disclosure or a supplied appendix. If removing the example would erase the wider argument, restore the missing connection. If only one case was supplied for a survey, identify the uncovered scope for the lead agent.
 
