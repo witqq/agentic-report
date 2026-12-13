@@ -3,7 +3,7 @@ name: agentic-report
 description: Build or revise a local HTML page in Markdown. Use for landing pages, visual stories, reports, research, diagrams, code reviews, dashboards, forms, slides and local discussion with Codex. Delivers an offline file or folder. Remote hosting, collaborative editing, deployment and custom application development are outside this skill.
 license: MIT
 metadata:
-  version: '0.24.2'
+  version: '0.24.3'
   homepage: https://agentic-report.witqq.dev/
   compatibility: Node.js 24.18.0 or newer. The first npx run needs registry access. Optional snapshots need Playwright and Chromium.
 ---
@@ -12,7 +12,7 @@ metadata:
 
 Turn supplied material into a local HTML file or a folder with media. Write Markdown. The compiler handles typography, responsive layouts, charts, interactive scenes, forms and slides. Use the existing source for revisions. Hosting and collaborative editing are outside this skill.
 
-**New page or rethink.** Who will read this, and what is still open for them? Match the request to the first table in the [task navigator](references/knowledge.md) before choosing a starter. A sample may illustrate the clarity, tone or scope the author wants. Keep the question open unless the author selected a solution. For alternatives, follow [the open question](references/playbook.md#present-an-open-question) before choosing a layout. If the supplied material covers just one example of a wider question, flag the gap to the lead agent. Research and concept development belong to that agent. Preserve uncertainty and ask only about consequential gaps.
+**New page or rethink.** Identify what readers already know and what the page should help them understand, do or decide. Match the request to the first table in the [task navigator](references/knowledge.md) before choosing a starter. A sample may illustrate the clarity, tone or scope the author wants. Keep the question open unless the author selected a solution. For alternatives, follow [the open question](references/playbook.md#present-an-open-question) before choosing a layout. If the supplied material covers just one example of a wider question, flag the gap to the lead agent. Research and concept development belong to that agent. Preserve uncertainty and ask only about consequential gaps.
 
 **Revision.** Go directly to the affected source and evidence. Preserve unrelated work, voice and interaction. Keep recurring comparisons stable. Mark any change of units, scale or method beside the figure. Revisit only guidance affected by the change.
 
@@ -23,7 +23,7 @@ Turn supplied material into a local HTML file or a folder with media. Write Mark
 **Create.** Start `report.md` with `# Heading` and a paragraph. Keep assets beside it. Run the matching installed CLI or
 
 ```sh
-npx --yes agentic-report@0.24.2 build ./report.md --output ./page.html --json
+npx --yes agentic-report@0.24.3 build ./report.md --output ./page.html --json
 ```
 
 For a new folder, `init ./my-page --starter <category> --title "Your title"` starts with a layout and heading. Choose `document`, `landing`, `dashboard`, `answer` or `presentation`. Without `--title` you get a filled example. Reuse an established structure when it fits. Replace sample claims, links and assets. See [categories](references/playbook.md) and [composition](references/compose.md).
@@ -34,7 +34,7 @@ For a new folder, `init ./my-page --starter <category> --title "Your title"` sta
 
 ## Write for a person who has not seen the conversation
 
-Lead a lookup with the answer, unit, period and baseline. For a decision, give the choice, decisive evidence and limits. Open a lesson or story with a question or image the material rewards.
+Before laying out an argument or story, [write the thread](references/prose.md#choose-an-opening) in the source. Start where the reader can follow, supply the reason each new idea matters and carry the opening through to the close. A title names the subject. Readers may still need the situation that brought it up. A lookup can give the answer, unit, period and baseline immediately.
 
 Connect ideas with the missing reason. Define new terms on first use. Preserve sources, uncertainty and the author’s register. See [worked revisions](references/prose.md), [English](references/prose-en.md), [Russian](references/prose-ru.md) and [Russian typography](references/typography-ru.md).
 
@@ -52,6 +52,6 @@ For one technique use `examples --id <id>`. For the full collection use the [atl
 
 ## Deliver or check
 
-Skim the opening, headings and close without the conversation. For each conclusion, read the passage that supports it. If the reader has to guess how the fact leads to the conclusion, explain the step or qualify the claim. Can the reader tell which choices remain open and which claims the examples support? Open the result from disk where possible. Try the action that matters. Inspect risky views such as a dense table on a phone or a changing scene with reduced motion. For a requested snapshot use `npx --yes -p agentic-report@0.24.2 -p playwright@1.66.0 agentic-report snapshot ./report.md --out ./shots --widths 390,1440`. See [process](references/process.md) for browser setup, private builds, delivery and targeted verification. [Design advice](references/design-rules.md) helps resolve visible problems. No separate brief, checklist, variations or review round are required for an ordinary request.
+Read the opening through to the close without the conversation. Restore any knowledge the page silently borrows from the brief. For each conclusion, read the passage that supports it. If the reader has to guess how the fact leads to the conclusion, explain the step or qualify the claim. Can the reader tell which choices remain open and which claims the examples support? Open the result from disk where possible. Try the action that matters. Inspect risky views such as a dense table on a phone or a changing scene with reduced motion. For a requested snapshot use `npx --yes -p agentic-report@0.24.3 -p playwright@1.66.0 agentic-report snapshot ./report.md --out ./shots --widths 390,1440`. See [process](references/process.md) for browser setup, private builds, delivery and targeted verification. [Design advice](references/design-rules.md) helps resolve visible problems. No separate brief, checklist, variations or review round are required for an ordinary request.
 
 Return the artifact path, the key result and relevant limitations. Use `--format directory` for larger media and deliver the whole folder. For a requested comparison to a build, `node scripts/handover.mjs ./report.md --artifact ./page.html` checks the HTML only. Add `--code` for an explicit syntax colour check. The separate [strict workflow](references/process.md#strict-review) uses `init --brief` and `handover.mjs --strict`. When asked only to assess an existing page, report concrete issues and their effect within that scope.

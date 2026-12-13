@@ -14,9 +14,9 @@ Use Node.js 24.18.0 or newer. Initialize a starter, replace its declarative cont
 the result:
 
 ```sh
-npx --yes agentic-report@0.24.2 init ./my-page --starter landing --json
+npx --yes agentic-report@0.24.3 init ./my-page --starter landing --json
 # Edit ./my-page/report.md and its local assets.
-npx --yes agentic-report@0.24.2 build ./my-page --output ./my-page.html --json
+npx --yes agentic-report@0.24.3 build ./my-page --output ./my-page.html --json
 ```
 
 Open `my-page.html` directly through `file://`. Build validates the complete source before writing, so
@@ -81,7 +81,7 @@ When the user does not trust the published package, do not silently fall back to
 release tag, let the user inspect the repository, and run the locally compiled CLI:
 
 ```sh
-git clone --branch v0.24.2 --depth 1 https://github.com/witqq/agentic-report.git
+git clone --branch v0.24.3 --depth 1 https://github.com/witqq/agentic-report.git
 cd agentic-report
 git rev-parse HEAD
 git tag --points-at HEAD
@@ -285,7 +285,7 @@ a recommendation: any directive works on a page of any category. The subvariants
 contents of each starter are in the
 [agent reference](../AGENT-REFERENCE.md#choose-a-page-category-and-initialize-its-starter).
 
-`npx --yes agentic-report@0.24.2 examples --json` lists installed starters and examples. Find nested pages
+`npx --yes agentic-report@0.24.3 examples --json` lists installed starters and examples. Find nested pages
 by title and absolute entry path in `companions`.
 
 ## Write and check the page
@@ -305,7 +305,7 @@ you can run any of the following checks separately.
 node skills/agentic-report/scripts/prose-check.mjs ./my-page
 node skills/agentic-report/scripts/design-check.mjs ./my-page
 npx --yes playwright@1.66.0 install chromium
-npx --yes -p agentic-report@0.24.2 -p playwright@1.66.0 agentic-report snapshot ./my-page --out ./my-page-snapshots
+npx --yes -p agentic-report@0.24.3 -p playwright@1.66.0 agentic-report snapshot ./my-page --out ./my-page-snapshots
 node skills/agentic-report/scripts/handover.mjs ./my-page --artifact ./my-page.html
 ```
 
@@ -322,9 +322,9 @@ Ordinary delivery needs no extra documents. Neither `build` nor `validate` enfor
 Use the CLI as the runtime source of truth:
 
 ```sh
-npx --yes agentic-report@0.24.2 describe --json
-npx --yes agentic-report@0.24.2 schema --scope source
-npx --yes agentic-report@0.24.2 examples --json
+npx --yes agentic-report@0.24.3 describe --json
+npx --yes agentic-report@0.24.3 schema --scope source
+npx --yes agentic-report@0.24.3 examples --json
 ```
 
 Read the [complete agent reference](../AGENT-REFERENCE.md), the [declarative source contract](../product/source-contract.md),

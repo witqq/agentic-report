@@ -4,7 +4,7 @@ A directed explanation changes what the viewer understands over time. Start with
 
 ## Choose the development before the layout
 
-An explanation can follow cause to consequence, reveal a result then reconstruct its cause, compare alternatives, follow an investigation or show increasing scale. Choose from the audience's existing knowledge and the material. A surprising result may make a stronger opening than a definition; a support procedure may need the operation immediately. A layout kind is a spatial tool, not a story formula.
+Decide [what the reader can already follow](prose.md#choose-an-opening). Keep the original point of the passage clear when splitting it across views. An explanation can follow cause to consequence, reveal a result then reconstruct its cause, compare alternatives, follow an investigation or show increasing scale. Choose from the audience's existing knowledge and the material. A surprising result may make a stronger opening than a definition; a support procedure may need the operation immediately. A layout kind is a spatial tool, not a story formula.
 
 Use a scene when seeing a change helps the reader. Show who acted, what moved or why a result differs. If the reader needs all the values at once, use a stable comparison. Keep a familiar layout across steps unless the change of view itself explains something. Use a reveal for discovery, a calm hold for relief or a shift in scale to show a consequence. A deliberate expressive choice can carry the story.
 
