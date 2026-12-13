@@ -1219,6 +1219,7 @@ large in a dialog with the full controls and sound, from the same second. A manu
 `mode="background"` removes the controls, adds a package pause button, and requires a `poster`
 (`VIDEO_POSTER_REQUIRED`); `dark-poster="frame-dark.png"` is the poster's dark variant, chosen by the same
 rule as an image's `dark` and refused without `poster`; `mode="manual"` keeps the controls and the sound and never starts by itself.
+Switching away from its tab pauses a manual video at its current position. Returning to the tab leaves playback to the reader.
 `sources="a.av1.mp4, b.vp9.webm"` adds encodings of the same clip: directory output writes a `<source>` for
 each, in authored order and before `src`; single-file output embeds only the most compatible one (H.264, then VP9, VP8, AV1) and warns with
 `VIDEO_SOURCES_SINGLE_FILE`. `chapters="film.chapters.vtt"` adds a `kind="chapters"` track, embedded as data

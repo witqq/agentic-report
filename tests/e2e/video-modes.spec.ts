@@ -196,6 +196,62 @@ test('a background video has no controls and a pause button; a manual video wait
     .toEqual(['After']);
 });
 
+test('hiding a tab pauses its player in place and leaves other players running', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-chromium');
+  const root = testInfo.outputPath('source');
+  await mkdir(root, { recursive: true });
+  await cp(path.resolve('examples/presentation/assets/demo.h264.mp4'), path.join(root, 'demo.mp4'));
+  const input = path.join(root, 'report.md');
+  await writeFile(
+    input,
+    `---
+title: Compare readings
+language: en
+---
+
+# Compare readings
+
+::video{src="demo.mp4" mode="manual" caption="Reference"}
+
+::::tabs{title="Recordings"}
+:::tab{label="First"}
+::video{src="demo.mp4" mode="manual" caption="Reading"}
+:::
+:::tab{label="Second"}
+Another passage.
+:::
+::::
+`,
+  );
+  const output = testInfo.outputPath('reader.html');
+  await buildReport({ input, output, format: 'single-file' });
+  await page.goto(pathToFileURL(output).href);
+  const inside = player(page, 'Reading');
+  const outside = player(page, 'Reference');
+  await page.locator('figure.semantic-video video').evaluateAll(async (videos) => {
+    await Promise.all(
+      videos.map(async (element) => {
+        const video = element as HTMLVideoElement;
+        await video.play();
+        video.currentTime = 2;
+      }),
+    );
+  });
+  // A hidden player can still be audible. Check playback itself, including on return.
+  await page.getByRole('tab', { name: 'First' }).press('ArrowRight');
+  await expect(inside).toBeHidden();
+  await expect(inside).toHaveJSProperty('paused', true);
+  await expect(outside).toHaveJSProperty('paused', false);
+  const position = await inside.evaluate((video: HTMLVideoElement) => video.currentTime);
+  expect(position).toBeGreaterThanOrEqual(2);
+  await page.getByRole('tab', { name: 'First' }).click();
+  await expect(inside).toBeVisible();
+  await expect(inside).toHaveJSProperty('paused', true);
+  await expect(inside).toHaveJSProperty('currentTime', position);
+});
+
 test('under reduced motion no video plays by itself', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop-chromium');
   await page.emulateMedia({ reducedMotion: 'reduce' });

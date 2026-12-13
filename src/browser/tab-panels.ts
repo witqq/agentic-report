@@ -24,7 +24,16 @@ export function activateTab(control: HTMLButtonElement, moveFocus: boolean): voi
     candidate.setAttribute('aria-selected', String(selected));
     candidate.tabIndex = selected ? 0 : -1;
     const panel = panels.find((item) => item.id === candidate.getAttribute('aria-controls'));
-    if (panel !== undefined) panel.hidden = !selected;
+    if (!panel) continue;
+    if (!selected && !panel.hidden) {
+      // Autoplay clips have their own visibility and resume policy.
+      for (const player of panel.querySelectorAll<HTMLVideoElement>(
+        'figure[data-mode="manual"] video',
+      )) {
+        if (!player.paused) player.pause();
+      }
+    }
+    panel.hidden = !selected;
   }
   if (moveFocus) control.focus();
 }
