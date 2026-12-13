@@ -1,11 +1,10 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:agentic-report:schema:manifest:1",
+  "$id": "urn:agentic-report:schema:manifest:2",
   "title": "Agentic Report manifest",
   "x-agentic-report-contract": {
-    "currentMajor": 1,
-    "supportedReaderMajors": [1],
-    "legacySourceMajor": 1,
+    "currentMajor": 2,
+    "supportedReaderMajors": [2],
     "evolution": {
       "additiveWithinMajor": true,
       "breakingChangeRequiresNewMajor": true,
@@ -17,9 +16,10 @@
   "properties": {
     "contractVersion": {
       "type": "integer",
-      "minimum": 1,
-      "description": "Authored source-contract major; omitted legacy source is interpreted as version 1.",
-      "default": 1
+      "minimum": 2,
+      "maximum": 2,
+      "description": "Source contract version. Omit this field to use the current version.",
+      "default": 2
     },
     "title": {
       "type": "string",

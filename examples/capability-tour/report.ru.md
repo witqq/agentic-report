@@ -1,5 +1,5 @@
 ---
-contractVersion: 1
+contractVersion: 2
 title: Все приёмы agentic-report на примере одной сети станций
 description: Выдуманная прибрежная метеосеть за один сезон, по приёму на главу, и под каждой главой её Markdown.
 language: ru

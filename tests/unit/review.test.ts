@@ -14,7 +14,7 @@ import {
   type ReviewTargetReference,
   type ReviewThread,
 } from '../../src/review/contract.js';
-import { ReviewLocaleRoutingError, selectReviewLocaleVariant } from '../../src/review/routing.js';
+import { selectReviewLocaleVariant } from '../../src/review/routing.js';
 
 const target: ReviewTargetReference = {
   id: 'target-a',
@@ -85,7 +85,7 @@ describe('review thread protocol v3', () => {
     ).toEqual(['user', 'agent']);
   });
 
-  it('rejects every version-1 shape and a v2 payload mislabelled as v1 at the version boundary', () => {
+  it('rejects version 1 and version 2 even when the thread itself is valid', () => {
     for (const value of [
       { contractVersion: 1, report: { revision }, responses: [] },
       {
@@ -95,6 +95,7 @@ describe('review thread protocol v3', () => {
         responses: [],
       },
       { ...artifact(), contractVersion: 1 },
+      { ...artifact(), contractVersion: 2 },
     ]) {
       try {
         parseReviewArtifact(value);
@@ -175,14 +176,6 @@ describe('review thread protocol v3', () => {
       ],
     });
     expect(parseReviewArtifact(value).threads[0]?.segments[0]?.messages[0]?.message).toBe('café');
-  });
-
-  it('upgrades legacy version-2 whole-block threads without inventing a selection', () => {
-    const legacy = { ...artifact(), contractVersion: 2 };
-    const parsed = parseReviewArtifact(legacy);
-    expect(parsed.contractVersion).toBe(3);
-    expect(parsed.threads[0]?.segments[0]?.selection).toBeUndefined();
-    expect(JSON.parse(serializeReviewArtifact(parsed)).contractVersion).toBe(3);
   });
 
   it('validates exact Unicode selection boundaries and binds both endpoint targets', () => {
@@ -393,12 +386,14 @@ describe('multilingual review protocol v4 routing', () => {
       ...russian,
       report: { revision, locale: 'de' },
     } as unknown as ReviewArtifact;
-    expect(() => selectReviewLocaleVariant(foreign, variants)).toThrow(ReviewLocaleRoutingError);
+    expect(() => selectReviewLocaleVariant(foreign, variants)).toThrow(/language settings/);
+    expect(() => selectReviewLocaleVariant(russian, [variants[1]])).toThrow(/language settings/);
   });
 
-  it('routes legacy exact revisions uniquely and opaque stale input to primary', () => {
+  it('requires an explicit locale even when an exact revision could suggest one', () => {
     const exactRussian = artifact({ report: { revision: russianManifest.reportRevision } });
-    expect(selectReviewLocaleVariant(exactRussian, variants).locale).toBe('ru');
-    expect(selectReviewLocaleVariant(artifact(), variants).locale).toBe('en');
+    expect(() => selectReviewLocaleVariant(exactRussian, variants)).toThrow(/language settings/);
+    expect(() => selectReviewLocaleVariant(artifact(), variants)).toThrow(/language settings/);
+    expect(selectReviewLocaleVariant(artifact(), [variants[0]])).toBe(variants[0]);
   });
 });

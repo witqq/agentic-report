@@ -1,5 +1,5 @@
 ---
-contractVersion: 1
+contractVersion: 2
 title: Полевые заметки из терминала
 description: Консольное портфолио системной работы, решений и проверенных результатов.
 language: ru

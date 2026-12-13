@@ -19,9 +19,10 @@ visualizations, selected-text notes, or fragment-level review are clearer as a p
 response. A custom skill may own domain research and call the pinned agentic-report CLI as its final rendering
 stage. With `review: true` in the frontmatter, select eligible text and choose **Create note**; an anchored popover owns the
 complete discussion and saved open/resolved ranges remain highlighted. **Review** is only a non-reflowing
-list/import/export overlay. Review Workspace exports every selected-text note and compatible imported
+list/import/export overlay. Review Workspace exports every selected-text note and
 whole-block thread together in one local `review.json`.
 
+Use plain Markdown or source metadata with contractVersion 2.
 The section grammar composes arrangements, viewport rhythm, typography, local media framing, decorative
 surfaces, bounded motion, and responsive action placement from closed attributes, without author CSS or
 JavaScript. Reduced motion keeps all content visible. On narrow screens complex arrangements return to source

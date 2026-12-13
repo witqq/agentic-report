@@ -777,16 +777,13 @@ export async function serveReport(options: ServeReportOptions): Promise<LiveRepo
             ...attachment,
             onError,
             questionForMessage: (clientId, text) => {
-              const eligible = state.questions.filter(
-                (q) => q.status !== 'queued' && q.status !== 'cancelled',
-              );
-              if (typeof clientId === 'string')
-                return eligible.find(
-                  (q) => clientId === `agentic-report:${q.id}` && questionPrompt(q) === text,
-                )?.id;
-              // Old reader turns have no client identity. Never hide an ambiguous or unrelated prompt.
-              const matches = eligible.filter((q) => questionPrompt(q) === text);
-              return matches.length === 1 ? matches[0]?.id : undefined;
+              return state.questions.find(
+                (q) =>
+                  q.status !== 'queued' &&
+                  q.status !== 'cancelled' &&
+                  clientId === `agentic-report:${q.id}` &&
+                  questionPrompt(q) === text,
+              )?.id;
             },
             onConversation: (next, changed) => {
               if (closing) return;

@@ -1,5 +1,5 @@
 ---
-contractVersion: 1
+contractVersion: 2
 title: Build your first portable page
 description: A practical tutorial for the declarative initialize, edit, build, and open loop.
 language: en

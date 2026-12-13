@@ -7,7 +7,7 @@
 // The structure comes from `agentic-report inspect`; the brief is brief.md beside the entry file.
 // --cli names the agentic-report command: a path (spaces allowed; a .js or .mjs file runs with node) or a
 // command line with quoted parts. Without it the check uses the agentic-report installed for the page —
-// the nearest node_modules/.bin above the page source — and only then the npx release pinned in SKILL.md,
+// the nearest node_modules/.bin above the page source — then the skill's own build, then the pinned release,
 // so a project that builds with a local version is checked with the same version. Prints one JSON
 // document whose `advice` lists findings as { rule, id, message, hint }; exits 0 whether or not there is
 // advice. Strict handover separates requirements from suggestions.
@@ -43,7 +43,16 @@ async function pinnedCommand() {
   return ['npx', '--yes', `agentic-report@${version}`];
 }
 
-/** The agentic-report installed for the page: the nearest node_modules/.bin above its source. */
+/** Use the compiler shipped alongside this skill, including in an unreleased checkout. */
+export async function bundledCommand() {
+  const root = path.resolve(skillRoot, '../..');
+  const packaged = await readFile(path.join(root, 'package.json'), 'utf8')
+    .then((text) => JSON.parse(text).name === 'agentic-report')
+    .catch(() => false);
+  return packaged ? [process.execPath, path.join(root, 'dist/node/cli.js')] : undefined;
+}
+
+/** The page's explicit installation takes precedence over the skill's own compiler. */
 export async function installedCommand(source) {
   let directory = path.resolve(source);
   if (
@@ -61,7 +70,7 @@ export async function installedCommand(source) {
     )
       return [candidate];
     const parent = path.dirname(directory);
-    if (parent === directory) return undefined;
+    if (parent === directory) return bundledCommand();
     directory = parent;
   }
 }

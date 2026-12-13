@@ -593,7 +593,7 @@ describe('deterministic public site staging', () => {
           await mkdir(external, { recursive: true });
           await writeFile(
             path.join(external, 'report.md'),
-            '---\ncontractVersion: 1\ntitle: External page\n---\n\n# External page\n',
+            '---\ncontractVersion: 2\ntitle: External page\n---\n\n# External page\n',
           );
           await symlink(external, path.join(root, 'website/external-page'), 'dir');
         },

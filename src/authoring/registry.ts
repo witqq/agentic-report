@@ -30,7 +30,7 @@ export type {
   RendererKey,
 } from './directive-contract.js';
 
-export const SOURCE_CONTRACT_MAJOR = 1 as const;
+export const SOURCE_CONTRACT_MAJOR = 2 as const;
 
 export const OUTPUT_CONTRACT = {
   default: 'single-file',
@@ -294,7 +294,6 @@ export interface AuthoringRegistryDefinition {
   readonly contract: {
     readonly major: number;
     readonly supportedReaderMajors: readonly [number, ...number[]];
-    readonly legacySourceMajor: number;
     readonly schemaDialect: string;
     readonly schemaIds: Readonly<Record<'manifest' | 'directives' | 'source', string>>;
     readonly evolution: {
@@ -331,12 +330,11 @@ export const authoringRegistry = {
   contract: {
     major: SOURCE_CONTRACT_MAJOR,
     supportedReaderMajors: [SOURCE_CONTRACT_MAJOR],
-    legacySourceMajor: SOURCE_CONTRACT_MAJOR,
     schemaDialect: 'https://json-schema.org/draft/2020-12/schema',
     schemaIds: {
-      manifest: 'urn:agentic-report:schema:manifest:1',
-      directives: 'urn:agentic-report:schema:directives:1',
-      source: 'urn:agentic-report:schema:source:1',
+      manifest: `urn:agentic-report:schema:manifest:${SOURCE_CONTRACT_MAJOR}`,
+      directives: `urn:agentic-report:schema:directives:${SOURCE_CONTRACT_MAJOR}`,
+      source: `urn:agentic-report:schema:source:${SOURCE_CONTRACT_MAJOR}`,
     },
     evolution: {
       additiveWithinMajor: true,
@@ -390,11 +388,14 @@ export const authoringRegistry = {
   manifestFields: [
     {
       name: 'contractVersion',
-      description:
-        'Authored source-contract major; omitted legacy source is interpreted as version 1.',
+      description: 'Source contract version. Omit this field to use the current version.',
       required: false,
       default: SOURCE_CONTRACT_MAJOR,
-      constraint: { kind: 'integer', minimum: 1 },
+      constraint: {
+        kind: 'integer',
+        minimum: SOURCE_CONTRACT_MAJOR,
+        maximum: SOURCE_CONTRACT_MAJOR,
+      },
     },
     {
       name: 'title',

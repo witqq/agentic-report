@@ -1,5 +1,5 @@
 ---
-contractVersion: 1
+contractVersion: 2
 title: Product signal atlas
 description: Declarative visualizations compiled into offline, accessible page primitives.
 language: en

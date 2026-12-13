@@ -1,41 +1,24 @@
 import type { PageLocaleChoice } from '../authoring/registry.js';
-import {
-  MULTILINGUAL_REVIEW_CONTRACT_VERSION,
-  type ReviewArtifact,
-  type ReviewTargetManifest,
-} from './contract.js';
+import { AgenticReportError } from '../diagnostics.js';
+import { MULTILINGUAL_REVIEW_CONTRACT_VERSION, type ReviewArtifact } from './contract.js';
 
-export interface ReviewLocaleVariant {
-  readonly locale: PageLocaleChoice;
-  readonly primary: boolean;
-  readonly manifest: ReviewTargetManifest;
-}
-
-export class ReviewLocaleRoutingError extends Error {
-  public constructor(public readonly reason: 'unsupported-locale' | 'ambiguous-revision') {
-    super(
-      reason === 'unsupported-locale'
-        ? 'Review locale is not part of this report.'
-        : 'Review revision matches more than one report locale.',
-    );
-    this.name = 'ReviewLocaleRoutingError';
-  }
-}
-
-export function selectReviewLocaleVariant<T extends ReviewLocaleVariant>(
+export function selectReviewLocaleVariant<T extends { readonly locale: PageLocaleChoice }>(
   artifact: ReviewArtifact,
   variants: readonly T[],
 ): T {
   if (artifact.contractVersion === MULTILINGUAL_REVIEW_CONTRACT_VERSION) {
     const selected = variants.find((variant) => variant.locale === artifact.report.locale);
-    if (selected === undefined) throw new ReviewLocaleRoutingError('unsupported-locale');
-    return selected;
+    if (selected !== undefined && variants.length > 1) return selected;
+  } else if (variants.length === 1 && variants[0]) {
+    return variants[0];
   }
-  const exact = variants.filter(
-    (variant) => variant.manifest.reportRevision === artifact.report.revision,
-  );
-  if (exact.length > 1) throw new ReviewLocaleRoutingError('ambiguous-revision');
-  const selected = exact[0] ?? variants.find((variant) => variant.primary);
-  if (selected === undefined) throw new ReviewLocaleRoutingError('ambiguous-revision');
-  return selected;
+  throw new AgenticReportError({
+    level: 'error',
+    code: 'REVIEW_LOCALE_UNSUPPORTED',
+    message: 'Review language settings do not match this report.',
+    remediation:
+      variants.length > 1
+        ? 'Use a version-4 review exported from one of this report’s declared locales.'
+        : 'Use a version-3 review exported from this single-language report.',
+  });
 }

@@ -48,6 +48,8 @@ exercises optional validation and inspection independently.
 
 ## Choose staging and discover examples
 
+When the shape carries the explanation, try `node scripts/craft.mjs drawing` from the skill folder. For compact comparisons, local surfaces and the position of a connection label, see [interactive explanations](../skills/agentic-report/references/directed-scenes.md).
+
 Start with the skill's [knowledge map](../skills/agentic-report/references/knowledge.md), [directing](../skills/agentic-report/references/directing.md) and [combinations](../skills/agentic-report/references/combinations.md) for material, viewer task, development and coordinated actions. The [generated atlas](../skills/agentic-report/references/atlas.md) relates every directive to complete native examples and reference extensions.
 
 From an installed package or compiled checkout, `node skills/agentic-report/scripts/build-atlas.mjs --out ./report-atlas` builds a browsable native gallery. Open `report-atlas/index.html`. **Preview** displays a page beside the search results, **Open page** shows it on its own and **Source** opens the Markdown of a packaged example or companion. Reference extensions have previews and separate source locations in `examples --json`.
@@ -298,9 +300,8 @@ const result = await inspectReview({ input: './my-report', review: 'review.json'
 ```
 
 `parseReviewArtifact()` enforces the closed single-language version-3 and multilingual version-4 thread
-schemas and losslessly normalizes a valid version-2 whole-block artifact. Version 4 requires
-`report.locale`; review inspection routes that locale before resolving source targets. Legacy v2/v3 input
-uses a unique exact locale revision when available and otherwise the primary variant. A segment omits
+schemas. Page imports and follow-up builds require the format that page exports. Version 4 requires
+`report.locale` so inspection resolves the correct source before binding targets. A segment omits
 `selection` for a whole-block thread or carries an
 exact selected-text anchor: full `start.target` and `end.target` references, non-negative Unicode code-point
 `offset` values, and the bounded NFC `quote`; `segment.target` equals `selection.start.target`.
@@ -319,8 +320,8 @@ resolved treatment. Hover or tap exposes **View thread**, and each range has a f
 
 The topbar **Review** action opens only an overlay list of current comments and prior evidence plus local
 import and one **Export review.json** action. The list never changes report geometry; choosing a bound entry
-brings its target into view and opens the same popover. Existing version-2/version-3 whole-block discussions
-remain list-accessible, but readers create new threads only from selected text. A multilingual page exports
+brings its target into view and opens the same popover. The list includes whole-block discussions.
+Readers select text to create a note. A multilingual page exports
 version 4 for the active locale and keeps each locale's threads isolated across switching. Empty, whitespace-only,
 oversized, outside-report, and package-control selections create nothing.
 
@@ -346,7 +347,7 @@ or inventing an abbreviation; coarse pointers receive larger targets. Visible co
 retain their labels and use 16-pixel icons; Create note shows a pencil and View thread shows a comment
 without replacing the control.
 
-Typed review controls are declarative and keep legacy decisions static:
+Typed review controls are declarative. A Markdown decision remains static.
 
 ```md
 :::decision{title="Release path" id="release-path" required=true}
@@ -878,7 +879,7 @@ Use `::point{label="W2" missing="true"}` to leave a gap in a line or bar series.
 edges, and up to 5 non-empty groups. A group surrounds only the nodes that name it with `group`; a node
 without a group stands beside the groups, and a named group must be declared. A sequence accepts 2–6 node
 participants and 1–40 labelled edge messages; participant and message order is source order, while groups and
-direction are rejected. A message whose `from` equals `to` is a step inside that participant and is drawn as a
+`layout` are rejected. A message whose `from` equals `to` is a step inside that participant and is drawn as a
 loop on its lifeline with the label beside it; in a flow the same edge is a step that repeats, drawn as a
 loop on the node's corner.
 
@@ -902,8 +903,6 @@ and colours only from the theme's palette, so a diagram follows the theme and it
 without any author styling. A legend reads like page text: the main text colour at a small-text size, with
 line samples drawn larger than the lines on the diagram so dashes, dots, and hollow arrowheads are easy to
 tell apart, and it wraps item by item on a narrow screen.
-`direction="right|down"` is the older spelling of the same choice and cannot be combined with `layout`; any
-`layout` on a sequence fails.
 
 The following attributes say what the picture means without styling it:
 
@@ -978,6 +977,10 @@ write `recipe="rail" scene="progress"` with image cards. The complete
 [`motion-showcase`](../examples/motion-showcase/report.md) demonstrates both without custom runtime code.
 
 ### Directed compositions
+
+Use `agentic-report/geometry` to route SVG connections and place measured labels in your own drawing. A declared effect gets the same functions on `ctx.geometry`. See the [effect example](../skills/agentic-report/references/extensions.md#draw-a-connection-in-an-effect).
+
+A sandboxed model can opt into `sample` to acknowledge a requested time and expose the bounds of a named `data-island-target`. Keep the static explanation. Reported geometry cannot establish text readability. See [Share a model state](../skills/agentic-report/references/extensions.md#share-a-model-state).
 
 Use `::::composition{id="edit" title="First edit" kind="diagram-code"}` with direct `:::object{id="source" title="Source" role="source"}` containers and leaf `::cue{at="b2" action="copy" target="source" to="result"}` actions. The available kinds are `diagram-code`, `pipeline`, `decision`, `lifecycle`, `before-after`, `overview-detail`, `ownership`, `layers` and `swimlane`; the ten actions are `reveal`, `focus`, `connect`, `copy`, `transfer`, `replace`, `compare`, `camera`, `trace` and `annotate`. Objects contain ordinary Markdown, local pictures, diagrams or code. `copy` preserves the source, `transfer` empties it on arrival, and `replace` writes plain text while retaining the title. `focus` can name code `lines="2-4"`; omitting lines leaves the whole code readable. Pipeline, before-after and ownership compositions give code a full row beneath their visual objects. Connections and traveling values use stage coordinates even when its owner scales the page.
 
@@ -1190,7 +1193,7 @@ attribute by attribute, and one is the `compare` directive:
 alternative text, and without the runtime the divider stays in the middle.
 
 Compose these roles instead of writing a bespoke layout. Use `media="natural"` for ordinary rectangular
-media; the legacy `mask` spelling resolves to `natural` without angular clipping, as specified in the
+media. For all supported treatments see the
 [section attributes](product/source-contract.md#semantic-primitives). `media` owns the treatment, while
 fit, aspect, and focal point frame local images and videos independently. Section `tone` owns its background/foreground relationship;
 `surface` stays behind authored content, and nested package components keep their own readable surface text.
@@ -1319,8 +1322,8 @@ the address and `window.agenticScreens.check()` naming a screen cut at the fold;
 every screen and every scrub step and warns `SNAPSHOT_STOP_CUT`. Continuous motion gets a **Pause motion**
 button in the flow, remembered between visits and pressed from the start under reduced motion. Tabs and
 diagram views switch through a View Transition where the browser has one. On a section, choose a `transition`, `scene`,
-`interaction`, or `choreography` role; each defaults to `none` unless a recipe supplies it, and legacy
-`reveal="true"` remains supported. The package owns every duration, distance and item cap of these roles,
+`interaction`, or `choreography` role. Each defaults to `none` unless a recipe supplies it. Use
+`transition="reveal"` for a single entrance. The package owns every duration, distance and item cap of these roles,
 their reduced-motion and coarse-pointer behavior, and the fallback without `IntersectionObserver`; the
 numbers are in the [source contract](product/source-contract.md#page-navigation-and-motion). These section roles accept no arbitrary timing, coordinates, easing, JavaScript, or custom runtime code. Directed composition cues have their own bounded time and duration fields.
 

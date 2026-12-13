@@ -1,5 +1,5 @@
 ---
-contractVersion: 1
+contractVersion: 2
 title: Motion and depth showcase
 description: A motion page demonstrating package-owned scroll scenes, reveal, choreography, depth, tilt, and reduced-motion fallback.
 language: en

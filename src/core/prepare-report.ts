@@ -27,7 +27,7 @@ import {
   type ReviewArtifact,
   type ReviewTargetManifest,
 } from '../review/contract.js';
-import { ReviewLocaleRoutingError, selectReviewLocaleVariant } from '../review/routing.js';
+import { selectReviewLocaleVariant } from '../review/routing.js';
 import { createReviewTargetManifest } from '../review/targets.js';
 import { renderDocument, type DocumentPageVariantOptions } from '../render/document.js';
 import {
@@ -610,44 +610,20 @@ function routePriorReview(
   artifact: ReviewArtifact,
   variants: readonly [PreparedPageVariant, ...PreparedPageVariant[]],
 ): readonly [PreparedPageVariant, ...PreparedPageVariant[]] {
-  try {
-    const selected = selectReviewLocaleVariant(
-      artifact,
-      variants.map((variant) => ({
-        locale: variant.locale,
-        primary: variant.primary,
-        manifest: variant.reviewManifest,
-        variant,
-      })),
-    );
-    return requirePreparedVariants(
-      variants.map((variant) =>
-        variant === selected.variant
-          ? {
-              ...variant,
-              priorReview: {
-                artifact,
-                resolved: bindReviewArtifact(artifact, variant.reviewManifest),
-              },
-            }
-          : variant,
-      ),
-    );
-  } catch (error) {
-    if (!(error instanceof ReviewLocaleRoutingError)) throw error;
-    throw new AgenticReportError({
-      level: 'error',
-      code:
-        error.reason === 'unsupported-locale'
-          ? 'REVIEW_LOCALE_UNSUPPORTED'
-          : 'REVIEW_LOCALE_AMBIGUOUS',
-      message: error.message,
-      remediation:
-        error.reason === 'unsupported-locale'
-          ? 'Use a review exported from one of this report’s declared locales.'
-          : 'Use a version-4 multilingual review carrying an explicit locale.',
-    });
-  }
+  const selected = selectReviewLocaleVariant(artifact, variants);
+  return requirePreparedVariants(
+    variants.map((variant) =>
+      variant === selected
+        ? {
+            ...variant,
+            priorReview: {
+              artifact,
+              resolved: bindReviewArtifact(artifact, variant.reviewManifest),
+            },
+          }
+        : variant,
+    ),
+  );
 }
 
 /** Тип и наличие файла уже проверил загрузчик у своего поля; здесь превью только разрешается. */
@@ -773,8 +749,7 @@ async function readPriorReview(file: string): Promise<ReviewArtifact> {
         error instanceof ReviewContractError
           ? error.message
           : 'Prior review is not valid versioned review JSON.',
-      remediation:
-        'Use a version-3 single-language or version-4 multilingual review; legacy version 2 is also accepted.',
+      remediation: 'Use a version-3 single-language or version-4 multilingual review.',
       details: { cause: error instanceof Error ? error.name : 'unknown' },
     });
   }

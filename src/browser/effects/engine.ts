@@ -35,6 +35,7 @@ import {
   type FrameBudget,
 } from '../webgl-policy.js';
 import { createCanvas, effectLayer, type ManagedCanvas } from './canvas.js';
+import * as geometry from '../../composition-route.js';
 import { EFFECT_LAYER_CLASS, measureLines, measureRect, obstacles } from './geometry.js';
 import { watchGeometry } from '../geometry-rebuild.js';
 import { pageMotionLevel } from '../motion-level.js';
@@ -357,6 +358,7 @@ function createContext(record: EffectRecord, mounted: Mounted): EffectContext {
     },
     clock: { now: () => clock.now() / 1000 },
     random: seededRandom,
+    geometry,
     measure: { lines: measureLines, rect: measureRect },
     obstacles,
     get layout() {

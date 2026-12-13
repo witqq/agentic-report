@@ -107,7 +107,7 @@ export default async function globalSetup(): Promise<void> {
   const presetFixtures = ['midnight', 'calm-paper', 'blueprint'] as const;
   const navigationSource = path.join(fixtureRoot, 'navigation-source');
   const purposefulMotionSource = path.join(fixtureRoot, 'purposeful-motion-source');
-  const legacyMaskSource = path.join(fixtureRoot, 'legacy-mask-source');
+  const framingSource = path.join(fixtureRoot, 'framing-source');
   const sectionProseSource = path.join(fixtureRoot, 'section-prose-source');
   const reviewSource = path.join(fixtureRoot, 'review-source');
   const responseIsolationSource = path.join(fixtureRoot, 'response-isolation-source');
@@ -333,7 +333,7 @@ export default async function globalSetup(): Promise<void> {
       '# Navigation runtime fixture',
       'Content before the first eligible section provides an outside hash target.',
       '::contents',
-      ':::section{title="Alpha section" id="alpha" nav="Alpha" reveal="true"}',
+      ':::section{title="Alpha section" id="alpha" nav="Alpha" transition="reveal"}',
       '### Alpha detail',
       'The first section owns this descendant heading.',
       ...Array.from(
@@ -342,7 +342,7 @@ export default async function globalSetup(): Promise<void> {
           `Alpha evidence paragraph ${index + 1} keeps the section tall enough to exercise bidirectional geometry.`,
       ),
       ':::',
-      '::::section{title="Beta section asks a deliberately long question about final target ownership" id="beta" nav="Beta" tone="soft" reveal="true"}',
+      '::::section{title="Beta section asks a deliberately long question about final target ownership" id="beta" nav="Beta" tone="soft" transition="reveal"}',
       '### Beta detail',
       'The second section owns this descendant heading.',
       ':::modal{title="Beta component target"}',
@@ -419,24 +419,22 @@ export default async function globalSetup(): Promise<void> {
       ':::',
     ].join('\n'),
   );
-  await mkdir(legacyMaskSource, { recursive: true });
+  await mkdir(framingSource, { recursive: true });
   await writeFile(
-    path.join(legacyMaskSource, 'proof.svg'),
+    path.join(framingSource, 'proof.svg'),
     await readFile(path.join(purposefulMotionSource, 'motion.svg')),
   );
   await writeFile(
-    path.join(legacyMaskSource, 'report.md'),
+    path.join(framingSource, 'report.md'),
     [
       '---',
-      'title: Legacy media compatibility',
+      'title: Image framing',
       'layout: landing',
       '---',
-      '# Legacy media compatibility',
-      ...(['mask', 'natural'] as const).flatMap((media) => [
-        `:::section{title="${media} proof" id="${media}-proof" media="${media}" media-fit="cover" media-aspect="cinematic" focal="right"}`,
-        '![Framing proof](proof.svg)',
-        ':::',
-      ]),
+      '# Image framing',
+      ':::section{title="Framing proof" id="framing" media="natural" media-fit="cover" media-aspect="cinematic" focal="right"}',
+      '![Framing proof](proof.svg)',
+      ':::',
     ].join('\n'),
   );
   await mkdir(sectionProseSource, { recursive: true });
@@ -636,8 +634,8 @@ export default async function globalSetup(): Promise<void> {
       output: path.join(fixtureRoot, 'purposeful-motion.html'),
     }),
     buildReport({
-      input: legacyMaskSource,
-      output: path.join(fixtureRoot, 'legacy-mask.html'),
+      input: framingSource,
+      output: path.join(fixtureRoot, 'framing.html'),
     }),
     buildReport({
       input: sectionProseSource,
@@ -1046,7 +1044,7 @@ export default async function globalSetup(): Promise<void> {
       ':::callout{title="Risk" kind="warning"}',
       'A warning keeps its own signal colour.',
       ':::',
-      '::::diagram{title="Wide chain" description="A left to right chain that is wider than a phone." type="flow" direction="right"}',
+      '::::diagram{title="Wide chain" description="A left to right chain that is wider than a phone." type="flow" layout="right"}',
       '::node{id="a" label="Fill and picture correction"}',
       '::node{id="b" label="Fill overlay, inner shadow, outline"}',
       '::node{id="c" label="Soft edges, blur, glow"}',
@@ -1060,7 +1058,7 @@ export default async function globalSetup(): Promise<void> {
       ':::::',
       '',
       ':::::section{title="Branching value" id="branching" width="wide"}',
-      '::::diagram{title="Value shape" description="A root with two branches, one of which fans out into three children." type="flow" direction="right"}',
+      '::::diagram{title="Value shape" description="A root with two branches, one of which fans out into three children." type="flow" layout="right"}',
       '::node{id="value" label="EffectsValue" kind="accent"}',
       '::node{id="list" label="EffectList: eight fields"}',
       '::node{id="cont" label="EffectContainer: sib or tree"}',

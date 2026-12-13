@@ -338,7 +338,6 @@ function measureFlow(
   const node = parts;
   const scale = SPACING_SCALE[peek(settings, 'dataSpacing') ?? 'comfortable'] ?? 1;
   const layout = parts === settings ? (peek(settings, 'dataLayout') ?? 'auto') : 'right';
-  const direction = parts === settings ? (peek(settings, 'dataDirection') ?? 'auto') : 'auto';
   const groups = semanticChildren(node, 'group').map((child): FlowGroupRecord => {
     const label = peek(child, 'dataLabel') ?? '';
     const wrapped = wrapMeasured(label, sizing.group, 2, GROUP_FONT_SIZE, GROUP_FONT_WEIGHT);
@@ -385,12 +384,7 @@ function measureFlow(
       ...(from === to ? {} : { layoutIndex: laidOut++ }),
     };
   });
-  const layered =
-    layout === 'down' || layout === 'right'
-      ? layout
-      : direction === 'down' || direction === 'right'
-        ? direction
-        : 'auto';
+  const layered = layout === 'down' || layout === 'right' ? layout : 'auto';
   const input: FlowLayoutInput = {
     nodes: boxes.map((box) => ({
       id: box.id,
@@ -870,7 +864,6 @@ function enhanceDiagram(
   const title = take(node, 'dataDirectiveTitle') ?? strings.diagram;
   const description = take(node, 'dataDescription') ?? title;
   const type = take(node, 'dataType') ?? 'flow';
-  const direction = take(node, 'dataDirection') ?? 'auto';
   const layout = take(node, 'dataLayout') ?? 'auto';
   const spacing = take(node, 'dataSpacing') ?? 'comfortable';
   if (type === 'sequence') {
@@ -886,7 +879,6 @@ function enhanceDiagram(
     allocateId,
     title,
     description,
-    direction,
     layout,
     spacing,
     strings,
@@ -996,7 +988,6 @@ function enhanceFlowDiagram(
   allocateId: (base: string) => string,
   title: string,
   description: string,
-  direction: string,
   layout: string,
   spacing: string,
   strings: PackageStrings,
@@ -1013,7 +1004,7 @@ function enhanceFlowDiagram(
     drawFlow(prepared, 'right', pulse),
     drawFlow(prepared, 'orthogonal', pulse),
   ];
-  const defaultView = resolveDefaultView(layout, direction, placedViews.preferred);
+  const defaultView = resolveDefaultView(layout, placedViews.preferred);
   const described = views[0] ?? drawFlow(prepared, 'down', pulse);
   const legend = readLegend(node, edgeRecords, strings, messages, statusesOf(boxes));
   const words = describeFlow(
@@ -1066,7 +1057,6 @@ function enhanceFlowDiagram(
   node.tagName = 'figure';
   node.properties.dataVisualization = 'diagram';
   node.properties.dataDiagramType = 'flow';
-  node.properties.dataDiagramDirection = direction;
   node.properties.dataDiagramLayout = layout;
   // Вид, который автор получает по умолчанию и который уходит в печать.
   node.properties.dataDiagramDefaultView = defaultView;
@@ -1348,18 +1338,9 @@ function drawFlow(prepared: PreparedFlow, mode: FlowViewKind, pulse: readonly st
   };
 }
 
-/**
- * Вид по умолчанию: названный `layout`, иначе направление из `direction`, иначе тот, что раскладка
- * сочла лучшим по пересечениям, размеру на странице и порядку потока.
- */
-function resolveDefaultView(
-  layout: string,
-  direction: string,
-  preferred: FlowViewKind,
-): FlowViewKind {
-  if (layout === 'down' || layout === 'right' || layout === 'orthogonal') return layout;
-  if (direction === 'down' || direction === 'right') return direction;
-  return preferred;
+/** Когда автор не задал вид, раскладка выбирает его по пересечениям, размеру и порядку потока. */
+function resolveDefaultView(layout: string, preferred: FlowViewKind): FlowViewKind {
+  return layout === 'down' || layout === 'right' || layout === 'orthogonal' ? layout : preferred;
 }
 
 function enhanceSequenceDiagram(

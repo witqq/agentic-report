@@ -1,5 +1,5 @@
 ---
-contractVersion: 1
+contractVersion: 2
 title: Атлас продуктовых сигналов
 description: Декларативные визуализации, собранные в доступные офлайн-примитивы страницы.
 language: ru

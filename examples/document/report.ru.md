@@ -1,5 +1,5 @@
 ---
-contractVersion: 1
+contractVersion: 2
 title: Отчёт о решении по выпуску
 description: Что мы проверили локально и что осталось сделать до публикации.
 language: ru

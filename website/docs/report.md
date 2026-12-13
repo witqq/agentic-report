@@ -14,7 +14,7 @@ progress: page
 interactive HTML page. The default is one self-contained file; directory output keeps the same behavior
 with content-addressed assets.
 
-::::section{title="Start here" id="start" nav="Start" width="standard" align="start" tone="soft" reveal="true"}
+::::section{title="Start here" id="start" nav="Start" width="standard" align="start" tone="soft" transition="reveal"}
 
 :::lead
 Write the opening thesis as one emphasized prose paragraph, not as a callout or custom HTML component.
@@ -55,7 +55,7 @@ declarative source; ordinary builds remain standalone offline artifacts.
 
 ::::
 
-::::section{title="Build from source" id="source-install" nav="From source" width="standard" align="start" tone="accent" reveal="true"}
+::::section{title="Build from source" id="source-install" nav="From source" width="standard" align="start" tone="accent" transition="reveal"}
 
 If you prefer to inspect the implementation instead of executing the published `agentic-report` npm
 package, clone a specific release tag and run the compiler directly from its build:
@@ -82,7 +82,7 @@ tag pinned so later commands continue to use the revision you inspected.
 
 ::::
 
-::::section{title="Validate, explain, and repair" id="diagnostics" nav="Diagnostics" width="standard" align="start" tone="soft" reveal="true"}
+::::section{title="Validate, explain, and repair" id="diagnostics" nav="Diagnostics" width="standard" align="start" tone="soft" transition="reveal"}
 
 The CLI commands are discoverable: `describe` lists all of them under `commands`, and the
 [authoring catalog](../skills/agentic-report/references/catalog.md#commands) prints the same list. Agent
@@ -102,11 +102,11 @@ destination, and still refuses every existing destination.
 
 ::::
 
-:::::section{title="Authoring contract" id="authoring" nav="Authoring" width="wide" align="start" tone="plain" reveal="true"}
+:::::section{title="Authoring contract" id="authoring" nav="Authoring" width="wide" align="start" tone="plain" transition="reveal"}
 
 Authors write declarative source rather than application code. Use Markdown for content, frontmatter or a
 manifest for page settings, allowlisted semantic directives for components, confined Markdown partials
-for composition, and local assets for media and downloads.
+for composition, and local assets for media and downloads. For source version 2, omit `contractVersion` or set it to `2`.
 
 A video can play from disk with subtitles, chapter buttons and a poster for print. The [reader example](../examples/presentation/reader.md) uses a local package. A single clip with `src` works independently.
 
@@ -140,8 +140,7 @@ The content remains ordinary Markdown and semantic directives.
 ::::
 ```
 
-Use `media="natural"` for ordinary rectangular media. The legacy `mask` spelling is accepted as
-`natural` without angular clipping; fit, aspect, and focal point remain independent. See the
+Use `media="natural"` for rectangular media. Fit, aspect and focal point remain independent. See the
 [section attributes](product/source-contract.md#semantic-primitives) for the complete contract.
 
 Sections also accept closed motion roles — `transition`, `scene`, `interaction`, and `choreography` — whose
@@ -205,7 +204,7 @@ For measured values, include the unit in the chart label. Leave a gap with `::po
 
 ::::
 
-::::section{title="Review and return feedback" id="review" nav="Review" width="standard" align="start" tone="accent" reveal="true"}
+::::section{title="Review and return feedback" id="review" nav="Review" width="standard" align="start" tone="accent" transition="reveal"}
 
 Set `review: true` in the frontmatter to ship local Review Workspace annotations; an ordinary page is a plain
 document, and a build given a prior sidecar through `--review` enables them automatically. Select an eligible
@@ -215,8 +214,8 @@ beside the text. A selection may cross inline markup or adjacent review targets.
 stay visibly distinct; hover/tap exposes **View thread**, and focusable markers provide the keyboard route.
 The topbar **Review** action opens only a non-reflowing overlay list, prior evidence, import, and one export
 of every thread. Single-language pages export deterministic version 3; multilingual pages export version 4
-with the active `report.locale` and retain separate threads for each locale. Valid version-2 whole-block
-files remain accepted and list-accessible, but new threads begin with selected text. Desktop uses a
+with the active `report.locale` and retain separate threads for each locale. Import the format the page
+exports. Select text to start a discussion or open a whole-block thread from the list. Desktop uses a
 non-modal list overlay; mobile uses a modal sheet. Nothing is uploaded or stored in an account; ordinary
 decisions and checklists remain static report content. [Try the complete Review Workspace example](../examples/review-workspace/index.html)
 or [read its declarative source](../examples/review-workspace/report.md).
@@ -257,7 +256,7 @@ the parts of a path or identifier.
 
 ::::
 
-::::section{title="Output and operation" id="output" nav="Output" width="standard" align="start" tone="soft" reveal="true"}
+::::section{title="Output and operation" id="output" nav="Output" width="standard" align="start" tone="soft" transition="reveal"}
 
 - `single-file` is the default: one portable HTML file with embedded local resources and runtime.
 - `directory` writes `index.html` plus content-hashed resources for larger pages.

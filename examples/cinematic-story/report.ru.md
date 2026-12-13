@@ -1,5 +1,5 @@
 ---
-contractVersion: 1
+contractVersion: 2
 title: После последнего света
 description: История ночной стороны Земли в фотографиях экипажей Международной космической станции.
 language: ru

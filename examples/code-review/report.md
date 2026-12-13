@@ -1,5 +1,5 @@
 ---
-contractVersion: 1
+contractVersion: 2
 title: 'Review: idempotent webhook retries'
 description: A code review of one change with the diff, findings by severity, and the verdict the author needs.
 language: en

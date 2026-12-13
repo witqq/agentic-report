@@ -1,5 +1,5 @@
 ---
-contractVersion: 1
+contractVersion: 2
 title: Which search should the help centre use?
 description: A question put to the support leads with three options, their trade-offs, and a form that collects one structured answer.
 language: en

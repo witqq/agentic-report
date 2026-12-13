@@ -4,12 +4,7 @@ import path from 'node:path';
 import { Ajv2020 } from 'ajv/dist/2020.js';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import {
-  directiveInvocationSchema,
-  getDirectiveSchema,
-  interpretDirectiveAttributes,
-} from '../../src/authoring/schemas.js';
-import { authoringRegistry } from '../../src/authoring/registry.js';
+import { directiveInvocationSchema, getDirectiveSchema } from '../../src/authoring/schemas.js';
 import { getSourceContract } from '../../src/discovery.js';
 import { buildReport } from '../../src/index.js';
 import { renderMarkdown } from '../../src/render/markdown.js';
@@ -67,7 +62,7 @@ describe('declarative visual language', () => {
     expect(attributes.media).toMatchObject({
       kind: 'enum',
       default: 'natural',
-      values: ['natural', 'mask', 'layers', 'gallery', 'bleed'],
+      values: ['natural', 'layers', 'gallery', 'bleed'],
     });
     expect(attributes['media-fit']).toMatchObject({
       kind: 'enum',
@@ -112,7 +107,7 @@ describe('declarative visual language', () => {
       getDirectiveSchema(),
     );
     const hero = await render(
-      ':::section{title="Opening" recipe="hero" media="mask"}\nText.\n:::',
+      ':::section{title="Opening" recipe="hero" media="natural"}\nText.\n:::',
       workspace,
       'single-file',
     );
@@ -153,52 +148,28 @@ describe('declarative visual language', () => {
     expect(validateDirective(overridden)).toBe(true);
   });
 
-  it('accepts legacy mask sources while resolving their media to natural before rendering', async () => {
-    // Catches aliases applied only to HTML: inspect and the compiler must share normalized attributes.
-    const section = authoringRegistry.directives.find((directive) => directive.name === 'section');
-    if (section === undefined) throw new Error('Missing section directive');
-    const validateDirective = new Ajv2020({ strict: false, allErrors: true }).compile(
-      getDirectiveSchema(),
-    );
-    for (const recipe of ['none', 'hero', 'evidence'] as const) {
-      const attributes = {
-        title: 'Legacy picture',
-        recipe,
-        media: 'mask',
-        'media-fit': 'contain',
-        'media-aspect': 'landscape',
-        focal: 'right',
+  it('refuses retired section spellings in both the schema and the compiler', async () => {
+    const validate = new Ajv2020({ strict: false }).compile(getDirectiveSchema());
+    const workspace = await visualWorkspace('section-attributes');
+    for (const [name, value, code] of [
+      ['media', 'mask', 'INVALID_DIRECTIVE_ATTRIBUTE'],
+      ['reveal', 'true', 'UNKNOWN_DIRECTIVE_ATTRIBUTE'],
+    ] as const) {
+      const invocation = {
+        name: 'section',
+        form: 'container',
+        attributes: { title: 'Image', [name]: value },
       };
-      const invocation = { name: 'section', form: 'container', attributes };
-      expect(directiveInvocationSchema.safeParse(invocation).success).toBe(true);
-      expect(validateDirective(invocation)).toBe(true);
-      expect(interpretDirectiveAttributes(section, attributes)).toMatchObject({
-        ok: true,
-        values: {
-          media: 'natural',
-          'media-fit': 'contain',
-          'media-aspect': 'landscape',
-          focal: 'right',
-        },
-      });
-      const workspace = await visualWorkspace(`legacy-media-${recipe}`);
-      const legacy = `:::section{title="Legacy picture" recipe="${recipe}" media="mask" media-fit="contain" media-aspect="landscape" focal="right"}\n![Picture](assets/scene.svg)\n:::`;
-      for (const format of ['single-file', 'directory'] as const) {
-        const rendered = await render(legacy, workspace, format);
-        const natural = await render(
-          legacy.replace('media="mask"', 'media="natural"'),
+      expect(validate(invocation)).toBe(false);
+      await expect(
+        render(
+          `:::section{title="Image" ${name}="${value}"}\nText.\n:::`,
           workspace,
-          format,
-        );
-        // The authored directive changed: its review identity must retain that source distinction.
-        // Compare the complete rendered layout while excluding only source-derived review IDs.
-        const withoutReviewIdentity = (html: string): string =>
-          html.replace(/ data-review-target="[^"]+"/gu, '');
-        expect(rendered.html).toMatch(/data-review-target="rt-[a-f0-9]+"/u);
-        expect(withoutReviewIdentity(rendered.html)).toBe(withoutReviewIdentity(natural.html));
-        expect((await render(legacy, workspace, format)).html).toBe(rendered.html);
-        expect(rendered.html).not.toContain('data-media="mask"');
-      }
+          'single-file',
+        ),
+      ).rejects.toMatchObject({
+        diagnostic: { code },
+      });
     }
   });
 

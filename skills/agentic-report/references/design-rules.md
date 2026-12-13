@@ -304,13 +304,11 @@ A second counterexample: every block enters the same way, so no movement marks t
 the story turns.
 Fix: let most chapters simply be there; keep an entrance for the one or two chapters that change the story.
 
-### DR-ONE-EFFECT — at most one pointer or magnetic effect per page · checked
+### DR-ONE-EFFECT — keep simultaneous pointer effects from competing · checked
 
-Depth, tilt, and magnetic buttons each ask for attention. Two of them compete; three make the page a
-toy.
-Counterexample: the executive brief combined pointer tilt on one section with magnetic pull on two
-primary buttons, so three elements moved under the pointer on one screen.
-Fix: keep the one that carries meaning — usually on the hero — and remove the rest.
+In `restrained`, keep at most one pointer effect. In `expressive`, the count covers the page. It cannot tell which elements share a viewport. Keep independent actions in separate passages when each helps a reader.
+Counterexample: a panel tilts while a nearby button follows the pointer. The target moves just as the reader tries to select it.
+Fix: check the visible area and the gesture. Keep the target still if the other movement makes it harder to use. For treatment options see catalog.md under section.
 
 ### DR-MOTION-MEANING — motion supports explanation, attention or atmosphere · judgement
 

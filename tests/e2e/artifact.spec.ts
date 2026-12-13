@@ -2003,7 +2003,7 @@ test('reduced motion omits progress and reveal machinery while normal motion sta
         const observer = Reflect.construct(target, argumentsList) as IntersectionObserver;
         observer.observe = new Proxy(observer.observe, {
           apply(observe, observerThis, observeArguments: [Element]) {
-            if (observeArguments[0].matches('[data-reveal="true"]')) {
+            if (observeArguments[0].matches('[data-transition="reveal"]')) {
               evidence.revealTargets += 1;
             }
             Reflect.apply(observe, observerThis, observeArguments);
@@ -2012,7 +2012,7 @@ test('reduced motion omits progress and reveal machinery while normal motion sta
         });
         observer.unobserve = new Proxy(observer.unobserve, {
           apply(unobserve, observerThis, unobserveArguments: [Element]) {
-            if (unobserveArguments[0].matches('[data-reveal="true"]')) {
+            if (unobserveArguments[0].matches('[data-transition="reveal"]')) {
               evidence.revealUnobserves += 1;
             }
             Reflect.apply(unobserve, observerThis, unobserveArguments);

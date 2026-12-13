@@ -247,7 +247,7 @@ export const EN_STRINGS: PackageStrings = {
   resolveFor: (resolved, label) => `${resolved ? 'Reopen' : 'Resolve'} thread for ${label}`,
   fileTooLarge: (bytes) => `Review files must be no larger than ${bytes} bytes.`,
   differentRevision: 'This review belongs to a different report revision.',
-  unsupportedReview: 'Version 1 reviews are unsupported. Export a current review from this page.',
+  unsupportedReview: 'Unsupported review version. Export a current review from this page.',
   importFailed: 'Review import failed.',
   multipleCurrentSegments: 'Imported review contains more than one current segment for a thread.',
   unknownCurrentTarget:

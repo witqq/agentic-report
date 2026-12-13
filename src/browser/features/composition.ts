@@ -9,7 +9,7 @@ import {
   type CompositionContent,
   type CompositionCue,
 } from '../../composition.js';
-import { connectionRoute, overlaps, type SceneRect } from '../../composition-route.js';
+import { connectionRoute, placeLabel, type SceneRect } from '../../composition-route.js';
 import { pageClock } from '../clock.js';
 import { hydrateSharedImages } from '../shared-media.js';
 import { feature, provideFeature, type Cleanup } from '../features.js';
@@ -430,6 +430,7 @@ function installComposition(
         .filter((id) => frame.objects.get(id)?.visible)
         .map(rect)
         .concat(headings);
+      const unrouted: { from: string; to: string; reason: string }[] = [];
       const routes = frame.connections.flatMap((edge) => {
         if (!frame.objects.get(edge.from)?.visible || !frame.objects.get(edge.to)?.visible)
           return [];
@@ -445,7 +446,10 @@ function installComposition(
           )
           .map(rect);
         const d = connectionRoute(a, b, blockers.concat(headings), branch(edge.from, edge.to));
-        if (!d) return [];
+        if (!d) {
+          unrouted.push({ from: edge.from, to: edge.to, reason: 'no-clear-path' });
+          return [];
+        }
         const path = svg('path', {
           d,
           pathLength: '1',
@@ -460,6 +464,8 @@ function installComposition(
         const length = path.getTotalLength();
         return [{ edge, a, b, path, length }];
       });
+      if (unrouted.length) stage.dataset.unrouted = JSON.stringify(unrouted);
+      else delete stage.dataset.unrouted;
       const labels: SceneRect[] = [];
       const arrowLength = 9;
       const blockers = [
@@ -488,6 +494,8 @@ function installComposition(
         );
         if (edge.label) {
           const text = svg('text', { 'text-anchor': 'middle' });
+          text.dataset.from = edge.from;
+          text.dataset.to = edge.to;
           text.textContent = edge.label;
           overlay.append(text);
           let placed = false;
@@ -530,31 +538,21 @@ function installComposition(
               }),
             );
             const metrics = text.getBBox();
-            for (const fraction of [0.5, 0.35, 0.65, 0.2, 0.8]) {
-              const p = path.getPointAtLength(length * fraction);
-              for (const [x, y] of [
-                [p.x - metrics.width / 2, p.y - metrics.height - 10],
-                [p.x - metrics.width / 2, p.y + 10],
-                [p.x + 10, p.y - metrics.height / 2],
-                [p.x - metrics.width - 10, p.y - metrics.height / 2],
-              ] as const) {
-                const bounds = { x: x - 3, y: y - 3, w: metrics.width + 6, h: metrics.height + 6 };
-                if (
-                  bounds.x < 0 ||
-                  bounds.y < 0 ||
-                  bounds.x + bounds.w > stage.clientWidth ||
-                  bounds.y + bounds.h > stage.clientHeight ||
-                  [...blockers, ...labels].some((r) => overlaps(bounds, r))
-                )
-                  continue;
-                text.setAttribute('transform', `translate(${x - metrics.x},${y - metrics.y})`);
-                labels.push(bounds);
-                placed = true;
-                break;
-              }
-              if (placed) break;
-            }
-            if (placed) break;
+            const label = placeLabel(
+              (f) => path.getPointAtLength(length * f),
+              metrics,
+              { width: stage.clientWidth, height: stage.clientHeight },
+              [...blockers, ...labels],
+              edge.placement,
+            );
+            if (!label) continue;
+            text.setAttribute(
+              'transform',
+              `translate(${label.x - metrics.x},${label.y - metrics.y})`,
+            );
+            labels.push(label.bounds);
+            placed = true;
+            break;
           }
           if (!placed) {
             // Reserve real stage space instead of letting successive labels climb
@@ -567,7 +565,9 @@ function installComposition(
             const extra = y + metrics.height + 8 - stage.clientHeight;
             stage.style.paddingBottom = `${Number.parseFloat(getComputedStyle(stage).paddingBottom) + Math.max(0, extra)}px`;
             text.setAttribute('transform', `translate(${x - metrics.x},${y - metrics.y})`);
-            const midpoint = path.getPointAtLength(length / 2);
+            const midpoint = path.getPointAtLength(
+              length * (edge.placement === 'end' ? 0.85 : edge.placement === 'start' ? 0.15 : 0.5),
+            );
             let leader = connectionRoute(
               bounds,
               { x: midpoint.x, y: midpoint.y, w: 0, h: 0 },

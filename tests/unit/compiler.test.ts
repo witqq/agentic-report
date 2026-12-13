@@ -655,7 +655,7 @@ describe('buildReport', () => {
     const source = (...body: readonly string[]): string =>
       [
         '---',
-        'contractVersion: 1',
+        'contractVersion: 2',
         'title: Словарь',
         'language: ru',
         '---',
@@ -725,7 +725,7 @@ describe('buildReport', () => {
     const source = (definition: string, ...body: readonly string[]): string =>
       [
         '---',
-        'contractVersion: 1',
+        'contractVersion: 2',
         'title: Словарь',
         'language: ru',
         '---',
@@ -777,7 +777,7 @@ describe('buildReport', () => {
     const entry = path.join(workspace, 'report.md');
     const output = path.join(workspace, 'report.html');
     const source = (...body: readonly string[]): string =>
-      ['---', 'contractVersion: 1', 'title: Правила', 'language: ru', '---', '', ...body].join(
+      ['---', 'contractVersion: 2', 'title: Правила', 'language: ru', '---', '', ...body].join(
         '\n',
       );
     const refused = async (): Promise<Diagnostic | undefined> =>
@@ -859,7 +859,7 @@ describe('buildReport', () => {
     const diagram = (...body: readonly string[]): string =>
       [
         '---',
-        'contractVersion: 1',
+        'contractVersion: 2',
         'title: Поток',
         'language: ru',
         '---',
@@ -876,7 +876,7 @@ describe('buildReport', () => {
       ':::',
     ];
     const oneGroup = [
-      ':::diagram{title="F" description="One group." direction="right"}',
+      ':::diagram{title="F" description="One group." layout="right"}',
       '::group{id="g1" label="Первая"}',
       '::node{id="a" label="Аккаунт" group="g1"}',
       '::node{id="b" label="Бюджет" group="g1"}',
@@ -892,7 +892,7 @@ describe('buildReport', () => {
       ':::',
     ];
     const twoGroups = [
-      ':::diagram{title="F" description="Two groups." direction="right"}',
+      ':::diagram{title="F" description="Two groups." layout="right"}',
       '::group{id="g1" label="Первая"}',
       '::group{id="g2" label="Вторая"}',
       '::node{id="a" label="Аккаунт" group="g1"}',
@@ -950,7 +950,7 @@ describe('buildReport', () => {
     const workspace = await trackedWorkspace('violation-inventory');
     const entry = path.join(workspace, 'report.md');
     const output = path.join(workspace, 'report.html');
-    const frontmatter = ['---', 'contractVersion: 1', 'title: Свод', 'language: ru', '---', ''];
+    const frontmatter = ['---', 'contractVersion: 2', 'title: Свод', 'language: ru', '---', ''];
     const diagnosticOf = async (): Promise<Diagnostic> => {
       try {
         await buildReport({ input: workspace, output });
@@ -1039,7 +1039,7 @@ describe('buildReport', () => {
     const workspace = await trackedWorkspace('violation-inventory-subjects');
     const entry = path.join(workspace, 'report.md');
     const output = path.join(workspace, 'report.html');
-    const frontmatter = ['---', 'contractVersion: 1', 'title: Свод', 'language: ru', '---', ''];
+    const frontmatter = ['---', 'contractVersion: 2', 'title: Свод', 'language: ru', '---', ''];
     const diagnosticOf = async (): Promise<Diagnostic> => {
       try {
         await buildReport({ input: workspace, output });
@@ -1305,7 +1305,7 @@ describe('buildReport', () => {
         ...frontmatter,
         '# Свод',
         '',
-        ':::diagram{title="Поток" description="Nodes referencing unknown groups." type="flow" direction="right"}',
+        ':::diagram{title="Поток" description="Nodes referencing unknown groups." type="flow" layout="right"}',
         '::group{id="one" label="Один"}',
         '::group{id="two" label="Два"}',
         '::node{id="a" label="A" group="one"}',

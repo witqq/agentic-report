@@ -158,7 +158,7 @@ describe('authoring schema projections', () => {
 
   it('normalizes registry defaults and rejects unknown manifest fields', () => {
     const expectedDefaults = {
-      contractVersion: 1,
+      contractVersion: 2,
       language: 'und',
       theme: 'neutral',
       scheme: 'system',
@@ -219,7 +219,7 @@ describe('authoring schema projections', () => {
     const validate = ajv.compile(getManifestSchema());
     const fixtures: readonly ValidationFixture[] = [
       accepted('empty manifest', {}),
-      accepted('contract major', { contractVersion: 1 }),
+      accepted('contract major', { contractVersion: 2 }),
       accepted('plain metadata', { title: 'Report', description: 'Description' }),
       accepted('trimmed metadata', { title: '  Report  ', description: '  Description  ' }),
       accepted('language tag', { language: 'zh-Hant-TW' }),
@@ -263,8 +263,10 @@ describe('authoring schema projections', () => {
         output: { format: 'directory', maxInlineBytes: 1 },
       }),
       rejected('zero contract major', { contractVersion: 0 }),
+      rejected('retired contract major', { contractVersion: 1 }),
+      rejected('future contract major', { contractVersion: 3 }),
       rejected('fractional contract major', { contractVersion: 1.5 }),
-      rejected('string contract major', { contractVersion: '1' }),
+      rejected('string contract major', { contractVersion: '2' }),
       rejected('empty title', { title: '' }),
       rejected('numeric title', { title: 1 }),
       rejected('empty description', { description: '' }),
@@ -335,7 +337,6 @@ describe('authoring schema projections', () => {
     const expectedContract = {
       currentMajor: authoringRegistry.contract.major,
       supportedReaderMajors: authoringRegistry.contract.supportedReaderMajors,
-      legacySourceMajor: authoringRegistry.contract.legacySourceMajor,
       evolution: authoringRegistry.contract.evolution,
     };
     for (const schema of [first.manifest, first.directives, first.source]) {

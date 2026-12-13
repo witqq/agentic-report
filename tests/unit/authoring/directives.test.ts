@@ -55,7 +55,7 @@ describe('registry-driven semantic directives', () => {
     const markdown = [
       '# Registry renderers',
       '::contents',
-      '::::section{title="Semantic section" id="semantic-section" nav="Section" width="wide" align="center" tone="accent" reveal="true"}',
+      '::::section{title="Semantic section" id="semantic-section" nav="Section" width="wide" align="center" tone="accent" transition="reveal"}',
       ':::lead',
       'Opening thesis.',
       ':::',
@@ -140,7 +140,7 @@ describe('registry-driven semantic directives', () => {
       '::point{label="W1" value="2.5"}',
       ':::',
       '::::',
-      '::::diagram{title="Flow" description="Source becomes output." direction="right"}',
+      '::::diagram{title="Flow" description="Source becomes output." layout="right"}',
       '::group{id="input" label="Input"}',
       '::group{id="result" label="Result"}',
       '::node{id="source" label="Source" group="input" kind="accent"}',
@@ -263,7 +263,7 @@ describe('registry-driven semantic directives', () => {
     const rendered = await render(
       [
         '# Explicit structure',
-        '::::section{title="Proof" id="proof" nav="Short proof" width="wide" align="center" tone="accent" reveal="true"}',
+        '::::section{title="Proof" id="proof" nav="Short proof" width="wide" align="center" tone="accent" transition="reveal"}',
         'A package-owned section body.',
         ':::actions',
         '::action[Start here]{href="#proof" kind="primary"}',
@@ -283,13 +283,15 @@ describe('registry-driven semantic directives', () => {
     );
 
     expect(rendered.html).toMatch(
-      /<section class="semantic-section"[^>]*data-nav="Short proof"[^>]*data-width="wide"[^>]*data-align="center"[^>]*data-tone="accent"[^>]*data-reveal="true"[^>]*data-semantic="section"[^>]*id="proof"[^>]*aria-labelledby="proof-title">/u,
+      /<section class="semantic-section"[^>]*data-nav="Short proof"[^>]*data-width="wide"[^>]*data-align="center"[^>]*data-tone="accent"[^>]*data-transition="reveal"[^>]*data-semantic="section"[^>]*id="proof"[^>]*aria-labelledby="proof-title">/u,
     );
     expect(rendered.html).toContain(
       '<h2 id="proof-title" class="semantic-section-title" data-chapter-number="01" style="--heading-word:5">Proof</h2>',
     );
     expect(rendered.html).toContain('id="proof-2" aria-labelledby="proof-2-title"');
-    expect(rendered.html).toMatch(/data-reveal="false" data-semantic="section"[^>]*id="proof-2"/u);
+    expect(rendered.html).toMatch(
+      /data-transition="none"[^>]*data-semantic="section"[^>]*id="proof-2"/u,
+    );
     expect(rendered.html).toMatch(
       /<a class="semantic-action ui-button" data-kind="primary" data-effect="none" data-semantic="action" href="#proof" data-ui-variant="primary" data-ui-size="md"><svg class="package-icon" data-package-icon="arrow-right"[^>]*>.*<\/svg>Start here<\/a>/u,
     );
@@ -536,7 +538,7 @@ describe('registry-driven semantic directives', () => {
       expect(new Set(ids).size, testCase.label).toBe(ids.length);
       expect(rendered.html, testCase.label).toMatch(
         new RegExp(
-          `<section class="semantic-section"[^>]*data-width="standard"[^>]*data-align="start"[^>]*data-tone="plain"[^>]*data-reveal="false"[^>]*data-semantic="section"[^>]*id="${testCase.sectionId}"`,
+          `<section class="semantic-section"[^>]*data-width="standard"[^>]*data-align="start"[^>]*data-tone="plain"[^>]*data-transition="none"[^>]*data-semantic="section"[^>]*id="${testCase.sectionId}"`,
           'u',
         ),
       );
@@ -998,11 +1000,11 @@ describe('registry-driven semantic directives', () => {
     expect(first.html).not.toMatch(/<canvas|<script|javascript:/u);
 
     const rightDiagram = await render(
-      '# Right\n:::diagram{title="Right" description="Horizontal nodes." direction="right"}\n::node{id="a" label="A"}\n::node{id="b" label="B"}\n:::\n',
+      '# Right\n:::diagram{title="Right" description="Horizontal nodes." layout="right"}\n::node{id="a" label="A"}\n::node{id="b" label="B"}\n:::\n',
       workspace,
     );
     const downDiagram = await render(
-      '# Down\n:::diagram{title="Down" description="Vertical nodes." direction="down"}\n::node{id="a" label="A"}\n::node{id="b" label="B"}\n:::\n',
+      '# Down\n:::diagram{title="Down" description="Vertical nodes." layout="down"}\n::node{id="a" label="A"}\n::node{id="b" label="B"}\n:::\n',
       workspace,
     );
     // Без связи оба узла стоят в первом слое: вправо слой — колонка, вниз — строка.
@@ -1307,15 +1309,6 @@ describe('registry-driven semantic directives', () => {
         ],
       },
       {
-        name: 'flow naming both layout and direction',
-        line: 2,
-        source: [
-          ':::diagram{title="Both" description="One default view." layout="down" direction="right"}',
-          '::node{id="a" label="A"}',
-          ':::',
-        ],
-      },
-      {
         name: 'sequence with a layout',
         line: 2,
         source: [
@@ -1406,28 +1399,6 @@ describe('registry-driven semantic directives', () => {
           '::group{id="one" label="One"}',
           '::group{id="two" label="Two"}',
           '::node{id="a" label="A" group="one"}',
-          ':::',
-        ],
-      },
-      {
-        name: 'sequence with flow direction',
-        line: 2,
-        source: [
-          ':::diagram{title="Sequence" description="Direction is inapplicable." type="sequence" direction="down"}',
-          '::node{id="a" label="A"}',
-          '::node{id="b" label="B"}',
-          '::edge{from="a" to="b" label="call"}',
-          ':::',
-        ],
-      },
-      {
-        name: 'sequence with explicit right direction',
-        line: 2,
-        source: [
-          ':::diagram{title="Sequence" description="Any explicit direction is inapplicable." type="sequence" direction="right"}',
-          '::node{id="a" label="A"}',
-          '::node{id="b" label="B"}',
-          '::edge{from="a" to="b" label="call"}',
           ':::',
         ],
       },
@@ -2259,14 +2230,14 @@ describe('registry-driven semantic directives', () => {
     }
   });
 
-  it('rejects ambiguous typed review component identities and keeps legacy decisions static', async () => {
+  it('rejects ambiguous typed review component identities and keeps Markdown decisions static', async () => {
     const workspace = await trackedWorkspace('typed-review-components');
-    const legacy = await render(
-      '# Legacy\n\n:::decision{title="Static"}\nMarkdown only.\n:::',
+    const plain = await render(
+      '# Plain\n\n:::decision{title="Static"}\nMarkdown only.\n:::',
       workspace,
     );
-    expect(legacy.html).toContain('class="semantic-decision"');
-    expect(legacy.html).not.toContain('semantic-decision-option');
+    expect(plain.html).toContain('class="semantic-decision"');
+    expect(plain.html).not.toContain('semantic-decision-option');
     await expect(
       render(
         '# Missing id\n\n:::decision{title="Typed"}\n::decision-option{id="one" label="One"}\n:::',
@@ -2996,7 +2967,11 @@ function compositionInvocation(
   if (target === 'cue' && overrides.action === undefined) {
     if (cueFields.until !== undefined) cueFields.action = 'annotate';
     else if (cueFields.effect !== undefined) cueFields.action = 'trace';
-    else if (cueFields.relation !== undefined || cueFields.to !== undefined)
+    else if (
+      cueFields.placement !== undefined ||
+      cueFields.relation !== undefined ||
+      cueFields.to !== undefined
+    )
       cueFields.action = 'connect';
     else if (cueFields.toSlot !== undefined) cueFields.action = 'copy';
     else if (cueFields.value !== undefined || cueFields.slot !== undefined)
@@ -3004,6 +2979,7 @@ function compositionInvocation(
   }
   if (['connect', 'transfer', 'copy', 'compare', 'trace'].includes(cueFields.action ?? ''))
     cueFields.to ??= 'destination';
+  if (cueFields.placement !== undefined) cueFields.value ??= 'Output';
   if (['replace', 'annotate'].includes(cueFields.action ?? '')) cueFields.value ??= 'Changed value';
   if (target === 'object' && overrides.id !== undefined) cueFields.target = overrides.id;
   if (['replace', 'copy', 'transfer'].includes(cueFields.action ?? '')) cueFields.slot ??= 'value';
@@ -3466,7 +3442,6 @@ function assertRenderedAttribute(
     const visualExpectation: Readonly<Record<string, string>> = {
       'chart.type': `data-chart-type="${serialized}"`,
       'diagram.type': `data-diagram-type="${serialized}"`,
-      'diagram.direction': `data-diagram-direction="${serialized}"`,
       'diagram.layout': `data-diagram-layout="${serialized}"`,
       'group.id': `data-group-id="${serialized}"`,
       'node.id': `data-node-id="${serialized}"`,

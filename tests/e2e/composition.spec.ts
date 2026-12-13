@@ -190,7 +190,7 @@ motion: expressive
 ---
 :::::composition{id="svg-copy" kind="before-after"}
 ::::object{id="source" title="Source" role="source"}
-:::diagram{title="Input to result" description="Input passes through the process to a result." direction="right"}
+:::diagram{title="Input to result" description="Input passes through the process to a result." layout="right"}
 ::node{id="input" label="Input"}
 ::node{id="output" label="Result"}
 ::edge{from="input" to="output" label="process"}
@@ -669,7 +669,7 @@ test('review remains available with connected stable owners through edits, trans
       mimeType: 'application/json',
       buffer: Buffer.from(
         JSON.stringify({
-          contractVersion: 2,
+          contractVersion: 3,
           report: { revision: reference.revision },
           threads: [
             {
@@ -796,7 +796,7 @@ test('copied fragments keep component controls, local references and independent
 const value = 1;
 \`\`\`
 
-:::diagram{title="Actual graph" description="Input produces output" direction="right"}
+:::diagram{title="Actual graph" description="Input produces output" layout="right"}
 ::node{id="input" label="Input"}
 ::node{id="output" label="Output"}
 ::edge{from="input" to="output"}

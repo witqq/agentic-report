@@ -51,7 +51,6 @@ export function motionUses(
     const transition = values.transition;
     if (typeof transition === 'string' && transition !== 'none')
       addOwn(transition === 'staged' ? 'directed' : 'entrance', 'transition', transition);
-    if (values.reveal === true) add('entrance', 'reveal="true"');
     const scene = values.scene;
     if (scene === 'progress' || scene === 'steps' || scene === 'scrub')
       addOwn('directed', 'scene', scene);

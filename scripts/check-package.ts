@@ -547,7 +547,7 @@ if (
   typeof sourceSchema !== 'object' ||
   sourceSchema === null ||
   !('$id' in sourceSchema) ||
-  sourceSchema.$id !== 'urn:agentic-report:schema:source:1' ||
+  sourceSchema.$id !== 'urn:agentic-report:schema:source:2' ||
   !('properties' in sourceSchema) ||
   typeof sourceSchema.properties !== 'object' ||
   sourceSchema.properties === null
@@ -1084,8 +1084,8 @@ const installedReviewPath = path.join(firstUseProject, 'review.json');
 await writeFile(
   installedReviewPath,
   `${JSON.stringify({
-    contractVersion: 2,
-    report: { revision: reviewManifest.reportRevision },
+    contractVersion: 4,
+    report: { revision: reviewManifest.reportRevision, locale: 'en' },
     threads: [
       {
         id: 'thread-a',
@@ -1547,6 +1547,11 @@ await writeFile(
   path.join(consumerDirectory, 'contract.ts'),
   [
     "import type { BuildReportOptions, BuildReportResult, InspectReportOptions, InspectReportResult, InspectReviewOptions, InspectReviewResult, ReviewArtifact, ReviewTargetManifest, ValidateReportOptions, ValidateReportResult } from 'agentic-report';",
+    "import { placeLabel } from 'agentic-report/geometry';",
+    "import type { EffectContext } from 'agentic-report/effect';",
+    'declare const ctx: EffectContext;',
+    'const geometry: typeof placeLabel = ctx.geometry.placeLabel;',
+    'geometry(() => ({x:20,y:25}), {width:8,height:8}, {width:60,height:60}, []);',
     "const supported: BuildReportOptions = { input: 'report.md', format: 'directory', share: true };",
     "const validate: ValidateReportOptions = { input: 'report.md' };",
     "const inspect: InspectReportOptions = { input: 'report.md', format: 'directory' };",
@@ -1594,6 +1599,16 @@ await writeFile(
 await execFileAsync(process.execPath, [path.resolve('node_modules/typescript/bin/tsc')], {
   cwd: consumerDirectory,
 });
+
+await execFileAsync(
+  process.execPath,
+  [
+    '--input-type=module',
+    '-e',
+    "import { connectionRoute, placeLabel } from 'agentic-report/geometry'; if (!placeLabel(() => ({x:20,y:25}), {width:8,height:8}, {width:60,height:60}, []) || typeof connectionRoute !== 'function') throw Error('geometry unavailable');",
+  ],
+  { cwd: consumerDirectory },
+);
 
 // Ловит CLI, который принимает удалённую опцию `--scripts` или отвергает её не как ошибку аргумента.
 const retiredOption = await runCommand(

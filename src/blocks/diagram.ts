@@ -182,12 +182,6 @@ export const diagram = defineBlock<PreparedFlow | undefined, DiagramMessages>({
           DIAGRAM_CONTRACT.defaultType,
         ),
         enumAttribute(
-          'direction',
-          'Direction in which flow layers follow each other; auto lets the layout pick the one that reads larger on the page.',
-          DIAGRAM_CONTRACT.flow.directions,
-          'auto',
-        ),
-        enumAttribute(
           'layout',
           'Flow view shown first and printed: auto picks the clearest; down and right are layered, orthogonal routes at right angles; readers can switch.',
           DIAGRAM_CONTRACT.flow.layouts,

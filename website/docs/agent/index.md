@@ -102,11 +102,17 @@ and use an isolated environment when the user's threat model calls for one.
 
 ## Discover staging and examples
 
+Try `node scripts/craft.mjs drawing` in the skill folder to choose between a stable object with a changing value and a drawing of your own. The directed scenes guide shows how to place a label near its destination.
+
 Read the [knowledge map](../../skills/agentic-report/references/knowledge.md), [directing](../../skills/agentic-report/references/directing.md) and [combinations](../../skills/agentic-report/references/combinations.md) to choose development and staging for the actual material and viewer. The [complete atlas](../../skills/agentic-report/references/atlas.md) connects the directive vocabulary to native examples and reference extensions. From a compiled checkout or installed package, `node skills/agentic-report/scripts/build-atlas.mjs --out ./report-atlas` builds their interactive gallery. Open `report-atlas/index.html`. Each regular example and companion has a Source link. Keep the folder together for links to other examples and their Markdown. A single-page build does not prepare those neighbours.
 
 ## Show a change in context
 
 Use a [composition](../../skills/agentic-report/references/directed-scenes.md) to follow a value between named owners. In `examples --json`, find `policy.md` under `companions`. Pass its entry to `inspect` with `--composition boundary --at b2+1` to see which condition sets the price. Build the page to try previous and next steps.
+
+Use `agentic-report/geometry` to route SVG connections and place measured labels in your own drawing. A declared effect gets the same functions on `ctx.geometry`.
+
+A sandboxed model can opt into `sample` to acknowledge a requested time and expose the bounds of a named `data-island-target`. Keep the static explanation. Reported geometry cannot establish text readability.
 
 To help readers locate a control, put the screen beside its detail. Two labelled crops can be clearer when the task is to compare text in known locations.
 
@@ -143,8 +149,7 @@ The content remains ordinary Markdown and semantic directives.
 ::::
 ```
 
-Use `media="natural"` for ordinary rectangular media. The legacy `mask` spelling is accepted as
-`natural` without angular clipping; fit, aspect, and focal point remain independent. See the
+Use `media="natural"` for rectangular media. Fit, aspect and focal point remain independent. See the
 [section attributes](../product/source-contract.md#semantic-primitives) for the complete contract.
 
 Use the installed `layout-mixed` example for the complete grammar, the landing starter for a smaller
@@ -232,7 +237,7 @@ visibly distinct, and their **View thread** action reopens the same popover. **R
 list with prior evidence, import, and one **Export review.json** action; it never divides or shifts the page.
 How the thread surface is placed on desktop and mobile, and how its markers and topbar icons behave, is in
 the [Review Workspace reader interface](../product/source-contract.md#review-workspace-reader-interface).
-Valid version-2 whole-block threads remain list-accessible, but new threads begin with selected text. After
+Select text to start a thread. Whole-block discussions are available in the list. After
 the reader downloads `review.json`, map it back to the authored files with:
 
 ```sh
@@ -264,9 +269,8 @@ do not use a `text` code fence just to get a Copy button.
 Review version 3 stores ordered user/agent messages, resolved state, and optional exact selected-text anchors
 for a single-language page. A multilingual page exports version 4 with the active `report.locale`, and the
 CLI routes it to that localized Markdown graph before binding targets. Each anchor records its quote and
-bounded start/end target plus Unicode code-point offsets. Valid version-2 whole-block reviews remain
-accepted; legacy v2/v3 feedback uses an exact matching locale revision when available and otherwise the
-primary variant. The sidecar is not an account, signature, or hosted collaboration service.
+bounded start/end target plus Unicode code-point offsets. Import requires the format this page exports.
+A multilingual page requires the active locale. The sidecar is local to the reader.
 Decision/checklist directives remain document content.
 
 For a repeat review, pass the prior local artifact with `build --review review.json`. Never copy a prior page

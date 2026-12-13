@@ -934,3 +934,26 @@ test('text and control obstacles keep only visible overflow fragments on each ax
   ).toBe(true);
   await page.context().close();
 });
+
+test('a bundled effect routes and places labels using measured geometry', async ({ page }) => {
+  const url = await buildMark(
+    'public-geometry',
+    `
+ import {defineEffect} from 'agentic-report/effect';
+ export default defineEffect({mount(ctx){
+ const {sceneRect,connectionRoute,placeLabel}=ctx.geometry;
+ const host=ctx.hosts[0];
+ const rect=sceneRect(ctx.measure.rect(host));
+ const target={...rect,x:rect.x+rect.w+100};
+ const route=connectionRoute(rect,target,[]);
+ const label=placeLabel(()=>({x:50,y:50}),{width:20,height:10},{width:100,height:100},[]);
+ host.dataset.geometry=[rect.w>0,route.startsWith("M"),label.x,label.y].join(",");
+ return {at(){}};
+ }});`,
+  );
+  await page.goto(url);
+  await expect(page.locator('[data-geometry]').first()).toHaveAttribute(
+    'data-geometry',
+    'true,true,40,30',
+  );
+});

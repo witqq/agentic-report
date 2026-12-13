@@ -35,6 +35,7 @@ interface Advice {
   readonly hint: string;
 }
 interface CheckResult {
+  readonly cliches: { count: number; found: { rule: string }[] };
   readonly advice: readonly Advice[];
   readonly switchedOff: readonly { rule: string; reason: string }[];
   readonly rejectedSwitches: readonly { rule: string; problem: string }[];
@@ -146,17 +147,27 @@ describe('design check', () => {
     }
   });
 
+  it('does not infer simultaneous motion from two separate chapters', () => {
+    const result = check({
+      ...clean,
+      structure: page({
+        sections: [section({ interaction: 'depth' }), section(), section({ interaction: 'tilt' })],
+      }),
+    });
+    const note = result.advice.find((a) => a.rule === 'DR-ONE-EFFECT');
+    expect(note?.hint).toContain('share a viewport');
+    expect(note?.hint).not.toContain('remove the rest');
+  });
+
   it('gives no advice on a clean structure', () => {
     expect(check(clean).advice).toEqual([]);
-    expect((check(clean) as unknown as { cliches: unknown }).cliches).toEqual({
+    expect(check(clean).cliches).toEqual({
       count: 0,
       found: [],
-      average: false,
     });
   });
 
-  it('counts the findings that are clichés and calls three of them an average page', () => {
-    // Ловит: каждое клише названо по отдельности, и страница с тремя сразу не отличается от страницы с одним.
+  it('lists recurring patterns without assigning a quality rating', () => {
     const three = check({
       ...clean,
       structure: page({
@@ -164,22 +175,20 @@ describe('design check', () => {
         cardGroups: [{ cards: 8, shapes: 1, plain: 8, linked: 0 }],
         sections: [1, 2, 3].map(() => section({ transition: 'reveal' })),
       }),
-    }) as unknown as {
-      cliches: { count: number; found: { rule: string }[]; average: boolean };
-    };
+    });
     expect(three.cliches.count).toBe(3);
     expect(three.cliches.found.map((entry) => entry.rule).sort()).toEqual([
       'DR-CARD-SAMENESS',
       'DR-HEADING-EMOJI',
       'DR-UNIFORM-ENTRANCE',
     ]);
-    expect(three.cliches.average).toBe(true);
+    expect(three.cliches).not.toHaveProperty('average');
     // An empty table is a defect, not a cliché: it does not count.
     const one = check({
       ...clean,
       structure: page({ emojiHeadings: 1, emptyBlocks: { ...noEmpty, tables: 1 } }),
-    }) as unknown as { cliches: { count: number; average: boolean } };
-    expect(one.cliches).toMatchObject({ count: 1, average: false });
+    });
+    expect(one.cliches.count).toBe(1);
   });
 
   for (const [rule, input] of Object.entries(triggers)) {
@@ -513,10 +522,15 @@ ${words[10]} ${words[11]}.
     type Edition = { edition: { since: string; totals: { added: number } } | null };
     const read = async (...extra: string[]) =>
       JSON.parse(
-        (await run(process.execPath, [script, page, '--cli', cli, ...extra])).stdout,
+        (
+          await run(process.execPath, [script, page, ...extra], {
+            env: { ...process.env, npm_config_offline: 'true' },
+          })
+        ).stdout,
       ) as Edition;
-    expect((await read()).edition).toBeNull();
-    const passed = await read('--since', previous);
+    // Both reads use the same immutable page, before brief.md supplies a previous edition.
+    const [plain, passed] = await Promise.all([read(), read('--since', previous)]);
+    expect(plain.edition).toBeNull();
     expect(passed.edition).toMatchObject({ since: previous, totals: { added: 1 } });
     await writeFile(path.join(page, 'brief.md'), `${FILLED_BRIEF}\nPrevious edition: ../v1.html\n`);
     expect((await read()).edition).toMatchObject({ since: previous, totals: { added: 1 } });

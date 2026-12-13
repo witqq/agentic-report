@@ -1,5 +1,5 @@
 ---
-contractVersion: 1
+contractVersion: 2
 title: Human review handoff
 description: A local report prepared for selected-text notes and fragment discussion threads.
 language: en
@@ -20,14 +20,14 @@ resolve, or reopen without a mode. The range stays highlighted; hover, tap, or f
 thread**. A selection can cross adjacent targets. **Review** opens only the non-reflowing list, import, and one
 local version-4 `review.json` export for the active report language.
 
-The bundled `prior-review.json` remains a valid version-2 whole-block handoff. Its legacy thread stays
-list-accessible after import, demonstrating backward-compatible binding without offering new block controls.
+Build with `--review prior-review.json` and open **Review** in English. The thread from the previous
+revision points to the updated activation paragraph. The Russian version keeps its own discussions.
 
 After editing this source, rebuild with `--review review.json` to display truthful prior bindings and complete
 the next review round without a server or automatic Markdown rewriting.
 
 :::section{title="Activation evidence" id="activation" nav="Activation" recipe="metrics"}
-Activation reached **68%** in the revised cohort.
+Activation reached **68%** in the revised cohort, five percentage points above the [observed cohort](#retention).
 
 The evidence is ready for a reviewer to confirm or return for revision.
 :::

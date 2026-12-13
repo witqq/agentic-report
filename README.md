@@ -29,6 +29,10 @@ Open `my-page.html` directly through `file://`. `build` validates the complete s
 artifact, so `validate` is an optional diagnostic-only preflight and `inspect` is optional source/catalog
 discovery. Use `--format directory` only when separate content-addressed assets are useful.
 
+Plain Markdown needs no frontmatter. For an existing page, see the [source contract](docs/product/source-contract.md#metadata)
+for version 2 syntax and the [review format](docs/product/source-contract.md#review-workspace-reader-interface)
+for single-language and multilingual feedback.
+
 ## Give the capability to an agent
 
 Install the packaged skill so a compatible coding agent can recognize when a static interactive handoff is
@@ -87,6 +91,12 @@ scripts before installation, use an isolated environment when appropriate, and k
 for reproducibility.
 
 ## Discover staging and tools
+
+Keep a familiar comparison stable. For a custom drawing or a local change of surface, see [interactive explanations](skills/agentic-report/references/directed-scenes.md) and [extensions](skills/agentic-report/references/extensions.md).
+
+Use `agentic-report/geometry` to route SVG connections and place measured labels in your own drawing. A declared effect gets the same functions on `ctx.geometry`.
+
+A sandboxed model can opt into `sample` to acknowledge a requested time and expose the bounds of a named `data-island-target`. Keep the static explanation. Reported geometry cannot establish text readability.
 
 The skill's [knowledge map](skills/agentic-report/references/knowledge.md), [directing guide](skills/agentic-report/references/directing.md) and [combinations](skills/agentic-report/references/combinations.md) connect the material and viewer's task to development, staging and coordinated actions. The [generated atlas](skills/agentic-report/references/atlas.md) covers the complete directive vocabulary, native examples and reference extensions. Existing research and craft references remain available through the map.
 

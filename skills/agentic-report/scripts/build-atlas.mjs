@@ -3,10 +3,16 @@
 import { createHash } from 'node:crypto';
 import { mkdir, readdir, readFile, realpath, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { pathToFileURL } from 'node:url';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { commandFrom, installedCommand, pinnedVersions, takeOption } from './design-check.mjs';
+import {
+  bundledCommand,
+  commandFrom,
+  installedCommand,
+  pinnedVersions,
+  takeOption,
+} from './design-check.mjs';
 
 const run = promisify(execFile);
 const cliOption = takeOption(process.argv.slice(2), '--cli');
@@ -21,20 +27,15 @@ if (
 const out = path.resolve(cliOption.rest[at + 1]);
 if ((await readdir(out).catch(() => [])).length)
   throw new Error('Atlas output must be absent or empty.');
-const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
-const packaged = await readFile(path.join(packageRoot, 'package.json'), 'utf8')
-  .then((text) => JSON.parse(text).name === 'agentic-report')
-  .catch(() => false);
 const command =
   cliOption.value !== undefined
     ? await commandFrom(cliOption.value)
-    : packaged
-      ? [process.execPath, path.join(packageRoot, 'dist/node/cli.js')]
-      : ((await installedCommand(process.cwd())) ?? [
-          'npx',
-          '--yes',
-          `agentic-report@${(await pinnedVersions()).version}`,
-        ]);
+    : ((await bundledCommand()) ??
+      (await installedCommand(process.cwd())) ?? [
+        'npx',
+        '--yes',
+        `agentic-report@${(await pinnedVersions()).version}`,
+      ]);
 const [executable, ...prefix] = command;
 const { stdout } = await run(executable, [...prefix, 'examples', '--json'], {
   maxBuffer: 64 * 1024 * 1024,

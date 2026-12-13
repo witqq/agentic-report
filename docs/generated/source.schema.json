@@ -1,11 +1,10 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:agentic-report:schema:source:1",
+  "$id": "urn:agentic-report:schema:source:2",
   "title": "Complete Agentic Report declarative source",
   "x-agentic-report-contract": {
-    "currentMajor": 1,
-    "supportedReaderMajors": [1],
-    "legacySourceMajor": 1,
+    "currentMajor": 2,
+    "supportedReaderMajors": [2],
     "evolution": {
       "additiveWithinMajor": true,
       "breakingChangeRequiresNewMajor": true,
@@ -21,9 +20,10 @@
       "properties": {
         "contractVersion": {
           "type": "integer",
-          "minimum": 1,
-          "description": "Authored source-contract major; omitted legacy source is interpreted as version 1.",
-          "default": 1
+          "minimum": 2,
+          "maximum": 2,
+          "description": "Source contract version. Omit this field to use the current version.",
+          "default": 2
         },
         "title": {
           "type": "string",
@@ -373,8 +373,8 @@
             },
             "media": {
               "type": "string",
-              "enum": ["natural", "mask", "layers", "gallery", "bleed"],
-              "description": "Art direction for confined local images inside the section. Legacy mask is accepted as an alias for natural; images have no angular clipping.",
+              "enum": ["natural", "layers", "gallery", "bleed"],
+              "description": "Art direction for confined local images inside the section. Use natural for rectangular images.",
               "default": "natural"
             },
             "media-fit": {
@@ -447,11 +447,6 @@
               "enum": ["none", "cascade"],
               "description": "Semantic ordered emphasis for metrics and visualizations.",
               "default": "none"
-            },
-            "reveal": {
-              "type": "boolean",
-              "description": "Enables one package-owned one-time section reveal in the normal-motion profile.",
-              "default": false
             },
             "state": {
               "type": "string",
@@ -2754,12 +2749,6 @@
               "description": "Diagram form.",
               "default": "flow"
             },
-            "direction": {
-              "type": "string",
-              "enum": ["auto", "right", "down"],
-              "description": "Direction in which flow layers follow each other; auto lets the layout pick the one that reads larger on the page.",
-              "default": "auto"
-            },
             "layout": {
               "type": "string",
               "enum": ["auto", "down", "right", "orthogonal"],
@@ -3138,6 +3127,12 @@
               "pattern": "^\\s*(?:(?=(?:[a-z][a-z0-9-]{0,63})(?<!\\s)\\s*$)(?:\\S|\\S[\\s\\S]{0,62}\\S))\\s*$",
               "description": "Stable composition id for selection and inspection."
             },
+            "density": {
+              "type": "string",
+              "enum": ["regular", "compact"],
+              "description": "Local spacing around objects and their notes.",
+              "default": "regular"
+            },
             "layout": {
               "type": "string",
               "enum": ["auto", "row", "column", "grid"],
@@ -3191,6 +3186,12 @@
               "type": "string",
               "pattern": "^\\s*(?:(?=(?:[a-z][a-z0-9-]{0,63})(?<!\\s)\\s*$)(?:\\S|\\S[\\s\\S]{0,62}\\S))\\s*$",
               "description": "Local object name."
+            },
+            "treatment": {
+              "type": "string",
+              "enum": ["auto", "bare", "rail", "panel"],
+              "description": "Local surface. Use bare for shared space, rail for a reading edge or panel for a separate item.",
+              "default": "auto"
             },
             "title": {
               "type": "string",
@@ -3274,6 +3275,11 @@
               "type": "string",
               "pattern": "^\\s*(?:(?:\\S|\\S[\\s\\S]{0,158}\\S))\\s*$",
               "description": "Replacement text or connection label."
+            },
+            "placement": {
+              "type": "string",
+              "enum": ["start", "middle", "end"],
+              "description": "Prefer a label near the source, centre or destination, subject to clearance."
             },
             "expression": {
               "type": "string",

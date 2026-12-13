@@ -1,5 +1,5 @@
 ---
-contractVersion: 1
+contractVersion: 2
 title: Terminal field notes
 description: A console-led portfolio for systems work, decisions, and verified outcomes.
 language: en

@@ -800,6 +800,8 @@ function createController(
       if (file.size > MAX_REVIEW_FILE_BYTES)
         throw new ReaderImportError(strings.fileTooLarge(MAX_REVIEW_FILE_BYTES));
       const imported = parseReviewArtifact(JSON.parse(await file.text()) as unknown);
+      if (imported.contractVersion !== artifact.contractVersion)
+        throw new ReaderImportError(strings.unsupportedReview);
       if (imported.report.revision !== manifest.reportRevision)
         throw new ReaderImportError(strings.differentRevision);
       if (
@@ -808,7 +810,7 @@ function createController(
       )
         throw new ReaderImportError(strings.differentRevision);
       validateTargets(imported, manifest, root, strings);
-      artifact = currentArtifact(imported, manifest.reportRevision, locale, multilingual);
+      artifact = imported;
       clearDrawerError();
       render();
     } catch (error) {

@@ -1,5 +1,5 @@
 ---
-contractVersion: 1
+contractVersion: 2
 title: Research registry corpus
 description: Bounded research-report contract coverage.
 language: en
@@ -75,7 +75,7 @@ Additional evidence is visible initially.
 :::
 ::::
 
-:::diagram{title="Evidence flow" description="Local evidence moves through validation into a portable result." type="flow" direction="right" spacing="comfortable"}
+:::diagram{title="Evidence flow" description="Local evidence moves through validation into a portable result." type="flow" layout="right" spacing="comfortable"}
 ::group{id="inputs" label="Inputs"}
 ::group{id="outputs" label="Outputs"}
 ::node{id="local" label="Local evidence" detail="files the author can open" group="inputs" kind="accent" row="1"}

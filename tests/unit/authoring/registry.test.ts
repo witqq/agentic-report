@@ -122,7 +122,6 @@ describe('authoring registry', () => {
         edges: { maximum: 40 },
         selfEdges: true,
         layouts: ['auto', 'down', 'right', 'orthogonal'],
-        directions: ['auto', 'right', 'down'],
         groups: {
           maximum: 5,
           minimumMembers: 1,
@@ -134,7 +133,7 @@ describe('authoring registry', () => {
         messages: { minimum: 1, maximum: 40, labelRequired: true },
         groups: false,
         participantGroups: false,
-        direction: 'forbidden',
+        layout: 'forbidden',
         selfMessages: true,
       },
     });
@@ -219,15 +218,14 @@ describe('authoring registry', () => {
 
   it('keeps version, schema IDs, defaults, and starter identity internally coherent', () => {
     expect(authoringRegistry.contract).toMatchObject({
-      major: 1,
-      supportedReaderMajors: [1],
-      legacySourceMajor: 1,
+      major: 2,
+      supportedReaderMajors: [2],
       schemaDialect: 'https://json-schema.org/draft/2020-12/schema',
     });
     expect(Object.values(authoringRegistry.contract.schemaIds)).toEqual([
-      'urn:agentic-report:schema:manifest:1',
-      'urn:agentic-report:schema:directives:1',
-      'urn:agentic-report:schema:source:1',
+      'urn:agentic-report:schema:manifest:2',
+      'urn:agentic-report:schema:directives:2',
+      'urn:agentic-report:schema:source:2',
     ]);
     expect(
       authoringRegistry.manifestFields

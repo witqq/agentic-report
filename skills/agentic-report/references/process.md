@@ -77,9 +77,9 @@ user/agent text enters chat: tool output, reasoning, approvals and non-text atta
 The retained projection holds at most 400 messages, 80,000 characters per message and 1,000,000 serialized
 message-array bytes. The panel marks limited history; older or oversized text may be omitted. A history
 read failure leaves known messages visible with a warning, while a broken control connection requires
-restarting against the same author. New browser questions correlate by client identity and exact prompt;
-saved questions without that identity use only a unique exact registered prompt. An ambiguous legacy match
-stays unclaimed instead of hiding another human message. Standalone mode keeps its own browser-question chat.
+restarting against the same author. A browser question matches a message only when its client identity
+and exact prompt both match. Other messages stay visible as separate input. Standalone mode keeps its
+own browser-question chat.
 
 Open **View settings** in the panel to choose appearance, document theme or change-highlight
 visibility, and use **Reset view** to restore defaults. Live hosting offers theme choices by default when
@@ -302,9 +302,9 @@ The compiler does not judge content; craft advice lives in this skill. For optio
 node scripts/design-check.mjs ./my-page
 ```
 
-It runs the `agentic-report` installed for the page (the nearest `node_modules/.bin` above it) and only
-without one the release pinned in `SKILL.md`; `--cli <path>` names another build, spaces in the path
-allowed.
+Design check and handover use the nearest `node_modules/.bin/agentic-report` above the page, then the
+compiler bundled with this skill, then the pinned release for a standalone skill. In a checkout run
+`pnpm build` first. Use `--cli <path>` to select a specific build. Paths can contain spaces.
 
 The script is [`scripts/design-check.mjs`](../scripts/design-check.mjs); its rules are the pure functions in
 [`scripts/design-rules.mjs`](../scripts/design-rules.mjs). It reads the page's structure from
@@ -320,7 +320,7 @@ shape every check of the skill uses — `rule` (the `DR-…` id), `id` (the chec
 and fix. Beside `advice` the document carries `cliches`: how many of the findings are rows of the cliché
 table in [`art-direction.md`](art-direction.md) (a title with buttons and no product, the template landing
 order, decorative surfaces everywhere, every block fading up, competing effects, a wall of identical cards,
-emoji as icons). The compatibility field `average` flags three recurring patterns. It cannot establish quality. Keep deliberate choices that serve this page. Strict handover marks design suggestions with `advisory: true`. They require no exception. An incomplete required brief, a motion conflict with the brief, a missing empty state or an invalid switch still blocks strict review.
+emoji as icons). The count alone cannot establish quality. Keep deliberate choices that serve this page. Strict handover marks design suggestions with `advisory: true`. They require no exception. An incomplete required brief, a motion conflict with the brief, a missing empty state or an invalid switch still blocks strict review.
 
 ```markdown
 ## Checks switched off

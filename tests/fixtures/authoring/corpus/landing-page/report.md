@@ -17,7 +17,7 @@ Corpus class: landing-page
 
 Portable reports for agents, built locally.
 
-:::section{title="Benefits" id="benefits" nav="Benefits" recipe="hero" place="flow" width="wide" align="center" tone="soft" composition="mosaic" viewport="bounded" section-density="immersive" type="display" media="natural" media-fit="contain" media-aspect="square" focal="top" surface="tint" frame="panel" transition="stagger" scene="progress" interaction="none" choreography="cascade" reveal="true" state="benefits-read"}
+:::section{title="Benefits" id="benefits" nav="Benefits" recipe="hero" place="flow" width="wide" align="center" tone="soft" composition="mosaic" viewport="bounded" section-density="immersive" type="display" media="natural" media-fit="contain" media-aspect="square" focal="top" surface="tint" frame="panel" transition="stagger" scene="progress" interaction="none" choreography="cascade" state="benefits-read"}
 Section-level contract coverage.
 :::
 

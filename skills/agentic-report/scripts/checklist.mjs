@@ -124,14 +124,6 @@ export function renderChecklist({ skillText, rulesText, briefText, since }) {
   ].join('\n');
 }
 
-// Recognise existing checklists and update the generated label when stamping.
-function currentLabels(text) {
-  return text.replace(
-    /^(\s*[-*] \[(?: |x|X|n\/a)\] )`design-check\.mjs` reports no advice(?=\s+→|$)/gmu,
-    '$1' + GATES[0].label,
-  );
-}
-
 const STAMP = /^handover\.mjs ([0-9a-f]{12})\b/u;
 
 /**
@@ -139,7 +131,7 @@ const STAMP = /^handover\.mjs ([0-9a-f]{12})\b/u;
  * evidence is a hand-over stamp for `fingerprint` (when a fingerprint is given).
  */
 export function readChecklist(text, fingerprint) {
-  return [...currentLabels(text).matchAll(/^\s*[-*] \[( |x|X|n\/a)\] (.+)$/gmu)].map((match) => {
+  return [...text.matchAll(/^\s*[-*] \[( |x|X|n\/a)\] (.+)$/gmu)].map((match) => {
     const [label, evidence = ''] = match[2].split(/\s+→\s+/u, 2);
     const mark = match[1].toLowerCase();
     const gate = GATES.find((entry) => entry.label === label.trim())?.name;
@@ -162,7 +154,7 @@ export function openItems(text, fingerprint) {
 
 /** Writes the result of each gate into its item; appends the gates section when it is missing. */
 export function stampGates(text, fingerprint, results) {
-  let next = currentLabels(text);
+  let next = text;
   if (!GATES.some((gate) => next.includes(gate.label)))
     next = `${next.replace(/\s*$/u, '\n\n')}${gateLines().join('\n')}`;
   for (const gate of GATES) {

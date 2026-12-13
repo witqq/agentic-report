@@ -2,6 +2,14 @@
   .chart-data {
     margin-block-start: 1rem;
   }
+  .semantic-chart .visualization-axis-label,
+  .chart-data :is(td, th) {
+    font-variant-numeric: tabular-nums;
+  }
+  .chart-data tr:focus-within,
+  .chart-data tbody tr:hover {
+    background: color-mix(in srgb, var(--color-accent) 7%, transparent);
+  }
   .chart-data summary {
     cursor: pointer;
     color: var(--color-text-muted);

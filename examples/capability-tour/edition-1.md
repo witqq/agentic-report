@@ -1,5 +1,5 @@
 ---
-contractVersion: 1
+contractVersion: 2
 title: Service notice for station K3
 description: The first edition of a fictional service notice for the Kestrel station on the fish quay.
 language: en

@@ -178,13 +178,6 @@ export async function loadSource(
         localizedEntry,
       );
     }
-    if (loaded.manifest.contractVersion !== primary.manifest.contractVersion) {
-      throw localizationError(
-        `Localized entry ${reference} uses a different source-contract major.`,
-        'Use the same contractVersion in the primary and every localized entry.',
-        localizedEntry,
-      );
-    }
     localizations.push({
       ...loaded,
       ...(primary.data === undefined
@@ -657,6 +650,8 @@ const MANIFEST_FIELD_NAMES = authoringRegistry.manifestFields.map((field) => fie
  * the author read the whole schema to find a word the product already holds.
  */
 function manifestIssueMessage(issue: ZodIssue | undefined): string {
+  if (issue?.path[0] === 'contractVersion')
+    return `Unsupported source contractVersion. This compiler reads version ${authoringRegistry.contract.major}.`;
   const unrecognized = unrecognizedManifestKeys(issue);
   if (unrecognized.length > 0) {
     return `Report metadata has ${unrecognized.length === 1 ? 'an unknown key' : 'unknown keys'}: ${unrecognized.join(', ')}.`;
@@ -681,6 +676,8 @@ function invalidManifestChoice(
  * otherwise it lists what is accepted rather than inventing a confident guess.
  */
 function manifestIssueRemediation(issue: ZodIssue | undefined): string {
+  if (issue?.path[0] === 'contractVersion')
+    return `Use contractVersion: ${authoringRegistry.contract.major} or omit it. Use layout for flow diagrams. In sections use media="natural" for rectangular images and transition="reveal" for one-time entrances.`;
   const unrecognized = unrecognizedManifestKeys(issue);
   if (unrecognized.length === 0) {
     const choice = invalidManifestChoice(issue);
