@@ -127,7 +127,7 @@ If the reader has requested several alternatives and needs to revisit them, link
 ## Document — `report`, `research`, `architecture`, `code-review`, `incident`, `guide`
 
 - **Reader's task.** Check a finding, a system, or a procedure and act on it; come back to it later.
-- **Form.** A one-paragraph summary with the verdict, then chapters the reader can navigate from the side:
+- **Form.** A short summary of the finding or open question, then chapters the reader can navigate from the side:
   `report` — findings, evidence, decision; `research` — question, method, evidence, conclusion, limits;
   `architecture` — boundary, parts, flows, alternatives, rollout; `code-review` — verdict, findings by
   severity, the diff, steps to merge; `incident` — impact, timeline, cause, recovery, owned follow-up;
@@ -193,8 +193,7 @@ If the reader has requested several alternatives and needs to revisit them, link
 
 - **Reader's task.** Watch something shown to them, live or at their own pace, one idea per slide.
 - **Form.** A title slide, one idea per slide, the steps of each idea revealed as the speaker talks
-  (`appear`), notes for the speaker (`notes`). `demo` shows the product working; `pitch` argues for a
-  decision; `update` reports progress against a plan; `lesson` teaches one skill.
+  (`appear`), notes for the speaker (`notes`). `demo` shows the product working. A `pitch` can explore directions or argue for a specific commitment. An `update` reports progress against a plan. A `lesson` teaches one skill.
 - **First screen.** The title slide: what this is about and for whom.
 - **In the tool.** `layout: slides`, `appear`, `notes`, `slide-transition`, `statement` for a figure,
   `diagram`, `video`, `compare`, `response` for a question to the room.
@@ -208,7 +207,17 @@ If the reader has requested several alternatives and needs to revisit them, link
   Log 2024» site of Jeremy Studio for scene transitions of 1–1.5 seconds between full screens — long enough
   to read as a change of place, short enough not to make the viewer wait.
 
+### Present an open question
+
+Start with what the reader needs to understand and which possibilities the supplied material covers. Give headings enough meaning to compare on a skim. Show who benefits, the trade-off and the limit of the evidence beside each option. Use a table for comparable attributes and separate passages for differences that require explanation. Label a recommendation as such and say what could change it.
+
+For example, a garden log shows how much water was used. A page about reducing consumption might compare detecting leaks with changing the watering schedule, if both are in the brief. Place the log under the question it helps answer. It establishes usage but cannot identify its cause. A demo of the log can start directly with the reading and show how to reconcile the total.
+
+When space is tight, shorten the worked example before dropping a direction or its caveat. Keep the comparison visible and move supporting details into a disclosure or a supplied appendix. If removing the example would erase the wider argument, restore the missing connection. If only one case was supplied for a survey, identify the uncovered scope for the lead agent.
+
 ### Pick the right pitch
+
+For exploration or comparison use [the open question](#present-an-open-question). For a specific proposal, make the requested commitment clear.
 
 A customer needs to see the result and how to try it. An investment decision needs the cost, risk, assumptions and conditions for stopping. A new idea needs a fair first experiment. Suppose friends enjoy a shared puzzle. That observation alone tells us nothing about whether they would return for a second puzzle. Give comparable pairs the same first puzzle, equal time and equal invitations to come back. Change one thing, such as whether partners get separate clues. Compare the share that return after two days, with denominators. If the result is inconclusive, say what would distinguish chance from a repeatable effect before committing to a series.
 
