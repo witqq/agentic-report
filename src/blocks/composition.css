@@ -145,7 +145,8 @@
     border-radius: var(--radius-card);
     background: var(--color-surface);
     color: var(--color-text);
-    box-shadow: 0 8px 28px color-mix(in srgb, var(--color-text) 5%, transparent);
+    box-shadow: 0 2px 6px color-mix(in srgb, var(--color-text) 4%, transparent);
+    font-variant-numeric: tabular-nums;
   }
   .semantic-object[data-role='code'] {
     align-self: stretch;
@@ -159,7 +160,9 @@
   }
   .semantic-object[data-role='code'] pre,
   .semantic-object[data-role='code'] pre > code {
-    font-size: clamp(0.85rem, 1.4vw, 1.4rem);
+    font-size: clamp(0.9375rem, 1.3vw, 1.25rem);
+    tab-size: 2;
+    font-variant-ligatures: none;
   }
   .composition-content > :first-child {
     margin-top: 0;
@@ -169,12 +172,40 @@
   }
   .semantic-object > .semantic-title {
     font-size: clamp(0.9rem, 1.3vw, 1.2rem);
-    letter-spacing: 0.02em;
+    line-height: 1.3;
+    text-wrap: balance;
+    letter-spacing: 0.01em;
     color: var(--color-text-muted);
   }
   .composition-content > p {
     font-size: clamp(1.05rem, 1.8vw, 1.8rem);
     line-height: 1.45;
+  }
+  .semantic-composition[data-density='compact'] {
+    padding-block: 0.5rem;
+  }
+  .semantic-composition[data-density='compact'] .composition-stage {
+    padding-block: 0.75rem;
+  }
+  .semantic-composition[data-density='compact'] .semantic-object {
+    padding: 0.8rem 1rem;
+  }
+  .semantic-composition[data-density='compact'] .scene-group-objects {
+    gap: 1rem;
+  }
+  .semantic-composition[data-density='compact'] .composition-content > p {
+    font-size: var(--text-md);
+    line-height: 1.45;
+  }
+  .semantic-composition .semantic-object:is([data-treatment='bare'], [data-treatment='rail']),
+  .semantic-scene-group .semantic-object[data-treatment='auto']:where(:not([data-role='code'])) {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .semantic-composition .semantic-object[data-treatment='rail'] {
+    border-inline-start: 3px solid var(--color-accent);
   }
   .semantic-object[data-composition-focus] {
     border-color: color-mix(
@@ -183,12 +214,12 @@
       var(--color-border)
     );
   }
-  .semantic-object[data-composition-emphasis='outline'],
-  .semantic-object[data-composition-emphasis='dim'] {
+  .semantic-composition .semantic-object[data-composition-emphasis='outline'],
+  .semantic-composition .semantic-object[data-composition-emphasis='dim'] {
     box-shadow: 0 0 0 2px
       color-mix(in srgb, var(--color-accent) calc(var(--composition-focus, 1) * 35%), transparent);
   }
-  .semantic-object[data-composition-emphasis='halo'] {
+  .semantic-composition .semantic-object[data-composition-emphasis='halo'] {
     box-shadow:
       0 0 0 2px
         color-mix(in srgb, var(--color-accent) calc(var(--composition-focus, 1) * 50%), transparent),
@@ -260,7 +291,8 @@
     fill: var(--color-text-muted);
   }
   .composition-connections text {
-    fill: var(--color-text-muted);
+    fill: var(--color-text);
+    font-variant-numeric: tabular-nums;
     font-size: var(--text-sm);
     font-weight: var(--weight-strong);
   }
@@ -378,7 +410,7 @@
   [data-composition='pipeline'] .composition-stage {
     grid-template-columns: repeat(var(--composition-columns, 3), minmax(0, 1fr));
   }
-  [data-composition='pipeline'] .semantic-object {
+  [data-composition='pipeline'] .semantic-object:where([data-treatment='auto']) {
     border-block-start: 3px solid var(--color-accent);
   }
   :is(
@@ -398,7 +430,7 @@
     justify-self: center;
     width: min(100%, 32rem);
   }
-  [data-composition='before-after'] [data-role='result'] {
+  [data-composition='before-after'] [data-role='result']:where([data-treatment='auto']) {
     border-color: var(--color-accent);
   }
   [data-composition='overview-detail'] .composition-stage {
@@ -446,7 +478,7 @@
     border: 2px solid var(--color-accent);
     transform: rotate(45deg);
   }
-  [data-composition='decision'] [data-role='result'] {
+  [data-composition='decision'] [data-role='result']:where([data-treatment='auto']) {
     border-inline-start: 3px solid var(--color-accent);
   }
   [data-composition='lifecycle']:where([data-layout='auto']) > .composition-stage {
@@ -459,7 +491,8 @@
     > .semantic-object {
     width: min(100%, 40rem);
   }
-  [data-composition='lifecycle'] .semantic-object:not([data-role='code']) {
+  [data-composition='lifecycle']
+    .semantic-object:where([data-treatment='auto']:not([data-role='code'])) {
     padding: 0.8rem 1rem 0.8rem 1.5rem;
     border: 0;
     border-inline-start: 3px solid var(--color-border);
@@ -467,7 +500,8 @@
     background: transparent;
     box-shadow: none;
   }
-  [data-composition='lifecycle'] .semantic-object[data-role='result'] {
+  [data-composition='lifecycle']
+    .semantic-object:where([data-treatment='auto'])[data-role='result'] {
     background: color-mix(in srgb, var(--color-accent) 6%, var(--color-surface));
     border-inline-start-color: var(--color-accent);
   }

@@ -1,5 +1,5 @@
 ---
-contractVersion: 1
+contractVersion: 2
 title: OrbitDesk P1 incident review
 description: A fictional service incident command review with impact, causal evidence, recovery, and accountable follow-up.
 language: en
@@ -67,7 +67,7 @@ Two prevention items, one detection improvement, and one preparedness drill are 
 
 :::::section{title="What failed" id="cause" nav="Cause" width="wide" align="start" tone="soft" composition="split" viewport="bounded" section-density="editorial" type="editorial" surface="grid" transition="stagger" choreography="cascade"}
 
-:::diagram{title="Causal chain" description="A provider timeout triggered uncapped adapter retries, saturated the shared connection pool, and caused checkout failures." direction="down"}
+:::diagram{title="Causal chain" description="A provider timeout triggered uncapped adapter retries, saturated the shared connection pool, and caused checkout failures." layout="down"}
 ::node{id="timeout" label="Provider timeout" kind="warning"}
 ::node{id="retry" label="Retry amplification" kind="warning"}
 ::node{id="pool" label="Pool saturation" kind="accent"}

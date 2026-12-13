@@ -16,13 +16,13 @@ Turn supplied material into a local HTML file or a folder with media. Write Mark
 
 A sample may illustrate the clarity, tone or scope the author wants. Keep the question open unless the author selected a solution. For alternatives, follow [the open question](references/playbook.md#present-an-open-question) before choosing a layout. If the supplied material covers just one example of a wider question, flag the gap to the lead agent. Research and concept development belong to that agent. Preserve uncertainty and ask only about consequential gaps.
 
-**Revision.** Go directly to the affected source and evidence. Preserve unrelated work, voice and interaction. Keep recurring comparisons stable. Mark any change of units, scale or method beside the figure. Revisit only guidance affected by the change.
+**Revision.** Go directly to the affected source and evidence. Preserve unrelated work, voice and interaction. Keep recurring comparisons stable. Mark any change of units, scale or method beside the figure. Revisit only guidance affected by the change. For an older source, check the [current source and review formats](references/compose.md).
 
 **Specific question.** From this skill folder run `node scripts/craft.mjs <topic>` with a navigator topic, English or Russian phrase, directive or rule ID. Try `rhythm` for sections, `emphasis` for focus, `video-role` for the decision to use video and `video` for syntax. If the match is poor, use the linked guide. For exact fields use [catalog](references/catalog.md), `describe` or `schema --scope directives`.
 
 ## Get to a useful page
 
-**Create.** Start `report.md` with `# Heading` and a paragraph. Keep assets beside it. Run the matching installed CLI or
+**Create.** Start `report.md` with `# Heading` and a paragraph. Keep assets beside it. Use the CLI from the same installation. In a source checkout, run `pnpm build` and use `node dist/node/cli.js` from that checkout for all commands. For a standalone skill, use the matching release (source contract 2 in `schema --json`).
 
 ```sh
 npx --yes agentic-report@0.24.4 build ./report.md --output ./page.html --json
@@ -48,7 +48,11 @@ Trace inputs to outcomes in [architecture](references/architecture.md). Use [dir
 
 If movement matters, [choose a role and place for video](references/compose.md#show-a-recording). Use a ready clip or pass the page goal and permitted material to the Agentic Screencast skill for a new one. Keep the essential information readable without playback. The tools work independently.
 
-Choose a [directive](references/vocabulary-use.md) by what it conveys. Use a declared [extension](references/extensions.md) only for custom work.
+For a recurring view, keep the reader’s scale, units and landmarks. Choose a [directive](references/vocabulary-use.md) for what it conveys. If the drawing itself explains the idea, use `node scripts/craft.mjs drawing` before settling on a layout. A [declared extension](references/extensions.md) can draw on the page or run an isolated model. A standard [composition](references/directed-scenes.md) also supports local density, object surfaces and connection labels.
+
+For custom connectors, [reuse the routing and label helpers](references/extensions.md#draw-a-connection-in-an-effect) in an effect or standalone drawing.
+
+For a model that must acknowledge an exact state, [expose a named area](references/extensions.md#share-a-model-state).
 
 For one technique use `examples --id <id>`. For the full collection use the [atlas](references/atlas.md), `examples --json` or the [gallery builder](scripts/build-atlas.mjs) with `--out ./gallery`.
 

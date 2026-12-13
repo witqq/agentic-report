@@ -29,10 +29,103 @@ const HUG_STEP_PX = 16;
 
 interface IslandMessage {
   readonly protocol?: unknown;
+  request?: unknown;
+  t?: unknown;
+  sample?: unknown;
+  status?: unknown;
+  x?: unknown;
+  y?: unknown;
+  width?: unknown;
+  height?: unknown;
+  vw?: unknown;
+  vh?: unknown;
   readonly version?: unknown;
   readonly type?: unknown;
   readonly px?: unknown;
   readonly frame?: unknown;
+}
+
+interface SampleBox {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+type SampleResult =
+  | {
+      status:
+        | 'unsupported'
+        | 'ready'
+        | 'ambiguous'
+        | 'missing'
+        | 'hidden'
+        | 'invalid'
+        | 'failed'
+        | 'timeout'
+        | 'stale';
+    }
+  | { status: 'box'; rect: SampleBox; viewport: SampleBox; frame: SampleBox };
+interface SampleRequest {
+  t: number;
+  target?: string;
+  moments?: readonly { name: string; start: number; end: number }[];
+}
+type Sampler = (request: SampleRequest) => Promise<SampleResult>;
+const samplers = new WeakMap<HTMLElement, Sampler>();
+
+function sampleResult(message: IslandMessage, frame: HTMLIFrameElement): SampleResult {
+  const { status, x, y, width, height, vw, vh } = message;
+  if (
+    status === 'ready' ||
+    status === 'unsupported' ||
+    status === 'missing' ||
+    status === 'ambiguous' ||
+    status === 'hidden' ||
+    status === 'failed'
+  )
+    return { status };
+  if (
+    status !== 'box' ||
+    typeof x !== 'number' ||
+    typeof y !== 'number' ||
+    typeof width !== 'number' ||
+    typeof height !== 'number' ||
+    typeof vw !== 'number' ||
+    typeof vh !== 'number' ||
+    ![x, y, width, height, vw, vh, x + width, y + height].every(Number.isFinite) ||
+    width <= 0 ||
+    height <= 0 ||
+    vw <= 0 ||
+    vh <= 0
+  )
+    return { status: 'invalid' };
+  if (Math.abs(frame.clientWidth - vw) > 1 || Math.abs(frame.clientHeight - vh) > 1)
+    return { status: 'stale' };
+  const host = frame.getBoundingClientRect();
+  if (!host.width || !host.height) return { status: 'hidden' };
+  return {
+    status: 'box',
+    rect: { x, y, width, height },
+    viewport: { x: 0, y: 0, width: vw, height: vh },
+    frame: { x: host.x, y: host.y, width: host.width, height: host.height },
+  };
+}
+
+async function sample(figure: HTMLElement, request: SampleRequest): Promise<SampleResult> {
+  if (!figure.matches('figure[data-island-document]') || figure.dataset.hydrate === 'none')
+    return { status: 'unsupported' };
+  if (typeof request.target !== 'undefined' && typeof request.target !== 'string')
+    return { status: 'invalid' };
+  hydrate(figure);
+  const sampler = samplers.get(figure);
+  if (!sampler) return { status: 'unsupported' };
+  return sampler(request);
+}
+
+declare global {
+  interface Window {
+    __reportIslands?: { sample: typeof sample };
+  }
 }
 
 function tokens(host: Element): Record<string, string> {
@@ -102,6 +195,8 @@ function hydrate(figure: HTMLElement): void {
     if (!ready || !Number.isFinite(px) || px <= 0 || !Number.isFinite(across)) return;
     figure.dataset.islandInk = String(Math.round(px));
     const room = figure.clientWidth;
+    // A seekable model needs its entire drawing area even at the first state.
+    if (figure.dataset.islandSample === 'enabled') return;
     if (hug.state === 'open') {
       if (Math.abs(across - room) > 1) return;
       if (px < room - HUG_SLACK_PX) {
@@ -118,6 +213,59 @@ function hydrate(figure: HTMLElement): void {
       settle(hug.high);
     else tryWidth(Math.round((hug.low + hug.high) / 2));
   };
+  let lastTime: number | undefined;
+  const renderAt = (t: number) => {
+    if (!ready) return;
+    lastTime = t;
+    send({ type: 'renderAt', t });
+  };
+  let lastRequest = 0;
+  let pending:
+    { id: number; t: number; start: () => void; done: (value: SampleResult) => void } | undefined;
+  samplers.set(
+    figure,
+    ({ t, target, moments = [] }) =>
+      new Promise<SampleResult>((resolve) => {
+        if (
+          !Number.isFinite(t) ||
+          t < 0 ||
+          moments.some(
+            (m) =>
+              !m.name || !Number.isFinite(m.start) || !Number.isFinite(m.end) || m.end < m.start,
+          ) ||
+          new Set(moments.map((m) => m.name)).size !== moments.length
+        ) {
+          resolve({ status: 'invalid' });
+          return;
+        }
+        pending?.done({ status: 'stale' });
+        const id = ++lastRequest;
+        const timeout = window.setTimeout(() => {
+          if (pending?.id === id) pending.done({ status: 'timeout' });
+        }, 3000);
+        pending = {
+          id,
+          t,
+          start: () => {
+            // The first seek can precede hydration. Deliver the missing clock tick before the sample.
+            if (lastTime !== t) renderAt(t);
+            send({
+              type: 'sample',
+              request: id,
+              t,
+              target,
+              moments: moments.map(({ name, start, end }) => ({ name, start, end })),
+            });
+          },
+          done: (value) => {
+            window.clearTimeout(timeout);
+            pending = undefined;
+            resolve(value);
+          },
+        };
+        if (ready) pending.start();
+      }),
+  );
   let lastTheme = '';
   const sendTheme = (): void => {
     const payload = { tokens: tokens(figure), scheme: scheme() };
@@ -136,7 +284,14 @@ function hydrate(figure: HTMLElement): void {
       message.version !== VERSION
     )
       return;
+    if (message.type === 'sampled') {
+      if (pending && pending.id === message.request && pending.t === message.t)
+        pending.done(sampleResult(message, frame));
+      return;
+    }
     if (message.type === 'ready') {
+      if (ready) return;
+      if (message.sample === true) figure.dataset.islandSample = 'enabled';
       ready = true;
       const payload = { tokens: tokens(figure), scheme: scheme() };
       lastTheme = JSON.stringify(payload);
@@ -147,6 +302,7 @@ function hydrate(figure: HTMLElement): void {
         reducedMotion: reducedMotion(),
       });
       figure.dataset.islandState = 'live';
+      pending?.start();
       return;
     }
     if (message.type === 'width') {
@@ -178,7 +334,12 @@ function hydrate(figure: HTMLElement): void {
   }).observe(figure);
   new MutationObserver(sendTheme).observe(document.documentElement, { attributes: true });
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', sendTheme);
-  registerTimed({ at: (t) => send({ type: 'renderAt', t }) });
+  registerTimed({
+    at(t) {
+      if (pending && pending.t !== t) pending.done({ status: 'stale' });
+      renderAt(t);
+    },
+  });
   frame.srcdoc = srcdoc;
   figure.append(frame);
 }
@@ -219,6 +380,7 @@ function scan(root: ParentNode): void {
 }
 
 function start(): void {
+  window.__reportIslands = { sample };
   scan(document);
   // Смена языка вставляет разметку варианта заново: его острова тоже надо запустить.
   new MutationObserver((records) => {

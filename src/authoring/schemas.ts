@@ -151,7 +151,6 @@ export const SCHEMA_CONTRACT_KEYWORD = 'x-agentic-report-contract' as const;
 export interface SchemaContractMetadata {
   readonly currentMajor: number;
   readonly supportedReaderMajors: readonly number[];
-  readonly legacySourceMajor: number;
   readonly evolution: {
     readonly additiveWithinMajor: boolean;
     readonly breakingChangeRequiresNewMajor: boolean;
@@ -196,8 +195,6 @@ export function interpretDirectiveAttributes(
     if (!parsed.success) return { ok: false, reason: 'invalid', attribute };
     values[attribute.name] = parsed.data as string | number | boolean;
   }
-  // Legacy section sources retain their accepted spelling, but resolve to ordinary rectangular media.
-  if (directive.name === 'section' && values.media === 'mask') values.media = 'natural';
   return { ok: true, values };
 }
 
@@ -770,7 +767,6 @@ function contractMetadata(registry: AuthoringRegistryDefinition): SchemaContract
   return {
     currentMajor: registry.contract.major,
     supportedReaderMajors: [...registry.contract.supportedReaderMajors],
-    legacySourceMajor: registry.contract.legacySourceMajor,
     evolution: { ...registry.contract.evolution },
   };
 }

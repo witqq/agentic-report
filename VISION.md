@@ -20,6 +20,7 @@ For example, a template can keep a weekly comparison stable while letting the au
 If an easier default buries the event, improve the default or the local escape.
 
 These are decision criteria. Replace a format, implementation, default or convention when another approach
-serves the purpose better. Respect existing work through compatibility or a deliberate migration.
+serves the purpose better. Keep one current way to express a choice. When retiring a format, update
+its consumers and explain how to move existing work forward.
 If the purpose itself changes, revise this document alongside the decision. Use existing review and
 evidence appropriate to the change. No separate form or score is required.

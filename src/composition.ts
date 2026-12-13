@@ -48,6 +48,7 @@ export interface CompositionCue {
   /** A named dynamic region inside a stable object. */
   readonly slot?: string;
   readonly toSlot?: string;
+  readonly placement?: 'start' | 'middle' | 'end';
   readonly value?: string;
   readonly expression?: string;
   readonly column?: number;
@@ -71,6 +72,7 @@ export interface CompositionObjectState {
   entrance: number;
 }
 export interface CompositionConnection {
+  readonly placement?: CompositionCue['placement'];
   readonly from: string;
   readonly to: string;
   readonly label: string;
@@ -245,6 +247,7 @@ export function compositionFrame(
             from: cue.target,
             to: cue.to,
             label: cue.value ?? '',
+            ...(cue.placement ? { placement: cue.placement } : {}),
             progress,
             ...(cue.relation === undefined ? {} : { relation: cue.relation }),
           });

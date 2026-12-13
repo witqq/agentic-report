@@ -34,8 +34,8 @@ same-thread user/agent text through a separate ordered projection in `src/live/c
 Summary turns and small item pages hydrate bounded recent history without whole tool-heavy turn bodies;
 completion refreshes the affected turn and retains known intermediate messages in unchanged turns.
 Stable item/turn identities reconcile events, history and newer streaming text. The host correlates
-browser client identity plus exact prompt, with conservative unique-prompt compatibility for saved legacy
-questions, so mirrored history cannot become another delivery. Incremental message events update known
+browser questions only when the client identity and exact prompt both match. Messages without
+that identity remain separate. Incremental message events update known
 text; snapshots replace ordering or retention state. The transcript stays in memory and is recovered from
 Codex on attachment, independently of durable question records. It never answers
 original-client approvals or owns the agent process. Explicit standalone mode uses `src/live/codex.ts`,
@@ -121,12 +121,11 @@ Markdown + metadata + local assets + partials + semantic directives
   change layer and starts after the runtime, like the effect engine and the island controller. The review walk and code copy skip `[data-edition-removed]` nodes.
 - `src/review/contract.ts`, `src/review/routing.ts`, `src/review/targets.ts`, and `src/review/binding.ts` own the platform-neutral
   versioned review data contract, bounded canonical serialization, compile-time target inventory,
-  local-input revision, and exact/changed/missing/ambiguous binding. The unchanged version-2 target manifest
-  is separate from single-language review artifact version 3 and multilingual version 4. Version 4 requires
-  a closed locale discriminator and routes to one prepared target manifest before binding; legacy v2/v3
-  input uses a unique exact revision or the primary locale. The optional selected-text anchor stores full
-  start/end target references, Unicode code-point offsets, and a normalized quote. Valid version-2
-  whole-block artifacts normalize into the current single-language shape. Target provenance is captured
+  local-input revision, and exact/changed/missing/ambiguous binding. The version-2 target manifest
+  is separate from single-language review artifact version 3 and multilingual version 4. Each page
+  accepts only the format it exports. Version 4 requires a declared locale before target binding.
+  An optional selected-text anchor stores both target references, Unicode code-point offsets and
+  a normalized quote. Target provenance is captured
   while AST offsets and the partial source map are available; it is never reconstructed from final HTML or
   matched by proximity.
 - `src/response/contract.ts` owns the independent version-1 response manifest and answer artifact. It
@@ -201,7 +200,7 @@ Markdown + metadata + local assets + partials + semantic directives
   add a visualization browser runtime. `src/render/flow-layout.ts` lays out flow diagrams by layers, and
   `src/render/diagram-description.ts` writes a diagram out in words for its `desc` and its
   «diagram in words» disclosure.
-- `src/render/navigation.ts` derives the final explicit-section or legacy H2 inventory structurally from
+- `src/render/navigation.ts` derives the final explicit-section or Markdown H2 inventory structurally from
   enhanced HAST, fills authored in-flow maps with exact headings, and projects optional short labels for the
   shell. Appendix and subordinate headings remain excluded without parsing serialized HTML.
 - `src/authoring/themes.ts` owns the theme contract: the closed theme fields shared by built-in themes,
@@ -348,7 +347,7 @@ Markdown + metadata + local assets + partials + semantic directives
 
 ## Public contracts
 
-The npm package exposes one `agentic-report` executable, one offline ESM root export, and separate `agentic-report/effect` and `agentic-report/live` subpaths. CLI discovery is
+The npm package exposes one `agentic-report` executable, one offline ESM root export, and separate `agentic-report/effect`, `agentic-report/geometry` and `agentic-report/live` subpaths. CLI discovery is
 available through `describe`/`discover`, scoped `schema`, and `examples`. `fix` and its ESM equivalent
 `fixReport()` apply the replacements diagnostics carry in their `fix` field — a file, a range in the
 authored text and the replacement — and write nothing else; a diagnostic carries that field only where
@@ -414,7 +413,7 @@ through the same boundary. Unexpected internal causes and source bodies do not c
 envelopes are not yet independently versioned; the source-contract major is included in validation and
 inspection results.
 
-The current source schema supports title, description, a documented restricted language-tag syntax, an
+The current source schema defaults to version 2 and rejects any other explicit version. It supports title, description, a documented restricted language-tag syntax, an
 optional fixed-shape `en`/`ru` localization map, a theme, a colour scheme, layout, optional scroll
 progress, a default-on boolean package attribution, and output defaults.
 `attribution: false` removes only the renderer-owned
@@ -447,17 +446,16 @@ compiled values cannot fall back to a host or hardcoded locale.
 The `section` directive is restricted to the Markdown root. It creates one real `<section>` labelled by an
 owned visible H2, with a validated explicit ID or deterministic title-derived ID. Explicit duplicates and
 unsafe IDs fail; generated collisions receive deterministic suffixes. When explicit sections exist they
-are the primary navigation inventory, using `nav` when supplied; documents without them use legacy H2
+are the primary navigation inventory, using `nav` when supplied; documents without them use Markdown H2
 headings. H3 and component IDs remain owned descendant hash targets but do not become primary links.
 The same registry owns the closed high-level section recipes (`SECTION_RECIPES`, listed in the catalog)
 and the detailed visual grammar for each section: composition, viewport,
 density, typography, media treatment, image and video fit/aspect/focal point, decorative surface, transition, scene,
-interaction, and choreography. Legacy `reveal` remains a false-by-default entrance alias. Validation emits
+interaction, and choreography. Validation emits
 only normalized data attributes; package CSS interprets them for both output formats. This keeps author CSS,
 class names, arbitrary values, callbacks, and layout JavaScript outside the public source boundary. Media
-treatment does not absorb image framing: `media` owns natural/layers/gallery/bleed behavior. The directive
-schema normalizes the accepted legacy `mask` spelling to `natural` before emitting data attributes, so it
-adds no angular clipping. `media-fit`, `media-aspect`, and `focal` remain independent. Layered presentation transforms image
+treatment does not absorb image framing. `media` owns natural/layers/gallery/bleed behavior.
+`media-fit`, `media-aspect`, and `focal` remain independent. Layered presentation transforms image
 descendants rather than semantic cards or review-target owners, so browser range geometry remains stable.
 Recipe values resolve before the existing incompatible-combination rules and explicitly authored detailed
 attributes apply last. Optional card `href` values reuse the safe-link constraint; the authored tree rejects
@@ -524,7 +522,7 @@ Glossary definitions default to their authored inline position. A source-mapped 
 quotes, lead blocks, or unrelated component parents. After review targeting, the complete already-targeted
 definition is removed from its section without a placeholder and moves into one package-owned labelled
 appendix in authored document order. Its heading is marked
-as package-owned navigation-excluded content, so explicit-section and legacy-H2 primary inventories remain
+as package-owned navigation-excluded content, so explicit-section and Markdown H2 primary inventories remain
 the document's reading route. Popover links still target the same collision-free definition IDs. Code-term
 panels reuse the existing delegated glossary runtime; code copy clones the code element and removes generated
 panels before reading text.
@@ -811,8 +809,8 @@ visibility without replacing either SVG node.
 The topbar Review action opens only the current/prior thread list plus import/export. Desktop shows a fixed
 non-modal overlay and mobile a native modal bottom sheet; neither mode changes report width, margin, or
 authored flow. Choosing a current or bindable prior item closes the list, brings its target into view, and
-opens the same anchored popover. Valid legacy whole-block threads remain list-accessible but the reader
-cannot create a new one. List-origin popovers return focus to the visible Review entry rather than a control in
+opens the same anchored popover. Whole-block discussions appear in the list. List-origin popovers
+return focus to the visible Review entry rather than a control in
 the closed list; other close paths return to their relevant opener. State remains in memory until explicit
 canonical import or download.
 
@@ -820,17 +818,15 @@ Single-language review protocol version 3 stores discussion threads as ordered r
 Multilingual version 4 has the same thread model and additionally requires `report.locale`; browser export
 uses the active locale, and the shared Node router selects that still-declared locale before binding. A
 version-4 target may remain `missing` within its locale when its old source and targets disappeared; a
-foreign locale is rejected without substituting another variant. Legacy v2/v3 input first uses a unique
-matching report revision and otherwise follows the primary-locale migration rule. Each segment owns its
+foreign locale is rejected without substituting another variant. Each segment owns its
 report revision, source target, optional selected-text anchor, ordered user/agent messages and resolved flag.
 An anchor repeats the start target as an enforced invariant and supplies the end target, code-point offsets,
 and bounded NFC quote. Subject uniqueness distinguishes a whole-block thread and multiple ranges on the same
 target while rejecting duplicate exact subjects. A changed continuation appends a current segment without
 rewriting historical targets or messages. Equivalent artifacts serialize deterministically without clocks or
-random IDs. Valid version-2 whole-block artifacts normalize losslessly to version 3; a selection field cannot
-masquerade under the closed version-2 schema. The browser can edit messages and resolve or reopen a thread;
-ordinary decision/checklist directives remain static report content and create no review requirements or
-approval gates. Version-1 formal review files fail at the version boundary without changing current state.
+random IDs. The browser can edit messages and resolve or reopen a thread.
+Decision and checklist directives remain static report content and create no review requirements or
+approval gates. An unsupported review version fails without changing current state.
 
 An optional confined prior-review sidecar enters common preparation before publication. Preparation routes
 its locale/revision, then embeds the parsed artifact plus exact/changed/missing/ambiguous bindings only in the
@@ -875,7 +871,7 @@ instance with its buttons, keys while focus is inside it, the Fullscreen API or 
 and the `#<id>/<n>` address; the compiler numbers a deck's slides and steps with the same helper
 (`src/blocks/slide-steps.ts`). Section transition, scene, interaction, and choreography roles default to `none`
 when no recipe supplies them; explicit attributes override recipe defaults.
-Reveal and legacy `reveal=true` use a one-time 24-pixel, 420-millisecond entrance on section contents while
+`transition="reveal"` uses a one-time 16-pixel, 420-millisecond entrance on section contents while
 the anchor owner remains stable; stagger applies it to at most 12 direct children in 90-millisecond steps.
 The one-shot observer activates on viewport intersection without requiring a fraction of the section's
 height, so long content remains reachable. Progress scenes drive normalized media movement and bounded
@@ -889,6 +885,8 @@ hidden pending content; coarse pointers receive no pointer effects. An absent or
 resize, short-final and document-bottom ownership through bounded terminal geometry selection.
 
 ## Directed composition scenes
+
+The browser measures label text and supplies path samples. `composition-route.ts` owns routing and placement for both built-in scenes and the public geometry module. Effects use this module through `ctx.geometry` within the existing import policy.
 
 `src/blocks/composition.ts` declares composition, object, scene-group, slot and cue as one block family, validates local references and action-specific fields, and prepares static final content plus inert original templates. `src/composition.ts` owns the composition identities, ten actions, step syntax and pure frame reconstruction. Copy and transfer commit on arrival, transfer empties its source, and replacing a value never rewrites its owner's title. Named slots retain stable owner definitions; scene groups express containment with independent responsive arrangements. Object review identities are scoped through the registry ownership contract before HAST enhancement.
 
@@ -1304,6 +1302,8 @@ width between by halves to a 16 px step; the width holds until the figure's widt
 keeps the last report in `data-island-ink`, which `snapshot --measure` reads. The bridge applies tokens as
 custom properties on the island root and exposes `window.agenticReportIsland.on(type, callback)`. Until
 `ready` the static body shows; print and readers without scripts always see it, never the frame.
+
+A model that registers `sample` at startup opts out of width fitting. Its `ready` advertises support. The host sends `sample` with a request number, scene seconds, named intervals and an optional target. The bridge serializes callbacks and replies `sampled` with the same request and time. The controller checks the sending frame, protocol, version, current request, time and geometry. A superseded request becomes `stale`. The timeout bounds the wait. The result is a declaration from an opaque origin.
 
 **Effect targets (`kind: effect`).** An effect declares target attributes with closed values on built-in
 directives. The page vocabulary adds them to those directives only when the page declares the effect, so

@@ -1,5 +1,5 @@
 ---
-contractVersion: 1
+contractVersion: 2
 title: Центр управления поставкой
 description: Что готово к выпуску и кто отвечает за оставшиеся задачи.
 language: ru

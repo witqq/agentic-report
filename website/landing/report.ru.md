@@ -1,5 +1,5 @@
 ---
-contractVersion: 1
+contractVersion: 2
 title: Agentic Report · Превратите выводы в страницу
 description: Собирайте интерактивные страницы из Markdown и локальных данных. Читатель может изучать данные и обсуждать фрагменты.
 language: ru

@@ -25,8 +25,10 @@ Use the `recipe` attribute on `section` when the layout clarifies its job. For e
   gesture). `motion` sets the movement level — `none`, `restrained`, or `expressive` (default); the build
   refuses a technique above it. A frontmatter value
   outside its domain fails with `INVALID_MANIFEST`, and the diagnostic lists the allowed values in
-  `details.issues`. `contractVersion` names the source-contract major the source is written for; omit it
-  for version 1, which is what a source without it is read as.
+  `details.issues`. Omit `contractVersion` or set it to `2` in each entry. When updating a source that
+  declares `1`, replace `media="mask"` with `media="natural"` and `reveal="true"` with `transition="reveal"`.
+  Keep an existing explicit transition and remove the boolean flag. Remove `reveal="false"`.
+  In a flow diagram rename `direction` to `layout` without changing the value.
 
 - When the handoff needs English and Russian, keep one language in the primary entry and declare the other
   confined Markdown file with `localizations.en` or `localizations.ru`. Translate authored prose, partials,
@@ -389,7 +391,7 @@ Use Review Workspace for local selected-text discussion; it ships only with `rev
 frontmatter or when a prior sidecar is passed through `--review`. A reader selects text, chooses **Create
 note**, and writes in the anchored thread; the topbar **Review** action lists, imports, and exports threads
 as a deterministic `review.json` (version 3 for a single-language page, version 4 with the active locale for
-a multilingual one). For a follow-up build, pass the prior artifact with `build --review review.json`;
+a multilingual one). Use only the format for this page. Export fresh feedback if the version differs. For a follow-up build, pass the prior artifact with `build --review review.json`;
 stale bindings stay as prior revision segments. Never imply an account or signature, and never rewrite the
 Markdown from a review file. A report may contain at most 5,000 reviewable targets.
 

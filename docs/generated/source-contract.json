@@ -1,5 +1,5 @@
 {
-  "contractVersion": 1,
+  "contractVersion": 2,
   "source": {
     "entry": "Markdown file or directory containing report.md/index.md",
     "metadata": ["YAML/JSON manifest", "YAML frontmatter"],
@@ -162,10 +162,10 @@
         },
         "media": {
           "kind": "enum",
-          "values": ["natural", "mask", "layers", "gallery", "bleed"],
+          "values": ["natural", "layers", "gallery", "bleed"],
           "required": false,
           "default": "natural",
-          "description": "Art direction for confined local images inside the section. Legacy mask is accepted as an alias for natural; images have no angular clipping."
+          "description": "Art direction for confined local images inside the section. Use natural for rectangular images."
         },
         "media-fit": {
           "kind": "enum",
@@ -251,12 +251,6 @@
           "required": false,
           "default": "none",
           "description": "Semantic ordered emphasis for metrics and visualizations."
-        },
-        "reveal": {
-          "kind": "boolean",
-          "required": false,
-          "default": false,
-          "description": "Enables one package-owned one-time section reveal in the normal-motion profile."
         },
         "state": {
           "kind": "string",
@@ -1890,13 +1884,6 @@
           "default": "flow",
           "description": "Diagram form."
         },
-        "direction": {
-          "kind": "enum",
-          "values": ["auto", "right", "down"],
-          "required": false,
-          "default": "auto",
-          "description": "Direction in which flow layers follow each other; auto lets the layout pick the one that reads larger on the page."
-        },
         "layout": {
           "kind": "enum",
           "values": ["auto", "down", "right", "orthogonal"],
@@ -2333,6 +2320,13 @@
           "required": true,
           "description": "Stable composition id for selection and inspection."
         },
+        "density": {
+          "kind": "enum",
+          "values": ["regular", "compact"],
+          "required": false,
+          "default": "regular",
+          "description": "Local spacing around objects and their notes."
+        },
         "layout": {
           "kind": "enum",
           "values": ["auto", "row", "column", "grid"],
@@ -2392,6 +2386,13 @@
           "pattern": "^[a-z][a-z0-9-]{0,63}$",
           "required": true,
           "description": "Local object name."
+        },
+        "treatment": {
+          "kind": "enum",
+          "values": ["auto", "bare", "rail", "panel"],
+          "required": false,
+          "default": "auto",
+          "description": "Local surface. Use bare for shared space, rail for a reading edge or panel for a separate item."
         },
         "title": {
           "kind": "string",
@@ -2498,6 +2499,12 @@
           "maxLength": 160,
           "required": false,
           "description": "Replacement text or connection label."
+        },
+        "placement": {
+          "kind": "enum",
+          "values": ["start", "middle", "end"],
+          "required": false,
+          "description": "Prefer a label near the source, centre or destination, subject to clearance."
         },
         "expression": {
           "kind": "string",
@@ -5305,7 +5312,6 @@
         "edges": { "maximum": 40 },
         "selfEdges": true,
         "layouts": ["auto", "down", "right", "orthogonal"],
-        "directions": ["auto", "right", "down"],
         "groups": { "maximum": 5, "minimumMembers": 1, "requireEveryNode": false }
       },
       "sequence": {
@@ -5313,7 +5319,7 @@
         "messages": { "minimum": 1, "maximum": 40, "labelRequired": true },
         "groups": false,
         "participantGroups": false,
-        "direction": "forbidden",
+        "layout": "forbidden",
         "selfMessages": true
       }
     }
@@ -5340,7 +5346,6 @@
     {
       "subject": "diagram/flow",
       "rules": [
-        { "id": "layout-or-direction", "dependsOn": [] },
         { "id": "node-count", "dependsOn": [] },
         { "id": "edge-count", "dependsOn": [] },
         { "id": "group-count", "dependsOn": [] }
@@ -5368,7 +5373,6 @@
       "subject": "diagram/sequence",
       "rules": [
         { "id": "no-groups", "dependsOn": [] },
-        { "id": "no-direction", "dependsOn": [] },
         { "id": "no-layout", "dependsOn": [] },
         { "id": "participant-count", "dependsOn": [] },
         { "id": "message-count", "dependsOn": [] }

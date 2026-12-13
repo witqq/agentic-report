@@ -1,5 +1,5 @@
 ---
-contractVersion: 1
+contractVersion: 2
 title: От Markdown к странице, которой хочется поделиться
 description: Как агент собирает из Markdown страницу, которая открывается без сети.
 language: ru

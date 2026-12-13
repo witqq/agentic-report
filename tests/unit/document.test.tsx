@@ -32,7 +32,7 @@ const baseOptions = {
   contentSecurityPolicy: "default-src 'none'",
   styles: { inline: ':root{}' },
   reviewManifest: {
-    contractVersion: 1,
+    contractVersion: 2,
     reportRevision: `sha256:${'a'.repeat(64)}`,
     targets: [],
   },
@@ -80,7 +80,7 @@ describe('renderDocument runtime boundary', () => {
         { id: 'b', label: 'Б', depth: 2 },
       ],
       reviewManifest: {
-        contractVersion: 1,
+        contractVersion: 2,
         reportRevision: `sha256:${'b'.repeat(64)}`,
         targets: [
           {
@@ -195,7 +195,7 @@ describe('renderDocument runtime boundary', () => {
       page: { ...inlineOptions.page, review: true },
       contentHtml: '<p id="report-review-dialog" data-review-target="rt-target">Review target</p>',
       reviewManifest: {
-        contractVersion: 1,
+        contractVersion: 2,
         reportRevision: `sha256:${'b'.repeat(64)}`,
         targets: [
           {
@@ -287,7 +287,7 @@ describe('renderDocument runtime boundary', () => {
       ...inlineOptions,
       contentHtml: '<p data-review-target="rt-target">Review target</p>',
       reviewManifest: {
-        contractVersion: 1,
+        contractVersion: 2,
         reportRevision: `sha256:${'b'.repeat(64)}`,
         targets: [
           {

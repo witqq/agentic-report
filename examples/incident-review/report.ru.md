@@ -1,5 +1,5 @@
 ---
-contractVersion: 1
+contractVersion: 2
 title: Разбор инцидента P1 в OrbitDesk
 description: Вымышленный командный разбор сервисного инцидента с влиянием, причинными данными, восстановлением и ответственными действиями.
 language: ru
@@ -60,7 +60,7 @@ language: ru
 
 :::::section{title="Что отказало" id="cause" nav="Причина" width="wide" align="start" tone="soft" composition="split" viewport="bounded" section-density="editorial" type="editorial" surface="grid" transition="stagger" choreography="cascade"}
 
-:::diagram{title="Причинная цепочка" description="Тайм-аут провайдера вызвал неограниченные повторы адаптера, насытил общий пул соединений и привёл к ошибкам оформления." direction="down"}
+:::diagram{title="Причинная цепочка" description="Тайм-аут провайдера вызвал неограниченные повторы адаптера, насытил общий пул соединений и привёл к ошибкам оформления." layout="down"}
 ::node{id="timeout" label="Тайм-аут провайдера" kind="warning"}
 ::node{id="retry" label="Усиление повторов" kind="warning"}
 ::node{id="pool" label="Насыщение пула" kind="accent"}

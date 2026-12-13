@@ -1,5 +1,5 @@
 ---
-contractVersion: 1
+contractVersion: 2
 title: AI support vendor decision packet
 description: A fictional security and procurement decision comparing hard gates, weighted evidence, and conditional adoption.
 language: en

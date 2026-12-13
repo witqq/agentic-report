@@ -26,14 +26,14 @@ const portable: boolean = true;
 The authored content remains useful without executing author code.
 :::
 
-::::::composition{id="directed" title="A value beside code" kind="diagram-code" layout="column" align="stretch"}
+::::::composition{density="compact" id="directed" title="A value beside code" kind="diagram-code" layout="column" align="stretch"}
 :::::scene-group{id="owners" title="Stable owners" layout="row" align="start"}
 ::::object{id="original" title="Original" role="source"}
 :::slot{id="value" title="Original value"}
 1
 :::
 ::::
-::::object{id="result" title="Result" role="result"}
+::::object{treatment="rail" id="result" title="Result" role="result"}
 :::slot{id="value" title="Local value"}
 Waiting.
 :::
@@ -48,7 +48,7 @@ consume(value);
 
 :::
 ::cue{at="b1" action="focus" target="source" lines="1" expression="value" column="7" emphasis="brackets" duration="0.6"}
-::cue{at="b2" action="connect" target="source" to="result" relation="data" value="data"}
+::cue{at="b2" action="connect" target="source" to="result" relation="data" value="data" placement="end"}
 ::cue{at="b2" until="b2.end" action="annotate" target="source" lines="2" to="result" value="Consume the copied value."}
 ::cue{at="b2" action="copy" target="original" slot="value" to="result" toSlot="value"}
 ::cue{at="b3" action="trace" target="source" to="result" effect="beam"}

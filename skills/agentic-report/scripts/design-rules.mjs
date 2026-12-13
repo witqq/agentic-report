@@ -103,7 +103,7 @@ const RULES = {
     if (effects <= MAXIMUM_EFFECTS) return undefined;
     return {
       message: `The page has ${effects} pointer effects (${pointer} section interactions, ${structure.magneticActions} magnetic actions).`,
-      hint: 'Keep the one effect that carries meaning, usually on the opening, and remove the rest.',
+      hint: 'This total cannot establish competition. Check which effects share a viewport and gesture. Keep independent interactions. Reduce simultaneous motion only if it obscures the subject.',
     };
   },
   // Catches a wall of repeats: a long run of cards that all share one form, so nothing but the words tells
@@ -208,7 +208,6 @@ const CLICHES = {
   'DR-CARD-SAMENESS': 'A bento grid of feature cards',
   'DR-HEADING-EMOJI': 'Emoji as feature icons',
 };
-const AVERAGE_PAGE_CLICHES = 3;
 
 const BRIEF_SOURCES = ['request', 'asked', 'inferred'];
 
@@ -315,8 +314,6 @@ export function checkDesign(input) {
     cliches: {
       count: cliches.length,
       found: cliches,
-      // Legacy count threshold. Only a reader can judge whether repetition serves this page.
-      average: cliches.length >= AVERAGE_PAGE_CLICHES,
     },
     switchedOff,
     rejectedSwitches: rejected,

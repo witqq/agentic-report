@@ -1,5 +1,5 @@
 ---
-contractVersion: 1
+contractVersion: 2
 title: Сезон Kestrel на четырёх экранах
 description: Спутник обзора приёмов на сети Kestrel, рассказанный по одной мысли на экран в раскладке screens.
 language: ru

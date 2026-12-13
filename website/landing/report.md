@@ -1,5 +1,5 @@
 ---
-contractVersion: 1
+contractVersion: 2
 title: Agentic Report · Give your findings a page
 description: Build interactive pages from Markdown and local data. Let the reader inspect evidence and discuss passages.
 language: en

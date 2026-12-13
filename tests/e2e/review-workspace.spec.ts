@@ -276,9 +276,7 @@ for (const format of formats) {
         }),
       ),
     });
-    await expect(page.locator('[data-review-error]')).toContainText(
-      'Version 1 reviews are unsupported',
-    );
+    await expect(page.locator('[data-review-error]')).toContainText('Unsupported review version.');
     await expect(page.locator('[data-review-thread-messages]')).toContainText('Keep this message.');
   });
 }
@@ -305,7 +303,7 @@ test('valid sparse message identities append without collision', async ({ page }
     mimeType: 'application/json',
     buffer: Buffer.from(
       JSON.stringify({
-        contractVersion: 2,
+        contractVersion: 3,
         report: { revision: manifest.reportRevision },
         threads: [
           {
@@ -618,23 +616,23 @@ test('one export keeps a whole-block thread and multiple selections from that bl
   const targetId = await target.getAttribute('data-review-target');
   const targetRef = manifest.targets.find((item: { id: string }) => item.id === targetId);
   await page.locator('[data-review-import]').setInputFiles({
-    name: 'legacy-whole-block.json',
+    name: 'whole-block.json',
     mimeType: 'application/json',
     buffer: Buffer.from(
       JSON.stringify({
-        contractVersion: 2,
+        contractVersion: 3,
         report: { revision: manifest.reportRevision },
         threads: [
           {
-            id: `thread-${targetId}-legacy`,
+            id: `thread-${targetId}-block`,
             segments: [
               {
-                id: `segment-${targetId}-legacy`,
+                id: `segment-${targetId}-block`,
                 reportRevision: manifest.reportRevision,
                 target: targetRef,
                 resolved: false,
                 messages: [
-                  { id: 'message-legacy', author: 'user', message: 'Whole-block context.' },
+                  { id: 'message-block', author: 'user', message: 'Whole-block context.' },
                 ],
               },
             ],

@@ -1,5 +1,5 @@
 ---
-contractVersion: 1
+contractVersion: 2
 title: Executive decision brief
 description: A decision page — move nightly integration builds onto the shared cache — with its evidence, its path, and who owns each step.
 language: en

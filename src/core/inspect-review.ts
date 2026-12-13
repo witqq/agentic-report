@@ -8,7 +8,7 @@ import {
   ReviewContractError,
   MAX_REVIEW_FILE_BYTES,
 } from '../review/contract.js';
-import { ReviewLocaleRoutingError, selectReviewLocaleVariant } from '../review/routing.js';
+import { selectReviewLocaleVariant } from '../review/routing.js';
 import { resolveLocalPath } from '../source/load-source.js';
 import { prepareReport } from './prepare-report.js';
 
@@ -21,30 +21,7 @@ export async function inspectReview(options: InspectReviewOptions): Promise<Insp
     'REVIEW_OUTSIDE_SOURCE',
   );
   const review = await readReviewArtifact(reviewPath);
-  let variant: (typeof prepared.variants)[number];
-  try {
-    variant = selectReviewLocaleVariant(
-      review,
-      prepared.variants.map((entry) => ({
-        ...entry,
-        manifest: entry.reviewManifest,
-      })),
-    );
-  } catch (error) {
-    if (!(error instanceof ReviewLocaleRoutingError)) throw error;
-    throw new AgenticReportError({
-      level: 'error',
-      code:
-        error.reason === 'unsupported-locale'
-          ? 'REVIEW_LOCALE_UNSUPPORTED'
-          : 'REVIEW_LOCALE_AMBIGUOUS',
-      message: error.message,
-      remediation:
-        error.reason === 'unsupported-locale'
-          ? 'Use a review exported from one of this report’s declared locales.'
-          : 'Use a version-4 multilingual review carrying an explicit locale.',
-    });
-  }
+  const variant = selectReviewLocaleVariant(review, prepared.variants);
   const bound = bindReviewArtifact(review, variant.reviewManifest);
   return sanitizeTransportValue({
     contractVersion: review.contractVersion,
@@ -102,7 +79,7 @@ async function readReviewArtifact(reviewPath: string) {
         code: error.unsupportedVersion ? 'REVIEW_VERSION_UNSUPPORTED' : 'REVIEW_ARTIFACT_INVALID',
         message: error.message,
         remediation: error.unsupportedVersion
-          ? 'Export a current review from this report; legacy version 2 is also accepted.'
+          ? 'Export a current review from this report.'
           : 'Regenerate the review from the bound report or fix the reported fields.',
         source: { file: reviewPath },
         details: { issues: error.issues },

@@ -1,5 +1,5 @@
 ---
-contractVersion: 1
+contractVersion: 2
 title: Release decision report
 description: What we verified locally and what is left before publication.
 language: en

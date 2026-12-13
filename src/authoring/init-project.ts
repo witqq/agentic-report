@@ -36,7 +36,7 @@ export async function initProject(options: InitProjectOptions): Promise<InitProj
       {
         relativePath: starter.entry,
         bytes: Buffer.from(
-          `---\ncontractVersion: 1\nlayout: ${category.layout}\n---\n\n# ${heading}\n`,
+          `---\ncontractVersion: ${authoringRegistry.contract.major}\nlayout: ${category.layout}\n---\n\n# ${heading}\n`,
         ),
       },
     ];

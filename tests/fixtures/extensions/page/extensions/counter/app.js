@@ -14,6 +14,9 @@ island.on('init', (message) => {
 });
 island.on('renderAt', (message) => {
   document.body.dataset.renderAt = String(message.t);
+  requestAnimationFrame((time) => {
+    document.body.dataset.raf = String(time);
+  });
 });
 // The island has an opaque origin and no network: both probes must fail.
 try {
@@ -29,3 +32,14 @@ fetch('https://example.com/').then(
     document.body.dataset.network = 'blocked';
   },
 );
+
+island.on('sample', async ({ t, moments }) => {
+  await document.fonts.ready;
+  if (window.__clock?.settle) {
+    await new Promise(requestAnimationFrame);
+    await new Promise(requestAnimationFrame);
+  }
+  output.setAttribute('data-island-target', 'count');
+  output.style.display = 'inline-block';
+  output.style.transform = 'translateX(' + (t >= (moments[0]?.start ?? 2) ? 30 : 0) + 'px)';
+});

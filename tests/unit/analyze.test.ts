@@ -84,7 +84,7 @@ describe('report analysis', () => {
     expect(single.embeddedAssets).toBeGreaterThan(0);
 
     expect(validated).toStrictEqual({
-      contractVersion: 1,
+      contractVersion: 2,
       projectPath: paritySource,
       entryPath: path.join(paritySource, 'report.md'),
       format: 'single-file',
@@ -93,7 +93,7 @@ describe('report analysis', () => {
     });
 
     expect(inspected).toMatchObject({
-      contractVersion: 1,
+      contractVersion: 2,
       projectPath: paritySource,
       entryPath: path.join(paritySource, 'report.md'),
       output: { format: 'single-file', runtimePlacement: 'inline' },
@@ -550,7 +550,7 @@ describe('report analysis', () => {
       },
     });
 
-    await writeFile(reviewPath, JSON.stringify({ contractVersion: 2 }));
+    await writeFile(reviewPath, JSON.stringify({ contractVersion: 3 }));
     await expect(inspectReview({ input: workspace, review: 'review.json' })).rejects.toMatchObject({
       diagnostic: {
         code: 'REVIEW_ARTIFACT_INVALID',

@@ -1,5 +1,5 @@
 ---
-contractVersion: 1
+contractVersion: 2
 title: Форма ответа по решению о релизе
 description: Вымышленная локальная форма со всеми видами структурированных ответов.
 language: ru

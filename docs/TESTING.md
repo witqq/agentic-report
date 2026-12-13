@@ -87,8 +87,8 @@ command; only the test runs of it moved.
   single-language/`und` English fallback, Russian count forms, locale-scoped equal-name fonts, deterministic
   merged resources, localized review binding/target fallbacks, and explicit-locale visualization number
   formatting, deterministic version-2 review-target manifests and per-locale local-input revisions, strict
-  canonical single-language version-3 and multilingual version-4 review JSON with version-2 whole-block
-  normalization, locale-first/legacy-revision routing, fully missing localized targets, foreign-locale
+  canonical single-language version-3 and multilingual version-4 review JSON, refusal of earlier
+  versions and locale-free multilingual input, fully missing localized targets, foreign-locale
   refusal, selected-text anchor structure, subject uniqueness, and two-endpoint binding,
   strict response form/artifact parsing, kind-specific answer domains, untouched/default distinction,
   canonical response JSON and foreign/stale/prototype-like rejection,
@@ -115,7 +115,7 @@ command; only the test runs of it moved.
   inventory beside the container's refusal,
   semantic copyable-prose ownership and nested behavior/code rejection,
   generated in-flow contents in both formats with exact-heading/short-navigation divergence, final ID
-  collision handling, rename/reorder synchronization, repeated declarations, legacy/explicit H3 and
+  collision handling, rename/reorder synchronization, repeated declarations, Markdown/explicit H3 and
   appendix exclusion, zero/one cardinality, and invalid form/attribute/label/placement diagnostics,
   bounded first/unique lead paragraphs, direct-section appendix extraction, root/section definition order,
   collision-resolved glossary links, preserved review targets, empty-source-flow removal, and invalid
@@ -181,8 +181,7 @@ command; only the test runs of it moved.
   `file://` in desktop and mobile profiles, including their page data contract and local images. All six
   visual composition families are also exercised in one ordinary bilingual non-landing artifact at
   ultrawide, tall portrait, desktop, mobile, and narrow-mobile viewports. That coverage distinguishes
-  computed stage/split/mosaic/story/stack layouts; natural, layered, gallery, and bleed media; legacy
-  `mask` normalization to `natural` without angular clipping or loss of authored framing; independent
+  computed stage/split/mosaic/story/stack layouts, natural, layered, gallery, and bleed media, independent
   fit/aspect/focal framing; distinct decorative surfaces; authored-order mobile flattening; local gallery
   overflow; image completion; and document containment. Dedicated video coverage frames a landscape
   recording, in both the directive and the Markdown-image player, into a section's portrait and square
@@ -298,7 +297,7 @@ command; only the test runs of it moved.
   always-on annotation on a `review: true` page from the retired mode/block-control and layout-shifting
   designs. It exercises
   desktop/mobile list-overlay semantics, unchanged report geometry, ordered user/agent messages, reply/edit,
-  resolved/reopened highlights, version-1 rejection, list-only version-2 whole-block import, strict
+  resolved/reopened highlights, unsupported version rejection, whole-block import, strict
   substring, inline-markup, adjacent, overlapping, and cross-target anchors, keyboard-focused localized
   **Create note**, exact saved-range **View thread**, focus markers, pointer/touch **View thread**, cancelled
   pointer-state isolation, visible current/prior list-origin focus return, offscreen list navigation, multiple
@@ -463,8 +462,8 @@ answers and retains terminal cancellation across restart. Active cancellation, r
 requests and real persistence refusal distinguish safe feedback from false acceptance or cancellation.
 
 The same Unix fixture distinguishes terminal input during an acknowledged active reader turn, later
-streaming/final agent text, stable history/event identities, exact browser correlation, legacy prompt
-compatibility and restart without replay. Small item pages recover intervening messages from tool-heavy
+streaming/final agent text, stable history/event identities, browser correlation by client identity and
+prompt, and restart without replay. Small item pages recover intervening messages from tool-heavy
 turns, and malformed history produces a recoverable warning while delivery remains available.
 `tests/unit/live-conversation.test.ts` protects authoritative ordering, newer-event precedence over a stale
 read, final-text precedence over late deltas, omitted tool/reasoning/asset fields and retained count/text/byte

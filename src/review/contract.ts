@@ -3,7 +3,6 @@ import type { PageLocaleChoice } from '../authoring/registry.js';
 
 export const REVIEW_CONTRACT_VERSION = 3 as const;
 export const MULTILINGUAL_REVIEW_CONTRACT_VERSION = 4 as const;
-export const LEGACY_REVIEW_CONTRACT_VERSION = 2 as const;
 export const REVIEW_TARGET_MANIFEST_VERSION = 2 as const;
 export const MAX_REVIEW_THREADS = 500;
 export const MAX_REVIEW_SEGMENTS = 500;
@@ -115,7 +114,8 @@ export class ReviewContractError extends Error {
   public constructor(
     public readonly issues: readonly ReviewContractIssue[],
     public readonly unsupportedVersion = false,
-    expectedVersion: number = REVIEW_CONTRACT_VERSION,
+    expectedVersion:
+      number | string = `${REVIEW_CONTRACT_VERSION} or ${MULTILINGUAL_REVIEW_CONTRACT_VERSION}`,
   ) {
     super(
       unsupportedVersion
@@ -149,7 +149,7 @@ export function parseReviewArtifact(input: unknown): ReviewArtifact {
     add(issues, '$.threads', `must contain at most ${MAX_REVIEW_THREADS} threads`);
   else
     record.threads.forEach((value, index) => {
-      const item = thread(value, `$.threads[${index}]`, issues, version);
+      const item = thread(value, `$.threads[${index}]`, issues);
       if (item) threads.push(item);
     });
   unique(
@@ -233,22 +233,18 @@ export function serializeReviewArtifact(input: ReviewArtifact): string {
 
 function artifactVersioned(input: unknown): {
   readonly record: Readonly<Record<string, unknown>>;
-  readonly version:
-    | typeof MULTILINGUAL_REVIEW_CONTRACT_VERSION
-    | typeof REVIEW_CONTRACT_VERSION
-    | typeof LEGACY_REVIEW_CONTRACT_VERSION;
+  readonly version: ReviewArtifact['contractVersion'];
 } {
   if (!plain(input)) throw new ReviewContractError([{ path: '$', message: 'must be an object' }]);
   if (
     input.contractVersion !== REVIEW_CONTRACT_VERSION &&
-    input.contractVersion !== MULTILINGUAL_REVIEW_CONTRACT_VERSION &&
-    input.contractVersion !== LEGACY_REVIEW_CONTRACT_VERSION
+    input.contractVersion !== MULTILINGUAL_REVIEW_CONTRACT_VERSION
   )
     throw new ReviewContractError(
       [
         {
           path: '$.contractVersion',
-          message: `must equal multilingual ${MULTILINGUAL_REVIEW_CONTRACT_VERSION}, single-language ${REVIEW_CONTRACT_VERSION}, or legacy ${LEGACY_REVIEW_CONTRACT_VERSION}; version 1 formal reviews are not supported`,
+          message: `must equal ${REVIEW_CONTRACT_VERSION} for a single-language page or ${MULTILINGUAL_REVIEW_CONTRACT_VERSION} for a multilingual page`,
         },
       ],
       true,
@@ -276,10 +272,6 @@ function thread(
   input: unknown,
   path: string,
   issues: ReviewContractIssue[],
-  version:
-    | typeof MULTILINGUAL_REVIEW_CONTRACT_VERSION
-    | typeof REVIEW_CONTRACT_VERSION
-    | typeof LEGACY_REVIEW_CONTRACT_VERSION,
 ): ReviewThread | undefined {
   const record = object(input, path, issues);
   if (!record) return;
@@ -291,7 +283,7 @@ function thread(
     add(issues, `${path}.segments`, `must contain at most ${MAX_REVIEW_SEGMENTS} segments`);
   else
     record.segments.forEach((value, index) => {
-      const item = segment(value, `${path}.segments[${index}]`, issues, version);
+      const item = segment(value, `${path}.segments[${index}]`, issues);
       if (item) segments.push(item);
     });
   unique(
@@ -320,18 +312,12 @@ function segment(
   input: unknown,
   path: string,
   issues: ReviewContractIssue[],
-  version:
-    | typeof MULTILINGUAL_REVIEW_CONTRACT_VERSION
-    | typeof REVIEW_CONTRACT_VERSION
-    | typeof LEGACY_REVIEW_CONTRACT_VERSION,
 ): ReviewThreadSegment | undefined {
   const record = object(input, path, issues);
   if (!record) return;
   exact(
     record,
-    version !== LEGACY_REVIEW_CONTRACT_VERSION
-      ? ['id', 'reportRevision', 'target', 'selection', 'resolved', 'messages']
-      : ['id', 'reportRevision', 'target', 'resolved', 'messages'],
+    ['id', 'reportRevision', 'target', 'selection', 'resolved', 'messages'],
     path,
     issues,
   );
@@ -339,7 +325,7 @@ function segment(
   const reportRevision = fingerprint(record.reportRevision, `${path}.reportRevision`, issues);
   const owner = target(record.target, `${path}.target`, issues);
   const selection =
-    version !== LEGACY_REVIEW_CONTRACT_VERSION && record.selection !== undefined
+    record.selection !== undefined
       ? selectionAnchor(record.selection, `${path}.selection`, issues)
       : undefined;
   if (

@@ -1,5 +1,5 @@
 ---
-contractVersion: 1
+contractVersion: 2
 title: The Kestrel season in four screens
 description: A companion to the Kestrel technique tour, told one idea per screen with layout screens.
 language: en

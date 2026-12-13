@@ -2,6 +2,8 @@
 
 Use a `composition` when the reader needs to see something change hands, produce a result or branch on a value. Show what stays put and what changes. A short sequence of actions can reveal a cause. A still diagram works better when every relationship needs to be visible together. The [catalog](catalog.md#composition) gives the exact fields.
 
+For a bespoke drawing, [reuse the same routing and label placement](extensions.md#draw-a-connection-in-an-effect).
+
 ## Find an operation in an installed page
 
 In `agentic-report examples --json`, search `companions` for `technical-views/policy.md`. Build the returned `entry` and open the HTML. At twenty prints the estimated price and the old invoice differ because only one condition includes equality. Step back from the final comparison in `boundary` to see the expression. Repeat with 19 and 21 in the adjacent `price.mjs` to see why the mistake escaped notice.
@@ -33,6 +35,8 @@ Code fences in a `role="code"` object use the theme's code face at the declared 
 Objects and slots retain stable scoped review owners. Their rendered Markdown descendants belong to that owner, so changing value content does not create orphan targets. Selecting text within one region visibly offers discussion for that whole region; its exported segment omits `selection` rather than inventing an exact source quote or offset for a changing frame. Ranges crossing dynamic owners are not captured; ordinary prose keeps precise selected-text anchors. Runtime seeks preserve the mounted reading state of a region, including its open disclosures and active controls; copied fragments use the same package content lifecycle. Hidden unrevealed objects and decorative travelling copies cannot receive focus. Every authored connection also has a visible, accessible and printable transcript naming its source, destination, relationship and label, so its meaning remains available outside the animated route.
 
 ## Write a scene without layout code
+
+Use `density="compact"` on a `composition` to keep a dense comparison together. Give an `object` `treatment="bare"` for a shared plane, `rail` for a reading edge or `panel` for a separate item. Leave `auto` for the layout's own treatment. Focus can still highlight a bare item. For a labelled connection, try `::cue{at="b1" action="connect" target="stop" to="gate" value="6 min" placement="end"}`. Placement is a preference. Clearance wins. In the rendered page, read `data-unrouted` on the composition stage for a JSON list of visible endpoints with no clear path. Move a blocker, regroup, or split the view. Source inspection alone cannot detect this. The attribute is absent when no route failed.
 
 Use a longer fence for the outer composition than for its objects. Object names are local to their composition; two stages may both contain `source`. A composition has 1–16 objects and at most 64 cues. `id` is required; `title` is optional. The default kind is `diagram-code` and the default role is `visual`.
 

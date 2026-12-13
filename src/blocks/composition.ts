@@ -227,6 +227,8 @@ function validate(node: DirectiveNode, context: BlockValidationContext): 'accept
     }
     if (a.until !== undefined && a.action !== 'annotate')
       fail(cue, 'until belongs to an annotation.');
+    if (a.placement !== undefined && (a.action !== 'connect' || !a.value))
+      fail(cue, 'placement needs a labelled connection.');
     if (a.relation !== undefined && a.action !== 'connect')
       fail(cue, 'relation belongs to a connection.');
     const hasSlot = (owner: unknown, slot: unknown) =>
@@ -682,6 +684,12 @@ export const compositionSlot = defineBlock({
 export const composition = defineBlock({
   definition: definition('composition', [
     identityAttribute('id', 'Stable composition id for selection and inspection.'),
+    enumAttribute(
+      'density',
+      'Local spacing around objects and their notes.',
+      ['regular', 'compact'],
+      'regular',
+    ),
     ...layoutAttributes,
     titleAttribute,
     enumAttribute(
@@ -702,6 +710,12 @@ export const compositionObject = defineBlock({
     'object',
     [
       identityAttribute('id', 'Local object name.'),
+      enumAttribute(
+        'treatment',
+        'Local surface. Use bare for shared space, rail for a reading edge or panel for a separate item.',
+        ['auto', 'bare', 'rail', 'panel'],
+        'auto',
+      ),
       titleAttribute,
       {
         ...textAttribute(
@@ -746,6 +760,14 @@ export const compositionCue = defineBlock({
       textAttribute('slot', 'Local changing slot inside the target object.', false),
       textAttribute('toSlot', 'Local changing slot inside the destination object.', false),
       textAttribute('value', 'Replacement text or connection label.', false),
+      {
+        ...textAttribute(
+          'placement',
+          'Prefer a label near the source, centre or destination, subject to clearance.',
+          false,
+        ),
+        constraint: { kind: 'enum', values: ['start', 'middle', 'end'] },
+      },
       textAttribute('expression', 'Exact source expression on the single focused line.', false),
       {
         name: 'column',

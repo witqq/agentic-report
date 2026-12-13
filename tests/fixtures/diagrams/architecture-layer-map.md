@@ -1,5 +1,5 @@
 ---
-contractVersion: 1
+contractVersion: 2
 title: Карта слоёв показа анимаций
 language: ru
 ---

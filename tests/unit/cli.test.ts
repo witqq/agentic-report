@@ -30,7 +30,7 @@ afterEach(async () => {
 function glossarySource(...body: readonly string[]): string {
   return [
     '---',
-    'contractVersion: 1',
+    'contractVersion: 2',
     'title: Fix probe',
     'language: en',
     '---',
@@ -589,7 +589,7 @@ describe('CLI transport', () => {
     expect(validateType).toBe('result');
     expect(validateRunId).toMatch(/^[0-9a-f-]{36}$/u);
     expect(validateResult).toStrictEqual({
-      contractVersion: 1,
+      contractVersion: 2,
       projectPath: source,
       entryPath: path.join(source, 'report.md'),
       format: 'single-file',
@@ -611,7 +611,7 @@ describe('CLI transport', () => {
     expect(inspectType).toBe('result');
     expect(inspectRunId).toMatch(/^[0-9a-f-]{36}$/u);
     expect(inspectResult).toMatchObject({
-      contractVersion: 1,
+      contractVersion: 2,
       projectPath: source,
       entryPath: path.join(source, 'report.md'),
       output: { format: 'directory', runtimePlacement: 'external' },
@@ -714,7 +714,7 @@ describe('CLI transport', () => {
       source,
       [
         '---',
-        'contractVersion: 1',
+        'contractVersion: 2',
         'title: Fix probe',
         'language: en',
         '---',

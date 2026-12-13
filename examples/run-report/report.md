@@ -1,5 +1,5 @@
 ---
-contractVersion: 1
+contractVersion: 2
 title: Nightly review run 96
 description: A run report built from one JSON export, with values, repeated rows and control values settled when the page builds.
 language: en

@@ -1,5 +1,5 @@
 ---
-contractVersion: 1
+contractVersion: 2
 title: Извещение об обслуживании станции K3
 description: Первая редакция выдуманного извещения об обслуживании станции Kestrel на рыбном причале.
 language: ru

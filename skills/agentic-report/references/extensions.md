@@ -11,7 +11,7 @@ effect engine»).
 
 ## First, the vocabulary
 
-Most pages need no extension. Before writing one, look for the directive that answers the reader's question
+Choose by what the reader must see or do. If a custom shape or interaction explains a relation better, use an extension for that part even when a similar block exists. For standard content, look for the directive that answers the reader's question
 ([`vocabulary-use.md`](vocabulary-use.md)) and for a recipe that shapes the chapter; read the catalogue
 ([`catalog.md`](catalog.md)) for the exact attributes. The built-in blocks come with their narrow-screen
 version, their reduced-motion state, their print form, both languages and a place in every check; an
@@ -238,6 +238,56 @@ or hyphens, 32 characters at most. A stage with another name or a value that is 
 number is dropped, only the first 16 valid stages of a build and the first 128 builds of a pass are kept,
 and any other key is ignored. So `performance-diagnostics.json` holds these numbers and your stage names,
 never other text the effect wrote.
+
+## Share a model state
+
+Choose a built-in composition for named objects that need direct measurement. For a self-contained island, declare only the details the host may locate, for example `<output data-island-target="gate">A</output>`. Keep the Markdown explanation available. Set `hydrate="load"` for a scene needed from the beginning. Register the callback in the island's declared script before DOMContentLoaded.
+
+```js
+const gate = document.querySelector('[data-island-target="gate"]');
+function draw(t, change) {
+  gate.textContent = t < change ? 'A' : 'B';
+}
+const api = window.agenticReportIsland;
+api.on('renderAt', ({ t }) => draw(t, 3));
+api.on('sample', ({ t, moments }) => {
+  draw(t, moments.find((m) => m.name === 'arrive')?.start ?? 3);
+});
+```
+
+Derive the state from seconds every time. Return a promise if drawing is asynchronous. Finish before resolving it. In an ordinary tab the browser may suspend frame callbacks below the fold. Use resource readiness directly. Capture uses the virtual clock to finish requested layout passes at the same timestamp. The bridge awaits the callback and fonts before measuring. A sampled model keeps the full figure width so later positions remain on stage. For silent work pass seconds and an empty moments list.
+
+From an external controller with a handle to the figure, call `await window.__reportIslands.sample(figure, {t: 4, target: 'gate', moments: [{name: 'arrive', start: 3, end: 5}]})` in the host page. Without a target, `ready` confirms the state. With a target, `box` returns the declared `rect` and `viewport` in model pixels and the iframe's `frame` in host viewport pixels. Clip to the model viewport before scaling to the frame. The response exposes no text or page access. Treat missing, ambiguous, stale, invalid, hidden or failed observations as unavailable. An unsupported model remains a whole region.
+
+## Draw a connection in an effect
+
+A local SVG image works for a fixed illustration. Use a declared effect for a line that follows page elements. Use an island for a self-contained model with its own controls. Give readers the result in normal text as well. Choose colours through the effect's theme tokens.
+
+In an effect, take `ctx.geometry` from `mount(ctx)`. In a separate drawing program import the same helpers from `agentic-report/geometry`. The effect bundler only needs its existing `agentic-report/effect` import.
+
+```js
+// All coordinates here are local to the same SVG stage in CSS pixels.
+const { connectionRoute, placeLabel } = ctx.geometry;
+const a = { x: 20, y: 40, w: 60, h: 40 };
+const b = { x: 300, y: 40, w: 60, h: 40 };
+const obstacles = [{ x: 155, y: 10, w: 60, h: 90 }];
+const d = connectionRoute(a, b, obstacles);
+if (d) {
+  path.setAttribute('d', d);
+  const length = path.getTotalLength();
+  const size = text.getBBox();
+  const label = placeLabel(
+    (u) => path.getPointAtLength(u * length),
+    size,
+    { width: 380, height: 160 },
+    [a, b, ...obstacles],
+    'end',
+  );
+  if (label) text.setAttribute('transform', `translate(${label.x - size.x},${label.y - size.y})`);
+}
+```
+
+Measure mounted text after fonts settle. Use `sceneRect(ctx.measure.rect(host))` to convert a page measurement to `{x,y,w,h}` and subtract the stage origin before working locally. Include each returned `bounds` among the next label's obstacles. Placement tries `start`, `middle` (default) or `end` first. An empty path or undefined label means no candidate fit. Clear the old drawing and keep the text alternative. Routing can extend beyond the stage, so check the path against the available margins.
 
 ## Reference extensions
 

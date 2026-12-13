@@ -479,12 +479,9 @@ test('declarative visual families remain distinct, readable, and contained', asy
   expect(requestUrls.every((url) => url.startsWith('file://'))).toBe(true);
 });
 
-test('legacy mask media remains unmasked without discarding authored framing in every render profile', async ({
-  page,
-}) => {
-  // Defect: accepting legacy media="mask" must not retain the polygon that cuts real screenshot edges;
-  // replacing all framing with natural defaults would also pass a clip-only assertion, so compare both.
-  const url = pathToFileURL(path.resolve('test-results/e2e-generated/legacy-mask.html')).href;
+test('natural media keeps the authored framing in every render profile', async ({ page }) => {
+  // A rectangular image must retain its authored crop and focal point in print and on screen.
+  const url = pathToFileURL(path.resolve('test-results/e2e-generated/framing.html')).href;
   for (const profile of [
     { media: 'screen', reducedMotion: 'no-preference' },
     { media: 'screen', reducedMotion: 'reduce' },
@@ -492,33 +489,16 @@ test('legacy mask media remains unmasked without discarding authored framing in 
   ] as const) {
     await page.emulateMedia(profile);
     await page.goto(url);
-    await expect(page.locator('#mask-proof')).toHaveAttribute('data-media', 'natural');
-    for (const id of ['mask-proof', 'natural-proof']) {
-      await expect(page.locator(`#${id} img`)).toBeVisible();
-      await expect
-        .poll(() =>
-          page.locator(`#${id} img`).evaluate((image) => {
-            const picture = image as HTMLImageElement;
-            return picture.complete && picture.naturalWidth > 0;
-          }),
-        )
-        .toBe(true);
-    }
-    const [legacy, natural] = await page.locator('.semantic-section img').evaluateAll((images) =>
-      images.map((image) => {
-        const style = getComputedStyle(image);
-        return {
-          clip: style.clipPath,
-          mask: style.maskImage,
-          fit: style.objectFit,
-          aspect: style.aspectRatio,
-          focal: style.objectPosition,
-        };
-      }),
-    );
-    expect(legacy, `${profile.media}/${profile.reducedMotion}`).toEqual(natural);
-    expect(legacy).toMatchObject({ clip: 'none', mask: 'none', fit: 'cover', aspect: '21 / 9' });
-    expect(legacy?.focal).toMatch(/100%|right/u);
+    const image = page.locator('#framing img');
+    await expect(image).toBeVisible();
+    await expect
+      .poll(() => image.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0))
+      .toBe(true);
+    await expect(image).toHaveCSS('clip-path', 'none');
+    await expect(image).toHaveCSS('mask-image', 'none');
+    await expect(image).toHaveCSS('object-fit', 'cover');
+    await expect(image).toHaveCSS('aspect-ratio', '21 / 9');
+    await expect(image).toHaveCSS('object-position', /100%|right/u);
   }
 });
 

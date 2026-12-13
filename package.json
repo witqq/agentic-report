@@ -33,6 +33,10 @@
       "types": "./dist/node/effect.d.ts",
       "import": "./dist/node/effect.js"
     },
+    "./geometry": {
+      "types": "./dist/node/composition-route.d.ts",
+      "import": "./dist/node/composition-route.js"
+    },
     "./live": {
       "types": "./dist/node/live.d.ts",
       "import": "./dist/node/live.js"

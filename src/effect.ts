@@ -130,6 +130,8 @@ export interface EffectContext {
   };
   /** Детерминированный генератор чисел 0–1 от зерна. */
   random(seed: number | string): () => number;
+  /** Расчёт в единой системе координат. Препятствия и размеры текста измеряет автор. */
+  readonly geometry: Readonly<typeof import('./composition-route.js')>;
   readonly measure: {
     /**
      * Прямоугольники строк текста элемента в координатах страницы; анимации появления не учитываются,

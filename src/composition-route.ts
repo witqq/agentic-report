@@ -63,7 +63,7 @@ function simplified(points: Point[]): Point[] {
     return !collinear || !continues;
   });
 }
-function rounded(points: Point[]): string {
+function rounded(points: Point[], blockers: readonly SceneRect[]): string {
   let d = `M${required(points[0]).x},${required(points[0]).y}`;
   for (let i = 1; i < points.length - 1; i++) {
     const a = required(points[i - 1]),
@@ -80,6 +80,20 @@ function rounded(points: Point[]): string {
       x: p.x + ((b.x - p.x) * radius) / outgoing,
       y: p.y + ((b.y - p.y) * radius) / outgoing,
     };
+    // The quadratic stays inside its control triangle. Keep a square bend if the
+    // enclosing box could cut across a neighbour even though both legs are clear.
+    const x = Math.min(before.x, p.x, after.x),
+      y = Math.min(before.y, p.y, after.y);
+    const bend = {
+      x,
+      y,
+      w: Math.max(before.x, p.x, after.x) - x,
+      h: Math.max(before.y, p.y, after.y) - y,
+    };
+    if (blockers.some((r) => overlaps(r, bend))) {
+      d += ` L${p.x},${p.y}`;
+      continue;
+    }
     d += ` L${before.x},${before.y} Q${p.x},${p.y} ${after.x},${after.y}`;
   }
   const end = required(points.at(-1));
@@ -88,9 +102,11 @@ function rounded(points: Point[]): string {
 export function connectionRoute(
   a: SceneRect,
   b: SceneRect,
-  obstacles: SceneRect[],
+  obstacles: readonly SceneRect[],
   branch = false,
 ): string {
+  // A point is still a valid guide anchor. Two intersecting blocks cannot share a port.
+  if (a.w > 0 && a.h > 0 && b.w > 0 && b.h > 0 && overlaps(a, b)) return '';
   const centre = a.x + a.w / 2;
   const target = b.x + b.w / 2;
   const gap = b.y - (a.y + a.h);
@@ -109,7 +125,7 @@ export function connectionRoute(
         (p, i) => i === 0 || obstacles.every((r) => !crosses(required(points[i - 1]), p, r)),
       )
     )
-      return rounded(points);
+      return rounded(points, obstacles);
   }
   const all = [a, b, ...obstacles];
   const xs = all.flatMap((r) => [r.x - clearance, r.x + r.w + clearance]);
@@ -156,8 +172,61 @@ export function connectionRoute(
       }
     }
   // Overlapping objects have no unambiguous external route; no misleading wire.
-  return best ? rounded(best) : '';
+  return best ? rounded(best, obstacles) : '';
 }
 export function overlaps(a: SceneRect, b: SceneRect): boolean {
   return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+}
+
+/** Convert an effect measurement or DOMRect without changing coordinate space. */
+export function sceneRect({ x, y, width, height }: Point & Size): SceneRect {
+  return { x, y, w: width, h: height };
+}
+interface Size {
+  width: number;
+  height: number;
+}
+/** Sample an SVG path or an author-defined curve. All inputs share one stage in CSS pixels. */
+export function placeLabel(
+  pointAt: (fraction: number) => Point,
+  metrics: Size,
+  stage: Size,
+  blockers: readonly SceneRect[],
+  placement: 'start' | 'middle' | 'end' = 'middle',
+): { x: number; y: number; bounds: SceneRect } | undefined {
+  if (
+    ![metrics.width, metrics.height, stage.width, stage.height].every(
+      (v) => Number.isFinite(v) && v > 0,
+    )
+  )
+    return undefined;
+  const fractions =
+    placement === 'end'
+      ? [0.86, 0.75, 0.65, 0.56, 0.5, 0.35, 0.2]
+      : placement === 'start'
+        ? [0.14, 0.25, 0.35, 0.44, 0.5, 0.65, 0.8]
+        : [0.5, 0.35, 0.65, 0.2, 0.8];
+  for (const fraction of fractions) {
+    const p = pointAt(fraction);
+    if (!Number.isFinite(p.x) || !Number.isFinite(p.y)) continue;
+    for (const [x, y] of [
+      [p.x - metrics.width / 2, p.y - metrics.height - 10],
+      [p.x - metrics.width / 2, p.y + 10],
+      [p.x + 10, p.y - metrics.height / 2],
+      [p.x - metrics.width - 10, p.y - metrics.height / 2],
+    ] as const) {
+      const bounds = { x: x - 3, y: y - 3, w: metrics.width + 6, h: metrics.height + 6 };
+      if (
+        bounds.x < 0 ||
+        bounds.y < 0 ||
+        bounds.x + bounds.w > stage.width ||
+        bounds.y + bounds.h > stage.height ||
+        blockers.some((r) => overlaps(bounds, r))
+      )
+        continue;
+
+      return { x, y, bounds };
+    }
+  }
+  return undefined;
 }

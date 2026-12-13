@@ -156,7 +156,7 @@ const reviewComponentRules = declareAuthoredRules<ReviewComponentSubject>({
               node,
               `${node.name} cannot mix Markdown content with ${childName} children.`,
               node.name === 'decision'
-                ? 'Use Markdown-only legacy decision content or direct decision-option children, not both.'
+                ? 'Use Markdown content or direct decision-option children.'
                 : 'Use only direct check-item children inside checklist.',
             ),
     },

@@ -89,8 +89,8 @@ function sectionDefinition(): DirectiveDefinition {
     ),
     enumAttribute(
       'media',
-      'Art direction for confined local images inside the section. Legacy mask is accepted as an alias for natural; images have no angular clipping.',
-      ['natural', 'mask', 'layers', 'gallery', 'bleed'],
+      'Art direction for confined local images inside the section. Use natural for rectangular images.',
+      ['natural', 'layers', 'gallery', 'bleed'],
       'natural',
     ),
     enumAttribute(
@@ -172,11 +172,6 @@ function sectionDefinition(): DirectiveDefinition {
       'Semantic ordered emphasis for metrics and visualizations.',
       ['none', 'cascade'],
       'none',
-    ),
-    booleanAttribute(
-      'reveal',
-      'Enables one package-owned one-time section reveal in the normal-motion profile.',
-      PAGE_MOTION_POLICY.sectionReveal.default,
     ),
     stateAttribute(
       'Page state set while the reader has reached this section (its top passed the middle of the screen) and cleared when they scroll back above it; blocks with the same when light.',

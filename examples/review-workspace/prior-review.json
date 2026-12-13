@@ -1,7 +1,8 @@
 {
-  "contractVersion": 2,
+  "contractVersion": 4,
   "report": {
-    "revision": "sha256:c0063831f63a86b3df43dc2565bf540f12a16805307cb41b521e36774c814c6f"
+    "revision": "sha256:3d65241119c5b9b1e656df08e21b16699545c1122f77a865394453c6869bedf7",
+    "locale": "en"
   },
   "threads": [
     {
@@ -9,17 +10,17 @@
       "segments": [
         {
           "id": "segment-release-evidence",
-          "reportRevision": "sha256:c0063831f63a86b3df43dc2565bf540f12a16805307cb41b521e36774c814c6f",
+          "reportRevision": "sha256:3d65241119c5b9b1e656df08e21b16699545c1122f77a865394453c6869bedf7",
           "target": {
-            "id": "rt-0ffe8425ce76a87b992ed06963840030",
+            "id": "rt-983a6776680b2171fa412fa3aca22d88",
             "kind": "markdown:paragraph",
-            "fingerprint": "sha256:9218d203e1c97151f662d0878aebbe311be61468620088290e0a54d710a97350",
+            "fingerprint": "sha256:9344b9fa22de815e3b60ab7df0056f3e5bfd2830717e9b6ff23d7f049396f513",
             "source": {
               "file": "report.md",
-              "line": 29,
+              "line": 30,
               "column": 1,
-              "endLine": 29,
-              "endColumn": 102
+              "endLine": 30,
+              "endColumn": 50
             }
           },
           "resolved": false,

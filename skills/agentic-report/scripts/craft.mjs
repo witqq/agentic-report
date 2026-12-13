@@ -447,7 +447,7 @@ function short(knowledge, id, language) {
   const design = knowledge.design.get(id);
   if (design !== undefined) {
     const state = designCheckState(id);
-    return `- \`${id}\` — ${design.statement} (${design.kind}${state === undefined ? '' : `; ${state}`}). ${design.fix}`;
+    return `- \`${id}\` — ${design.statement} (${design.kind}${state === undefined ? '' : `; ${state}`}). ${design.reason} ${design.fix}`;
   }
   const prose = knowledge.prose.get(id);
   if (prose !== undefined) {
@@ -494,7 +494,10 @@ export function renderTopic(knowledge, name) {
     const bullet = measureBullet(knowledge.processText, field);
     if (bullet !== undefined) lines.push(`- \`snapshot --measure\` ${bullet}`);
   }
-  lines.push('', `A rule in full: node scripts/craft.mjs <rule-id>.`);
+  lines.push(
+    '',
+    `Full rule: node scripts/craft.mjs <rule-id>. Syntax: references/catalog.md or agentic-report schema --scope directives.`,
+  );
   return lines.join('\n');
 }
 

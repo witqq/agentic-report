@@ -911,7 +911,7 @@ function createMotionController(
     cleanups = [];
     const targets = contentElements<HTMLElement>(
       scope,
-      '[data-semantic="section"][data-reveal="true"], [data-semantic="section"][data-transition="reveal"], [data-semantic="section"][data-transition="stagger"], [data-semantic="section"][data-transition="clip"]',
+      '[data-semantic="section"][data-transition="reveal"], [data-semantic="section"][data-transition="stagger"], [data-semantic="section"][data-transition="clip"]',
     );
     const reducePageProgress = media.matches && PAGE_MOTION_POLICY.progress.pageNormalMotionOnly;
     const reduceReveal = media.matches && PAGE_MOTION_POLICY.sectionReveal.normalMotionOnly;

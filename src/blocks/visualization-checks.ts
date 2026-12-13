@@ -212,24 +212,10 @@ const diagramEdgeRules = declareAuthoredRules<DiagramEdgeSubject>({
   ],
 });
 
-/** Size, grouping arity and the default view are independent questions about one flow diagram. */
+/** Count nodes, edges and groups independently for each flow diagram. */
 const flowDiagramRules = declareAuthoredRules<FlowDiagramSubject>({
   subject: 'diagram/flow',
   rules: [
-    {
-      id: 'layout-or-direction',
-      check: ({ diagram, fail }) =>
-        diagram.attributes?.layout !== undefined &&
-        diagram.attributes?.layout !== null &&
-        diagram.attributes?.direction !== undefined &&
-        diagram.attributes?.direction !== null
-          ? fail(
-              diagram,
-              'A flow diagram names its default view once: layout and direction cannot both be set.',
-              'Keep layout="…"; direction is its older spelling.',
-            )
-          : undefined,
-    },
     {
       id: 'node-count',
       check: ({ diagram, nodes, fail }) => {
@@ -416,7 +402,7 @@ const legendItemRules = declareAuthoredRules<LegendItemSubject>({
   ],
 });
 
-/** Group support, direction and the two arities are independent readings of one sequence diagram. */
+/** Group support, layout and the two arities are independent readings of one sequence diagram. */
 const sequenceDiagramRules = declareAuthoredRules<SequenceDiagramSubject>({
   subject: 'diagram/sequence',
   rules: [
@@ -432,21 +418,11 @@ const sequenceDiagramRules = declareAuthoredRules<SequenceDiagramSubject>({
           : undefined,
     },
     {
-      id: 'no-direction',
-      check: ({ diagram, fail }) =>
-        DIAGRAM_CONTRACT.sequence.direction === 'forbidden' &&
-        diagram.attributes?.direction !== undefined
-          ? fail(
-              diagram,
-              'Sequence diagrams do not accept a flow direction.',
-              'Remove the direction attribute from this sequence diagram.',
-            )
-          : undefined,
-    },
-    {
       id: 'no-layout',
       check: ({ diagram, fail }) =>
-        diagram.attributes?.layout !== undefined && diagram.attributes?.layout !== null
+        DIAGRAM_CONTRACT.sequence.layout === 'forbidden' &&
+        diagram.attributes?.layout !== undefined &&
+        diagram.attributes?.layout !== null
           ? fail(
               diagram,
               'Sequence diagrams do not accept a flow layout.',

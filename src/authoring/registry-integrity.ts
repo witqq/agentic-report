@@ -196,8 +196,7 @@ function checkDiagramContract(registry: RegistryIntegrityInput, issues: string[]
   if (
     !contract.flow.selfEdges ||
     contract.flow.groups.requireEveryNode ||
-    !sameOrderedValues(contract.flow.layouts, ['auto', 'down', 'right', 'orthogonal']) ||
-    !sameOrderedValues(contract.flow.directions, ['auto', 'right', 'down'])
+    !sameOrderedValues(contract.flow.layouts, ['auto', 'down', 'right', 'orthogonal'])
   ) {
     issues.push('diagram contract: unsupported flow policy');
   }
@@ -219,7 +218,7 @@ function checkDiagramContract(registry: RegistryIntegrityInput, issues: string[]
   if (
     contract.sequence.groups ||
     contract.sequence.participantGroups ||
-    contract.sequence.direction !== 'forbidden' ||
+    contract.sequence.layout !== 'forbidden' ||
     !contract.sequence.messages.labelRequired ||
     !contract.sequence.selfMessages
   ) {
@@ -442,9 +441,6 @@ function checkContract(registry: RegistryIntegrityInput, issues: string[]): void
   const { contract } = registry;
   if (!contract.supportedReaderMajors.includes(contract.major)) {
     issues.push('contract: current major is not supported');
-  }
-  if (!contract.supportedReaderMajors.includes(contract.legacySourceMajor)) {
-    issues.push('contract: legacy source major is not supported');
   }
   if (new Set(contract.supportedReaderMajors).size !== contract.supportedReaderMajors.length) {
     issues.push('contract: duplicate supported reader major');

@@ -46,7 +46,7 @@ const SOURCE = [
   '::edge{from="orders" to="store" label="insert the order row"}',
   ':::',
   '',
-  '::::diagram{title="Service zoom" description="The API is a flow of its own." direction="down"}',
+  '::::diagram{title="Service zoom" description="The API is a flow of its own." layout="down"}',
   '::node{id="client" label="Client"}',
   '::node{id="api" label="API"}',
   '::node{id="db" label="Store"}',

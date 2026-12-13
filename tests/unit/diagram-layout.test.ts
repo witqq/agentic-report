@@ -235,7 +235,7 @@ function segmentHitsBox(start: Point, end: Point, box: Box): boolean {
  * входила в узел отвесно от края полосы слоя. Граф найден перебором случайных схем.
  */
 const TALL_NEIGHBOURS: readonly string[] = [
-  ':::diagram{title="F" description="F." direction="down"}',
+  ':::diagram{title="F" description="F." layout="down"}',
   '::node{id="n0" label="Node 0" detail="a much longer explanation that wraps onto several lines inside the box"}',
   '::node{id="n1" label="Node 1" detail="a much longer explanation that wraps onto several lines inside the box"}',
   '::node{id="n2" label="Node 2"}',
@@ -270,7 +270,7 @@ function randomFlows(count: number): (readonly string[])[] {
   return Array.from({ length: count }, () => {
     const size = 5 + Math.floor(random() * 8);
     const body = [
-      `:::diagram{title="F" description="F." direction="${random() < 0.5 ? 'down' : 'right'}"}`,
+      `:::diagram{title="F" description="F." layout="${random() < 0.5 ? 'down' : 'right'}"}`,
       ...Array.from(
         { length: size },
         (_, index) =>
@@ -350,7 +350,7 @@ describe('flow diagram layout', () => {
 
   it('puts nodes into layers along the flow and describes backward connections apart', async () => {
     const html = await renderDiagram([
-      ':::diagram{title="Loop" description="A loop back." direction="down"}',
+      ':::diagram{title="Loop" description="A loop back." layout="down"}',
       '::node{id="a" label="Alpha"}',
       '::node{id="b" label="Beta"}',
       '::node{id="c" label="Gamma"}',
@@ -384,7 +384,7 @@ describe('flow diagram layout', () => {
 
   it('keeps two opposite connections between the same nodes on separate paths', async () => {
     const html = await renderDiagram([
-      ':::diagram{title="Pair" description="Clips and completion." direction="down"}',
+      ':::diagram{title="Pair" description="Clips and completion." layout="down"}',
       '::node{id="stage" label="Stage"}',
       '::node{id="engine" label="Engine"}',
       '::edge{from="stage" to="engine" label="clips and commands" route="direct"}',
@@ -542,7 +542,7 @@ describe('flow diagram layout', () => {
 
   it('spreads the ends of parallel connections along the node side', async () => {
     const html = await renderDiagram([
-      ':::diagram{title="Parallel" description="Two connections between one pair." direction="down"}',
+      ':::diagram{title="Parallel" description="Two connections between one pair." layout="down"}',
       '::node{id="engine" label="Engine"}',
       '::node{id="accessor" label="TargetAccessor"}',
       '::edge{from="engine" to="accessor"}',
@@ -579,7 +579,7 @@ describe('flow diagram layout', () => {
 
   it('puts nodes that share a row on one layer', async () => {
     const html = await renderDiagram([
-      ':::diagram{title="Rows" description="Named rows share a layer." direction="down"}',
+      ':::diagram{title="Rows" description="Named rows share a layer." layout="down"}',
       '::node{id="a" label="Start"}',
       '::node{id="b" label="Short branch" row="3"}',
       '::node{id="c" label="Long branch"}',
@@ -595,7 +595,7 @@ describe('flow diagram layout', () => {
 
   it('chooses the direction itself unless the author names one', async () => {
     const chain = (length: number, direction?: string): readonly string[] => [
-      `:::diagram{title="Chain" description="A chain."${direction === undefined ? '' : ` direction="${direction}"`}}`,
+      `:::diagram{title="Chain" description="A chain."${direction === undefined ? '' : ` layout="${direction}"`}}`,
       ...Array.from(
         { length },
         (_, index) => `::node{id="n${index}" label="Step number ${index}"}`,
@@ -616,7 +616,7 @@ describe('flow diagram layout', () => {
 
   it('draws groups in a downward flow with ungrouped nodes beside them', async () => {
     const html = await renderDiagram([
-      ':::diagram{title="Partial" description="One group and outsiders." direction="down"}',
+      ':::diagram{title="Partial" description="One group and outsiders." layout="down"}',
       '::group{id="core" label="Core"}',
       '::node{id="user" label="User"}',
       '::node{id="build" label="Build" group="core"}',
@@ -664,7 +664,7 @@ describe('flow diagram layout', () => {
         ':::',
       ],
       [
-        ':::diagram{title="Column" description="Side label." direction="down"}',
+        ':::diagram{title="Column" description="Side label." layout="down"}',
         '::node{id="a" label="Deck"}',
         '::node{id="b" label="Binding"}',
         '::node{id="c" label="Driver"}',
@@ -1261,15 +1261,16 @@ describe('diagram layout switcher', () => {
     ]);
   });
 
-  it('keeps the older direction spelling as the default view', async () => {
-    const html = await renderAllViews([
-      ':::diagram{title="Old" description="Direction still works." direction="right"}',
-      '::node{id="a" label="A"}',
-      '::node{id="b" label="B"}',
-      '::edge{from="a" to="b" label="next"}',
-      ':::',
-    ]);
-    expect(panels(html)).toEqual(['down:hidden', 'right:default', 'orthogonal:hidden']);
+  it('rejects the retired direction attribute even when layout is omitted', async () => {
+    await expect(
+      renderAllViews([
+        ':::diagram{title="View" description="A flow." direction="right"}',
+        '::node{id="a" label="A"}',
+        '::node{id="b" label="B"}',
+        '::edge{from="a" to="b" label="next"}',
+        ':::',
+      ]),
+    ).rejects.toMatchObject({ diagnostic: { code: 'UNKNOWN_DIRECTIVE_ATTRIBUTE' } });
   });
 });
 

@@ -4,7 +4,7 @@ Generated from the package contract by `pnpm generate:authoring`. Do not edit by
 fails `pnpm check:authoring`. Every list here is closed, so a name missing from it is not accepted by
 the compiler either.
 
-Contract version: 1.
+Contract version: 2.
 
 ## Source syntax
 
@@ -172,7 +172,7 @@ Every accepted field; anything else is refused as an unknown field.
 
 | Field             | Type             | Default                                             | Meaning                                                                                                                                                                                                                                                                                 |
 | ----------------- | ---------------- | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `contractVersion` | integer          | `1`                                                 | Authored source-contract major; omitted legacy source is interpreted as version 1.                                                                                                                                                                                                      |
+| `contractVersion` | integer          | `2`                                                 | Source contract version. Omit this field to use the current version.                                                                                                                                                                                                                    |
 | `title`           | string           | —                                                   | Document title.                                                                                                                                                                                                                                                                         |
 | `description`     | string           | —                                                   | Plain-text document description for metadata.                                                                                                                                                                                                                                           |
 | `language`        | string           | `"und"`                                             | Language tag using the supported 2-8 letter primary and optional 2-8 character alphanumeric subtags.                                                                                                                                                                                    |
@@ -356,6 +356,7 @@ Forms: container. Children: markdown.
 | Attribute | Values                                                                                                                    | Required | Default        |
 | --------- | ------------------------------------------------------------------------------------------------------------------------- | -------- | -------------- |
 | `id`      | text (min 1, max 64)                                                                                                      | yes      | —              |
+| `density` | `regular`, `compact`                                                                                                      | no       | `regular`      |
 | `layout`  | `auto`, `row`, `column`, `grid`                                                                                           | no       | `auto`         |
 | `align`   | `start`, `center`, `stretch`                                                                                              | no       | `start`        |
 | `title`   | text (min 1, max 200)                                                                                                     | no       | —              |
@@ -413,6 +414,7 @@ Forms: leaf. Children: none. Required parent: `composition`.
 | `slot`       | text (min 1, max 160)                                                                                 | no       | —       |
 | `toSlot`     | text (min 1, max 160)                                                                                 | no       | —       |
 | `value`      | text (min 1, max 160)                                                                                 | no       | —       |
+| `placement`  | `start`, `middle`, `end`                                                                              | no       | —       |
 | `expression` | text (min 1, max 160)                                                                                 | no       | —       |
 | `column`     | integer from 1                                                                                        | no       | —       |
 | `lines`      | text (min 1, max 80)                                                                                  | no       | —       |
@@ -481,7 +483,6 @@ Forms: container. Children: diagram-part-directives.
 | `title`       | text (min 1, max 200)                 | yes      | —             |
 | `description` | text (min 1, max 300)                 | yes      | —             |
 | `type`        | `flow`, `sequence`                    | no       | `flow`        |
-| `direction`   | `auto`, `right`, `down`               | no       | `auto`        |
 | `layout`      | `auto`, `down`, `right`, `orthogonal` | no       | `auto`        |
 | `spacing`     | `compact`, `comfortable`, `spacious`  | no       | `comfortable` |
 | `draw`        | `none`, `scroll`                      | no       | `none`        |
@@ -764,6 +765,7 @@ Forms: container. Children: markdown. Required parent: `composition` or `scene-g
 | Attribute   | Values                                         | Required | Default  |
 | ----------- | ---------------------------------------------- | -------- | -------- |
 | `id`        | text (min 1, max 64)                           | yes      | —        |
+| `treatment` | `auto`, `bare`, `rail`, `panel`                | no       | `auto`   |
 | `title`     | text (min 1, max 200)                          | no       | —        |
 | `notes`     | `beside`, `below`                              | no       | —        |
 | `lineStart` | integer from 1                                 | no       | —        |
@@ -884,7 +886,7 @@ Forms: container. Children: markdown.
 | `viewport`         | `adaptive`, `full`, `bounded`                                                                      | no       | `adaptive`  |
 | `section-density`  | `compact`, `editorial`, `immersive`                                                                | no       | `editorial` |
 | `type`             | `body`, `display`, `editorial`                                                                     | no       | `body`      |
-| `media`            | `natural`, `mask`, `layers`, `gallery`, `bleed`                                                    | no       | `natural`   |
+| `media`            | `natural`, `layers`, `gallery`, `bleed`                                                            | no       | `natural`   |
 | `media-fit`        | `natural`, `contain`, `cover`                                                                      | no       | `natural`   |
 | `media-aspect`     | `natural`, `landscape`, `cinematic`, `portrait`, `square`                                          | no       | `natural`   |
 | `focal`            | `center`, `top`, `right`, `bottom`, `left`                                                         | no       | `center`    |
@@ -897,7 +899,6 @@ Forms: container. Children: markdown.
 | `slide-transition` | `fade`, `push`, `wipe`, `zoom`, `none`                                                             | no       | `fade`      |
 | `interaction`      | `none`, `depth`, `tilt`                                                                            | no       | `none`      |
 | `choreography`     | `none`, `cascade`                                                                                  | no       | `none`      |
-| `reveal`           | true or false                                                                                      | no       | `false`     |
 | `state`            | text (min 1, max 41)                                                                               | no       | —           |
 
 ### `series`
@@ -1138,7 +1139,6 @@ Forms: container. Children: zoom-part-directives. Required parent: `diagram`.
       },
       "selfEdges": true,
       "layouts": ["auto", "down", "right", "orthogonal"],
-      "directions": ["auto", "right", "down"],
       "groups": {
         "maximum": 5,
         "minimumMembers": 1,
@@ -1157,7 +1157,7 @@ Forms: container. Children: zoom-part-directives. Required parent: `diagram`.
       },
       "groups": false,
       "participantGroups": false,
-      "direction": "forbidden",
+      "layout": "forbidden",
       "selfMessages": true
     }
   }
@@ -1204,12 +1204,12 @@ Forms: container. Children: zoom-part-directives. Required parent: `diagram`.
 - {"subject":"chart","rules":[{"id":"pie-single-series","dependsOn":[]}]}
 - {"subject":"chart/series","rules":[{"id":"value-or-gap","dependsOn":[]},{"id":"unique-point-labels","dependsOn":[]},{"id":"pie-values","dependsOn":["value-or-gap"]},{"id":"aligned-categories","dependsOn":["unique-point-labels"]}]}
 - {"subject":"diagram/edge","rules":[{"id":"known-endpoints","dependsOn":[]},{"id":"self-connection","dependsOn":[]}]}
-- {"subject":"diagram/flow","rules":[{"id":"layout-or-direction","dependsOn":[]},{"id":"node-count","dependsOn":[]},{"id":"edge-count","dependsOn":[]},{"id":"group-count","dependsOn":[]}]}
+- {"subject":"diagram/flow","rules":[{"id":"node-count","dependsOn":[]},{"id":"edge-count","dependsOn":[]},{"id":"group-count","dependsOn":[]}]}
 - {"subject":"diagram/flow/node","rules":[{"id":"group-assignment","dependsOn":[]}]}
 - {"subject":"diagram/flow/group","rules":[{"id":"group-membership","dependsOn":[]}]}
 - {"subject":"diagram/legend","rules":[{"id":"legend-count","dependsOn":[]},{"id":"item-count","dependsOn":[]}]}
 - {"subject":"diagram/legend-item","rules":[{"id":"one-subject","dependsOn":[]},{"id":"node-label","dependsOn":["one-subject"]},{"id":"hidden-edge-only","dependsOn":["one-subject"]},{"id":"unique-subject","dependsOn":["one-subject"]}]}
-- {"subject":"diagram/sequence","rules":[{"id":"no-groups","dependsOn":[]},{"id":"no-direction","dependsOn":[]},{"id":"no-layout","dependsOn":[]},{"id":"participant-count","dependsOn":[]},{"id":"message-count","dependsOn":[]}]}
+- {"subject":"diagram/sequence","rules":[{"id":"no-groups","dependsOn":[]},{"id":"no-layout","dependsOn":[]},{"id":"participant-count","dependsOn":[]},{"id":"message-count","dependsOn":[]}]}
 - {"subject":"diagram/sequence/participant","rules":[{"id":"no-participant-group","dependsOn":[]}]}
 - {"subject":"diagram/sequence/message","rules":[{"id":"label-required","dependsOn":[]}]}
 - {"subject":"compare","rules":[{"id":"two-images","dependsOn":[]}]}

@@ -72,13 +72,13 @@ async function pageAssets(
 }
 
 const page = (body: string): string =>
-  `---\ncontractVersion: 1\ntitle: Features\nlanguage: en\n---\n\n# Features\n\n${body}\n`;
+  `---\ncontractVersion: 2\ntitle: Features\nlanguage: en\n---\n\n# Features\n\n${body}\n`;
 
 describe('page features', () => {
   it('carries the chrome of a theme and the icons of a module only on a page that uses them', async () => {
     const root = await workspace('theme-chrome');
     const themed = (theme: string): string =>
-      `---\ncontractVersion: 1\ntitle: Themes\nlanguage: en\ntheme: ${theme}\n---\n\n# Themes\n\nProse.\n`;
+      `---\ncontractVersion: 2\ntitle: Themes\nlanguage: en\ntheme: ${theme}\n---\n\n# Themes\n\nProse.\n`;
     // Ловит: полосы консоли и оболочка ledger едут на каждую страницу, хотя их тема у страницы другая.
     const plain = await pageAssets(root, themed('calm-paper'), 'single-file');
     expect(plain.styles).not.toContain(styleMarker('theme-console'));

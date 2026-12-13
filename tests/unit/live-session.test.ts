@@ -505,28 +505,31 @@ describe('current Codex living document', () => {
     expect(peer.frames.filter((f) => f.method === 'turn/start')).toHaveLength(1);
   });
 
-  it('reconciles saved legacy browser prompts by exact unique content and preserves terminal input with identical text', async () => {
+  it('does not claim identical prompts with missing or different client identities after restart', async () => {
     const peer = await control();
     peer.idle();
     let service = await start(peer);
     await wait(service, (s) => s.agent === 'ready');
-    await submit(service, 'legacy', 'A legacy browser question');
+    await submit(service, 'browser', 'A browser question');
     await wait(service, (s) => s.questions[0]?.status === 'completed');
     await service.close();
     const turn = peer.turns[0];
     if (!turn) throw new Error('Missing admitted turn');
     const original = turn.items[0];
     if (!original) throw new Error('Missing original user message');
-    original.clientId = null;
+    turn.items.push({ ...original, id: 'without-id', clientId: null });
     turn.items.push({ ...original, id: 'manual-copy', clientId: 'terminal-client' });
     service = await start(peer);
     await wait(service, (s) => s.agent === 'ready');
-    expect(
-      service.snapshot().conversation?.messages.filter((m) => m.questionId === 'legacy'),
-    ).toHaveLength(1);
-    const manual = service.snapshot().conversation?.messages.find((m) => m.id === 'manual-copy');
-    expect(manual?.questionId).toBeUndefined();
-    expect(manual?.text).toContain("Reader's question:");
+    const messages = service.snapshot().conversation?.messages;
+    expect(messages?.filter((m) => m.questionId === 'browser')).toEqual([
+      expect.objectContaining({ id: original.id, text: 'A browser question' }),
+    ]);
+    for (const id of ['without-id', 'manual-copy']) {
+      const manual = messages?.find((m) => m.id === id);
+      expect(manual?.questionId).toBeUndefined();
+      expect(manual?.text).toContain("Reader's question:");
+    }
     expect(peer.frames.filter((f) => f.method === 'turn/start')).toHaveLength(1);
   });
   const cancel = (

@@ -4,6 +4,7 @@ import { pathToFileURL } from 'node:url';
 
 import { expect, test } from '@playwright/test';
 
+import { MANUAL_CLOCK_INIT_SCRIPT } from '../../dist/node/page-clock.js';
 import { buildReport } from '../../dist/node/index.js';
 
 /**
@@ -230,3 +231,68 @@ for (const format of ['single-file', 'directory'] as const) {
     });
   });
 }
+
+test('island samples wait for an acknowledged time and expose declared geometry only', async ({
+  page,
+}) => {
+  await page.goto(await buildFixture('single-file'));
+  const figure = page.locator('figure.semantic-island');
+  await expect(figure).toHaveAttribute('data-island-sample', 'enabled');
+  const result = await figure.evaluate(async (n) => {
+    const fig = n as HTMLElement;
+    const api = window.__reportIslands;
+    if (!api) throw Error('missing bridge');
+    const request = { target: 'count', moments: [{ name: 'show', start: 5, end: 6 }] };
+    const first = await api.sample(fig, { ...request, t: 3 });
+    const stale = api.sample(fig, { ...request, t: 4 });
+    const second = await api.sample(fig, { ...request, t: 5 });
+    if (first.status !== 'box' || second.status !== 'box')
+      throw Error(JSON.stringify({ first, second }));
+    const missing = await api.sample(fig, { t: 2, target: 'add' });
+    return {
+      stale: (await stale).status,
+      delta: second.rect.x - first.rect.x,
+      inside: second.rect.x + second.rect.width <= second.viewport.width,
+      stableWidth: first.viewport.width === second.viewport.width,
+      missing: missing.status,
+    };
+  });
+  expect(result).toEqual({
+    stale: 'stale',
+    delta: 30,
+    missing: 'missing',
+    inside: true,
+    stableWidth: true,
+  });
+  const frame = page.frameLocator('iframe.semantic-island-frame');
+  await frame.locator('#value').evaluate((node) => {
+    node.getBoundingClientRect = () => new DOMRect(Number.NaN, 0, 10, 10);
+  });
+  expect(
+    await figure.evaluate((n) =>
+      window.__reportIslands?.sample(n as HTMLElement, { t: 3, target: 'count' }),
+    ),
+  ).toEqual({ status: 'invalid' });
+});
+
+test('a clock seek invalidates an outstanding sample even without a new request', async ({
+  page,
+}) => {
+  await page.addInitScript(MANUAL_CLOCK_INIT_SCRIPT);
+  await page.goto(await buildFixture('single-file'));
+  const figure = page.locator('figure.semantic-island');
+  await expect(figure).toHaveAttribute('data-island-sample', 'enabled');
+  const result = await figure.evaluate(async (n) => {
+    const fig = n as HTMLElement;
+    const api = window.__reportIslands;
+    const clock = window.__clock;
+    if (!api || !clock) throw Error('missing bridge or clock');
+    clock.seek(3);
+    const p = api.sample(fig, { t: 3, target: 'count' });
+    clock.seek(5);
+    const old = await p;
+    const current = await api.sample(fig, { t: 5, target: 'count' });
+    return [old.status, current.status];
+  });
+  expect(result).toEqual(['stale', 'box']);
+});

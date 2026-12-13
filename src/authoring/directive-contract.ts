@@ -184,7 +184,6 @@ export const DIAGRAM_CONTRACT = {
      * and printed; `auto` picks the view with the fewest crossings that reads largest on the page.
      */
     layouts: ['auto', 'down', 'right', 'orthogonal'],
-    directions: ['auto', 'right', 'down'],
     groups: {
       maximum: 5,
       minimumMembers: 1,
@@ -196,7 +195,7 @@ export const DIAGRAM_CONTRACT = {
     messages: { minimum: 1, maximum: 40, labelRequired: true },
     groups: false,
     participantGroups: false,
-    direction: 'forbidden',
+    layout: 'forbidden',
     selfMessages: true,
   },
 } as const;

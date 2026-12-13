@@ -3,9 +3,8 @@
   "$id": "urn:agentic-report:schema:theme:1",
   "title": "Agentic Report theme",
   "x-agentic-report-contract": {
-    "currentMajor": 1,
-    "supportedReaderMajors": [1],
-    "legacySourceMajor": 1,
+    "currentMajor": 2,
+    "supportedReaderMajors": [2],
     "evolution": {
       "additiveWithinMajor": true,
       "breakingChangeRequiresNewMajor": true,

@@ -1,5 +1,5 @@
 ---
-contractVersion: 1
+contractVersion: 2
 title: Portable page architecture
 description: An architecture decision packet with boundaries, alternatives, and rollout evidence.
 language: en
@@ -26,7 +26,7 @@ the trust boundary visible instead of hiding it in framework code.
 
 ::::::section{title="Runtime flow" id="flow" nav="Flow" recipe="story"}
 
-:::diagram{title="Offline compilation boundary" description="Declarative local input passes through validation and compile-time rendering into a static browser artifact." direction="right"}
+:::diagram{title="Offline compilation boundary" description="Declarative local input passes through validation and compile-time rendering into a static browser artifact." layout="right"}
 ::node{id="source" label="Local source" kind="accent"}
 ::node{id="model" label="Validated model" kind="neutral"}
 ::node{id="render" label="Semantic renderer" kind="success"}
