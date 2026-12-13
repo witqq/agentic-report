@@ -16,6 +16,21 @@ facts, and quiet movement can establish atmosphere. Keep a technique when it ser
 stays subordinate to the reading path. Accessibility, truthful evidence, privacy, both schemes, reduced
 motion and print remain binding. Use only supported fields and declared extensions.
 
+## Carry the argument across sections
+
+Decide what the reader will know or be able to do after each major part. Work in the page itself. If the parts could trade places, they may be parallel options. State their shared criterion and use a consistent arrangement. If one supplies a fact the next depends on, keep the fact visible or restate its consequence where the reader needs it. A useful transition can be a shared axis, a continuing object or a sentence.
+
+At a change of scale, audience or decision, finish the previous thought before introducing the next. Name the new subject and the reason it matters. A heading should let someone entering from the contents recover the subject, period or scope without a long recap. A quiet line after a dense comparison can carry the result into the next part. A repeated grid is useful when readers need to compare like with like.
+
+Give the decisive relationship the strongest emphasis. Bring its label, baseline and uncertainty close to it. Remove a competing highlight before adding a new one. On a phone, check what the reader sees after the columns stack. In tabs and disclosures, leave the shared premise outside the hidden panels. If movement carries a discovery, keep the result understandable in the still view and in print.
+
+- In a recurring report or dashboard, keep familiar scales and positions. Let the exception stand out in place.
+- In a decision brief, maintain the basis of comparison until the trade-off becomes clear. Distinguish a proposal from the evidence behind it.
+- In a lesson or presentation, use an opening scene where a new idea needs orientation. A continuing diagram can do that job. Leave time for discovery under the reader’s control.
+- On a landing page, move from a claim to the evidence a visitor would need next. A visitor following a deep link should still know what the action will do.
+
+For a revision, read the last useful line of one section, the next heading and the first visible evidence together. Then enter through the heading alone. If the reading changes, repair the missing context where it belongs. Follow [the prose guide](prose.md#edit-one-passage) for a missing inference or [directing](directing.md) for a change within a scene.
+
 ## Study references when they resolve a choice
 
 A long title and a wide figure compete on a narrow phone. Look for an example that handles that constraint. Borrow the idea behind the hierarchy, not the code or assets. For starting points see [measured sites](themes.md), [examples](playbook.md) and [licences](assets.md). If the material already gives the page its shape, proceed directly.

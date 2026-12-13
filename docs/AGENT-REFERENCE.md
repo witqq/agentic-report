@@ -9,9 +9,9 @@ Use Node.js 24.18.0 or newer. Initialize a suitable packaged starter, replace it
 once, and open the result:
 
 ```bash
-npx --yes agentic-report@0.24.3 init ./my-report --starter document --json
+npx --yes agentic-report@0.24.4 init ./my-report --starter document --json
 # Edit ./my-report/report.md and its local assets.
-npx --yes agentic-report@0.24.3 build ./my-report --output ./my-report.html --json
+npx --yes agentic-report@0.24.4 build ./my-report --output ./my-report.html --json
 ```
 
 Open `my-report.html` through `file://`. Build runs the complete source and render preparation before
@@ -1091,7 +1091,7 @@ found 0 vulnerabilities
 `::video{src=… }` embeds a local clip. `mode` is `clip` (muted, looping, playing while visible, with
 controls), `background` (muted and looping without controls, with a pause button; `poster` is required, and
 a missing one fails with `VIDEO_POSTER_REQUIRED`), or `manual` (controls and sound, playing only when the
-reader presses play). Without `mode`, a recording whose file carries sound is `manual` and a silent one —
+reader presses play). Hiding its tab pauses a manual video in place. Returning leaves it paused. Without `mode`, a recording whose file carries sound is `manual` and a silent one —
 including a film whose audio track is silence — is `clip`; the exact rule is in the
 [source contract](product/source-contract.md#semantic-primitives). `sources` lists further encodings of the
 same clip in order of preference; directory output offers all of them before `src`, each typed with the

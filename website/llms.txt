@@ -62,8 +62,8 @@ locale. Single-language review export is version 3; multilingual export is versi
 
 Requires Node.js 24.18.0 or newer. The first npx run requires npm registry access. Start with:
 
-    npx --yes agentic-report@0.24.3 init ./my-page --starter landing --json
-    npx --yes agentic-report@0.24.3 build ./my-page --output ./my-page.html --json
+    npx --yes agentic-report@0.24.4 init ./my-page --starter landing --json
+    npx --yes agentic-report@0.24.4 build ./my-page --output ./my-page.html --json
 
 Start with your own Markdown or edit `my-page/report.md` between the two commands and open `my-page.html` through `file://`. Build validates
 the source before writing. Only `init --brief` creates a blank planning sheet. Full handover checks

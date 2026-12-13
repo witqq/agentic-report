@@ -321,6 +321,8 @@ Use an existing permitted clip if it answers the question. The page also works o
 ::video{src="assets/guide.mp4" mode="manual" poster="assets/hall.jpg" captions="assets/guide.vtt" chapters="assets/stops.vtt" caption="The curator explains why the glass changes colour."}
 ```
 
+When a reader leaves a tab, its manual videos pause. Returning keeps the position until the reader presses play. Use chapters for two moments in the same recording and tabs for independent material.
+
 Copy the whole package inside the source folder. `from` names its `*.web.json` or the folder containing exactly one. Paths inside the version 1 manifest are relative to that manifest. Use `src` for one recording. Direct attributes use paths under the page source and override the package. A missing file, an ambiguous package or an escaped path fails the build.
 
 `caption` labels the player. On `video`, `captions` is a local UTF-8 WebVTT track with timed text, and `chapters` gives jump buttons. Manifest tracks use its language when supplied. Replacement tracks use the page language. Both work from disk. For a complete example, find `presentation/reader.md` in the companions returned by `agentic-report examples --json`. Open the second chapter to see the caption change while the player label stays put.
