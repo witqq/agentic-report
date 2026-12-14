@@ -1,6 +1,5 @@
 ---
 contractVersion: 2
-title: Human review handoff
 description: A local report prepared for selected-text notes and fragment discussion threads.
 language: en
 localizations:

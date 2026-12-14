@@ -16,7 +16,7 @@ npx --yes agentic-report@0.25.0 build ./my-report --output ./my-report.html --js
 
 Open `my-report.html` through `file://`. Build runs the complete source and render preparation before
 publication, so `validate` and `inspect` are not prerequisites. Use `validate` for a read-only diagnostic
-result, `inspect` for source inventory and the authoring catalog, `fix` for an exact compiler-provided
+result, `inspect` for this page’s inventory, `fix` for an exact compiler-provided
 replacement, or `review` to bind returned local feedback.
 
 ## Verify the current tarball in a clean consumer
@@ -59,17 +59,14 @@ Link to the index and move the whole folder together. Internal preview paths fol
 ## Discover the contract
 
 ```bash
-agentic-report describe --json
+agentic-report --help
 agentic-report schema
 agentic-report schema --scope directives
 agentic-report schema --scope source
 agentic-report examples --json
 ```
 
-`describe` returns the current source-contract description, including directive forms, attributes,
-constraints, nesting, resource/runtime behavior, output formats, the `commands` catalog — which names
-every command this CLI registers, so a command is discoverable through the machine route without
-reading prose — and `authoredRules` — the declared rules of the
+For a block, find its heading in the [skill catalog](../skills/agentic-report/references/catalog.md) or use `node scripts/craft.mjs plot` from the skill folder. Each entry gives the syntax, fields and a sample to adapt. For integrations, `getSourceContract()` returns the forms, constraints, nesting, resource and runtime behavior, output formats, commands and `authoredRules`. The latter contains the declared rules of the
 directive phase with the dependencies between them, listed per authored subject. The list is the
 declared sets, not every judgement the phase makes: checks written before this arrangement — among
 them the children a question accepts, code-fence metadata, the shape of a response form, and
@@ -104,7 +101,7 @@ mode of any category rather than a category of its own.
 | `answer`       | Answer a question, pick an option, or fill in a form           | `choice`, `questions`, `survey`, `brief`                                 |
 | `presentation` | Follow a talk or read slides at your own pace                  | `demo`, `pitch`, `update`, `lesson`                                      |
 
-`describe` publishes the categories under `page.categories`, each with its purpose, recommended layout,
+`getSourceContract()` publishes the categories under `page.categories`, each with its purpose, recommended layout,
 subvariants, and brief dimensions.
 
 Initialize through the CLI or the equivalent ESM API:
@@ -172,14 +169,14 @@ contains one NDJSON result record with `type`, `runId`, `starterId`, `starterTit
 
 ## Command output
 
-`describe` lists every CLI command under `commands`, and the generated
+The ESM export `getSourceContract()` lists CLI operations under `commands`, and the generated
 [authoring catalog](../skills/agentic-report/references/catalog.md#commands) prints the same list. Every
 command answers an agent without a flag, accepts `--json` as the name of that default, and offers
 `--human` for a person. The agent shape follows what the command returns: `init`, `build`, `validate`,
-`inspect`, `fix`, `review`, `sitemap`, `snapshot`, `effect-check`, `theme` and `serve` report a run and write NDJSON records; `schema`, `describe` and `examples`
+`inspect`, `fix`, `review`, `sitemap`, `snapshot`, `effect-check`, `theme` and `serve` report a run and write NDJSON records; `schema` and `examples`
 return one reference document and write it as a single compact JSON line. The human projection is prose
 wherever prose exists — `init`, `build`, `validate`, `fix`, `review`, `sitemap`, `snapshot`, `effect-check`, `theme`, `serve` and `examples` — and the same
-document indented for `inspect`, `schema` and `describe`, whose answer is a catalog or a schema that no
+document indented for `inspect` and `schema`, whose answer is a catalog or a schema that no
 summary line can carry.
 Both projections of a run carry the same facts — every
 independent violation, each with its `file:line:column` place — so choosing prose never hides a
@@ -210,8 +207,7 @@ they do not publish `report.html`, `report-artifact`, or any other output. `--fo
 supported output path without changing the manifest.
 
 With `--human`, validation prints the resolved entry plus format and runtime placement, and inspection
-prints the inspection result as formatted JSON. By default, warnings are NDJSON diagnostic records followed by
-one result record. Validation returns `contractVersion`, absolute `projectPath` and `entryPath`,
+prints the inspection result as formatted JSON. By default, warnings travel inside the result. Validation returns `contractVersion`, absolute `projectPath` and `entryPath`,
 `format`, derived `runtimePlacement`, and sanitized `warnings`. Inspection returns those identities
 plus:
 
@@ -233,7 +229,6 @@ plus:
   `cardGroups` no cards — usually a data `each` over an empty list. These are data for the skill, not a
   judgement of the content. For pages with named objects, `structure.compositions` also carries ids, object and slot addresses, and cue attributes (including any authored expression or value). The object bodies stay private.
 - sorted distinct `observed.directives` and image/download/font occurrence counts;
-- the registry-derived command, format, page, starter, and capability `catalog`;
 - sanitized `warnings`.
 
 The ESM equivalents are:
@@ -582,7 +577,7 @@ captions, links, eyebrows, primary action label, code colours (on the code backg
 lines and on a lit scene line), accent marks or focus ring fall below WCAG AA
 contrast in a scheme it draws; the diagnostic
 names the failing pair, its ratio, and the line of the field in the theme. `agentic-report schema --scope
-theme` returns the complete theme schema, and `describe --json` lists the fields, accents, font families
+theme` returns the complete theme schema, and `getSourceContract()` lists the fields, accents, font families
 and contrast pairs under `page.theme`.
 
 Neutral is the default: grey paper, a Literata display over Onest and one ochre accent, warm graphite in the
@@ -1414,8 +1409,29 @@ publishing the artifact, still ends the run with one diagnostic. The final resul
 occurrence counts, an HTML SHA-256 content hash, the selected share profile, exact neutralized source-link
 count, and warnings. Asset counters describe authored/generated
 occurrences, while `contentHash` hashes the generated HTML rather than an entire directory tree.
-Successful warnings are duplicated between diagnostic and result records. The build transport has no independent contract
-version yet; treat these fields as the current 0.x shape, not a final portable protocol.
+A successful build has `status: ready`. A failure has `status: blocked`. Never treat an earlier file at the requested destination as newly built. Warnings appear only in the result. Matching warnings carry `occurrences` and `alsoAt` with the remaining positions. The ESM result keeps individual warnings and source dependencies. Its rejected promise carries the diagnostic. Code reading a catalogue from inspection should use `getSourceContract()` and `listExamples()` instead. Measurements and effect checks each have their own record and are omitted from the final summary.
+
+### Move an integration to the current CLI
+
+Replace catalog queries through `describe`, `discover` or `inspectReport().catalog` with the package exports. Keep inspection for questions about a specific source. Read warnings from the result record, including every extra location. A consumer that listens only for separate warning events will miss them.
+
+```js
+import { getSourceContract, listExamples } from 'agentic-report';
+
+const operations = getSourceContract().commands;
+const starters = listExamples().filter((item) => item.starter);
+function warningLocations(record) {
+  if (record.type !== 'result') return [];
+  return (record.warnings ?? []).flatMap(({ code, source, alsoAt = [] }) =>
+    [source, ...alsoAt].map((location) => ({ code, location })),
+  );
+}
+```
+
+To reproduce an earlier delivery, restore both the original source and its data in a separate folder. Pin the consumer to `agentic-report@0.25.0` and its matching skill there. Keep new syntax in the current project. A package downgrade cannot convert a `plot` or heading-based cards to earlier markup.
+
+### Safety and exit codes
+
 All CLI result/diagnostic transport and ESM analysis identities are centrally sanitized:
 credential-bearing URL user information, signed-URL and other recognized credential
 query/fragment/assignment values, credential-named detail fields, and the same values in paths are replaced

@@ -2,7 +2,13 @@ import type {
   DirectiveAttributeDefinition,
   DirectiveDefinition,
 } from '../authoring/directive-contract.js';
-import { attributeRenderProperty } from './definitions.js';
+import { chartForm } from './chart.js';
+import {
+  attributeRenderProperty,
+  descriptionAttribute,
+  requiredTitleAttribute,
+  textAttribute,
+} from './definitions.js';
 import { type BlockValidationContext, type BlockVerdict, defineBlock } from './define-block.js';
 import type { DirectiveNode } from './mdast.js';
 
@@ -18,7 +24,10 @@ import type { DirectiveNode } from './mdast.js';
 export const DATA_PATH_PATTERN =
   '^[A-Za-z_][A-Za-z0-9_-]*(?:\\.(?:[A-Za-z_][A-Za-z0-9_-]*|[0-9]+))*$';
 
-function pathAttribute(name: 'in' | 'data', description: string): DirectiveAttributeDefinition {
+function pathAttribute(
+  name: 'in' | 'data' | 'label' | 'value',
+  description: string,
+): DirectiveAttributeDefinition {
   return {
     name,
     description,
@@ -110,10 +119,21 @@ function expectDefinition(): DirectiveDefinition {
       invalidDiagnostic: 'INVALID_DIRECTIVE_ATTRIBUTE',
     },
   ] as const satisfies readonly DirectiveAttributeDefinition[];
+  return dataLeaf(
+    'expect',
+    'A control value over the page data: the build fails at this line when the data at the path diverges from the stated count, bounds or value. Renders nothing.',
+    attributes,
+  );
+}
+
+function dataLeaf(
+  name: 'expect' | 'plot',
+  description: string,
+  attributes: readonly DirectiveAttributeDefinition[],
+): DirectiveDefinition {
   return {
-    name: 'expect',
-    description:
-      'A control value over the page data: the build fails at this line when the data at the path diverges from the stated count, bounds or value. Renders nothing.',
+    name,
+    description,
     forms: ['leaf'],
     attributes,
     children: 'none',
@@ -121,7 +141,7 @@ function expectDefinition(): DirectiveDefinition {
     behavior: { renderer: 'semantic-container', resource: 'none', runtime: 'none' },
     sanitizer: {
       tagName: 'div',
-      className: 'semantic-expect',
+      className: 'semantic-' + name,
       properties: ['dataSemantic', ...attributes.map((attribute) => attribute.renderProperty)],
     },
     security: { authorCode: false, rawHtml: false, localResourceOnly: false },
@@ -136,8 +156,8 @@ function expectDefinition(): DirectiveDefinition {
 export const EXAMPLE_PAGE_DATA = {
   status: 'done',
   blocks: [
-    { title: 'Plan', status: 'accepted' },
-    { title: 'Review', status: 'returned' },
+    { title: 'Plan', status: 'accepted', minutes: 5 },
+    { title: 'Review', status: 'returned', minutes: 8 },
   ],
 } as const;
 
@@ -164,6 +184,33 @@ function refuseWithoutData(node: DirectiveNode, context: BlockValidationContext)
   );
   return 'refused';
 }
+
+export const dataPlot = defineBlock({
+  definition: dataLeaf(
+    'plot',
+    'Draw one chart series from a JSON array. Label and value are paths relative to each row. Use chart for several series or explicit gaps.',
+    [
+      requiredTitleAttribute(),
+      descriptionAttribute(),
+      pathAttribute('data', 'JSON array such as run.stages.'),
+      pathAttribute('label', 'Category field in each row, for example title.en.'),
+      pathAttribute('value', 'Numeric field in each row, for example minutes.'),
+      textAttribute('x-label', 'Horizontal-axis label.', false),
+      textAttribute(
+        'unit',
+        'Series name and vertical axis label. Defaults to the value field.',
+        false,
+      ),
+      chartForm,
+    ],
+  ),
+  validate: refuseWithoutData,
+  feature: 'core',
+  staticEquivalent: 'The same accessible chart and table as an explicit series.',
+  examples: [
+    '::plot{title="Time" description="Minutes per stage" data="run.blocks" label="title" value="minutes" unit="min"}\n',
+  ],
+});
 
 export const dataEach = defineBlock({
   definition: eachDefinition(),

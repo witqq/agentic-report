@@ -101,6 +101,7 @@ describe('authoring registry', () => {
       'font',
       'each',
       'expect',
+      'plot',
     ]);
     expect(OUTPUT_FORMATS).toEqual(['single-file', 'directory']);
     expect(authoringRegistry.output).toBe(OUTPUT_CONTRACT);
@@ -256,7 +257,6 @@ describe('authoring registry', () => {
       'build',
       'fix',
       'theme',
-      'describe',
       'schema',
       'examples',
       'sitemap',

@@ -4,6 +4,8 @@
  * can depend on it while the registry assembles its directive list from those modules.
  */
 
+export const MAX_SERIES_POINTS = 12;
+
 export const SECTION_RECIPES = [
   {
     name: 'none',

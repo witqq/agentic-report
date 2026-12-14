@@ -1,3 +1,4 @@
+import { nearestName } from '../authoring/suggest.js';
 import { createHash } from 'node:crypto';
 import { access, readFile, realpath, stat } from 'node:fs/promises';
 import type { BigIntStats } from 'node:fs';
@@ -685,7 +686,7 @@ function manifestIssueRemediation(issue: ZodIssue | undefined): string {
     return 'Run `agentic-report schema` and update the manifest or frontmatter.';
   }
   const [first] = unrecognized;
-  const nearest = first === undefined ? undefined : nearestManifestField(first);
+  const nearest = first === undefined ? undefined : nearestName(first, MANIFEST_FIELD_NAMES);
   if (nearest !== undefined) {
     return `Use ${nearest} instead of ${first}, or run \`agentic-report schema\` for the complete manifest.`;
   }
@@ -695,36 +696,6 @@ function manifestIssueRemediation(issue: ZodIssue | undefined): string {
 function unrecognizedManifestKeys(issue: ZodIssue | undefined): readonly string[] {
   if (issue === undefined || issue.code !== 'unrecognized_keys') return [];
   return issue.keys.filter((key): key is string => typeof key === 'string');
-}
-
-/**
- * Edit distance stays below a third of the written key, so a typo resolves and an unrelated word
- * does not: the author must not be sent to a field they never meant.
- */
-function nearestManifestField(key: string): string | undefined {
-  let best: { readonly name: string; readonly distance: number } | undefined;
-  for (const name of MANIFEST_FIELD_NAMES) {
-    const distance = editDistance(key.toLowerCase(), name.toLowerCase());
-    if (best === undefined || distance < best.distance) best = { name, distance };
-  }
-  if (best === undefined) return undefined;
-  return best.distance <= Math.max(1, Math.floor(key.length / 3)) ? best.name : undefined;
-}
-
-function editDistance(left: string, right: string): number {
-  let previous = Array.from({ length: right.length + 1 }, (_value, index) => index);
-  for (let leftIndex = 1; leftIndex <= left.length; leftIndex += 1) {
-    const current = [leftIndex];
-    for (let rightIndex = 1; rightIndex <= right.length; rightIndex += 1) {
-      const substitution =
-        (previous[rightIndex - 1] ?? 0) + (left[leftIndex - 1] === right[rightIndex - 1] ? 0 : 1);
-      current.push(
-        Math.min(substitution, (previous[rightIndex] ?? 0) + 1, (current[rightIndex - 1] ?? 0) + 1),
-      );
-    }
-    previous = current;
-  }
-  return previous[right.length] ?? 0;
 }
 
 function metadataIssueLocation(

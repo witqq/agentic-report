@@ -284,11 +284,25 @@ export function designRuleSections(text) {
   return rules;
 }
 
-/** The one-line description of each directive in catalog.md. */
+/** Read just the requested block's syntax, example and fields from the shipped catalog. */
 export function catalogDirectives(text) {
   const directives = new Map();
-  for (const match of text.matchAll(/^### `([a-z][a-z0-9-]*)`\n\n(.+)$/gmu))
-    directives.set(match[1], match[2]);
+  // A sample may itself contain Markdown headings. Only delimit sections outside code.
+  let fence;
+  let name;
+  let start;
+  for (const match of text.matchAll(/^(`{3,}|#{2,3} )([^\n]*)$/gmu)) {
+    const [, marker, title] = match;
+    if (marker.startsWith('`')) {
+      if (!fence) fence = marker;
+      else if (!title && marker.length >= fence.length) fence = undefined;
+    } else if (!fence) {
+      if (name) directives.set(name, text.slice(start, match.index).trim());
+      name = marker === '### ' ? /^`([a-z][a-z0-9-]*)`$/u.exec(title)?.[1] : undefined;
+      start = match.index + match[0].length;
+    }
+  }
+  if (name) directives.set(name, text.slice(start).trim());
   return directives;
 }
 
@@ -494,10 +508,7 @@ export function renderTopic(knowledge, name) {
     const bullet = measureBullet(knowledge.processText, field);
     if (bullet !== undefined) lines.push(`- \`snapshot --measure\` ${bullet}`);
   }
-  lines.push(
-    '',
-    `Full rule: node scripts/craft.mjs <rule-id>. Syntax: references/catalog.md or agentic-report schema --scope directives.`,
-  );
+  lines.push('', `Full rule: node scripts/craft.mjs <rule-id>. Syntax: references/catalog.md.`);
   return lines.join('\n');
 }
 
@@ -508,7 +519,14 @@ export function renderDirective(knowledge, name) {
   const section = vocabularySection(knowledge.vocabulary, name);
   if (description === undefined && rows.length === 0 && section === undefined) return undefined;
   const lines = [`## \`${name}\``, ''];
-  if (description !== undefined) lines.push(description, '');
+  if (description !== undefined)
+    lines.push(
+      description.replace(
+        /^`{3,}text$/mu,
+        'Syntax only. Adapt the content, paths and links.\n\n$&',
+      ),
+      '',
+    );
   if (name === 'video' && description !== undefined) {
     lines.push(
       'Use src for a ready file or from for a recording manifest. See references/catalog.md for fields and references/compose.md for playback. For the editorial decision ask craft.mjs video-role.',
@@ -533,7 +551,7 @@ export function renderDirective(knowledge, name) {
       ? name
       : undefined;
   if (topic !== undefined) lines.push(renderTopic(knowledge, topic));
-  else lines.push('Attributes and values: references/catalog.md.');
+  else if (description === undefined) lines.push('Attributes and values: references/catalog.md.');
   return lines.join('\n');
 }
 
@@ -546,7 +564,7 @@ export function renderIndex(knowledge) {
     '',
     ...Object.entries(TOPICS).map(([name, topic]) => `- ${name} — ${topic.about}`),
     '',
-    'Also a directive name (table, chart, diagram, video, card, section …), a DR-… or a PR-… rule id.',
+    'Also a directive name (plot, table, chart, diagram, video, card, section …), a DR-… or a PR-… rule id.',
   ].join('\n');
 }
 
@@ -554,6 +572,7 @@ export function craft(knowledge, query) {
   const key = query.trim();
   if (/^(?:DR|PR)-[A-Z0-9-]+$/u.test(key)) return renderRule(knowledge, key);
   const lower = key.toLowerCase();
+  if (lower === 'график' || lower === 'график из данных') return renderDirective(knowledge, 'plot');
   if (knowledge.directives.has(lower)) return renderDirective(knowledge, lower);
   if (Object.hasOwn(TOPICS, lower)) return renderTopic(knowledge, lower);
   const choice = findChoice(knowledge.choices, lower);

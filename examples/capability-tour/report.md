@@ -1,6 +1,5 @@
 ---
 contractVersion: 2
-title: Every agentic-report technique, told through one station network
 description: A fictional coastal weather network followed through one season, one technique per chapter, with the Markdown of each chapter under its result.
 language: en
 localizations:

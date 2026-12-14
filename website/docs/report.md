@@ -84,15 +84,15 @@ tag pinned so later commands continue to use the revision you inspected.
 
 ::::section{title="Validate, explain, and repair" id="diagnostics" nav="Diagnostics" width="standard" align="start" tone="soft" transition="reveal"}
 
-The CLI commands are discoverable: `describe` lists all of them under `commands`, and the
-[authoring catalog](../skills/agentic-report/references/catalog.md#commands) prints the same list. Agent
+Find CLI operations with `--help` and block syntax in the
+[authoring catalog](../skills/agentic-report/references/catalog.md#commands). Agent
 output is the default—NDJSON for run commands and one compact JSON line for reference commands. `--json` explicitly names that default; `--human` selects prose or
 indented JSON without dropping diagnostic facts.
 
 One directive pass returns every independent authored violation it found. The first diagnostic carries the
 rest in `related`, ordered by source position, while declared dependencies suppress only conclusions that
 would rely on an already refused interpretation. Inspect those dependencies without compiling through
-`describe` → `authoredRules`.
+`getSourceContract().authoredRules`.
 
 When a diagnostic contains an exact source-range `fix`, run `agentic-report fix ./my-page`. It is the only
 compiler repair command and changes only the computed ranges; `validate`, `inspect`, `build`,
@@ -187,8 +187,7 @@ The authoritative syntax, confinement boundary, output modes, and security model
 [Read the source contract](product/source-contract.md)
 :::
 :::card{title="Live discovery"}
-Run `describe --json`, `schema`, and `examples --json` against the installed release for machine-readable
-runtime truth.
+Integrations can read the installed contract with `getSourceContract()` or request a JSON schema with `schema`.
 :::
 ::::
 

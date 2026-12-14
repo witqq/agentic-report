@@ -1,4 +1,7 @@
 import type { Element } from 'hast';
+import type { Root as MarkdownRoot, RootContent } from 'mdast';
+import type { Plugin } from 'unified';
+import { visit } from 'unist-util-visit';
 
 import { CARD_STATUSES, type DirectiveDefinition } from '../authoring/directive-contract.js';
 import type { PackageStrings } from '../localization.js';
@@ -7,7 +10,7 @@ import { container, enumAttribute, optionalLinkAttribute, titleAttribute } from 
 import { type BlockValidationContext, type BlockVerdict, defineBlock } from './define-block.js';
 import { whenAttribute } from './page-state.js';
 import { prependDirectiveTitle, stringProperty } from './hast.js';
-import { type DirectiveNode, isTraversableNode } from './mdast.js';
+import { type DirectiveNode, isTraversableNode, isDirectiveNode } from './mdast.js';
 
 function cardDefinition(): DirectiveDefinition & { readonly name: 'card' } {
   const attributes = [
@@ -98,14 +101,55 @@ function enhanceCard(node: Element, context: { readonly strings: PackageStrings 
   });
 }
 
+/** A grid beginning with an H3 uses each immediate H3 as a card boundary.
+ * Keep headings, their anchors and all subsequent Markdown nodes intact. */
+export const remarkCardHeadings: Plugin<[], MarkdownRoot> = () => (tree) => {
+  visit(tree, (node) => {
+    if (!isDirectiveNode(node) || node.name !== 'cards' || node.type !== 'containerDirective')
+      return;
+    const first = node.children[0];
+    if (
+      first?.type !== 'heading' ||
+      first.depth !== 3 ||
+      node.children.some((child) => isDirectiveNode(child) && child.name === 'card')
+    )
+      return;
+    const groups: RootContent[] = [];
+    const bodies: RootContent[][] = [];
+    for (const child of node.children) {
+      if (child.type === 'heading' && child.depth === 3) bodies.push([]);
+      bodies.at(-1)?.push(child);
+    }
+    for (const children of bodies) {
+      const start = children[0]?.position?.start;
+      const end = children.at(-1)?.position?.end;
+      groups.push({
+        type: 'containerDirective',
+        name: 'card',
+        attributes: {},
+        children,
+        ...(start && end ? { position: { start, end } } : {}),
+      } as RootContent);
+    }
+    node.children = groups as typeof node.children;
+  });
+};
+
 export const cards = defineBlock({
-  definition: container('cards', 'Responsive grid, normally containing card directives.', {
-    handoffs: ['semantic-document'],
-  }),
+  definition: container(
+    'cards',
+    'Responsive grid. Start with a level-three heading for each card or use explicit card blocks for links and statuses.',
+    {
+      handoffs: ['semantic-document'],
+    },
+  ),
   feature: 'cards',
   staticEquivalent:
     'A titled grid of cards that wraps to one column on narrow screens and in print.',
-  examples: ['::::cards{title="Options"}\n:::card{title="One"}\nFirst.\n:::\n::::\n'],
+  examples: [
+    ':::cards\n### One\nFirst.\n\n### Two\nSecond.\n:::\n',
+    '::::cards{title="Options"}\n:::card{title="One"}\nFirst.\n:::\n::::\n',
+  ],
 });
 
 export const card = defineBlock({

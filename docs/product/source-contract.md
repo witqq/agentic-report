@@ -75,7 +75,7 @@ In a flow diagram, rename `direction` to `layout` and keep its value.
   see «Page data» below. It belongs to the primary entry, and every language variant reads the same files;
 - `theme`: a built-in theme name (`neutral` by default; the built-in themes with their intent and palette
   are listed in the generated [authoring catalog](../../skills/agentic-report/references/catalog.md#page-metadata)
-  and by `describe` under `page.themes`), a confined relative path to a `.yaml`, `.yml` or `.json` theme
+  and by `getSourceContract()` under `page.themes`), a confined relative path to a `.yaml`, `.yml` or `.json` theme
   file, or a theme object in the frontmatter; see «Themes» below;
 - `scheme`: `system`, `light`, or `dark`;
 - `layout`: one of the page layouts listed in the
@@ -172,7 +172,7 @@ The filled sheet from the packaged sample is never copied. A starter is also a b
 hashes and the local gallery’s public preview paths, including previous editions when applicable.
 These are package data. A normal page build does not copy other pages addressed by relative links.
 
-`page.categories` in `describe` lists the five categories with their purpose, recommended layout,
+`page.categories` in `getSourceContract()` lists the five categories with their purpose, recommended layout,
 subvariants, and brief dimensions, and every example in `examples` names its `category` and `subvariant`.
 A category is a recommendation: the compiler never checks or restricts which directives, modes, or
 effects a page of a given category uses.
@@ -188,8 +188,7 @@ production source and render preparation without output publication. CLI `valida
 functions. Validation reports resolved project/entry identity, output format, derived runtime placement,
 and warnings. Inspection also reports sorted relative source files, the page `structure` (layout, motion level, media
 shown before the first section, per section its resolved recipe, place, surface, motion attributes,
-and media counts, and per card group its card, form, plain-card and linked-card counts, and the ids, addresses and cue attributes of its compositions), observed directives and local-resource occurrence counts, and the
-registry-derived command/format/starter/capability catalog.
+and media counts, and per card group its card, form, plain-card and linked-card counts, and the ids, addresses and cue attributes of its compositions), observed directives and local-resource occurrence counts. For block syntax, see the [skill catalog](../../skills/agentic-report/references/catalog.md).
 
 `snapshot [input] --out <directory> [--widths <list>] [--schemes <list>] [--motion <list>] [--measure] [--json]` builds
 the source into `<directory>/page.html` and photographs it through a Playwright installed beside the
@@ -509,7 +508,7 @@ with `THEME_OUTSIDE_SOURCE`, and an unreadable or malformed file with `THEME_REA
 points to the field's line in the theme file or frontmatter. Theme files are part of the source graph: they
 are protected from output collision like any source file. These values select package-owned styles only;
 CSS values, class names, JSX, templates, URLs, and callbacks are not accepted.
-`agentic-report describe --json` and the ESM `getSourceContract()` return the built-in themes with their
+The ESM function `getSourceContract()` returns the built-in themes with their
 intent and palette under `page.themes`, and the theme fields, accents, font families and contrast pairs
 under `page.theme`.
 The public landing uses `midnight`, Executive brief `daylight`, vendor decision `calm-paper`, launch
@@ -541,6 +540,8 @@ unregistered name produces the normal directive diagnostic naming `\:` as the es
 and a registered one is interpreted by its own rules, so a bare `:term` without its required attribute
 reports the missing attribute instead of becoming text.
 
+In a `cards` container that begins with an H3, each direct H3 starts a card and the following Markdown belongs to that card until the next direct H3. Use explicit `card` children for individual links or statuses. Do not mix the two forms in one grid.
+
 ## Page data
 
 `data` lists JSON files; each is addressed by its file name without `.json` (`data/run-96.json` is
@@ -570,6 +571,8 @@ On a page that declares `data`, the build settles the data before any directive 
   number of items of a list, `min` and `max` bound the number of items or a number's value (`min="1"`: not
   empty), `equals` compares a text, number or `true`/`false` value as written. The build fails with
   `DATA_EXPECTATION_FAILED` at the `expect` line when the data diverge.
+
+For a single series, write `::plot{title="Time" description="Minutes by stage" data="run.stages" label="title.en" value="minutes" unit="min"}`. The path in `data` selects 1–12 rows. Each label is a nonempty string or number and each value a JSON number accepted by `point`. Use static field paths. A missing number fails with the file and indexed address. Use `chart` for several series or intentional gaps. Optional `type` accepts bar, line or pie. Optional `x-label` names the category axis. The series and value axis use `unit` or the value field name by default.
 
 There is no expression language: a derived value — a streak, «k of N», a sum — is written into the JSON
 before the build, or produced by a provider extension. `each` and `expect` on a page without `data` fail
@@ -1482,7 +1485,7 @@ A rule only judges; what a judgement changes for the rest of the document — th
 claims, the definition a glossary key registers — happens once the whole set accepted the subject, so a
 refused subject takes nothing away from an accepted one.
 
-`getSourceContract().authoredRules` and `describe` expose the rule sets, their rule ids and those
+`getSourceContract().authoredRules` exposes the rule sets, their rule ids and those
 dependencies as data, readable without compiling a source. The sets are the declared ones, not every
 judgement the phase makes: checks written before this arrangement — among them the children a
 question accepts, code-fence metadata, the shape of a response form, and document-wide checks — are
@@ -1490,6 +1493,8 @@ ordinary code and are absent from the list, though they report violations the sa
 as what the phase declares, not as an inventory of everything it checks.
 
 ## Diagnostics and safety
+
+A successful CLI build reports `status: ready` with warnings in the result only. Repeated warnings list the first source, total `occurrences` and `alsoAt` positions. A failure reports `status: blocked` without identifying a new page. A prior file may still exist.
 
 Every command that reports a run — `build`, `validate`, `inspect` and the others the
 [agent reference](../AGENT-REFERENCE.md#choose-a-page-category-and-initialize-its-starter) lists as run

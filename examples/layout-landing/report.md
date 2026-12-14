@@ -1,5 +1,4 @@
 ---
-title: Pages agents can finish
 description: A focused landing page assembled without JSX, custom CSS, or author JavaScript.
 language: en
 localizations:

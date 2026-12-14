@@ -50,37 +50,56 @@ export function emitDiagnostic(
 ): void {
   const sanitized = sanitizeDiagnostic(diagnostic);
   if (mode === 'agent') {
-    streams.stdout(`${JSON.stringify({ type: 'diagnostic', runId, ...sanitized })}\n`);
+    streams.stdout(
+      `${JSON.stringify({ type: 'diagnostic', status: 'blocked', runId, ...sanitized })}\n`,
+    );
     return;
   }
   streams.stderr(formatDiagnosticText(sanitized));
 }
 
-/** Emits every warning of a run; the count a consumer sees does not depend on the mode. */
+/** Text goes to stderr. Structured warnings travel once, inside the result. */
 export function emitWarnings(
   warnings: readonly Diagnostic[],
-  runId: string,
   mode: OutputMode,
   streams: OutputStreams = processStreams,
 ): void {
-  for (const warning of warnings) {
-    const sanitized = sanitizeDiagnostic(warning);
-    if (mode === 'agent') {
-      streams.stdout(`${JSON.stringify({ type: 'diagnostic', runId, ...sanitized })}\n`);
-      continue;
-    }
-    streams.stderr(formatWarningText(sanitized));
+  if (mode === 'human')
+    for (const warning of warnings) streams.stderr(formatWarningText(sanitizeDiagnostic(warning)));
+}
+
+/** Retain each authored position. Findings with different operands or fixes are distinct. */
+function groupedWarnings(warnings: readonly Diagnostic[]) {
+  const groups = new Map<string, [Diagnostic, ...Diagnostic[]]>();
+  for (const entry of warnings) {
+    const { source: _source, ...facts } = entry;
+    const key = JSON.stringify(facts);
+    const group = groups.get(key);
+    if (group) group.push(entry);
+    else groups.set(key, [entry]);
   }
+  return [...groups.values()].map((group) => {
+    const [first] = group;
+    if (group.length === 1) return first;
+    return {
+      ...first,
+      occurrences: group.length,
+      alsoAt: group.slice(1).map((item) => item.source ?? null),
+    };
+  });
 }
 
 /** Emits the machine result record; prose summaries are the caller's own human projection. */
-export function emitResultRecord(
-  result: object,
+export function emitResultRecord<T extends object>(
+  result: T & { readonly warnings?: readonly Diagnostic[] },
   runId: string,
   streams: OutputStreams = processStreams,
 ): void {
+  const record = result.warnings
+    ? { ...result, warnings: groupedWarnings(result.warnings) }
+    : result;
   streams.stdout(
-    `${JSON.stringify({ type: 'result', runId, ...sanitizeTransportValue(result) })}\n`,
+    `${JSON.stringify({ type: 'result', runId, ...sanitizeTransportValue(record) })}\n`,
   );
 }
 

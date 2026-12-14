@@ -38,6 +38,8 @@ Corpus class: work-report
 ::expect{data="run.blocks" count="2" min="1" max="5"}
 ::expect{data="run.status" equals="done"}
 
+::plot{title="Число пунктов" description="Пункты по этапам проверки." data="run.blocks" label="title" value="items" unit="пунктов" x-label="Этап" type="bar"}
+
 :::each{in="run.blocks" as="block"}
 
 - **{{block.title}}**: :plural[{{block.items}}]{forms="пункт|пункта|пунктов"}

@@ -1,6 +1,5 @@
 ---
 contractVersion: 2
-title: A page that presents itself
 description: A short fictional product demo told as slides, with steps, a diagram, a figure and a question for the room.
 language: en
 localizations:

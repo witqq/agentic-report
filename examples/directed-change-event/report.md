@@ -1,5 +1,4 @@
 ---
-title: A value change becomes an event
 language: en
 localizations:
   ru: report.ru.md

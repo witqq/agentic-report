@@ -69,6 +69,7 @@ import {
 import type { ScreencastFilm } from './screencast-film.js';
 import { packageStrings } from '../localization.js';
 import { remarkExtensionExpansions } from '../extensions/expand.js';
+import { remarkCardHeadings } from '../blocks/cards.js';
 import { remarkPageData } from './page-data.js';
 import { IMAGE_DARK_PROPERTY, remarkImageVariants } from './image-variants.js';
 import type { PageData } from '../source/load-data.js';
@@ -591,6 +592,7 @@ function prepareMarkdownPipeline(
       uses: expansionUses,
       ...(options.data === undefined ? {} : { data: options.data }),
     });
+  pipeline.use(remarkCardHeadings);
   pipeline.use(remarkImageVariants, {
     sourceMap: options.sourceMap,
     violations: earlierViolations,

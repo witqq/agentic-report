@@ -1,6 +1,5 @@
 ---
 contractVersion: 2
-title: After the last light
 description: An image-first story of Earth's night side, told through photographs taken by crews of the International Space Station.
 language: en
 localizations:

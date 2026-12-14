@@ -1,6 +1,5 @@
 ---
 contractVersion: 2
-title: Nightly review run 96
 description: A run report built from one JSON export, with values, repeated rows and control values settled when the page builds.
 language: en
 localizations:
@@ -15,7 +14,7 @@ theme:
 scheme: system
 ---
 
-# Nightly review run 96
+# Nightly review run
 
 **Fictional sample.** The run, its numbers and its messages are invented to show how a page reads its
 figures from a JSON export; replace `data/run.json` with a real export before use.
@@ -46,13 +45,7 @@ The export was taken :time[{{run.exportedAt}}]{zone="Europe/Moscow"} from :meta[
 
 ::::::section{title="Time per stage" id="time" nav="Time"}
 
-:::::chart{title="Minutes per stage" description="Wall-clock minutes each stage of run 96 took, read from the export." type="bar" x-label="Stage" y-label="Minutes"}
-::::series{label="Minutes"}
-:::each{in="run.stages" as="stage"}
-::point{label="{{stage.title.en}}" value="{{stage.minutes}}"}
-:::
-::::
-:::::
+::plot{title="Minutes per stage" description="Wall-clock minutes each stage of run {{run.id}} took, read from the export." data="run.stages" label="title.en" value="minutes" x-label="Stage" unit="Minutes"}
 
 ::source-line[Moira export of run {{run.id}}; minutes are wall-clock time per stage]{date="{{run.exportedAt}}" zone="Europe/Moscow"}
 

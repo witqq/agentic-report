@@ -10,17 +10,16 @@ npx skills add witqq/agentic-report --skill agentic-report
 
 ## Build your first page
 
-Use Node.js 24.18.0 or newer. Initialize a starter, replace its declarative content, build once, and open
-the result:
+Use Node.js 24.18.0 or newer. Write a heading and a paragraph in `report.md` and build once.
 
 ```sh
-npx --yes agentic-report@0.25.0 init ./my-page --starter landing --json
-# Edit ./my-page/report.md and its local assets.
-npx --yes agentic-report@0.25.0 build ./my-page --output ./my-page.html --json
+npx --yes agentic-report@0.25.0 build report.md --output ./my-page.html
 ```
 
+For one series of values from JSON, look up `plot` in the skill’s `references/catalog.md`. For several Markdown cards, start each with a level-three heading inside one `cards` block. The examples illustrate syntax. Choose the content and layout for your reader.
+
 Open `my-page.html` directly through `file://`. Build validates the complete source before writing, so
-`validate` is optional diagnostic-only work and `inspect` is optional source/catalog discovery. The first
+`validate` is optional diagnostic-only work and `inspect` is optional inspection of the current page. The first
 `npx` invocation needs npm registry access; the generated page itself is local and includes its package-owned
 browser runtime.
 
@@ -200,7 +199,7 @@ compact JSON line; `--json` names that default, while `--human` selects prose or
 directive pass reports its earliest authored violation plus the remaining independent violations in
 `related`, so fix the whole inventory together. When a diagnostic carries an exact `fix`, run
 `npx --yes agentic-report fix ./my-page`; this applies compiler-computed source repairs, and it
-leaves all other bytes unchanged. `describe` exposes all registered commands and the declared directive rule
+leaves all other bytes unchanged. `getSourceContract()` exposes all registered commands and the declared directive rule
 dependencies as `commands` and `authoredRules`.
 
 `init` requires an absent destination below an existing directory. A symbolic-link parent such as macOS
@@ -323,10 +322,9 @@ Ordinary delivery needs no extra documents. Neither `build` nor `validate` enfor
 
 ## Inspect the contract
 
-Use the CLI as the runtime source of truth:
+For integration details, use the installed package. The skill includes a searchable catalog of syntax examples.
 
 ```sh
-npx --yes agentic-report@0.25.0 describe --json
 npx --yes agentic-report@0.25.0 schema --scope source
 npx --yes agentic-report@0.25.0 examples --json
 ```

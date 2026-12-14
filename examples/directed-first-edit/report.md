@@ -1,5 +1,4 @@
 ---
-title: The first edit makes the value local
 language: en
 localizations:
   ru: report.ru.md

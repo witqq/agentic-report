@@ -7,6 +7,7 @@ import { format, resolveConfig } from 'prettier';
 
 import { getAuthoringSchema, getSourceContract, listExamples } from '../dist/node/discovery.js';
 import type { SourceContract } from '../dist/node/discovery.js';
+import { blockByName } from '../dist/node/blocks/index.js';
 import { renderAtlas } from './render-atlas.ts';
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -163,6 +164,8 @@ function renderSkillCatalog(contract: SourceContract, manifest: ManifestSchema):
     '',
     '## Directives',
     '',
+    'Examples show syntax only. Supply your own content, data paths and link destinations.',
+    '',
     `${Object.keys(contract.directives).length} directives are accepted.`,
     '',
   );
@@ -182,6 +185,17 @@ function renderSkillCatalog(contract: SourceContract, manifest: ManifestSchema):
           .join(' or ')}.`,
       );
     lines.push(facts.join(' '), '');
+    const example = blockByName
+      .get(name)
+      ?.examples[0]?.trimEnd()
+      .replace(
+        /href="https:\/\/example\.com(?:\/([\w-]+))?"/gu,
+        (_, slug: string | undefined) => `href="#${slug ?? 'source'}"`,
+      );
+    // Editor links require an actual running local helper. Never distribute its example address.
+    if (name === 'source-link')
+      lines.push('Use only the editor URL supplied by the local helper.', '');
+    else if (example) lines.push('````text', example, '````', '');
     const attributes = Object.entries(directive.attributes ?? {});
     if (attributes.length > 0) {
       lines.push('| Attribute | Values | Required | Default |', '| --- | --- | --- | --- |');

@@ -268,7 +268,8 @@
         { "$ref": "#/$defs/video" },
         { "$ref": "#/$defs/font" },
         { "$ref": "#/$defs/each" },
-        { "$ref": "#/$defs/expect" }
+        { "$ref": "#/$defs/expect" },
+        { "$ref": "#/$defs/plot" }
       ]
     },
     "eyebrow": {
@@ -3593,6 +3594,63 @@
             }
           },
           "required": ["data"]
+        }
+      },
+      "required": ["name", "form", "attributes"]
+    },
+    "plot": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": { "const": "plot" },
+        "form": { "type": "string", "enum": ["leaf"] },
+        "attributes": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "title": {
+              "type": "string",
+              "pattern": "^\\s*(?:(?:\\S|\\S[\\s\\S]{0,198}\\S))\\s*$",
+              "description": "Visible title."
+            },
+            "description": {
+              "type": "string",
+              "pattern": "^\\s*(?:(?:\\S|\\S[\\s\\S]{0,298}\\S))\\s*$",
+              "description": "Meaningful plain-text description for the visual."
+            },
+            "data": {
+              "type": "string",
+              "pattern": "^\\s*(?:(?=(?:[A-Za-z_][A-Za-z0-9_-]*(?:\\.(?:[A-Za-z_][A-Za-z0-9_-]*|[0-9]+))*)(?<!\\s)\\s*$)(?:\\S|\\S[\\s\\S]{0,198}\\S))\\s*$",
+              "description": "JSON array such as run.stages."
+            },
+            "label": {
+              "type": "string",
+              "pattern": "^\\s*(?:(?=(?:[A-Za-z_][A-Za-z0-9_-]*(?:\\.(?:[A-Za-z_][A-Za-z0-9_-]*|[0-9]+))*)(?<!\\s)\\s*$)(?:\\S|\\S[\\s\\S]{0,198}\\S))\\s*$",
+              "description": "Category field in each row, for example title.en."
+            },
+            "value": {
+              "type": "string",
+              "pattern": "^\\s*(?:(?=(?:[A-Za-z_][A-Za-z0-9_-]*(?:\\.(?:[A-Za-z_][A-Za-z0-9_-]*|[0-9]+))*)(?<!\\s)\\s*$)(?:\\S|\\S[\\s\\S]{0,198}\\S))\\s*$",
+              "description": "Numeric field in each row, for example minutes."
+            },
+            "x-label": {
+              "type": "string",
+              "pattern": "^\\s*(?:(?:\\S|\\S[\\s\\S]{0,158}\\S))\\s*$",
+              "description": "Horizontal-axis label."
+            },
+            "unit": {
+              "type": "string",
+              "pattern": "^\\s*(?:(?:\\S|\\S[\\s\\S]{0,158}\\S))\\s*$",
+              "description": "Series name and vertical axis label. Defaults to the value field."
+            },
+            "type": {
+              "type": "string",
+              "enum": ["bar", "line", "pie"],
+              "description": "Chart form.",
+              "default": "bar"
+            }
+          },
+          "required": ["title", "description", "data", "label", "value"]
         }
       },
       "required": ["name", "form", "attributes"]

@@ -1,3 +1,4 @@
+import { nearestName } from '../authoring/suggest.js';
 import type { Element, ElementContent, Root as HastRoot } from 'hast';
 import type { Code, Root as MdastRoot } from 'mdast';
 import { decodeString } from 'micromark-util-decode-string';
@@ -2241,18 +2242,24 @@ function invalidAttributeRemediation(attribute: DirectiveAttributeDefinition): s
   if (attribute.constraint.kind === 'integer') {
     return `Use an integer ${attribute.name} value.`;
   }
-  return `Provide a valid ${attribute.name} value described by the authoring schema.`;
+  if (attribute.constraint.kind === 'enum')
+    return 'Set ' + attribute.name + ' to one of ' + attribute.constraint.values.join(', ') + '.';
+  return attribute.description;
 }
 
 function unsupportedDirectiveError(
   node: DirectiveNode,
   directives: ReadonlyMap<string, DirectiveDefinition>,
 ): AgenticReportError {
+  const match = nearestName(node.name, directives.keys());
+  const hint = match
+    ? 'Did you mean ' + match + '?'
+    : 'Check the block name in the skill’s references/catalog.md.';
   return directiveError(
     node,
     'UNSUPPORTED_DIRECTIVE',
     `Unsupported semantic directive: ${node.name}`,
-    `Use ${[...directives.keys()].join(', ')}. Escape the colon as \\: when this text is ordinary prose.`,
+    `${hint} Escape the colon as \\: when this text is ordinary prose.`,
   );
 }
 

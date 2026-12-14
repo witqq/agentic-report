@@ -153,23 +153,6 @@ export async function inspectReport(
       ? {}
       : { extensions: inspectedExtensions(prepared) }),
     ...(prepared.changes === undefined ? {} : { changes: prepared.changes }),
-    catalog: {
-      commands: Object.fromEntries(
-        authoringRegistry.commands.map((command) => [command.id, command.description]),
-      ),
-      formats: [...authoringRegistry.output.formats],
-      starters: authoringRegistry.examples
-        .filter((example) => 'starter' in example)
-        .map((example) => ({
-          id: example.id,
-          title: example.title,
-          default: 'starter' in example && example.starter.default === true,
-        })),
-      capabilities: Object.fromEntries(
-        authoringRegistry.capabilities.map((capability) => [capability.id, capability.description]),
-      ),
-      page: structuredClone(authoringRegistry.page),
-    },
     warnings: prepared.warnings.map(sanitizeDiagnostic),
   });
 }

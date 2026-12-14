@@ -14,7 +14,7 @@
  *   и установленного где-то ещё продукта в нём нет;
  * - метаданные, лицензия, скилл и манифест примеров установленного пакета совпадают с договором выпуска;
  * - `npx --no-install` находит именно установленный шим, и версия CLI равна версии выпуска;
- * - договоры обнаружения `describe`, `schema`, ESM API и `examples`: модель страницы, темы, стартеры;
+ * - договоры обнаружения `schema`, ESM API и `examples`: модель страницы, темы, стартеры;
  * - каждый пример из манифеста собирается из установленного пакета в обоих форматах со своей раскладкой
  *   и подписью; каждое эталонное расширение собирает свои примеры;
  * - скопированные и правленные примеры Terminal и Cinematic пересобираются с правкой и своей темой;
@@ -472,22 +472,21 @@ const { stdout: installedVersion } = await execFileAsync(binary, ['--version'], 
 if (installedVersion.trim() !== releaseVersion) {
   throw new Error('Installed CLI version differs from the package/runtime release identity.');
 }
-const { stdout: descriptionOutput } = await execFileAsync(binary, ['describe', '--json'], {
-  cwd: consumerDirectory,
-});
-const description: unknown = JSON.parse(descriptionOutput);
-// Ловит `describe --json`, который не отдаёт машинно-читаемый каталог директив.
-if (
-  typeof description !== 'object' ||
-  description === null ||
-  !('directives' in description) ||
-  typeof description.directives !== 'object' ||
-  description.directives === null ||
-  !('demo' in description.directives)
-) {
-  throw new Error('Installed CLI did not return its machine-readable discovery contract.');
-}
-const installedDescription = requireRecord(description, 'installed discovery contract');
+const { stdout: apiContractOutput } = await execFileAsync(
+  process.execPath,
+  [
+    '--input-type=module',
+    '-e',
+    "import {getAuthoringSchema,getSourceContract,listExamples} from 'agentic-report'; console.log(JSON.stringify({schema:getAuthoringSchema('manifest'),source:getSourceContract(),examples:listExamples()}))",
+  ],
+  { cwd: consumerDirectory },
+);
+const apiContract = requireRecord(JSON.parse(apiContractOutput), 'installed ESM contract');
+const installedDescription = requireRecord(apiContract.source, 'installed discovery contract');
+const directives = requireRecord(installedDescription.directives, 'installed directives');
+requireRecord(requireRecord(directives.demo, 'demo').attributes, 'demo attributes');
+requireRecord(apiContract.schema, 'manifest schema');
+if (!Array.isArray(apiContract.examples)) throw new Error('Missing installed examples.');
 const installedOutputs = requireRecord(installedDescription.outputs, 'installed output contract');
 const installedPage = requireRecord(installedDescription.page, 'installed page contract');
 const installedCommands = requireRecord(
@@ -531,7 +530,7 @@ if (
 ) {
   throw new Error('Installed discovery contract does not expose the complete page model.');
 }
-// Ловит каталог команд, в котором агент не найдёт основной путь init → validate → inspect → build.
+// Проверяет контракт сборки и независимых операций без записи результата.
 for (const command of ['init', 'validate', 'inspect', 'build']) {
   if (typeof installedCommands[command] !== 'string') {
     throw new Error(`Installed discovery contract is missing the ${command} command.`);
@@ -577,36 +576,6 @@ if (
 ) {
   throw new Error('Installed manifest schema lost the default attribution contract.');
 }
-const { stdout: apiContractOutput } = await execFileAsync(
-  process.execPath,
-  [
-    '--input-type=module',
-    '-e',
-    "import {getAuthoringSchema,getSourceContract,listExamples} from 'agentic-report'; const source=getSourceContract(); console.log(JSON.stringify({schema:getAuthoringSchema('manifest'),page:source.page,demo:source.directives.demo,examples:listExamples()}))",
-  ],
-  { cwd: consumerDirectory },
-);
-const apiContract: unknown = JSON.parse(apiContractOutput);
-// Ловит ESM-экспорт, который не отдаёт схему, директивы и примеры или описывает страницу иначе, чем CLI.
-if (
-  typeof apiContract !== 'object' ||
-  apiContract === null ||
-  !('schema' in apiContract) ||
-  typeof apiContract.schema !== 'object' ||
-  apiContract.schema === null ||
-  !('page' in apiContract) ||
-  !('demo' in apiContract) ||
-  typeof apiContract.demo !== 'object' ||
-  apiContract.demo === null ||
-  !('attributes' in apiContract.demo) ||
-  !('examples' in apiContract) ||
-  !Array.isArray(apiContract.examples) ||
-  JSON.stringify(requireRecord(apiContract.page, 'installed ESM page contract')) !==
-    JSON.stringify(installedPage)
-) {
-  throw new Error('Installed ESM API did not expose the source discovery and manifest contracts.');
-}
-
 const { stdout: examplesOutput } = await execFileAsync(binary, ['examples', '--json'], {
   cwd: consumerDirectory,
 });
@@ -976,7 +945,7 @@ const inspected = await runCandidateNpx(
 );
 const inspectedRecord = requireSingleNdjsonRecord(inspected, 'installed inspect result');
 // Ловит inspect, который меняет форму записи, не учитывает `--format directory`, теряет файлы источника
-// или каталог команд.
+// или возвращает посторонние данные каталога.
 assertExactKeys(
   inspectedRecord,
   [
@@ -989,17 +958,11 @@ assertExactKeys(
     'sourceFiles',
     'structure',
     'observed',
-    'catalog',
     'warnings',
   ],
   'installed inspect result',
 );
 const inspectedOutput = requireRecord(inspectedRecord.output, 'installed inspected output');
-const inspectedCatalog = requireRecord(inspectedRecord.catalog, 'installed inspected catalog');
-const inspectedCatalogCommands = requireRecord(
-  inspectedCatalog.commands,
-  'installed inspected command catalog',
-);
 if (
   inspected.exitCode !== 0 ||
   inspected.stderr !== '' ||
@@ -1010,11 +973,9 @@ if (
   inspectedOutput.format !== 'directory' ||
   inspectedOutput.runtimePlacement !== 'external' ||
   !Array.isArray(inspectedRecord.sourceFiles) ||
-  !inspectedRecord.sourceFiles.includes('report.md') ||
-  typeof inspectedCatalogCommands.validate !== 'string' ||
-  typeof inspectedCatalogCommands.inspect !== 'string'
+  !inspectedRecord.sourceFiles.includes('report.md')
 ) {
-  throw new Error('Installed inspect did not return the fixed project and authoring catalog.');
+  throw new Error('Installed inspect did not return the fixed project.');
 }
 
 const { stdout: esmAnalysisOutput } = await execFileAsync(
@@ -1324,6 +1285,7 @@ if (
 
 // CLI emits stable build metadata. The local ESM API also returns the files it read.
 const cliBuildResultKeys = [
+  'status',
   'type',
   'runId',
   'outputPath',
@@ -1463,7 +1425,10 @@ const { stdout: esmBuildOutput } = await execFileAsync(
 const esmResult = requireRecord(JSON.parse(esmBuildOutput), 'installed ESM build result');
 assertExactKeys(
   esmResult,
-  [...cliBuildResultKeys.filter((key) => key !== 'type' && key !== 'runId'), 'sourceFiles'],
+  [
+    ...cliBuildResultKeys.filter((key) => key !== 'type' && key !== 'runId' && key !== 'status'),
+    'sourceFiles',
+  ],
   'installed ESM build result',
 );
 if (

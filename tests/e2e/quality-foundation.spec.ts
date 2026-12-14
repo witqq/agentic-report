@@ -20,7 +20,7 @@ const publicRoutes = (
 ).routes.filter((route) => route.kind === 'page');
 const layoutDirectiveNames = new Set(['section', 'actions', 'cards']);
 /** Директивы, которые сборка разворачивает до страницы: на опубликованной странице их нет по замыслу. */
-const BUILD_TIME_DIRECTIVES: ReadonlySet<string> = new Set(['each', 'expect']);
+const BUILD_TIME_DIRECTIVES: ReadonlySet<string> = new Set(['each', 'expect', 'plot']);
 for (const name of BUILD_TIME_DIRECTIVES)
   if (!authoringRegistry.directives.some((directive) => directive.name === name))
     throw new Error(`Stale build-time exception: ${name}`);

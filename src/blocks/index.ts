@@ -16,7 +16,7 @@ import {
 import { contents } from './contents.js';
 import { copyable } from './copyable.js';
 import { count } from './count.js';
-import { dataEach, dataExpectation } from './data.js';
+import { dataEach, dataExpectation, dataPlot } from './data.js';
 import { deck, slide } from './deck.js';
 import { checkItem, checklist, decision, decisionOption } from './decision.js';
 import type { Block } from './define-block.js';
@@ -130,6 +130,7 @@ export const BUILT_IN_BLOCKS: readonly [Block, ...Block[]] = [
   font,
   dataEach,
   dataExpectation,
+  dataPlot,
 ];
 
 /** The registry's directive list, assembled from the blocks. */

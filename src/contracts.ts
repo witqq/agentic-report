@@ -6,7 +6,7 @@ import {
   type ReportManifest,
   type ReportManifestInput,
 } from './authoring/schemas.js';
-import { OUTPUT_FORMATS, type PAGE_CONTRACT, type PageLocaleChoice } from './authoring/registry.js';
+import { OUTPUT_FORMATS, type PageLocaleChoice } from './authoring/registry.js';
 import type { ResolvedTheme } from './authoring/themes.js';
 import type { ResolvedReviewThread } from './review/binding.js';
 import type { LoadedExtensions } from './extensions/load.js';
@@ -580,17 +580,6 @@ export interface InspectReportResult {
   readonly extensions?: readonly InspectedExtension[];
   /** What changed since the edition passed as `since`; present only with `since`. */
   readonly changes?: EditionChanges;
-  readonly catalog: {
-    readonly commands: Readonly<Record<string, string>>;
-    readonly formats: readonly OutputFormat[];
-    readonly starters: readonly {
-      readonly id: string;
-      readonly title: string;
-      readonly default: boolean;
-    }[];
-    readonly capabilities: Readonly<Record<string, string>>;
-    readonly page: typeof PAGE_CONTRACT;
-  };
   readonly warnings: readonly Diagnostic[];
 }
 

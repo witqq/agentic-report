@@ -1,6 +1,5 @@
 ---
 contractVersion: 2
-title: Assisted authoring research synthesis
 description: A research brief that connects method, evidence, comparison, and recommendation.
 language: en
 localizations:

@@ -12,7 +12,7 @@ Use the `recipe` attribute on `section` when the layout clarifies its job. For e
   template, a build-time provider, an effect, or a sandboxed island — each is checked like the built-in
   ones (`agentic-report effect-check` for effects). When to extend, which level to take, the rules and the
   reference extensions to copy from are in [`extensions.md`](extensions.md).
-- A source written by hand needs only a title:
+- For a plain page use a literal `# Heading` and paragraphs. No metadata is required. If the heading contains a data placeholder, set an explicit static title for the browser tab and toolbar. Metadata also lets you supply a description.
 
   ```yaml
   ---
@@ -51,7 +51,7 @@ Use the `recipe` attribute on `section` when the layout clarifies its job. For e
 - Run `agentic-report fix <source>` to apply the replacements the product computed exactly; it is the only
   command that writes to your Markdown. Violations it reports as remaining need your decision.
 - A failed run reports every authored violation it found; the earliest is the diagnostic and the rest are
-  in its `related` inventory. `describe` returns which rule depends on which as `authoredRules`, so a
+  in its `related` inventory. `getSourceContract()` returns which rule depends on which as `authoredRules`, so a
   silent rule is explicable. Fix them together instead of rerunning once per violation.
 - Use `copyable` for prose the reader should paste elsewhere; do not disguise language as a code fence.
 
@@ -241,6 +241,14 @@ Run {{run.id}} took :plural[{{run.returns}}]{forms="return|returns"}; the export
 ::source-line[Moira export of run {{run.id}}, {{run.records}} records]{date="{{run.exportedAt}}" zone="Europe/Moscow"}
 ```
 
+For one series over a declared JSON array, use `plot` in place of a nested `chart`, `series`, `each` and `point` loop. Labels and values are field paths in a row. In this example the input is `data/run.json` from the run report.
+
+```text
+::plot{title="Time" description="Minutes per stage" data="run.stages" label="title.en" value="minutes" type="bar" unit="min" x-label="Stage"}
+```
+
+A `plot` takes one to twelve rows. Keep missing and zero distinct. If a number is missing, correct the source or use explicit `point` entries with `missing="true"` for a gap in a bar or line chart. When a sentence relies on a data condition, bind its number or use an explicit `expect` for that condition. Check the relationship too. For example, if review took 58 minutes and compilation took 41, a correct chart can sit beside an incorrect claim that compilation took longest. Compare the same rows and units again after an update.
+
 - `{{run.stages.0.id}}` — dots walk keys and list positions — works in text, code, link targets and
   quoted directive attributes (`title="{{stage.title.en}}"`). The value is inserted as plain text: markup
   inside the data stays literal and cannot open a directive or add HTML.
@@ -249,9 +257,8 @@ Run {{run.id}} took :plural[{{run.returns}}]{forms="return|returns"}; the export
   `:::`: a Markdown formatter that does not know directives otherwise takes the fence for a table row. `each` also stands between a container and its
   children — `cards` and `card`, `series` and `point` — so cards and chart points can come from the data
   (nest the fences: the outer container takes more colons).
-- `::expect` is the control value that fails the build at its line when the data change under the page:
-  `count` for «should be 7 blocks», `min="1"` for «not empty», `max`, `equals`. Put one beside every number
-  a heading or a sentence claims.
+- `::expect` is a control value that fails the build at its line when the data change under the page:
+  `count` for «should be 7 blocks», `min="1"` for «not empty», `max`, `equals`. Use it when changing the data could invalidate an authored claim.
 - There is no expression language. A derived figure — a streak, «k of N», a percentage — goes into the JSON
   already computed (the script that exports it computes it), or comes from a provider extension
   ([`extensions.md`](extensions.md)). Label it as derived on the page (`DR-DATA-SLICE`).

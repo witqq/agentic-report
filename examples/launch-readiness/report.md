@@ -1,6 +1,5 @@
 ---
 contractVersion: 2
-title: Regional beta launch readiness
 description: A fictional launch decision combining audience value, activation evidence, operational gates, and a reversible rollout.
 language: en
 localizations:

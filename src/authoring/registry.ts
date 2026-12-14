@@ -664,7 +664,6 @@ export const authoringRegistry = {
       description:
         'Write an author theme file from one or two brand colours, their lightness shifted until every contrast pair passes in both schemes.',
     },
-    { id: 'describe', description: 'Return the complete source contract.' },
     {
       id: 'schema',
       description: 'Return manifest, directive, or complete source JSON Schema.',

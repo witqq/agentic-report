@@ -74,6 +74,131 @@ async function failure(workspace: string): Promise<readonly Diagnostic[]> {
 }
 
 describe('page data', () => {
+  it('updates a plot from data, keeps zero and refuses a missing row field before replacement', async () => {
+    const source =
+      '::plot{title="Run" description="Minutes at each step" data="run.blocks" label="title" value="items" unit="min"}';
+    const workspace = await page(source);
+    const file = path.join(workspace, 'data/run.json');
+    const before = await html(workspace);
+    expect(before).toMatch(/data-chart-point="2"[^>]*>9<\/td>/u);
+    await writeFile(file, JSON.stringify({ blocks: [{ title: '<b>{{run.id}}</b>', items: 0 }] }));
+    const updated = await html(workspace);
+    expect(updated).toMatch(/data-chart-point="1"[^>]*>0<\/td>/u);
+    expect(updated).toContain('&lt;b&gt;{{run.id}}&lt;/b&gt;');
+    await writeFile(
+      file,
+      JSON.stringify({ blocks: [{ title: 'first' }, { title: 'second', items: null }] }),
+    );
+    const errors = await failure(workspace);
+    expect(errors.map((d) => d.details?.path)).toEqual([
+      'run.blocks.0.items',
+      'run.blocks.1.items',
+    ]);
+    expect(errors[0]).toMatchObject({ source: { line: 6 }, details: { dataFile: file } });
+    await expect(html(workspace)).rejects.toMatchObject({
+      diagnostic: { code: 'PLOT_FIELD_INVALID' },
+    });
+    expect(await readFile(path.join(workspace, 'out.html'), 'utf8')).toContain(updated);
+  });
+  it('locates invalid measures across repeated plots without echoing JSON values', async () => {
+    const report = await page(
+      [
+        '::expect{data="run.private" equals="valid"}',
+        '::plot{title="Run" description="Test" data="run.groups" label="name" value="{{run.private}}"}',
+        '',
+        ':::each{in="run.groups" as="group"}',
+        '::plot{title="Run" description="Test" data="group.rows" label="name" value="minutes"}',
+        ':::',
+      ].join('\n'),
+      {
+        'data/run.json': {
+          private: 'privateMarker',
+          groups: [
+            { rows: [{ name: 'a', minutes: 1.12345 }, { name: 'b' }] },
+            { rows: [{ name: 'c' }] },
+          ],
+        },
+      },
+    );
+    const errors = await failure(report);
+    expect(JSON.stringify(errors)).not.toContain('privateMarker');
+    expect(errors.map((error) => error.details?.path)).toEqual([
+      'run.private',
+      undefined,
+      'run.groups.0.rows.0.minutes',
+      'run.groups.0.rows.1.minutes',
+      'run.groups.1.rows.0.minutes',
+    ]);
+  });
+
+  it('locates repeated labels, negative slices and all-zero data after chart expansion', async () => {
+    const root = await page(
+      ':::each{in="run.groups" as="item"}\n::plot{title="Run" description="Times" data="item.rows" label="name" value="minutes" type="pie"}\n:::',
+      {
+        'data/run.json': {
+          groups: [
+            {
+              rows: [
+                { name: 'privateMarker', minutes: -1 },
+                { name: 'privateMarker', minutes: 1 },
+              ],
+            },
+            { rows: [{ name: 'privateMarker', minutes: 0 }] },
+          ],
+        },
+      },
+    );
+    const errors = await failure(root);
+    expect(JSON.stringify(errors)).not.toContain('privateMarker');
+    expect(errors.map((error) => error.details?.path).sort()).toEqual([
+      'run.groups.0.rows.0.minutes',
+      'run.groups.0.rows.0.name',
+      'run.groups.0.rows.1.name',
+      'run.groups.1.rows',
+    ]);
+    for (const error of errors)
+      expect(error.details?.dataFile).toBe(path.join(root, 'data/run.json'));
+  });
+
+  it('preserves the data address of each failing control in repeated groups', async () => {
+    const root = await page(
+      ':::each{in="run.blocks" as="row"}\n::expect{data="row.items" min="10"}\n\n{{row.absent}}\n:::\n',
+    );
+    const issues = await failure(root);
+    expect(issues.map((issue) => issue.details?.path).sort()).toEqual([
+      'run.blocks.0.absent',
+      'run.blocks.0.items',
+      'run.blocks.1.absent',
+      'run.blocks.1.items',
+    ]);
+    expect(issues.map((issue) => issue.details?.dataFile)).toEqual(
+      Array(4).fill(path.join(root, 'data/run.json')),
+    );
+  });
+  it('keeps long Markdown bodies and anchors inside their own cards', async () => {
+    const result = await html(
+      await page(
+        ':::cards\n### First\nA paragraph.\n\nAnother **point**.\n\n### Last\n- One\n- Two\n:::\n',
+      ),
+    );
+    const cards = [
+      ...result.matchAll(/<article class="semantic-card"[^>]*>([\s\S]*?)<\/article>/gu),
+    ].map((match) => match[1]);
+    expect(cards).toHaveLength(2);
+    expect(cards[0]).toContain('id="first"');
+    expect(cards[0]).toContain('<strong>point</strong>');
+    expect(cards[1]).toContain('id="last"');
+    expect(cards[1]).toContain('Two');
+    const changed = await page(':::cards\n### First\nOne\n:::\n');
+    const before = await html(changed);
+    await writeFile(
+      path.join(changed, 'report.md'),
+      '---\ntitle: Data page\ndata: [data/run.json]\n---\n\n:::cards\n### First\nTwo\n:::\n',
+    );
+    const id = (s: string) => s.match(/data-semantic="card" data-review-target="([^"]+)"/u)?.[1];
+    expect(id(before)).toBeDefined();
+    expect(id(await html(changed))).not.toEqual(id(before));
+  });
   // Defect: values never reach the page, or reach it only in text and not in attributes and code.
   it('substitutes values into text, directive attributes, code and link targets', async () => {
     const body = [
@@ -197,6 +322,8 @@ describe('page data', () => {
     const [broken] = await failure(invalid);
     expect(broken?.code).toBe('DATA_JSON_INVALID');
     expect(broken?.source?.file).toContain('run.json');
+    const invalidText = await page('Text.', { 'data/run.json': 'privateMarker' });
+    expect(JSON.stringify(await failure(invalidText))).not.toContain('privateMarker');
   });
 
   // Defect: each or expect silently render nothing on a page that forgot to declare its data.

@@ -68,8 +68,7 @@ Requires Node.js 24.18.0 or newer. The first npx run requires npm registry acces
 
 Start with your own Markdown or edit `my-page/report.md` between the two commands and open `my-page.html` through `file://`. Build validates
 the source before writing. Only `init --brief` creates a blank planning sheet. Full handover checks
-require explicit `--strict`, visible syntax colour checks use `--code` with `--artifact`. Use `validate` for separate diagnostics, `inspect` for source/catalog
-discovery, and `fix` only for exact compiler-provided replacements.
+require explicit `--strict`, visible syntax colour checks use `--code` with `--artifact`. Use `validate` for separate diagnostics, `inspect` for page structure and `fix` only for exact compiler-provided replacements. See the skill’s references/catalog.md for syntax, examples and fields.
 
 Generated reports include a bottom Made with Agentic Report link by default. Set root metadata
 `attribution: false` only when an unbranded artifact is explicitly required.

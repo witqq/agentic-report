@@ -1,5 +1,4 @@
 ---
-title: Complete visual language catalog
 description: A bilingual catalog of package-owned composition, media, surface, and responsive roles.
 language: en
 localizations:

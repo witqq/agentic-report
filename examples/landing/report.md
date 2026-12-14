@@ -1,6 +1,5 @@
 ---
 contractVersion: 2
-title: From Markdown to a page worth sharing
 description: A focused landing page for an offline, agent-friendly interactive page builder.
 language: en
 localizations:

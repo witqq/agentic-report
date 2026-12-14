@@ -23,6 +23,13 @@ export interface LocatedNode {
 export interface DirectiveNode extends LocatedNode {
   readonly type: string;
   readonly name: string;
+  /** Only a generated series has data coordinates. Never project these into the HTML. */
+  readonly plotSource?: {
+    readonly dataFile: string;
+    readonly path: string;
+    readonly label: string;
+    readonly value: string;
+  };
   readonly attributes?: Readonly<Record<string, string | null>>;
   readonly children?: readonly unknown[];
   data?: {

@@ -26,7 +26,6 @@ import { MAX_REVIEW_FILE_BYTES } from '../../src/review/contract.js';
 import { MULTILINGUAL_REVIEW_CONTRACT_VERSION } from '../../src/review/contract.js';
 import { prepareReport } from '../../src/core/prepare-report.js';
 import { AgenticReportError } from '../../src/diagnostics.js';
-import { authoringRegistry } from '../../src/authoring/registry.js';
 import { createTestWorkspace, removeTestWorkspace } from '../helpers/workspace.js';
 
 const workspaces: string[] = [];
@@ -110,32 +109,9 @@ describe('report analysis', () => {
         directives: ['asset', 'callout', 'demo', 'font'],
         resources: { images: 2, videos: 0, downloads: 1, fonts: 1 },
       },
-      catalog: { formats: ['single-file', 'directory'], page: authoringRegistry.page },
       warnings: [],
     });
-    expect(Object.keys(inspected.catalog.commands).sort()).toStrictEqual([
-      'build',
-      'describe',
-      'effect-check',
-      'examples',
-      'fix',
-      'init',
-      'inspect',
-      'review',
-      'schema',
-      'serve',
-      'sitemap',
-      'snapshot',
-      'theme',
-      'validate',
-    ]);
-    expect(inspected.catalog.starters.map(({ id }) => id)).toStrictEqual([
-      'document',
-      'answer',
-      'presentation',
-      'dashboard',
-      'landing',
-    ]);
+    expect(inspected).not.toHaveProperty('catalog');
 
     const directoryTree = await hashTree(directoryPath);
     const repeatedDirectoryTree = await hashTree(repeatedDirectoryPath);
