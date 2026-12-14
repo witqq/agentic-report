@@ -50,9 +50,7 @@ Use the `recipe` attribute on `section` when the layout clarifies its job. For e
   `forms="…, …"` on the definition.
 - Run `agentic-report fix <source>` to apply the replacements the product computed exactly; it is the only
   command that writes to your Markdown. Violations it reports as remaining need your decision.
-- A failed run reports every authored violation it found; the earliest is the diagnostic and the rest are
-  in its `related` inventory. `getSourceContract()` returns which rule depends on which as `authoredRules`, so a
-  silent rule is explicable. Fix them together instead of rerunning once per violation.
+- Read the diagnostic and its `related` list together. When several languages fail, group the locations by data path. Fix a shared value once and revisit the affected wording in every language. A rejected plot can still have a correctly placed source line.
 - Use `copyable` for prose the reader should paste elsewhere; do not disguise language as a code fence.
 
 Build and delivery flags (`--share`, `--url`, `sitemap`, attribution) are in

@@ -23,6 +23,8 @@ export interface LocatedNode {
 export interface DirectiveNode extends LocatedNode {
   readonly type: string;
   readonly name: string;
+  /** Data expansion already failed. Retain the position for checks on adjacent blocks. */
+  readonly refusedExpansion?: true;
   /** Only a generated series has data coordinates. Never project these into the HTML. */
   readonly plotSource?: {
     readonly dataFile: string;
@@ -55,6 +57,15 @@ export function isDirectiveNode(node: unknown): node is DirectiveNode {
     typeof candidate.type === 'string' &&
     candidate.type.endsWith('Directive') &&
     typeof candidate.name === 'string'
+  );
+}
+
+/** A failed loop supplies neither a known count nor a child kind for structural checks. */
+export function hasUnexpandedRows(node: DirectiveNode): boolean {
+  return (
+    node.children?.some(
+      (child) => isDirectiveNode(child) && child.refusedExpansion && child.name === 'each',
+    ) ?? false
   );
 }
 

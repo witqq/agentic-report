@@ -197,7 +197,7 @@ manifest. This removes only the package footer and does not alter author-owned p
 Every command already defaults to agent output: run commands emit NDJSON and reference commands emit one
 compact JSON line; `--json` names that default, while `--human` selects prose or indented JSON. One refused
 directive pass reports its earliest authored violation plus the remaining independent violations in
-`related`, so fix the whole inventory together. When a diagnostic carries an exact `fix`, run
+`related`, including errors from other language variants. Correct shared data once. When a diagnostic carries an exact `fix`, run
 `npx --yes agentic-report fix ./my-page`; this applies compiler-computed source repairs, and it
 leaves all other bytes unchanged. `getSourceContract()` exposes all registered commands and the declared directive rule
 dependencies as `commands` and `authoredRules`.

@@ -1502,10 +1502,7 @@ commands — writes only NDJSON records to stdout by default — `--json` names 
 selects the prose projection of the same records — including failures detected while parsing CLI
 arguments. Every record has a per-invocation `runId`, but no
 independent transport version. Diagnostics contain a code, level, message, remediation, and optional
-source/details, plus an optional `related` inventory carrying the remaining authored violations
-of the same directive phase in source order and shaped like the diagnostic itself, minus the three that only
-repeat a refusal already reported; it is absent when the run
-found exactly one, and a failure of another stage ends the run with a single diagnostic. Unexpected internal causes do not cross the transport. Expected diagnostics sanitize
+source/details and one flat `related` list when several independent violations were found. Variant preparation merges failures in declaration order, starting with the primary language. Each directive pass reports errors in source order. A failure in loading shared inputs can prevent all variant checks. No partial translation is published. Unexpected internal causes do not cross the transport. Expected diagnostics sanitize
 credential-bearing URL user information, signed-URL and other recognized credential
 query/fragment/assignment values, credential-named detail fields, and corresponding path text to
 `[REDACTED]`. Successful CLI records and ESM analysis identities use the same boundary; a redacted path is

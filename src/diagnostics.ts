@@ -49,6 +49,19 @@ export class AgenticReportError extends Error {
   }
 }
 
+/** Consumers of related (including fix) read one flat list in the order supplied by the caller. */
+export function combineViolations(errors: readonly AgenticReportError[]): AgenticReportError {
+  const [first, ...rest] = errors;
+  if (!first) throw new Error('Cannot combine an empty set of violations.');
+  if (!rest.length) return first;
+  const related = [...(first.diagnostic.related ?? [])];
+  for (const { diagnostic } of rest) {
+    const { related: more, ...entry } = diagnostic;
+    related.push(entry, ...(more ?? []));
+  }
+  return new AgenticReportError({ ...first.diagnostic, related }, { cause: first });
+}
+
 export function sanitizeDiagnostic(diagnostic: Diagnostic): Diagnostic {
   return {
     level: diagnostic.level,

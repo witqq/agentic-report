@@ -69,12 +69,22 @@ export const remarkPageData: Plugin<[PageDataOptions], MdastRoot> = (options) =>
   processChildren(tree as unknown as ParentNode, scope, options);
 };
 
+// Keep an authored neighbour until diagnostics finish. A rejected body cannot be interpreted.
+function refusedExpansion(node: DirectiveNode): RootContent {
+  const refused: DirectiveNode = { ...node, refusedExpansion: true, children: [] };
+  return refused as RootContent;
+}
+
 function processChildren(parent: ParentNode, scope: Scope, options: PageDataOptions): void {
   const replaced: RootContent[] = [];
   for (const child of parent.children) {
     if (isDirectiveNode(child) && child.name === EACH_DIRECTIVE) {
       options.observedDirectives?.add(EACH_DIRECTIVE);
-      replaced.push(...expandEach(child, scope, options));
+      const prior = options.violations.length;
+      const expanded = expandEach(child, scope, options);
+      if (!expanded.length && options.violations.length > prior)
+        replaced.push(refusedExpansion(child));
+      else replaced.push(...expanded);
       continue;
     }
     if (isDirectiveNode(child) && child.name === EXPECT_DIRECTIVE) {
@@ -102,11 +112,12 @@ function processChildren(parent: ParentNode, scope: Scope, options: PageDataOpti
             {},
           ),
         );
+        replaced.push(refusedExpansion(child));
         continue;
       }
       substitute(child, scope, options);
       const chart = expandPlot(child, scope, options);
-      if (chart) replaced.push(chart);
+      replaced.push(chart ?? refusedExpansion(child));
       continue;
     }
     substitute(child, scope, options);

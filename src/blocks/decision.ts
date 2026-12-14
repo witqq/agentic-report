@@ -19,7 +19,7 @@ import {
   defineBlock,
 } from './define-block.js';
 import { hastText, stringProperty } from './hast.js';
-import { type DirectiveNode, isDirectiveNode } from './mdast.js';
+import { hasUnexpandedRows, type DirectiveNode, isDirectiveNode } from './mdast.js';
 
 /**
  * The typed review components: a decision with its options and a checklist with its items. Both
@@ -225,6 +225,7 @@ function validateReviewComponent(
   node: DirectiveNode,
   context: BlockValidationContext,
 ): BlockVerdict {
+  if (hasUnexpandedRows(node)) return 'refused';
   const childName = node.name === 'decision' ? 'decision-option' : 'check-item';
   const children = (node.children ?? []).filter(
     (child): child is DirectiveNode => isDirectiveNode(child) && child.name === childName,

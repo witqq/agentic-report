@@ -9,7 +9,7 @@ import {
   defineBlock,
 } from './define-block.js';
 import { semanticTitle, stringProperty, takeStringProperty } from './hast.js';
-import { type DirectiveNode, isDirectiveNode } from './mdast.js';
+import { hasUnexpandedRows, type DirectiveNode, isDirectiveNode } from './mdast.js';
 import { numberSlide } from './slide-steps.js';
 
 /**
@@ -80,6 +80,7 @@ function slideDefinition(): DirectiveDefinition & { readonly name: 'slide' } {
 
 /** A deck holds slides and nothing else, from one to sixty. */
 function validateDeck(node: DirectiveNode, context: BlockValidationContext): BlockVerdict {
+  if (hasUnexpandedRows(node)) return 'refused';
   const children = node.children ?? [];
   const stray = children.find((child) => !isDirectiveNode(child) || child.name !== 'slide');
   if (stray !== undefined) {

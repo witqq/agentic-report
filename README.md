@@ -27,7 +27,7 @@ npx --yes agentic-report@1.0.0 build ./my-page/report.md --output ./my-page.html
 For one series of values from JSON, look up `plot` in the skill’s `references/catalog.md`. For several Markdown cards, start each with a level-three heading inside one `cards` block. The examples illustrate syntax. Choose the content and layout for your reader.
 
 Open `my-page.html` directly through `file://`. `build` validates the complete source before publishing the
-artifact, so `validate` is an optional diagnostic-only preflight and `inspect` is optional page inspection. Use `--format directory` only when separate content-addressed assets are useful.
+artifact, so `validate` is an optional diagnostic-only preflight and `inspect` is optional page inspection. If translations fail, read the reported locations across languages before editing shared data. Use `--format directory` only when separate content-addressed assets are useful.
 
 To inspect a finished page without rebuilding, pass the trusted `contentHash` returned by your build to `snapshot ./page.html --from-build <contentHash> --out ./shots`. For directory output pass the folder. See [browser setup and verification](skills/agentic-report/references/process.md#look-at-the-result).
 

@@ -3,7 +3,7 @@ import type { Element } from 'hast';
 import { enumAttribute } from './definitions.js';
 import { type BlockValidationContext, type BlockVerdict, defineBlock } from './define-block.js';
 import { takeStringProperty } from './hast.js';
-import type { DirectiveNode } from './mdast.js';
+import { hasUnexpandedRows, type DirectiveNode } from './mdast.js';
 
 /**
  * How a Markdown table meets a track too narrow for its columns. Every table gets the `auto` reading
@@ -21,6 +21,7 @@ export type TableLayout = (typeof TABLE_LAYOUTS)[number];
 
 /** A table directive holds exactly one Markdown table: anything beside it would lose its place. */
 function validateTable(node: DirectiveNode, context: BlockValidationContext): BlockVerdict {
+  if (hasUnexpandedRows(node)) return 'refused';
   const children = (node.children ?? []).filter((child) => {
     const data = (child as { readonly data?: { readonly directiveLabel?: boolean } }).data;
     return data?.directiveLabel !== true;

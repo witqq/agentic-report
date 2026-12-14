@@ -1395,17 +1395,7 @@ agentic-report build ./my-report --output ./architecture.html --json
 Each stdout line is JSON. A diagnostic line contains `type`, `runId`, `level`, `code`, `message`, and
 `remediation`; a content-backed error includes the authored `source.file`, start/end line and column, while
 the referenced local path is kept in structured `details.target`. Process-level errors omit source
-locations. When one run finds several authored violations while interpreting directives, the
-line reports the earliest one and carries the rest in `related`, ordered by position in the source and
-shaped like the diagnostic itself; the field is absent when the run found exactly one. Three refusals are
-dropped because each only repeats one already reported: a descendant of a rejected directive, a term
-reference or an annotated code fence pointing at a key whose own `glossary` definition was refused, and a
-check reading an interpretation already refused. A key nothing ever defined stays an independent fact in
-both forms. Suppression follows those three mechanisms and claims nothing wider: a definition that was
-never read because its container was rejected leaves its key unknown, so a reference to it is still
-listed beside the refusal of that container. The
-inventory covers the directive phase: a failure of another stage, such as reading the source graph or
-publishing the artifact, still ends the run with one diagnostic. The final result contains an absolute output path, format, HTML byte size, embedded/external
+locations. If more than one prepared language variant fails, the first diagnostic carries the others in one flat `related` list, in variant order. Within a directive pass violations follow source positions. A refused data block still occupies its authored position, so its caption does not become an orphan. Checks that depend on a refused interpretation stay silent. Errors before variant preparation can prevent those checks from running. A failure in any variant blocks publication. The final result contains an absolute output path, format, HTML byte size, embedded/external
 occurrence counts, a SHA-256 content hash, the selected share profile, exact neutralized source-link
 count, and warnings. Asset counters describe authored/generated
 occurrences. `contentHash` covers the HTML file or the complete [directory inventory](product/source-contract.md#build-from-esm).

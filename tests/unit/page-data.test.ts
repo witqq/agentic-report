@@ -3,7 +3,7 @@
  * the page builds, and control values that fail the build at their line. Each test names the defect it
  * catches.
  */
-import { mkdir, readFile, symlink, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readFile, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
@@ -74,6 +74,85 @@ async function failure(workspace: string): Promise<readonly Diagnostic[]> {
 }
 
 describe('page data', () => {
+  it('does not validate a failed repetition as a point or slide, but keeps independent errors', async () => {
+    const source = [
+      ':::::chart{title="Run" description="Counts" type="bar"}',
+      '::::series{label="Rows"}',
+      ':::each{in="run.rows" as="row"}',
+      '::point{label="{{row.name}}" value="{{row.minutes}}"}',
+      ':::',
+      '::::',
+      ':::::',
+      '',
+      ':::::deck{title="Summary"}',
+      '::::each{in="run.rows" as="row"}',
+      ':::slide',
+      '## Heading',
+      'Text.',
+      ':::',
+      '::::',
+      ':::::',
+      '',
+      '::expect{data="run.absent" equals="x"}',
+    ].join('\n');
+    const issues = await failure(await page(source));
+    const extra =
+      source.replace(
+        '::::\n:::::\n',
+        '::::\n::::series{label="Other"}\n::point{label="A"}\n::::\n:::::\n',
+      ) +
+      '\n\n:::section{title="Time" transition="staged"}\n::plot{title="Time" description="Times" data="run.rows" label="name" value="minutes"}\n:::';
+    const independent = await failure(await page(extra));
+    expect(
+      independent.filter((issue) => issue.code !== 'DATA_PATH_MISSING').map((issue) => issue.code),
+    ).toEqual(['INVALID_VISUALIZATION_DATA', 'INVALID_DIRECTIVE_ATTRIBUTE']);
+    expect(issues.map((issue) => issue.code)).toEqual([
+      'DATA_PATH_MISSING',
+      'DATA_PATH_MISSING',
+      'DATA_PATH_MISSING',
+    ]);
+    await validateReport({
+      input: await page(source, {
+        'data/run.json': {
+          rows: [
+            { name: 'Plan', minutes: 1 },
+            { name: 'Review', minutes: 2 },
+          ],
+          absent: 'x',
+        },
+      }),
+    });
+  });
+  it('reports both languages without turning the caption under a rejected plot into a new error', async () => {
+    const root = await createTestWorkspace('localized-data');
+    workspaces.push(root);
+    await cp(path.resolve('examples/run-report'), root, { recursive: true });
+    const output = path.join(root, 'out.html');
+    await buildReport({ input: root, output });
+    const before = await readFile(output);
+    const file = path.join(root, 'data/run.json');
+    const data = JSON.parse(await readFile(file, 'utf8'));
+    delete data.stages[0].title.en;
+    delete data.stages[1].title.ru;
+    delete data.stages[2].minutes;
+    await writeFile(file, JSON.stringify(data));
+    const issues = await failure(root);
+    expect(
+      issues
+        .filter((issue) => issue.code === 'PLOT_FIELD_INVALID')
+        .map((issue) => [path.basename(issue.source?.file ?? ''), issue.details?.path]),
+    ).toEqual([
+      ['report.md', 'run.stages.0.title.en'],
+      ['report.md', 'run.stages.2.minutes'],
+      ['report.ru.md', 'run.stages.1.title.ru'],
+      ['report.ru.md', 'run.stages.2.minutes'],
+    ]);
+    expect(issues.some((issue) => issue.code === 'SOURCE_LINE_WITHOUT_BLOCK')).toBe(false);
+    await expect(buildReport({ input: root, output })).rejects.toBeInstanceOf(AgenticReportError);
+    expect(await readFile(output)).toEqual(before);
+    const orphan = await failure(await page('::source-line[Local export]\n'));
+    expect(orphan.map((issue) => issue.code)).toContain('SOURCE_LINE_WITHOUT_BLOCK');
+  });
   it('updates a plot from data, keeps zero and refuses a missing row field before replacement', async () => {
     const source =
       '::plot{title="Run" description="Minutes at each step" data="run.blocks" label="title" value="items" unit="min"}';

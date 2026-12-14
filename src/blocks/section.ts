@@ -29,7 +29,7 @@ import {
   defineBlock,
 } from './define-block.js';
 import { hasClassName, hastContainsTag, stringProperty, takeStringProperty } from './hast.js';
-import { type DirectiveNode, isDirectiveNode } from './mdast.js';
+import { type DirectiveNode, isDirectiveNode, hasUnexpandedRows } from './mdast.js';
 import { numberSlide } from './slide-steps.js';
 
 /**
@@ -517,8 +517,8 @@ const browserFrameRules = declareAuthoredRules<BrowserFrameSubject>({
     },
     {
       id: 'framed-picture',
-      check: ({ browser, picture, fail }) =>
-        !browser || picture
+      check: ({ browser, picture, section, fail }) =>
+        !browser || picture || hasUnexpandedRows(section)
           ? undefined
           : fail(
               'A browser frame holds the first picture of the section, and this section has no image or video of its own.',
@@ -611,7 +611,8 @@ function validateSection(section: DirectiveNode, context: BlockValidationContext
         found,
       );
     }
-    runAuthoredRules(stepSceneRules, stepSceneSubject(section, context, placement), found);
+    if (!hasUnexpandedRows(section))
+      runAuthoredRules(stepSceneRules, stepSceneSubject(section, context, placement), found);
     // Поэтапный вход — вход первого экрана: он ведёт заголовок страницы, а он есть только рядом с ним.
     const own = context.attributes(section);
     if (own?.transition === 'staged' && own.place !== 'opening')

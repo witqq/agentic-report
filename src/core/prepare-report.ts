@@ -18,7 +18,7 @@ import type {
   SourceDocument,
   SourceVariantDocument,
 } from '../contracts.js';
-import { AgenticReportError } from '../diagnostics.js';
+import { AgenticReportError, combineViolations } from '../diagnostics.js';
 import { bindReviewArtifact, type ResolvedReviewArtifact } from '../review/binding.js';
 import {
   MAX_REVIEW_FILE_BYTES,
@@ -164,7 +164,7 @@ export async function prepareReport(options: PrepareReportOptions): Promise<Prep
           );
         });
   const editionWarnings: Diagnostic[] = [];
-  const preparedVariants: readonly PreparedPageVariant[] = await Promise.all(
+  const results = await Promise.allSettled(
     sourceVariants.map(async (variant) => ({
       ...variant,
       ...(await preparePageVariant(
@@ -180,6 +180,14 @@ export async function prepareReport(options: PrepareReportOptions): Promise<Prep
       )),
     })),
   );
+  const preparedVariants: PreparedPageVariant[] = [];
+  const errors: AgenticReportError[] = [];
+  for (const result of results) {
+    if (result.status === 'fulfilled') preparedVariants.push(result.value);
+    else if (result.reason instanceof AgenticReportError) errors.push(result.reason);
+    else throw result.reason;
+  }
+  if (errors.length) throw combineViolations(errors);
   const variants = requirePreparedVariants(preparedVariants);
 
   const allResourceSourceFiles = unique(

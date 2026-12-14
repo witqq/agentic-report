@@ -90,7 +90,7 @@ output is the default—NDJSON for run commands and one compact JSON line for re
 indented JSON without dropping diagnostic facts.
 
 One directive pass returns every independent authored violation it found. The first diagnostic carries the
-rest in `related`, ordered by source position, while declared dependencies suppress only conclusions that
+rest in `related`, grouped by language in declaration order and then ordered by source position, while declared dependencies suppress only conclusions that
 would rely on an already refused interpretation. Inspect those dependencies without compiling through
 `getSourceContract().authoredRules`.
 

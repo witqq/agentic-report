@@ -35,7 +35,7 @@ import {
   defineBlock,
 } from './define-block.js';
 import { semanticTitle, stringProperty } from './hast.js';
-import { type DirectiveNode, isDirectiveNode } from './mdast.js';
+import { type DirectiveNode, isDirectiveNode, hasUnexpandedRows } from './mdast.js';
 
 /** The response family: a form, its typed questions, and their buckets, options and items. */
 
@@ -341,6 +341,7 @@ function directChildren(
   collected: AgenticReportError[],
   fail: (node: DirectiveNode, message: string) => AgenticReportError,
 ): readonly DirectiveNode[] | undefined {
+  if (hasUnexpandedRows(parent)) return undefined;
   const children = parent.children ?? [];
   const directives = children.filter(isDirectiveNode);
   if (

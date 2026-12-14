@@ -555,6 +555,7 @@ export function validateVisualization(
     // Series are read against the labels of the first accepted series, so a refused series says
     // nothing about the next one: the chart answers for each of them.
     for (const seriesNode of series) {
+      if (!fullyInterpreted(seriesNode)) continue;
       const points = requireBoundedChildren(seriesNode, 'point', 1, MAX_SERIES_POINTS, found);
       if (points === undefined) continue;
       runAuthoredRules(

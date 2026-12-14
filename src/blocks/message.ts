@@ -17,7 +17,7 @@ import {
   defineBlock,
 } from './define-block.js';
 import { takeStringProperty } from './hast.js';
-import { type DirectiveNode, isDirectiveNode } from './mdast.js';
+import { hasUnexpandedRows, type DirectiveNode, isDirectiveNode } from './mdast.js';
 
 /**
  * A mock of a message or a conversation: a notification from a system, or a dialog with an agent, as
@@ -163,6 +163,7 @@ function enhanceMessage(node: Element, context: BlockEnhancementContext<MessageS
 
 /** A conversation is its turns: text between them would have no sender and is refused, not dropped. */
 function validateConversation(node: DirectiveNode, context: BlockValidationContext): BlockVerdict {
+  if (hasUnexpandedRows(node)) return 'refused';
   const loose = (node.children ?? []).filter((child) => {
     const data = (child as { readonly data?: { readonly directiveLabel?: boolean } }).data;
     return !(isDirectiveNode(child) && child.name === 'message') && data?.directiveLabel !== true;
