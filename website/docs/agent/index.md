@@ -315,7 +315,7 @@ node skills/agentic-report/scripts/handover.mjs ./my-page --artifact ./my-page.h
 `node skills/agentic-report/scripts/craft.mjs <topic>` prints the rules that decide a choice — `table`,
 `landing-first-screen`, `motion`, a directive name, or a rule id — at the moment the agent makes it.
 
-For a snapshot of a finished page, use its file or full folder instead of the source and add `--from-build <contentHash>` from your own trusted build. Handover checks the file or all directory resources against one reference build. Add `--code` for visible
+For a snapshot of a finished page, use its file or full folder instead of the source and add `--from-build <contentHash>` from your own trusted build. Handover checks the file or all directory resources against one reference build. Strict review also detects a switch to another linked export. Add `--code` for visible
 syntax colours. Integrations requiring the full review must request `init --brief`, prepare the
 [checklist](../../skills/agentic-report/references/process.md#strict-review) and pass `--strict`.
 Ordinary delivery needs no extra documents. Neither `build` nor `validate` enforces editorial advice.

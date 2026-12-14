@@ -36,6 +36,38 @@ afterEach(async () => {
 });
 
 describe('report analysis', () => {
+  it('keeps the selected paths of linked partials with their own current or previous source', async () => {
+    const root = await createTestWorkspace('source-aliases');
+    workspaces.push(root);
+    for (const name of ['current', 'previous']) {
+      const folder = path.join(root, name);
+      await mkdir(folder);
+      await writeFile(path.join(folder, 'report.md'), '# Note\n\n{{include: ' + name + '.md}}\n');
+      await writeFile(path.join(folder, 'body.md'), name + ' edition.\n');
+      await symlink('body.md', path.join(folder, name + '.md'));
+    }
+    const input = path.join(root, 'current');
+    const since = path.join(root, 'previous');
+    const [page, prior] = await Promise.all([
+      inspectReport({ input, since }),
+      inspectReport({ input: since }),
+    ]);
+    expect(page.sourceFiles).toEqual(['body.md', 'current.md', 'report.md']);
+    expect(page.previousSourceFiles).toEqual(['body.md', 'previous.md', 'report.md']);
+    expect(prior.sourceFiles).toEqual(page.previousSourceFiles);
+    expect(prior.previousSourceFiles).toBeUndefined();
+    // A linked directory entry reads partials next to the resolved document.
+    await symlink('previous/report.md', path.join(root, 'report.md'));
+    const nested = await inspectReport({ input, since: root });
+    expect(nested.previousSourceFiles).toEqual([
+      'previous/body.md',
+      'previous/previous.md',
+      'previous/report.md',
+      'report.md',
+    ]);
+    expect((await inspectReport({ input: root })).sourceFiles).toEqual(nested.previousSourceFiles);
+  });
+
   it('keeps build bytes stable while validate and inspect share its production preparation', async () => {
     const workspace = await createTestWorkspace('analysis-parity');
     workspaces.push(workspace);

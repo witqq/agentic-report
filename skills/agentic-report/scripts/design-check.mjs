@@ -199,7 +199,7 @@ export async function inspectDesign(source, { cli, since: previous, format, revi
   );
   const structure = inspected.structure;
   const starter = structure.layout === 'landing' ? await starterOf(command, 'landing') : undefined;
-  const directory = await pageDirectory(inspected.entryPath);
+  const directory = await pageDirectory(source);
   const briefPath = path.join(directory, 'brief.md');
   const briefText = await readPageMarkdown(briefPath, directory, { optional: true });
   const edition =

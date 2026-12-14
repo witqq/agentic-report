@@ -679,6 +679,8 @@ files. The complete tree is built in a private sibling staging directory and ren
 existing empty destination is restored if rename fails. Injected partial-write and rename failures verify
 cleanup, preservation, and immediate retry.
 
+The local resolver records both the chosen in-root reference and the resolved file when they differ. Each preparation owns its set, including a separate set for a previous Markdown edition. Inspection and build results expose the same choices. Reading files and detecting output collisions use resolved targets.
+
 The `contentHash` identifies the full [delivery](product/source-contract.md#build-from-esm). Both snapshot operations share the selection of source or existing build. With a trusted build hash, they use verified bytes in a private folder and recheck the original on completion. The skill compares every file against one reference build before measuring a supplied artifact.
 
 Single-file output is written exclusively to a private sibling file, closed, measured, and atomically

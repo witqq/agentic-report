@@ -513,9 +513,6 @@ export async function handover(source, options = {}) {
       format: format ?? (directory ? 'directory' : undefined),
     });
     if (!design.sourceFiles) return { verdict: 'fail', checks: [design] };
-    // Inspection resolves aliases. Keep the requested review path too, so retargeting it invalidates a stamp.
-    if (review !== undefined)
-      design.sourceFiles = [...new Set([...design.sourceFiles, decodeURIComponent(review)])];
     baseline = {
       directory: root,
       checklistPath,

@@ -186,7 +186,7 @@ The ESM `validateReport({ input, format?, review?, url? })` and `inspectReport({
 production source and render preparation without output publication. CLI `validate [input] [--format
 <format>] [--url <url>] [--json]` and `inspect [input] [--format <format>] [--url <url>] [--json]` are adapters of the same
 functions. Validation reports resolved project/entry identity, output format, derived runtime placement,
-and warnings. Inspection also reports sorted relative source files including a selected review file. With a Markdown comparison, `previousSourceFiles` lists paths relative to that separate source. Inspection includes the page `structure` (layout, motion level, media
+and warnings. Inspection reports paths relative to the selected directory (or the resolved entry’s directory for a file input), including a selected review file. For linked local inputs within the source root, the list includes both the selected name and its actual target. Do not collapse the two when checking for changes. With a Markdown comparison, `previousSourceFiles` lists paths relative to that separate source. Inspection includes the page `structure` (layout, motion level, media
 shown before the first section, per section its resolved recipe, place, surface, motion attributes,
 and media counts, and per card group its card, form, plain-card and linked-card counts, and the ids, addresses and cue attributes of its compositions), observed directives and local-resource occurrence counts. For block syntax, see the [skill catalog](../../skills/agentic-report/references/catalog.md).
 

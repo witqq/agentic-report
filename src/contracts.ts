@@ -37,6 +37,8 @@ export interface LocalizedSourceDocument extends SourceVariantDocument {
 }
 
 export interface SourceDocument extends SourceVariantDocument {
+  /** Root selected by the caller, which can contain a linked entry in a subdirectory. */
+  readonly inputRoot: string;
   /** Решённая тема страницы: встроенная, из файла темы или из frontmatter. */
   readonly theme: ResolvedTheme;
   /** Расширения, объявленные полем `extensions`; нет, когда страница их не объявила. */

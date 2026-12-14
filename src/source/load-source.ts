@@ -1,4 +1,5 @@
 import { nearestName } from '../authoring/suggest.js';
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { createHash } from 'node:crypto';
 import { access, readFile, realpath, stat } from 'node:fs/promises';
 import type { BigIntStats } from 'node:fs';
@@ -93,6 +94,7 @@ export async function loadSource(
       )
     : await realpath(resolvedInput);
   const sourceRoot = path.dirname(entryPath);
+  const inputRoot = inputStat.isDirectory() ? await realpath(resolvedInput) : sourceRoot;
   const {
     theme: loadedTheme,
     extensions,
@@ -105,6 +107,7 @@ export async function loadSource(
   if (declared === undefined) {
     return {
       ...primary,
+      inputRoot,
       theme,
       ...(extensions === undefined ? {} : { extensions }),
       locale: primaryLocale ?? 'en',
@@ -202,6 +205,7 @@ export async function loadSource(
 
   return {
     ...primary,
+    inputRoot,
     theme,
     ...(extensions === undefined ? {} : { extensions }),
     sourceFiles: [
@@ -990,6 +994,17 @@ function withAuthoredSource(
   throw error;
 }
 
+// The same resolver serves data, partials, assets, themes and extensions. Scope aliases to one
+// preparation so parallel projects and a nested previous edition never share dependencies.
+const selectedAliases = new AsyncLocalStorage<Map<string, string>>();
+
+export function withInputAliases<T>(
+  read: (aliases: ReadonlyMap<string, string>) => Promise<T>,
+): Promise<T> {
+  const aliases = new Map<string, string>();
+  return selectedAliases.run(aliases, () => read(aliases));
+}
+
 export async function resolveLocalPath(
   sourceRoot: string,
   reference: string,
@@ -1055,6 +1070,8 @@ export async function resolveLocalPath(
       source: { file: canonicalTarget },
     });
   }
+  const selected = path.resolve(canonicalRoot, decodedReference);
+  if (selected !== canonicalTarget) selectedAliases.getStore()?.set(selected, canonicalTarget);
   return canonicalTarget;
 }
 

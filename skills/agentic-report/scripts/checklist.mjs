@@ -252,6 +252,13 @@ async function newestSource(directory, inputs) {
     const full = await confinedFile(path.join(directory, file), directory);
     if (!full) throw new Error('Page source material is missing.');
     newest = Math.max(newest, (await stat(full)).mtimeMs);
+    // A selected file or any directory leading to it can have changed after the frame was taken.
+    let selected = directory;
+    for (const part of file.split('/')) {
+      selected = path.join(selected, part);
+      const info = await lstat(selected);
+      if (info.isSymbolicLink()) newest = Math.max(newest, info.ctimeMs, info.mtimeMs);
+    }
   }
   return newest;
 }

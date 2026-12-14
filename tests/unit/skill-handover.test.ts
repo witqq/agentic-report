@@ -425,6 +425,38 @@ describe('hand-over gate', () => {
     expect(result.checks[3]?.findings.map((finding) => finding.message)).toEqual(['Open: Look']);
   }, 60_000);
 
+  it('invalidates a strict check and an offline stamp when only the active data link changes', async () => {
+    await restore();
+    const active = path.join(page, 'run.json');
+    const first = path.join(page, 'first.json');
+    const second = path.join(page, 'second.json');
+    await writeFile(first, JSON.stringify({ id: 96 }));
+    await writeFile(second, JSON.stringify({ id: 97 }));
+    await symlink(first, active);
+    await writeFile(
+      path.join(page, 'report.md'),
+      clean.report.replace(/^---\n/u, '---\ndata: [run.json]\n') + '\nRun {{run.id}}.\n',
+    );
+    await writeFile(path.join(page, 'shots', '390.png'), 'frame');
+    const checklist = path.join(page, 'checklist.md');
+    await measure({ replaceLink: [active, second] });
+    const result = await gate(page, { strict: true, cli });
+    expect(result.checks[0]?.findings[0]?.message).toContain('changed during inspection');
+    expect(await readFile(checklist, 'utf8')).toBe(clean.checklist);
+    await measure({ defects: 0 });
+    const outdated = await gate(page, { strict: true, cli });
+    expect(outdated.verdict).toBe('fail');
+    expect(outdated.checks.at(-1)?.findings[0]?.message).toContain('a frame taken after');
+    await writeFile(path.join(page, 'shots', '390.png'), 'fresh');
+    expect((await gate(page, { strict: true, cli })).verdict).toBe('pass');
+    await run(process.execPath, [checklistScript, 'check', page]);
+    await rm(active);
+    await symlink(first, active);
+    await expect(run(process.execPath, [checklistScript, 'check', page])).rejects.toMatchObject({
+      code: 1,
+    });
+  }, 60000);
+
   it('binds a previous source to the selected file without reading its unrelated brief', async () => {
     await restore();
     const folder = path.join(root, 'previous');

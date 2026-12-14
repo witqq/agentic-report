@@ -34,7 +34,7 @@ export async function validateReport(
   const prepared = await prepareAnalysis(options);
   return sanitizeTransportValue({
     contractVersion: authoringRegistry.contract.major,
-    projectPath: prepared.source.sourceRoot,
+    projectPath: prepared.source.inputRoot,
     entryPath: prepared.source.entryPath,
     format: prepared.format,
     runtimePlacement: prepared.runtimePlacement,
@@ -134,7 +134,7 @@ export async function inspectReport(
   const prepared = await prepareAnalysis(options);
   return sanitizeTransportValue({
     contractVersion: authoringRegistry.contract.major,
-    projectPath: prepared.source.sourceRoot,
+    projectPath: prepared.source.inputRoot,
     entryPath: prepared.source.entryPath,
     output: {
       format: prepared.format,
@@ -242,7 +242,7 @@ function inspectedExtensions(prepared: PreparedReport): InspectedExtension[] {
     name: extension.name,
     kind: extension.kind,
     manifest: path
-      .relative(prepared.source.sourceRoot, extension.manifestPath)
+      .relative(prepared.source.inputRoot, extension.manifestPath)
       .split(path.sep)
       .join('/'),
     description: extension.description,

@@ -212,9 +212,10 @@ prints the inspection result as formatted JSON. By default, warnings travel insi
 plus:
 
 - `output.format` and `output.runtimePlacement`;
-- sorted source-root-relative `sourceFiles`, including read partials and local resources; resolve them
+- sorted source-root-relative `sourceFiles`, including read partials, selected review data and local resources. If a local file reference is a symbolic link, keep both its requested path and the resolved target when checking freshness. Resolve the paths
   against the returned `projectPath`, or against the caller's input root when that identity contains a
   `[REDACTED]` path segment;
+- `previousSourceFiles` only for comparisons with a Markdown source. Resolve these relative to the previous source, separately from current inputs;
 - `structure`: the page's structure without its words — `layout`; `motion`, the page's motion level with
   the default applied; `beforeFirstSection`, the images,
   videos, diagrams, charts, timelines and code blocks shown before the first `section`; `sections`, one entry per

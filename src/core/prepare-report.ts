@@ -44,7 +44,7 @@ import {
   isBuiltInThemeName,
   resolveBuiltInTheme,
 } from '../authoring/themes.js';
-import { loadSource, resolveLocalPath } from '../source/load-source.js';
+import { loadSource, resolveLocalPath, withInputAliases } from '../source/load-source.js';
 import { assembleExtensions } from '../extensions/assembly.js';
 import { ISLAND_STYLES } from '../extensions/island.js';
 import { createProviderCache, type ProviderCache } from '../extensions/provider.js';
@@ -121,7 +121,33 @@ export interface PreparedReport {
   readonly changes?: EditionChanges;
 }
 
-export async function prepareReport(options: PrepareReportOptions): Promise<PreparedReport> {
+export function prepareReport(options: PrepareReportOptions): Promise<PreparedReport> {
+  return withInputAliases(async (aliases) => {
+    const prepared = await preparePage(options);
+    if (!aliases.size) return prepared;
+    const { inputRoot, sourceFiles } = prepared.source;
+    const used = new Set([...sourceFiles, ...prepared.resourceSourceFiles]);
+    const choices: string[] = [];
+    for (const [selected, target] of aliases) {
+      const relative = path.relative(inputRoot, selected);
+      if (relative === '..' || relative.startsWith('..' + path.sep) || path.isAbsolute(relative))
+        continue;
+      if (used.has(target)) choices.push(selected);
+      else {
+        // A directory reference selects individual files, for example a film manifest and tracks.
+        for (const file of used)
+          if (file.startsWith(target + path.sep))
+            choices.push(path.join(selected, path.relative(target, file)));
+      }
+    }
+    return {
+      ...prepared,
+      resourceSourceFiles: unique([...prepared.resourceSourceFiles, ...choices]),
+    };
+  });
+}
+
+async function preparePage(options: PrepareReportOptions): Promise<PreparedReport> {
   const source = await loadSource(options.input, options.manifestDefaults);
   const format = options.format ?? source.manifest.output.format;
   const runtimePlacement = runtimePlacementForFormat(format);
@@ -509,7 +535,7 @@ function assertTopbarControls(
 export function sourceInventory(prepared: PreparedReport): string[] {
   return unique(
     [...prepared.source.sourceFiles, ...prepared.resourceSourceFiles].map((file) =>
-      path.relative(prepared.source.sourceRoot, file).split(path.sep).join('/'),
+      path.relative(prepared.source.inputRoot, file).split(path.sep).join('/'),
     ),
   ).sort();
 }
