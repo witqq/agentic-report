@@ -16,6 +16,7 @@ import type {
 import type { Diagnostic } from '../contracts.js';
 import { AgenticReportError } from '../diagnostics.js';
 import { MANUAL_CLOCK_INIT_SCRIPT } from '../page-clock.js';
+import { withBuiltPage } from './artifact.js';
 import { buildReport } from './compiler.js';
 import { MEASURE_OPTIONS, measureInPage } from './snapshot-measure.js';
 
@@ -40,6 +41,8 @@ const SETTLED_SECONDS = 10;
 interface SnapshotBrowser {
   newContext(options: {
     readonly viewport: { readonly width: number; readonly height: number };
+    readonly offline?: boolean;
+    readonly serviceWorkers?: 'block';
     readonly deviceScaleFactor: number;
     readonly colorScheme: SnapshotScheme;
     readonly reducedMotion: 'reduce' | 'no-preference';
@@ -67,6 +70,59 @@ interface ChromiumLauncher {
   launch(options: { readonly headless: boolean }): Promise<SnapshotBrowser>;
 }
 
+interface SnapshotTarget {
+  readonly pageUrl: string;
+  readonly outputPath: string;
+  readonly warnings: readonly Diagnostic[];
+  readonly outputDirectory: string;
+  readonly browser: SnapshotBrowser;
+}
+
+async function withPage<T>(
+  options: SnapshotReportOptions,
+  inspect: (target: SnapshotTarget) => Promise<T>,
+) {
+  const outputDirectory = path.resolve(options.output);
+  await requireEmptyDestination(outputDirectory);
+  const chromium = await loadChromium();
+  const openPage = async (outputPath: string, file: string, warnings: readonly Diagnostic[]) => {
+    const browser = await launchChromium(chromium);
+    try {
+      await mkdir(outputDirectory, { recursive: true });
+      return await inspect({
+        outputDirectory,
+        outputPath,
+        warnings,
+        browser,
+        pageUrl: pathToFileURL(file).href,
+      });
+    } finally {
+      await browser.close();
+    }
+  };
+  if (options.fromBuild !== undefined) {
+    if (options.since !== undefined)
+      throw new AgenticReportError({
+        level: 'error',
+        code: 'SNAPSHOT_SOURCE_OPTION',
+        message: 'A finished page already contains its edition information.',
+        remediation: 'Remove --since or supply Markdown without --from-build.',
+      });
+    return withBuiltPage(
+      path.resolve(options.input),
+      outputDirectory,
+      options.fromBuild,
+      (entry, copy) => openPage(entry, copy, []),
+    );
+  }
+  const build = await buildReport({
+    input: options.input,
+    output: path.join(outputDirectory, PAGE_FILE),
+    ...(options.since === undefined ? {} : { since: options.since }),
+  });
+  return openPage(build.outputPath, build.outputPath, build.warnings);
+}
+
 /**
  * Снимки собранной страницы на заданных ширинах, в обеих схемах, с движением и без, и сводный лист.
  * Браузер пакет не везёт: команда берёт Playwright, установленный рядом (`npx -p agentic-report -p
@@ -78,28 +134,17 @@ export async function snapshotReport(
   const widths = options.widths ?? SNAPSHOT_DEFAULT_WIDTHS;
   const schemes = options.schemes ?? SNAPSHOT_SCHEMES;
   const motions = options.motions ?? SNAPSHOT_MOTIONS;
-  const outputDirectory = path.resolve(options.output);
-  await requireEmptyDestination(outputDirectory);
-  const chromium = await loadChromium();
-
-  await mkdir(outputDirectory, { recursive: true });
-  const pagePath = path.join(outputDirectory, PAGE_FILE);
-  const build = await buildReport({
-    input: options.input,
-    output: pagePath,
-    ...(options.since === undefined ? {} : { since: options.since }),
-  });
-  const pageUrl = pathToFileURL(pagePath).href;
-
-  const browser = await launchChromium(chromium);
-  const shots: SnapshotShot[] = [];
-  const cutStops: Array<SnapshotStop & { width: number; scheme: string; motion: string }> = [];
-  try {
+  return withPage(options, async ({ outputDirectory, outputPath, pageUrl, browser, warnings }) => {
+    const shots: SnapshotShot[] = [];
+    const cutStops: Array<SnapshotStop & { width: number; scheme: string; motion: string }> = [];
     for (const width of widths) {
       for (const scheme of schemes) {
         for (const motion of motions) {
           const name = `${width}-${scheme}-${motion}`;
           const context = await browser.newContext({
+            ...(options.fromBuild === undefined
+              ? {}
+              : { offline: true, serviceWorkers: 'block' as const }),
             viewport: { width, height: SNAPSHOT_HEIGHT },
             deviceScaleFactor: 1,
             colorScheme: scheme,
@@ -163,14 +208,12 @@ export async function snapshotReport(
 
     return {
       outputDirectory,
-      page: build.outputPath,
+      page: outputPath,
       shots,
       contactSheet: { html: sheetHtml, image: sheetImage },
-      warnings: [...build.warnings, ...cutStops.map(cutStopWarning)],
+      warnings: [...warnings, ...cutStops.map(cutStopWarning)],
     };
-  } finally {
-    await browser.close();
-  }
+  });
 }
 
 async function requireEmptyDestination(directory: string): Promise<void> {
@@ -391,27 +434,17 @@ export async function measureReport(options: SnapshotReportOptions): Promise<Mea
   const widths = options.widths ?? MEASURE_DEFAULT_WIDTHS;
   const schemes = options.schemes ?? SNAPSHOT_SCHEMES;
   const motions = options.motions ?? SNAPSHOT_MOTIONS;
-  const outputDirectory = path.resolve(options.output);
-  await requireEmptyDestination(outputDirectory);
-  const chromium = await loadChromium();
-  await mkdir(outputDirectory, { recursive: true });
-  const pagePath = path.join(outputDirectory, PAGE_FILE);
-  const build = await buildReport({
-    input: options.input,
-    output: pagePath,
-    ...(options.since === undefined ? {} : { since: options.since }),
-  });
-  const pageUrl = pathToFileURL(pagePath).href;
-  const script = `(${measureInPage.toString()})(${JSON.stringify(MEASURE_OPTIONS)})`;
-
-  const browser = await launchChromium(chromium);
-  const measurements: SnapshotMeasurement[] = [];
-  const cutStops: Array<SnapshotStop & { width: number; scheme: string; motion: string }> = [];
-  try {
+  return withPage(options, async ({ outputDirectory, outputPath, pageUrl, browser, warnings }) => {
+    const script = `(${measureInPage.toString()})(${JSON.stringify(MEASURE_OPTIONS)})`;
+    const measurements: SnapshotMeasurement[] = [];
+    const cutStops: Array<SnapshotStop & { width: number; scheme: string; motion: string }> = [];
     for (const width of widths) {
       for (const scheme of schemes) {
         for (const motion of motions) {
           const context = await browser.newContext({
+            ...(options.fromBuild === undefined
+              ? {}
+              : { offline: true, serviceWorkers: 'block' as const }),
             viewport: { width, height: SNAPSHOT_HEIGHT },
             deviceScaleFactor: 1,
             colorScheme: scheme,
@@ -457,13 +490,11 @@ export async function measureReport(options: SnapshotReportOptions): Promise<Mea
     }
     return {
       outputDirectory,
-      page: build.outputPath,
+      page: outputPath,
       measurements,
-      warnings: [...build.warnings, ...cutStops.map(cutStopWarning)],
+      warnings: [...warnings, ...cutStops.map(cutStopWarning)],
     };
-  } finally {
-    await browser.close();
-  }
+  });
 }
 
 function firstLine(text: string): string {

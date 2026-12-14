@@ -6,7 +6,7 @@ import {
   type ReportManifest,
   type ReportManifestInput,
 } from './authoring/schemas.js';
-import { OUTPUT_FORMATS, type PAGE_CONTRACT, type PageLocaleChoice } from './authoring/registry.js';
+import { OUTPUT_FORMATS, type PageLocaleChoice } from './authoring/registry.js';
 import type { ResolvedTheme } from './authoring/themes.js';
 import type { ResolvedReviewThread } from './review/binding.js';
 import type { LoadedExtensions } from './extensions/load.js';
@@ -37,6 +37,8 @@ export interface LocalizedSourceDocument extends SourceVariantDocument {
 }
 
 export interface SourceDocument extends SourceVariantDocument {
+  /** Root selected by the caller, which can contain a linked entry in a subdirectory. */
+  readonly inputRoot: string;
   /** Решённая тема страницы: встроенная, из файла темы или из frontmatter. */
   readonly theme: ResolvedTheme;
   /** Расширения, объявленные полем `extensions`; нет, когда страница их не объявила. */
@@ -187,6 +189,7 @@ export interface BuildReportResult {
   readonly bytes: number;
   readonly embeddedAssets: number;
   readonly externalAssets: number;
+  /** SHA-256 of standalone HTML or the entire directory inventory including all file hashes. */
   readonly contentHash: string;
   readonly share: boolean;
   readonly neutralizedSourceLinks: number;
@@ -202,6 +205,8 @@ export type SnapshotMotion = 'normal' | 'reduce';
 
 export interface SnapshotReportOptions {
   readonly input: string;
+  /** Trusted build contentHash. With it, input is the finished HTML or complete output directory. */
+  readonly fromBuild?: string;
   /** Absent or empty directory that receives the built page, the snapshots and the contact sheet. */
   readonly output: string;
   readonly widths?: readonly number[];
@@ -566,6 +571,8 @@ export interface InspectReportResult {
     readonly runtimePlacement: 'inline' | 'external';
   };
   readonly sourceFiles: readonly string[];
+  /** Only for a previous Markdown source, relative to that explicitly selected source's root. */
+  readonly previousSourceFiles?: readonly string[];
   readonly structure: PageStructure;
   readonly observed: {
     readonly directives: readonly string[];
@@ -580,17 +587,6 @@ export interface InspectReportResult {
   readonly extensions?: readonly InspectedExtension[];
   /** What changed since the edition passed as `since`; present only with `since`. */
   readonly changes?: EditionChanges;
-  readonly catalog: {
-    readonly commands: Readonly<Record<string, string>>;
-    readonly formats: readonly OutputFormat[];
-    readonly starters: readonly {
-      readonly id: string;
-      readonly title: string;
-      readonly default: boolean;
-    }[];
-    readonly capabilities: Readonly<Record<string, string>>;
-    readonly page: typeof PAGE_CONTRACT;
-  };
   readonly warnings: readonly Diagnostic[];
 }
 

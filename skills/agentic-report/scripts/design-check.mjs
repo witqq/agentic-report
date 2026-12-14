@@ -169,22 +169,37 @@ async function main(argv) {
   const cliOption = takeOption(argv, '--cli');
   const sinceOption = takeOption(cliOption.rest, '--since');
   const source = sinceOption.rest[0] ?? '.';
+  const {
+    sourceFiles: _files,
+    previousSourceFiles: _previous,
+    ...result
+  } = await inspectDesign(source, {
+    cli: cliOption.value,
+    since: sinceOption.value,
+  });
+  process.stdout.write(JSON.stringify(result, null, 2) + '\n');
+}
+
+export async function inspectDesign(source, { cli, since: previous, format, review, url }) {
   const command =
-    cliOption.value !== undefined
-      ? await commandFrom(cliOption.value)
+    cli !== undefined
+      ? await commandFrom(cli)
       : ((await installedCommand(source)) ?? (await pinnedCommand()));
-  const since = await editionSince(source, sinceOption.value);
+  const since = await editionSince(source, previous);
 
   const inspected = resultRecord(
     await agenticReport(command, [
       'inspect',
       source,
+      ...(format === undefined ? [] : ['--format', format]),
+      ...(review === undefined ? [] : ['--review', review]),
+      ...(url === undefined ? [] : ['--url', url]),
       ...(since === undefined ? [] : ['--since', since]),
     ]),
   );
   const structure = inspected.structure;
   const starter = structure.layout === 'landing' ? await starterOf(command, 'landing') : undefined;
-  const directory = await pageDirectory(inspected.entryPath);
+  const directory = await pageDirectory(source);
   const briefPath = path.join(directory, 'brief.md');
   const briefText = await readPageMarkdown(briefPath, directory, { optional: true });
   const edition =
@@ -203,9 +218,14 @@ async function main(argv) {
     isStarter: starter !== undefined && starter.entryPath === inspected.entryPath,
     brief: { present: briefText !== undefined, text: briefText },
   });
-  process.stdout.write(
-    `${JSON.stringify({ page: inspected.entryPath, brief: briefText === undefined ? null : briefPath, edition, ...result }, null, 2)}\n`,
-  );
+  return {
+    page: inspected.entryPath,
+    sourceFiles: inspected.sourceFiles,
+    previousSourceFiles: inspected.previousSourceFiles,
+    brief: briefText === undefined ? null : briefPath,
+    edition,
+    ...result,
+  };
 }
 
 if (isCliEntry(import.meta.url))

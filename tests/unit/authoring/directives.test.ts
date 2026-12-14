@@ -3,6 +3,7 @@ import path from 'node:path';
 
 import { Ajv2020 } from 'ajv/dist/2020.js';
 import matter from 'gray-matter';
+import { DATA_PATH_PATTERN } from '../../../src/blocks/data.js';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { Element, Root } from 'hast';
 import rehypeSanitize from 'rehype-sanitize';
@@ -37,7 +38,7 @@ afterEach(async () => {
 });
 
 /** Directives the data phase consumes before the page is rendered; page-data.test.ts covers them. */
-const BUILD_TIME_DIRECTIVES: ReadonlySet<string> = new Set(['each', 'expect']);
+const BUILD_TIME_DIRECTIVES: ReadonlySet<string> = new Set(['each', 'expect', 'plot']);
 
 describe('registry-driven semantic directives', () => {
   it('renders every registered directive and permitted form with registry defaults', async () => {
@@ -2732,6 +2733,12 @@ function validAttributeValue(attribute: DirectiveAttributeDefinition): string {
   // A declared glossary form may not repeat the term it belongs to, so this generator cannot reuse
   // the value it gives every other text attribute.
   if (attribute.name === 'forms') return 'Valid titles';
+  if (
+    attribute.constraint.kind === 'string' &&
+    'pattern' in attribute.constraint &&
+    attribute.constraint.pattern === DATA_PATH_PATTERN
+  )
+    return 'run.blocks';
   // Paths into page data, item names, dates and time zones have shapes of their own.
   const shaped: Readonly<Record<string, string>> = {
     // Состояние страницы — имя атрибута `data-state-*`, строки такта — номера строк кода.

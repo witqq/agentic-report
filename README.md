@@ -16,18 +16,20 @@ with Codex discussion and source updates; it does not deploy a cloud service.
 
 ## Build your first page
 
-Use Node.js 24.18.0 or newer. Initialize a starter, replace its declarative content, build once, and open
-the resulting file:
+Use Node.js 24.18.0 or newer. For existing Markdown just run `agentic-report build report.md`. To start with a blank titled note in a new directory, use the following commands.
 
 ```sh
-npx --yes agentic-report@0.25.0 init ./my-page --starter landing --json
-# Edit ./my-page/report.md and its local assets.
-npx --yes agentic-report@0.25.0 build ./my-page --output ./my-page.html --json
+npx --yes agentic-report@1.0.0 init ./my-page --title "Release note"
+# Write the note in ./my-page/report.md. Skip init if you already have Markdown.
+npx --yes agentic-report@1.0.0 build ./my-page/report.md --output ./my-page.html
 ```
 
+For one series of values from JSON, look up `plot` in the skill’s `references/catalog.md`. For several Markdown cards, start each with a level-three heading inside one `cards` block. The examples illustrate syntax. Choose the content and layout for your reader.
+
 Open `my-page.html` directly through `file://`. `build` validates the complete source before publishing the
-artifact, so `validate` is an optional diagnostic-only preflight and `inspect` is optional source/catalog
-discovery. Use `--format directory` only when separate content-addressed assets are useful.
+artifact, so `validate` is an optional diagnostic-only preflight and `inspect` is optional page inspection. If translations fail, read the reported locations across languages before editing shared data. A linked data file and its target both count as inputs during strict handover. Use `--format directory` only when separate content-addressed assets are useful.
+
+To inspect a finished page without rebuilding, pass the trusted `contentHash` returned by your build to `snapshot ./page.html --from-build <contentHash> --out ./shots`. For directory output pass the folder. See [browser setup and verification](skills/agentic-report/references/process.md#look-at-the-result).
 
 Plain Markdown needs no frontmatter. For an existing page, see the [source contract](docs/product/source-contract.md#metadata)
 for version 2 syntax and the [review format](docs/product/source-contract.md#review-workspace-reader-interface)
@@ -66,7 +68,7 @@ If you do not want to execute the published `agentic-report` npm package, clone 
 inspect the repository, run its checks, and invoke the compiled CLI directly:
 
 ```sh
-git clone --branch v0.25.0 --depth 1 https://github.com/witqq/agentic-report.git
+git clone --branch v1.0.0 --depth 1 https://github.com/witqq/agentic-report.git
 cd agentic-report
 git rev-parse HEAD
 git tag --points-at HEAD
@@ -81,7 +83,7 @@ node dist/node/cli.js build ../my-page --output ../my-page.html --json
 ```
 
 Edit `../my-page/report.md` between the two commands. `build` validates the complete source before writing;
-use `validate` for a diagnostic-only run or `inspect` for the observed source catalog when either answer is
+use `validate` for a diagnostic-only run or `inspect` for the observed structure when either answer is
 needed separately.
 
 This avoids installing or running the `agentic-report` package from npm and gives you the complete source to
@@ -122,7 +124,7 @@ The result identifies `formula`, line 6 and the expression `count >= 20`. Inspec
 
 ## Local living document
 
-Run `npx --yes agentic-report@0.25.0 serve ../my-page --human` from the author Codex session. A reviewed checkout uses `pnpm build`, then `node dist/node/cli.js serve ../my-page --human`. Open the printed URL,
+Run `npx --yes agentic-report@1.0.0 serve ../my-page --human` from the author Codex session. A reviewed checkout uses `pnpm build`, then `node dist/node/cli.js serve ../my-page --human`. Open the printed URL,
 select text and choose **Ask agent** to write beside the passage, or send a general chat question. Waiting
 questions show their order and can be cancelled immediately; the chat panel also offers width and visual
 settings. The same agent receives the questions, streams its reply and edits original sources; valid rebuilt
@@ -205,12 +207,12 @@ One canonical definition shared by prose forms and selected first code occurrenc
 
 Each part of the format is described in one place:
 
-| Question                                                                                                | Where                                                                                                                                |
-| ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| What a source may contain: every metadata field, directive, limit and the output behaviour              | [`docs/product/source-contract.md`](docs/product/source-contract.md)                                                                 |
-| How to write a page: categories and starters, themes, sections and recipes, visualizations, workspaces  | [`docs/AGENT-REFERENCE.md`](docs/AGENT-REFERENCE.md)                                                                                 |
-| The closed lists: built-in themes, layouts, recipes, directives with their attributes, and CLI commands | [`skills/agentic-report/references/catalog.md`](skills/agentic-report/references/catalog.md), generated                              |
-| The same contract as JSON                                                                               | `agentic-report describe`, `agentic-report schema --scope manifest\|directives\|source\|theme`, [`docs/generated/`](docs/generated/) |
+| Question                                                                                                | Where                                                                                                     |
+| ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| What a source may contain: every metadata field, directive, limit and the output behaviour              | [`docs/product/source-contract.md`](docs/product/source-contract.md)                                      |
+| How to write a page: categories and starters, themes, sections and recipes, visualizations, workspaces  | [`docs/AGENT-REFERENCE.md`](docs/AGENT-REFERENCE.md)                                                      |
+| The closed lists: built-in themes, layouts, recipes, directives with their attributes, and CLI commands | [`skills/agentic-report/references/catalog.md`](skills/agentic-report/references/catalog.md), generated   |
+| The same contract as JSON                                                                               | `agentic-report schema --scope manifest\|directives\|source\|theme`, [`docs/generated/`](docs/generated/) |
 
 The catalog and the JSON projections are generated from the package registry; `pnpm check:authoring` fails
 when either drifts from the compiler.
@@ -342,7 +344,6 @@ node dist/node/cli.js build examples/document --output report.html
 node dist/node/cli.js build examples/document --format directory --output report-dir
 node dist/node/cli.js validate ./my-report
 node dist/node/cli.js inspect ./my-report --json
-node dist/node/cli.js describe --json
 node dist/node/cli.js schema
 node dist/node/cli.js schema --scope directives
 node dist/node/cli.js schema --scope source

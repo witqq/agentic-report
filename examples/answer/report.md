@@ -1,6 +1,5 @@
 ---
 contractVersion: 2
-title: Which search should the help centre use?
 description: A question put to the support leads with three options, their trade-offs, and a form that collects one structured answer.
 language: en
 localizations:
@@ -25,18 +24,21 @@ who maintains synonyms, how fast new articles become findable, and what the mont
 
 ::::::section{title="Three options" id="options" nav="Options"}
 ::::cards
-:::card{title="Keep keyword search"}
+
+### Keep keyword search
+
 **No new cost.** Articles are findable within a minute of publishing. Synonyms stay a manual list
 that support edits.
-:::
-:::card{title="Hosted semantic search"}
+
+### Hosted semantic search
+
 **Best first-search rate in the pilot: 74%.** New articles need up to an hour to index, and the
 bill grows with traffic.
-:::
-:::card{title="Hybrid ranking"}
+
+### Hybrid ranking
+
 **Keyword first, semantic re-ranking on top.** 69% in the pilot, one more service for the
 platform team to run.
-:::
 ::::
 
 :::disclosure{title="How the pilot measured first-search success"}

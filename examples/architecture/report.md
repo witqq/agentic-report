@@ -1,6 +1,5 @@
 ---
 contractVersion: 2
-title: Portable page architecture
 description: An architecture decision packet with boundaries, alternatives, and rollout evidence.
 language: en
 localizations:

@@ -23,7 +23,7 @@ leaves no compiled files behind.
 ## Local CLI use
 
 ```bash
-node dist/node/cli.js describe --json
+node dist/node/cli.js --help
 node dist/node/cli.js schema
 node dist/node/cli.js build examples/document --output report.html
 node dist/node/cli.js serve examples/document --agent none --human

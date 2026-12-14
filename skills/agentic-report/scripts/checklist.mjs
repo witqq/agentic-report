@@ -29,7 +29,7 @@
 // what it shows (see lookProblem): a look reported without a frame stays open.
 
 import { createHash } from 'node:crypto';
-import { readFile, readdir, stat } from 'node:fs/promises';
+import { lstat, readFile, readdir, readlink, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -138,8 +138,14 @@ export function readChecklist(text, fingerprint) {
     let closed = mark !== ' ' && evidence.trim().length > 0;
     if (gate !== undefined) {
       const stamp = STAMP.exec(evidence.trim())?.[1];
+      const skipped =
+        gate === 'snapshot-measure' &&
+        mark === 'n/a' &&
+        /^handover\.mjs [0-9a-f]{12}: not measured, no browser: \S/u.test(evidence.trim());
       closed =
-        mark === 'x' && stamp !== undefined && (fingerprint === undefined || stamp === fingerprint);
+        (mark === 'x' || skipped) &&
+        stamp !== undefined &&
+        (fingerprint === undefined || stamp === fingerprint);
     }
     return { label: label.trim(), mark, evidence: evidence.trim(), closed, gate };
   });
@@ -160,7 +166,8 @@ export function stampGates(text, fingerprint, results) {
   for (const gate of GATES) {
     const result = results[gate.name];
     if (result === undefined) continue;
-    const line = `- [${result.passed ? 'x' : ' '}] ${gate.label} → handover.mjs ${fingerprint}: ${result.summary}`;
+    const mark = result.skipped ? 'n/a' : result.passed ? 'x' : ' ';
+    const line = `- [${mark}] ${gate.label} → handover.mjs ${fingerprint}: ${result.summary.replace(/[\r\n]+/gu, ' ')}`;
     const pattern = new RegExp(
       `^[ \\t]*[-*] \\[(?: |x|X|n\\/a)\\] ${gate.label.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')}(?:[ \\t]+→.*)?$`,
       'mu',
@@ -169,8 +176,16 @@ export function stampGates(text, fingerprint, results) {
       ? next.replace(pattern, () => line)
       : `${next.replace(/\s*$/u, '\n')}${line}\n`;
   }
+  // Standalone checklist checks need the same paths even with no compiler available.
+  const inputs = results['design-check']?.sourceFiles;
+  if (inputs) {
+    const list = JSON.stringify(inputs).replaceAll('<', '\\u003c').replaceAll('>', '\\u003e');
+    next = next.replace(INPUTS, '').trimEnd() + '\n\n<!-- Report inputs: ' + list + ' -->\n';
+  }
   return next;
 }
+
+const INPUTS = /^<!-- Report inputs: (\[.*\]) -->$/mu;
 
 /** Files that make the page: its text, data and media, not its outputs or its checklist. */
 function sourceFile(relative) {
@@ -183,21 +198,25 @@ function sourceFile(relative) {
 }
 
 /** A short hash of the page source; it changes whenever the page, its brief or its material does. */
-export async function sourceFingerprint(directory) {
+export async function sourceFingerprint(directory, inputs, { includeBrief = true } = {}) {
   directory = (await pageSource(directory)).directory;
-  const entries = await readdir(directory, { withFileTypes: true, recursive: true });
-  const files = entries
-    .filter((entry) => entry.isFile())
-    .map((entry) =>
-      path.relative(directory, path.join(entry.parentPath, entry.name)).split(path.sep).join('/'),
-    )
-    .filter(sourceFile)
-    .sort();
+  const files = await sourcePaths(directory, inputs, includeBrief);
   const hash = createHash('sha256');
+  // A new manifest or a higher-priority entry can change the next compilation.
+  const candidates = (await readdir(directory))
+    .filter((name) => /^(?:report\.md|index\.md|agentic-report\.(?:ya?ml|json))$/u.test(name))
+    .sort();
+  hash.update(JSON.stringify(candidates));
+  for (const candidate of candidates) {
+    const info = await lstat(path.join(directory, candidate));
+    if (info.isSymbolicLink()) hash.update(await readlink(path.join(directory, candidate)));
+  }
   for (const file of files) {
     hash.update(`${file}\0`);
     const canonical = await confinedFile(path.join(directory, ...file.split('/')), directory);
-    if (canonical === undefined) throw new Error('Page source material is missing.');
+    if (canonical === undefined || !(await stat(canonical)).isFile())
+      throw new Error('Page source material is missing.');
+    hash.update(path.relative(directory, canonical));
     hash.update(await readFile(canonical));
     hash.update('\0');
   }
@@ -208,15 +227,38 @@ export async function sourceFingerprint(directory) {
 export const LOOK_STEP = 'Look';
 
 /** Page files the frames must be newer than: the source and its material, not the brief or checklist. */
-async function newestSource(directory) {
+async function sourcePaths(directory, inputs, includeBrief = true) {
+  if (inputs) {
+    const files = new Set(inputs);
+    if (includeBrief && (await confinedFile(path.join(directory, 'brief.md'), directory)))
+      files.add('brief.md');
+    return [...files].sort();
+  }
+  // An unstamped checklist has no prior inspection. Locate ordinary material for its first Look item.
   const entries = await readdir(directory, { withFileTypes: true, recursive: true });
+  return entries
+    .filter((entry) => entry.isFile())
+    .map((entry) =>
+      path.relative(directory, path.join(entry.parentPath, entry.name)).split(path.sep).join('/'),
+    )
+    .filter(sourceFile)
+    .sort();
+}
+
+async function newestSource(directory, inputs) {
   let newest = 0;
-  for (const entry of entries) {
-    if (!entry.isFile()) continue;
-    const full = path.join(entry.parentPath, entry.name);
-    const relative = path.relative(directory, full).split(path.sep).join('/');
-    if (!sourceFile(relative) || relative === 'brief.md') continue;
+  for (const file of await sourcePaths(directory, inputs)) {
+    if (file === 'brief.md') continue;
+    const full = await confinedFile(path.join(directory, file), directory);
+    if (!full) throw new Error('Page source material is missing.');
     newest = Math.max(newest, (await stat(full)).mtimeMs);
+    // A selected file or any directory leading to it can have changed after the frame was taken.
+    let selected = directory;
+    for (const part of file.split('/')) {
+      selected = path.join(selected, part);
+      const info = await lstat(selected);
+      if (info.isSymbolicLink()) newest = Math.max(newest, info.ctimeMs, info.mtimeMs);
+    }
   }
   return newest;
 }
@@ -227,11 +269,11 @@ async function newestSource(directory) {
  * shows. The defect caught is a look reported from memory — «frames read» with no frame, or a frame of
  * an earlier version of the page.
  */
-export async function lookProblem(directory, evidence) {
+export async function lookProblem(directory, evidence, inputs) {
   const paths = [...evidence.matchAll(/(?:^|[\s`(])([^\s`()]+\.png)\b/gu)].map((match) => match[1]);
   if (paths.length === 0)
     return 'name a snapshot frame you opened (its .png path) and what it shows';
-  const newest = await newestSource(directory);
+  const newest = await newestSource(directory, inputs);
   const fresh = [];
   for (const frame of paths) {
     const info = await stat(path.resolve(directory, frame)).catch(() => undefined);
@@ -250,10 +292,12 @@ export async function checkChecklist(directory, { since } = {}) {
   const root = (await pageSource(directory)).directory;
   const target = path.join(root, CHECKLIST_FILE);
   const text = await readPageMarkdown(target, root);
-  const fingerprint = await sourceFingerprint(root);
+  const recorded = INPUTS.exec(text)?.[1];
+  const inputs = recorded ? JSON.parse(recorded) : undefined;
+  const fingerprint = await sourceFingerprint(root, inputs);
   const { items, open, empty, gatesMissing } = openItems(text, fingerprint);
   const look = items.find((item) => item.label === LOOK_STEP && item.closed && item.mark === 'x');
-  const lookIssue = look === undefined ? undefined : await lookProblem(root, look.evidence);
+  const lookIssue = look === undefined ? undefined : await lookProblem(root, look.evidence, inputs);
   const labels = open.map((item) =>
     item.gate === undefined ? item.label : `${item.label} (run node scripts/handover.mjs --strict)`,
   );

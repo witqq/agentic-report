@@ -1,25 +1,28 @@
 #!/usr/bin/env node
 // Optional handover evidence. Build once in a temporary location and, with --artifact,
-// compare the supplied HTML. --code also checks visible syntax colours using Chromium.
+// compare every file in the supplied build. --code also checks visible syntax colours using Chromium.
 // --strict explicitly requests the full design, prose, measurement and checklist workflow.
-// A directory digest covers index.html only. Always deliver its assets as well.
 
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdtemp, readFile, rm, stat } from 'node:fs/promises';
+import { constants } from 'node:fs';
+import { lstat, mkdtemp, open, readdir, rm } from 'node:fs/promises';
 import { checkCodePage } from './check-code-page.mjs';
 import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
 import { CHECKLIST_FILE, checkChecklist, sourceFingerprint, stampGates } from './checklist.mjs';
-import { commandFrom, editionSince, installedCommand, pinnedVersions } from './design-check.mjs';
+import {
+  commandFrom,
+  editionSince,
+  inspectDesign,
+  installedCommand,
+  pinnedVersions,
+} from './design-check.mjs';
 import { checkPage } from './prose-check.mjs';
 import { pageSource, readPageMarkdown, writePageMarkdown } from './source-files.mjs';
 import { isCliEntry } from './cli-entry.mjs';
-
-const scripts = path.dirname(fileURLToPath(import.meta.url));
 
 /** Runs a command and returns its exit code and output without throwing on a non-zero exit. */
 function run(file, args) {
@@ -51,15 +54,11 @@ function records(stdout) {
     .filter((record) => record !== undefined);
 }
 
-export async function runDesignCheck(source, cli, since) {
-  const args = [
-    path.join(scripts, 'design-check.mjs'),
-    source,
-    ...(cli === undefined ? [] : ['--cli', cli]),
-    ...(since === undefined ? [] : ['--since', since]),
-  ];
-  const { code, stdout, stderr } = await run(process.execPath, args);
-  if (code !== 0) {
+export async function runDesignCheck(source, options) {
+  let result;
+  try {
+    result = await inspectDesign(source, options);
+  } catch {
     return {
       name: 'design-check',
       passed: false,
@@ -67,14 +66,13 @@ export async function runDesignCheck(source, cli, since) {
         {
           rule: 'design-check',
           id: 'design-check/failed',
-          message: `design-check.mjs could not run: ${(stderr || stdout).trim().split('\n')[0]}`,
+          message: 'The compiler could not inspect the page with its delivery settings.',
           hint: 'Fix the build first: node scripts/design-check.mjs reads the page through agentic-report inspect.',
         },
       ],
       summary: 'did not run',
     };
   }
-  const result = JSON.parse(stdout);
   const required = new Set(['DR-BRIEF', 'DR-BRIEF-MATCH', 'DR-EMPTY-STATE']);
   const findings = [
     // Only the explicit strict workflow requires a brief. Use the same confined read
@@ -100,6 +98,8 @@ export async function runDesignCheck(source, cli, since) {
   const blocking = findings.filter((item) => !item.advisory).length;
   return {
     name: 'design-check',
+    sourceFiles: result.sourceFiles,
+    previousSourceFiles: result.previousSourceFiles,
     passed: blocking === 0,
     findings,
     summary: `${blocking} blocking findings, ${findings.length - blocking} suggestions, ${result.switchedOff.length} switched off`,
@@ -185,11 +185,11 @@ async function reportCommand(source, cli, measure = false) {
   ];
 }
 
-export async function runMeasure(source, { cli, noBrowser, since }) {
+export async function runMeasure(source, { cli, noBrowser, since, artifact, contentHash }) {
   if (noBrowser !== undefined) {
     return {
       name: 'snapshot-measure',
-      passed: true,
+      passed: false,
       findings: [],
       skipped: noBrowser,
       summary: `not measured, no browser: ${noBrowser}`,
@@ -201,11 +201,11 @@ export async function runMeasure(source, { cli, noBrowser, since }) {
     const { code, stdout, stderr, missing } = await run(file, [
       ...prefix,
       'snapshot',
-      source,
+      ...(artifact === undefined ? [source] : [artifact, '--from-build', contentHash]),
       '--measure',
       '--out',
       path.join(out, 'measure'),
-      ...(since === undefined ? [] : ['--since', since]),
+      ...(artifact !== undefined || since === undefined ? [] : ['--since', since]),
     ]);
     const all = records(stdout);
     const diagnostics = all.filter(
@@ -280,27 +280,48 @@ function missingEdition(error) {
   };
 }
 
-async function strictReview(source, { cli, noBrowser, since: sinceOption } = {}) {
-  const { directory } = await pageSource(source);
-  const checklistPath = path.join(directory, CHECKLIST_FILE);
-  let since;
-  let editionError;
-  try {
-    since = await editionSince(source, sinceOption);
-  } catch (error) {
-    editionError = error;
-  }
-  const [design, prose, measure] = await Promise.all([
-    editionError === undefined
-      ? runDesignCheck(source, cli, since)
-      : Promise.resolve(missingEdition(editionError)),
+// Only the explicitly resolved edition may authorize a read outside the current source.
+async function previousFingerprint(since, inputs) {
+  if (since === undefined) return undefined;
+  const { directory, resolved, isDirectory } = await pageSource(since);
+  if (!inputs)
+    return JSON.stringify([
+      resolved,
+      await digest(isDirectory ? path.join(directory, 'index.html') : resolved),
+    ]);
+  if (isDirectory && (await readdir(directory)).includes('index.html'))
+    throw new Error('The previous source became an HTML delivery.');
+  return JSON.stringify([
+    resolved,
+    await sourceFingerprint(directory, inputs, { includeBrief: false }),
+  ]);
+}
+
+async function strictReview(source, options, baseline, checkArtifact) {
+  const { cli, noBrowser, since: sinceOption, artifact, contentHash } = options;
+  const { directory, checklistPath, text, fingerprint, design, since } = baseline;
+  const [prose, measure] = await Promise.all([
     runProseCheck(source),
-    runMeasure(source, { cli, noBrowser, since }),
+    runMeasure(source, { cli, noBrowser, since, artifact, contentHash }),
   ]);
   const gates = [design, prose, measure];
 
   let checklist;
-  const text = await readPageMarkdown(checklistPath, directory, { optional: true });
+  if (checkArtifact && !(await checkArtifact()))
+    return failure('artifact', 'The artifact changed during inspection.');
+  if (
+    (await sourceFingerprint(directory, design.sourceFiles).catch(() => null)) !== fingerprint ||
+    (await previousFingerprint(since, design.previousSourceFiles).catch(() => null)) !==
+      baseline.previous ||
+    (await pageSource(source)).resolved !== baseline.resolved ||
+    (await readPageMarkdown(checklistPath, directory, { optional: true })) !== text
+  )
+    return failure(
+      'checklist',
+      'The source or checklist changed during inspection. Repeat the check on one revision.',
+    );
+  if (design.sourceFiles?.includes(CHECKLIST_FILE))
+    return failure('checklist', 'The checklist is part of the page source. Keep it separate.');
   if (text === undefined) {
     checklist = {
       name: 'checklist',
@@ -315,9 +336,9 @@ async function strictReview(source, { cli, noBrowser, since: sinceOption } = {})
       ],
     };
   } else {
-    const fingerprint = await sourceFingerprint(directory);
     const results = Object.fromEntries(gates.map((gate) => [gate.name, gate]));
-    await writePageMarkdown(checklistPath, directory, stampGates(text, fingerprint, results));
+    if (design.sourceFiles)
+      await writePageMarkdown(checklistPath, directory, stampGates(text, fingerprint, results));
     const state = await checkChecklist(directory, { since: sinceOption });
     checklist = {
       name: 'checklist',
@@ -349,43 +370,64 @@ async function strictReview(source, { cli, noBrowser, since: sinceOption } = {})
     findings,
   }));
   return {
-    verdict: checks.every((check) => check.passed) ? 'pass' : 'fail',
+    verdict: checks.every((check) => check.passed || check.skipped) ? 'pass' : 'fail',
     ...(since === undefined ? {} : { since }),
     checks,
   };
 }
 
 async function digest(file) {
-  return createHash('sha256')
-    .update(await readFile(file))
-    .digest('hex');
+  const handle = await open(file, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+  try {
+    const info = await handle.stat();
+    if (!info.isFile() || info.nlink !== 1)
+      throw new Error('Expected an independent regular file.');
+    const hash = createHash('sha256');
+    for await (const chunk of handle.createReadStream({ autoClose: false })) hash.update(chunk);
+    return hash.digest('hex');
+  } finally {
+    await handle.close();
+  }
 }
 
-async function checkArtifact(source, entry, before, cli, buildFlags, code) {
-  const out = await mkdtemp(path.join(os.tmpdir(), 'agentic-report-handover-'));
-  try {
-    const [file, ...prefix] = await reportCommand(source, cli);
-    const build = await run(file, [
-      ...prefix,
-      'build',
-      source,
-      '--output',
-      path.join(out, 'artifact'),
-      ...buildFlags,
-    ]);
-    const expected = records(build.stdout).find((record) => record.type === 'result')?.contentHash;
-    if (build.code !== 0 || !expected)
-      return 'The reference build failed. Run build with the same source and options to read its diagnostics.';
-    if (!entry) return undefined;
-    if (before !== expected || (await digest(entry)) !== expected)
-      return 'The HTML differs from the build of this source. Pass the same CLI and build options used for the artifact.';
-    if (code && !(await checkCodePage(entry)).passed)
-      return 'The compiled HTML lacks visible syntax colours.';
-    if ((await digest(entry)) !== before) return 'The compiled HTML changed during inspection.';
-    return undefined;
-  } finally {
-    await rm(out, { recursive: true, force: true });
-  }
+// Match the complete inventory. Do not follow links or open submitted HTML in the code checker.
+async function inventory(target) {
+  const info = await lstat(target);
+  if (info.isFile()) return [['html', await digest(target)]];
+  if (!info.isDirectory()) throw new Error('Expected a regular page or folder.');
+  const entries = await readdir(target);
+  const assets = path.join(target, 'assets');
+  if (
+    entries.length !== 2 ||
+    !entries.includes('index.html') ||
+    !entries.includes('assets') ||
+    !(await lstat(assets)).isDirectory()
+  )
+    throw new Error('Expected only index.html and assets.');
+  const files = [['index.html', await digest(path.join(target, 'index.html'))]];
+  for (const name of (await readdir(assets)).sort())
+    files.push(['assets/' + name, await digest(path.join(assets, name))]);
+  return files;
+}
+
+function failure(name, message) {
+  return {
+    verdict: 'fail',
+    checks: [
+      {
+        name,
+        passed: false,
+        findings: [
+          {
+            rule: name,
+            id: name + '/artifact',
+            message,
+            hint: 'Rebuild and inspect the complete artifact before handover.',
+          },
+        ],
+      },
+    ],
+  };
 }
 
 async function main(argv) {
@@ -415,7 +457,7 @@ async function main(argv) {
   if (flags.help) {
     process.stdout.write(
       usage +
-        '\nBuilds once. --artifact compares HTML only (index.html for a directory). --code checks visible syntax colours in Chromium. --strict requests design, prose, measurements and a checklist.\n',
+        '\nBuilds once. --artifact compares a standalone file or the entire directory, including assets. --code checks visible syntax colours in Chromium. --strict requests design, prose, measurements and a checklist.\n',
     );
     return;
   }
@@ -443,47 +485,103 @@ export async function handover(source, options = {}) {
     throw new Error('--no-browser only applies to --strict measurements.');
   if (artifact === undefined && [format, review, url, share].some((value) => value !== undefined))
     throw new Error('Artifact build options require --artifact.');
-  const directory = artifact !== undefined && (await stat(artifact)).isDirectory();
-  const artifactPath =
-    artifact === undefined
-      ? undefined
-      : path.resolve(artifact, ...(directory ? ['index.html'] : []));
-  const before = artifactPath && (await digest(artifactPath));
-  const result = strict
-    ? await strictReview(source, options)
-    : { verdict: 'pass', checks: [], ...(since === undefined ? {} : { since }) };
-  if (artifactPath || !strict) {
-    const buildFlags = [];
-    for (const [name, value] of Object.entries({
+  const name = code ? 'compiled-code' : artifact === undefined ? 'build' : 'artifact';
+  const unavailable = () =>
+    failure(
+      name,
+      'The artifact is missing or contains an unreadable file, unexpected entry or symbolic link.',
+    );
+  const before =
+    artifact === undefined ? undefined : await inventory(artifact).catch(() => undefined);
+  if (artifact !== undefined && !before) return unavailable();
+  const directory = before?.[0][0] === 'index.html';
+  let selectedSince = since;
+  let baseline;
+  if (strict) {
+    const { directory: root, resolved } = await pageSource(source);
+    const checklistPath = path.join(root, CHECKLIST_FILE);
+    if (resolved === checklistPath) throw new Error('The page cannot be its own checklist.');
+    const text = await readPageMarkdown(checklistPath, root, { optional: true });
+    try {
+      selectedSince = await editionSince(source, since);
+    } catch (error) {
+      return { verdict: 'fail', checks: [missingEdition(error)] };
+    }
+    const design = await runDesignCheck(source, {
+      ...options,
+      since: selectedSince,
+      format: format ?? (directory ? 'directory' : undefined),
+    });
+    if (!design.sourceFiles) return { verdict: 'fail', checks: [design] };
+    baseline = {
+      directory: root,
+      checklistPath,
+      text,
+      design,
+      since: selectedSince,
+      fingerprint: await sourceFingerprint(root, design.sourceFiles),
+      resolved,
+      previous: await previousFingerprint(selectedSince, design.previousSourceFiles),
+    };
+    if (artifact === undefined) return strictReview(source, options, baseline);
+  }
+  const out = await mkdtemp(path.join(os.tmpdir(), 'agentic-report-handover-'));
+  try {
+    const reference = path.join(out, 'artifact');
+    const [file, ...prefix] = await reportCommand(source, cli);
+    const args = [...prefix, 'build', source, '--output', reference];
+    for (const [key, value] of Object.entries({
       format: format ?? (directory ? 'directory' : undefined),
       review,
       url,
-      since: result.since,
+      since: selectedSince,
     }))
-      if (value !== undefined) buildFlags.push(`--${name}`, value);
-    if (share) buildFlags.push('--share');
-    const failure = await checkArtifact(source, artifactPath, before, cli, buildFlags, code);
-    const name = code ? 'compiled-code' : artifactPath ? 'artifact' : 'build';
-    const passed = failure === undefined;
-    result.checks.push({
-      name,
-      passed,
-      findings: passed
-        ? []
-        : [
-            {
-              rule: name,
-              id: `${name}/artifact`,
-              message: failure,
-              hint: 'Rebuild and inspect the artifact before handover.',
-            },
-          ],
-    });
-    if (!passed) result.verdict = 'fail';
-    if (artifactPath && result.verdict === 'pass')
-      result.artifact = { path: artifactPath, sha256: before };
+      if (value !== undefined) args.push('--' + key, value);
+    if (share) args.push('--share');
+    const build = await run(file, args);
+    const result = records(build.stdout).find((record) => record.type === 'result');
+    if (build.code !== 0 || !result?.contentHash)
+      return failure(
+        name,
+        'The reference build failed. Run build with the same source and options to read its diagnostics.',
+      );
+    const success = { name, passed: true, findings: [] };
+    if (artifact === undefined)
+      return { verdict: 'pass', checks: [success], ...(since === undefined ? {} : { since }) };
+    const expected = await inventory(reference);
+    if (JSON.stringify(expected) !== JSON.stringify(before))
+      return failure(
+        name,
+        'The HTML or a resource differs from the build of this source. Pass the original build options and include all assets.',
+      );
+    const entry = directory ? path.join(reference, 'index.html') : reference;
+    if (code && !(await checkCodePage(entry)).passed)
+      return failure(name, 'The compiled HTML lacks visible syntax colours.');
+    const checkArtifact = async () =>
+      JSON.stringify(await inventory(artifact).catch(() => undefined)) === JSON.stringify(expected);
+    if (!strict && !(await checkArtifact()))
+      return failure(name, 'The artifact changed during inspection.');
+    const reviewResult = strict
+      ? await strictReview(
+          source,
+          {
+            ...options,
+            format: result.format,
+            since: selectedSince,
+            contentHash: result.contentHash,
+          },
+          baseline,
+          checkArtifact,
+        )
+      : { verdict: 'pass', checks: [], ...(since === undefined ? {} : { since }) };
+    if (reviewResult.checks.some((check) => check.name === 'artifact')) return reviewResult;
+    reviewResult.checks.push(success);
+    if (reviewResult.verdict === 'pass')
+      reviewResult.artifact = { path: path.resolve(artifact), sha256: result.contentHash };
+    return reviewResult;
+  } finally {
+    await rm(out, { recursive: true, force: true });
   }
-  return result;
 }
 
 if (isCliEntry(import.meta.url))

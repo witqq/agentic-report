@@ -5,5 +5,6 @@ it('short advice gives the reason and a route to syntax for a familiar page', as
   const knowledge = await loadKnowledge();
   expect(craft(knowledge, 'colour')).toContain('a richer brand palette');
   expect(craft(knowledge, 'dashboard')).toContain('references/catalog.md');
-  expect(craft(knowledge, 'dashboard')).toContain('agentic-report schema --scope directives.');
+  // The skill must remain usable without a separate CLI query for syntax.
+  expect(craft(knowledge, 'dashboard')).not.toContain('agentic-report schema');
 });

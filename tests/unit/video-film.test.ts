@@ -1,9 +1,9 @@
-import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readFile, rm, writeFile, symlink } from 'node:fs/promises';
 import path from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { buildReport } from '../../src/index.js';
+import { buildReport, inspectReport } from '../../src/index.js';
 import { readScreencastFilm } from '../../src/render/screencast-film.js';
 import { createTestWorkspace, removeTestWorkspace } from '../helpers/workspace.js';
 
@@ -163,6 +163,14 @@ describe('film manifest resolution', () => {
 });
 
 describe('::video{from}', () => {
+  it('keeps the path selected by a linked film folder alongside its resolved manifest', async () => {
+    const root = await workspace('::video{from="latest"}');
+    await symlink('film', path.join(root, 'latest'));
+    const result = await inspectReport({ input: root });
+    expect(result.sourceFiles).toEqual(
+      expect.arrayContaining(['film/demo.web.json', 'latest/demo.web.json']),
+    );
+  });
   it('offers every manifest encoding in manifest order with the poster and a chapters track in directory output', async () => {
     const root = await workspace('::video{from="film/demo.web.json" caption="The run."}');
     const result = await buildReport({

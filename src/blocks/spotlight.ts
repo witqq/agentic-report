@@ -6,7 +6,7 @@ import { declareAuthoredRules, runAuthoredRules } from '../render/authored-rules
 import { titleAttribute } from './definitions.js';
 import { type BlockValidationContext, type BlockVerdict, defineBlock } from './define-block.js';
 import { semanticTitle, takeStringProperty } from './hast.js';
-import { type DirectiveNode, isTraversableNode } from './mdast.js';
+import { hasUnexpandedRows, type DirectiveNode, isTraversableNode } from './mdast.js';
 
 /**
  * A spotlight moves in on one detail of a screenshot: a loupe over the point `x`, `y` (per cent of the
@@ -114,6 +114,7 @@ function countImages(node: unknown): number {
 }
 
 function validateSpotlight(node: DirectiveNode, context: BlockValidationContext): BlockVerdict {
+  if (hasUnexpandedRows(node)) return 'refused';
   const children = (node.children ?? []).filter(isTraversableNode);
   const [first, ...rest] = children;
   const firstParts = (first?.children ?? []).filter(

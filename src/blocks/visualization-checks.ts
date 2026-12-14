@@ -1,5 +1,5 @@
-import { DIAGRAM_CONTRACT } from '../authoring/directive-contract.js';
-import type { AgenticReportError } from '../diagnostics.js';
+import { DIAGRAM_CONTRACT, MAX_SERIES_POINTS } from '../authoring/directive-contract.js';
+import { AgenticReportError } from '../diagnostics.js';
 import { declareAuthoredRules, runAuthoredRules } from '../render/authored-rules.js';
 import type { BlockAttributeValues, BlockValidationContext, BlockVerdict } from './define-block.js';
 import { type DirectiveNode, isDirectiveNode } from './mdast.js';
@@ -74,6 +74,28 @@ interface SequenceMessageSubject extends VisualizationContext {
   readonly message: DirectiveNode;
 }
 
+/** One shared rule for manual charts and data plots. Keep the Markdown location on each data error. */
+function atPlotFields(
+  series: DirectiveNode,
+  error: AgenticReportError,
+  field: 'label' | 'value',
+  rows: number[],
+) {
+  const origin = series.plotSource;
+  if (!origin) return error;
+  const paths = rows.length
+    ? rows.map((row) => `${origin.path}.${row}.${origin[field]}`)
+    : [origin.path];
+  return paths.map(
+    (path) =>
+      new AgenticReportError({
+        ...error.diagnostic,
+        message: `${error.diagnostic.message} Check ${path}.`,
+        details: { dataFile: origin.dataFile, path },
+      }),
+  );
+}
+
 /** Series count and pie arity are separate questions about the same chart. */
 const chartRules = declareAuthoredRules<ChartSubject>({
   subject: 'chart',
@@ -122,13 +144,20 @@ const chartSeriesRules = declareAuthoredRules<ChartSeriesSubject>({
       id: 'unique-point-labels',
       check: ({ seriesNode, points, attributes, fail }) => {
         const labels = points.map((point) => String(attributes(point).label));
-        return new Set(labels).size === labels.length
-          ? undefined
-          : fail(
-              seriesNode,
-              'Chart point labels must be unique within each series.',
-              'Use each category label once per series.',
-            );
+        const repeated = labels.flatMap((label, index) =>
+          labels.indexOf(label) === labels.lastIndexOf(label) ? [] : [index],
+        );
+        if (!repeated.length) return undefined;
+        return atPlotFields(
+          seriesNode,
+          fail(
+            seriesNode,
+            'Chart point labels must be unique within each series.',
+            'Use each category label once per series.',
+          ),
+          'label',
+          repeated,
+        );
       },
     },
     {
@@ -137,13 +166,18 @@ const chartSeriesRules = declareAuthoredRules<ChartSeriesSubject>({
       check: ({ seriesNode, points, chartType, attributes, fail }) => {
         if (chartType !== 'pie') return undefined;
         const values = points.map((point) => Number(attributes(point).value));
-        return values.some((value) => value < 0) || values.every((value) => value === 0)
-          ? fail(
-              seriesNode,
-              'Pie chart values must be non-negative and include at least one positive value.',
-              'Use zero or positive values, or select a bar or line chart.',
-            )
-          : undefined;
+        const negative = values.flatMap((value, index) => (value < 0 ? [index] : []));
+        if (!negative.length && values.some((value) => value > 0)) return undefined;
+        return atPlotFields(
+          seriesNode,
+          fail(
+            seriesNode,
+            'Pie chart values must be non-negative and include at least one positive value.',
+            'Use zero or positive values, or select a bar or line chart.',
+          ),
+          'value',
+          negative,
+        );
       },
     },
     {
@@ -521,7 +555,8 @@ export function validateVisualization(
     // Series are read against the labels of the first accepted series, so a refused series says
     // nothing about the next one: the chart answers for each of them.
     for (const seriesNode of series) {
-      const points = requireBoundedChildren(seriesNode, 'point', 1, 12, found);
+      if (!fullyInterpreted(seriesNode)) continue;
+      const points = requireBoundedChildren(seriesNode, 'point', 1, MAX_SERIES_POINTS, found);
       if (points === undefined) continue;
       runAuthoredRules(
         chartSeriesRules,

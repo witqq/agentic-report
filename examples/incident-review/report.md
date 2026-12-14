@@ -1,6 +1,5 @@
 ---
 contractVersion: 2
-title: OrbitDesk P1 incident review
 description: A fictional service incident command review with impact, causal evidence, recovery, and accountable follow-up.
 language: en
 localizations:

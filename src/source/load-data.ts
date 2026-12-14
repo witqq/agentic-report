@@ -103,12 +103,16 @@ export async function loadPageData(
     try {
       value = JSON.parse(text);
     } catch (error) {
-      const position = /position (\d+)/u.exec(error instanceof Error ? error.message : '');
+      const position = /at position (\d+)(?: \(line \d+ column \d+\))?$/u.exec(
+        error instanceof Error ? error.message : '',
+      );
       const offset = position?.[1] === undefined ? 0 : Number(position[1]);
       throw refuse(
         'DATA_JSON_INVALID',
-        `The data file ${reference} is not valid JSON: ${error instanceof Error ? error.message : String(error)}`,
-        'Fix the JSON syntax at the reported place.',
+        `The data file ${reference} is not valid JSON.`,
+        position
+          ? 'Fix the JSON syntax at the reported place.'
+          : 'Check the JSON syntax. The parser supplied no exact position.',
         sourceLocationFromOffsets(file, text, offset, Math.min(text.length, offset + 1)),
       );
     }

@@ -67,6 +67,15 @@ describe('craft', () => {
     expect(table).toContain('tables.wide');
     expect(craft(knowledge, 'landing-first-screen')).toContain('`DR-OPENING-MEDIA`');
     expect(craft(knowledge, 'chart')).toContain('Responsive bar, line, or pie chart');
+    const cards = craft(knowledge, 'cards');
+    expect(cards).toContain('### Two');
+    expect(cards).toContain('| Attribute');
+    expect(cards).not.toContain('Responsive bar, line, or pie chart');
+    const plot = craft(knowledge, 'plot');
+    expect(plot).toContain('::plot{');
+    expect(plot).toMatch(/\x60value\x60.*yes/u);
+    expect(plot).not.toContain('A number with its noun');
+    expect(craft(knowledge, 'график из данных')).toEqual(plot);
     expect(craft(knowledge, 'nonsense-topic')).toBeUndefined();
   });
 

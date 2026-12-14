@@ -434,9 +434,9 @@ export async function measureInPage(options: {
         });
       reached = Math.max(reached, bottom);
     }
-    // Пустота под последним содержимым до конца документа — тоже полоса: её читатель пролистывает.
+    // A short note leaves unused viewport space. Only flag a tail the reader can scroll into.
     const end = root.scrollHeight;
-    if (ink.length > 0 && end - reached >= threshold)
+    if (ink.length > 0 && end > viewportHeight && end - reached >= threshold)
       bands.push({ top: Math.round(reached), height: Math.round(end - reached) });
   }
 

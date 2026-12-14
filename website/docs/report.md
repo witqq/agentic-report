@@ -30,9 +30,9 @@ Use Node.js 24.18.0 or newer. Start with the [agent quickstart](agent/index.html
 [direct Markdown version](agent/index.md), or install the [agent skill](../skills/agentic-report/SKILL.md).
 
 ```sh
-npx --yes agentic-report@0.25.0 init ./my-page --starter landing --json
+npx --yes agentic-report@1.0.0 init ./my-page --starter landing --json
 # Edit ./my-page/report.md and its local assets.
-npx --yes agentic-report@0.25.0 build ./my-page --output ./my-page.html --json
+npx --yes agentic-report@1.0.0 build ./my-page --output ./my-page.html --json
 ```
 
 Open `my-page.html` through `file://` and try the main action. You can also start with your own Markdown.
@@ -61,7 +61,7 @@ If you prefer to inspect the implementation instead of executing the published `
 package, clone a specific release tag and run the compiler directly from its build:
 
 ```sh
-git clone --branch v0.25.0 --depth 1 https://github.com/witqq/agentic-report.git
+git clone --branch v1.0.0 --depth 1 https://github.com/witqq/agentic-report.git
 cd agentic-report
 git rev-parse HEAD
 git tag --points-at HEAD
@@ -84,15 +84,15 @@ tag pinned so later commands continue to use the revision you inspected.
 
 ::::section{title="Validate, explain, and repair" id="diagnostics" nav="Diagnostics" width="standard" align="start" tone="soft" transition="reveal"}
 
-The CLI commands are discoverable: `describe` lists all of them under `commands`, and the
-[authoring catalog](../skills/agentic-report/references/catalog.md#commands) prints the same list. Agent
+Find CLI operations with `--help` and block syntax in the
+[authoring catalog](../skills/agentic-report/references/catalog.md#commands). Agent
 output is the default—NDJSON for run commands and one compact JSON line for reference commands. `--json` explicitly names that default; `--human` selects prose or
 indented JSON without dropping diagnostic facts.
 
 One directive pass returns every independent authored violation it found. The first diagnostic carries the
-rest in `related`, ordered by source position, while declared dependencies suppress only conclusions that
+rest in `related`, grouped by language in declaration order and then ordered by source position, while declared dependencies suppress only conclusions that
 would rely on an already refused interpretation. Inspect those dependencies without compiling through
-`describe` → `authoredRules`.
+`getSourceContract().authoredRules`.
 
 When a diagnostic contains an exact source-range `fix`, run `agentic-report fix ./my-page`. It is the only
 compiler repair command and changes only the computed ranges; `validate`, `inspect`, `build`,
@@ -187,8 +187,7 @@ The authoritative syntax, confinement boundary, output modes, and security model
 [Read the source contract](product/source-contract.md)
 :::
 :::card{title="Live discovery"}
-Run `describe --json`, `schema`, and `examples --json` against the installed release for machine-readable
-runtime truth.
+Integrations can read the installed contract with `getSourceContract()` or request a JSON schema with `schema`.
 :::
 ::::
 
@@ -260,6 +259,9 @@ the parts of a path or identifier.
 
 - `single-file` is the default: one portable HTML file with embedded local resources and runtime.
 - `directory` writes `index.html` plus content-hashed resources for larger pages.
+
+A build returns `contentHash` for the whole output. Use `snapshot ./page.html --from-build <contentHash> --out ./shots` with your own trusted hash to inspect exact bytes. For a directory, pass the folder.
+
 - Both formats open through normal `file://` and preserve the same supported interactions.
 - On the reference static host, mutable HTML, Markdown, and release metadata revalidate on every use;
   content-hashed directory assets alone receive a one-year immutable cache policy.

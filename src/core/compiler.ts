@@ -13,6 +13,7 @@ import {
 import path from 'node:path';
 
 import type { BuildReportOptions, BuildReportResult } from '../contracts.js';
+import { artifactHash } from './artifact.js';
 import { AgenticReportError } from '../diagnostics.js';
 import {
   prepareReport,
@@ -115,7 +116,7 @@ function buildResult(
     bytes,
     embeddedAssets: prepared.embeddedAssets,
     externalAssets: prepared.externalAssets,
-    contentHash: prepared.contentHash,
+    contentHash: artifactHash(prepared.html, prepared.resourceFiles),
     share: prepared.share,
     neutralizedSourceLinks: prepared.neutralizedSourceLinks,
     warnings: prepared.warnings,

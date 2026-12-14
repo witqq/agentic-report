@@ -9,14 +9,14 @@ Use Node.js 24.18.0 or newer. Initialize a suitable packaged starter, replace it
 once, and open the result:
 
 ```bash
-npx --yes agentic-report@0.25.0 init ./my-report --starter document --json
+npx --yes agentic-report@1.0.0 init ./my-report --starter document --json
 # Edit ./my-report/report.md and its local assets.
-npx --yes agentic-report@0.25.0 build ./my-report --output ./my-report.html --json
+npx --yes agentic-report@1.0.0 build ./my-report --output ./my-report.html --json
 ```
 
 Open `my-report.html` through `file://`. Build runs the complete source and render preparation before
 publication, so `validate` and `inspect` are not prerequisites. Use `validate` for a read-only diagnostic
-result, `inspect` for source inventory and the authoring catalog, `fix` for an exact compiler-provided
+result, `inspect` for this page’s inventory, `fix` for an exact compiler-provided
 replacement, or `review` to bind returned local feedback.
 
 ## Verify the current tarball in a clean consumer
@@ -59,17 +59,14 @@ Link to the index and move the whole folder together. Internal preview paths fol
 ## Discover the contract
 
 ```bash
-agentic-report describe --json
+agentic-report --help
 agentic-report schema
 agentic-report schema --scope directives
 agentic-report schema --scope source
 agentic-report examples --json
 ```
 
-`describe` returns the current source-contract description, including directive forms, attributes,
-constraints, nesting, resource/runtime behavior, output formats, the `commands` catalog — which names
-every command this CLI registers, so a command is discoverable through the machine route without
-reading prose — and `authoredRules` — the declared rules of the
+For a block, find its heading in the [skill catalog](../skills/agentic-report/references/catalog.md) or use `node scripts/craft.mjs plot` from the skill folder. Each entry gives the syntax, fields and a sample to adapt. For integrations, `getSourceContract()` returns the forms, constraints, nesting, resource and runtime behavior, output formats, commands and `authoredRules`. The latter contains the declared rules of the
 directive phase with the dependencies between them, listed per authored subject. The list is the
 declared sets, not every judgement the phase makes: checks written before this arrangement — among
 them the children a question accepts, code-fence metadata, the shape of a response form, and
@@ -104,7 +101,7 @@ mode of any category rather than a category of its own.
 | `answer`       | Answer a question, pick an option, or fill in a form           | `choice`, `questions`, `survey`, `brief`                                 |
 | `presentation` | Follow a talk or read slides at your own pace                  | `demo`, `pitch`, `update`, `lesson`                                      |
 
-`describe` publishes the categories under `page.categories`, each with its purpose, recommended layout,
+`getSourceContract()` publishes the categories under `page.categories`, each with its purpose, recommended layout,
 subvariants, and brief dimensions.
 
 Initialize through the CLI or the equivalent ESM API:
@@ -145,9 +142,9 @@ initialisation. The compiler ignores it. The optional [strict review](../skills/
 uses it for project decisions and exceptions to design or prose rules.
 
 From the skill folder, `node scripts/handover.mjs ./my-report --artifact ./my-report.html` compares the
-supplied HTML with a new build. For a directory it compares only `index.html`. Pass the same build
+supplied HTML with a new build. For a directory it compares `index.html` and every resource. Pass the whole folder, without unrelated files or links. Pass the same build
 options. Integrations that require syntax colour checking must also pass `--code`. To require the full
-design, writing, browser and checklist review, add `--strict`. Without any options the script checks
+design, writing, browser and checklist review, add `--strict`. A requested `--no-browser "reason"` skips only measurement. The gate returns `passed: false` with `skipped`, which the checklist marks `n/a`. Without any options the script checks
 a build only. A successful build alone does not establish that an existing artifact is current.
 
 For writing help see [opening and revising a page](../skills/agentic-report/references/prose.md).
@@ -172,14 +169,14 @@ contains one NDJSON result record with `type`, `runId`, `starterId`, `starterTit
 
 ## Command output
 
-`describe` lists every CLI command under `commands`, and the generated
+The ESM export `getSourceContract()` lists CLI operations under `commands`, and the generated
 [authoring catalog](../skills/agentic-report/references/catalog.md#commands) prints the same list. Every
 command answers an agent without a flag, accepts `--json` as the name of that default, and offers
 `--human` for a person. The agent shape follows what the command returns: `init`, `build`, `validate`,
-`inspect`, `fix`, `review`, `sitemap`, `snapshot`, `effect-check`, `theme` and `serve` report a run and write NDJSON records; `schema`, `describe` and `examples`
+`inspect`, `fix`, `review`, `sitemap`, `snapshot`, `effect-check`, `theme` and `serve` report a run and write NDJSON records; `schema` and `examples`
 return one reference document and write it as a single compact JSON line. The human projection is prose
 wherever prose exists — `init`, `build`, `validate`, `fix`, `review`, `sitemap`, `snapshot`, `effect-check`, `theme`, `serve` and `examples` — and the same
-document indented for `inspect`, `schema` and `describe`, whose answer is a catalog or a schema that no
+document indented for `inspect` and `schema`, whose answer is a catalog or a schema that no
 summary line can carry.
 Both projections of a run carry the same facts — every
 independent violation, each with its `file:line:column` place — so choosing prose never hides a
@@ -210,15 +207,15 @@ they do not publish `report.html`, `report-artifact`, or any other output. `--fo
 supported output path without changing the manifest.
 
 With `--human`, validation prints the resolved entry plus format and runtime placement, and inspection
-prints the inspection result as formatted JSON. By default, warnings are NDJSON diagnostic records followed by
-one result record. Validation returns `contractVersion`, absolute `projectPath` and `entryPath`,
+prints the inspection result as formatted JSON. By default, warnings travel inside the result. Validation returns `contractVersion`, absolute `projectPath` and `entryPath`,
 `format`, derived `runtimePlacement`, and sanitized `warnings`. Inspection returns those identities
 plus:
 
 - `output.format` and `output.runtimePlacement`;
-- sorted source-root-relative `sourceFiles`, including read partials and local resources; resolve them
+- sorted source-root-relative `sourceFiles`, including read partials, selected review data and local resources. If a local file reference is a symbolic link, keep both its requested path and the resolved target when checking freshness. Resolve the paths
   against the returned `projectPath`, or against the caller's input root when that identity contains a
   `[REDACTED]` path segment;
+- `previousSourceFiles` only for comparisons with a Markdown source. Resolve these relative to the previous source, separately from current inputs;
 - `structure`: the page's structure without its words — `layout`; `motion`, the page's motion level with
   the default applied; `beforeFirstSection`, the images,
   videos, diagrams, charts, timelines and code blocks shown before the first `section`; `sections`, one entry per
@@ -233,7 +230,6 @@ plus:
   `cardGroups` no cards — usually a data `each` over an empty list. These are data for the skill, not a
   judgement of the content. For pages with named objects, `structure.compositions` also carries ids, object and slot addresses, and cue attributes (including any authored expression or value). The object bodies stay private.
 - sorted distinct `observed.directives` and image/download/font occurrence counts;
-- the registry-derived command, format, page, starter, and capability `catalog`;
 - sanitized `warnings`.
 
 The ESM equivalents are:
@@ -582,7 +578,7 @@ captions, links, eyebrows, primary action label, code colours (on the code backg
 lines and on a lit scene line), accent marks or focus ring fall below WCAG AA
 contrast in a scheme it draws; the diagnostic
 names the failing pair, its ratio, and the line of the field in the theme. `agentic-report schema --scope
-theme` returns the complete theme schema, and `describe --json` lists the fields, accents, font families
+theme` returns the complete theme schema, and `getSourceContract()` lists the fields, accents, font families
 and contrast pairs under `page.theme`.
 
 Neutral is the default: grey paper, a Literata display over Onest and one ochre accent, warm graphite in the
@@ -1400,22 +1396,33 @@ agentic-report build ./my-report --output ./architecture.html --json
 Each stdout line is JSON. A diagnostic line contains `type`, `runId`, `level`, `code`, `message`, and
 `remediation`; a content-backed error includes the authored `source.file`, start/end line and column, while
 the referenced local path is kept in structured `details.target`. Process-level errors omit source
-locations. When one run finds several authored violations while interpreting directives, the
-line reports the earliest one and carries the rest in `related`, ordered by position in the source and
-shaped like the diagnostic itself; the field is absent when the run found exactly one. Three refusals are
-dropped because each only repeats one already reported: a descendant of a rejected directive, a term
-reference or an annotated code fence pointing at a key whose own `glossary` definition was refused, and a
-check reading an interpretation already refused. A key nothing ever defined stays an independent fact in
-both forms. Suppression follows those three mechanisms and claims nothing wider: a definition that was
-never read because its container was rejected leaves its key unknown, so a reference to it is still
-listed beside the refusal of that container. The
-inventory covers the directive phase: a failure of another stage, such as reading the source graph or
-publishing the artifact, still ends the run with one diagnostic. The final result contains an absolute output path, format, HTML byte size, embedded/external
-occurrence counts, an HTML SHA-256 content hash, the selected share profile, exact neutralized source-link
+locations. If more than one prepared language variant fails, the first diagnostic carries the others in one flat `related` list, in variant order. Within a directive pass violations follow source positions. A refused data block still occupies its authored position, so its caption does not become an orphan. Checks that depend on a refused interpretation stay silent. Errors before variant preparation can prevent those checks from running. A failure in any variant blocks publication. The final result contains an absolute output path, format, HTML byte size, embedded/external
+occurrence counts, a SHA-256 content hash, the selected share profile, exact neutralized source-link
 count, and warnings. Asset counters describe authored/generated
-occurrences, while `contentHash` hashes the generated HTML rather than an entire directory tree.
-Successful warnings are duplicated between diagnostic and result records. The build transport has no independent contract
-version yet; treat these fields as the current 0.x shape, not a final portable protocol.
+occurrences. `contentHash` covers the HTML file or the complete [directory inventory](product/source-contract.md#build-from-esm).
+A successful build has `status: ready`. A failure has `status: blocked`. Never treat an earlier file at the requested destination as newly built. Warnings appear only in the result. Matching warnings carry `occurrences` and `alsoAt` with the remaining positions. The ESM result keeps individual warnings and source dependencies. Its rejected promise carries the diagnostic. Code reading a catalogue from inspection should use `getSourceContract()` and `listExamples()` instead. Measurements and effect checks each have their own record and are omitted from the final summary.
+
+### Move an integration to the current CLI
+
+Replace catalog queries through `describe`, `discover` or `inspectReport().catalog` with the package exports. Keep inspection for questions about a specific source. Read warnings from the result record, including every extra location. A consumer that listens only for separate warning events will miss them.
+
+```js
+import { getSourceContract, listExamples } from 'agentic-report';
+
+const operations = getSourceContract().commands;
+const starters = listExamples().filter((item) => item.starter);
+function warningLocations(record) {
+  if (record.type !== 'result') return [];
+  return (record.warnings ?? []).flatMap(({ code, source, alsoAt = [] }) =>
+    [source, ...alsoAt].map((location) => ({ code, location })),
+  );
+}
+```
+
+To reproduce an earlier delivery, restore both the original source and its data in a separate folder. Pin the consumer to `agentic-report@0.25.0` and its matching skill there. Keep new syntax in the current project. A package downgrade cannot convert a `plot` or heading-based cards to earlier markup.
+
+### Safety and exit codes
+
 All CLI result/diagnostic transport and ESM analysis identities are centrally sanitized:
 credential-bearing URL user information, signed-URL and other recognized credential
 query/fragment/assignment values, credential-named detail fields, and the same values in paths are replaced
@@ -1451,7 +1458,8 @@ Exit code `3` means an unexpected internal failure occurred.
   trailing `/` (`SITEMAP_PATH_MISMATCH`) — an agentic-report page has no URL
   (`SITEMAP_PAGE_WITHOUT_URL`), the tree has no agentic-report page (`SITEMAP_NO_PAGES`), contains a symbolic
   link or special file (`SITEMAP_SPECIAL_FILE`), or the path is not a directory (`SITEMAP_DIRECTORY_INVALID`).
-- Look at the page before handing it over: `agentic-report snapshot <input> --out <directory>` builds it
+- Use `agentic-report snapshot ./page.html --from-build <contentHash> --out ./shots` to capture a trusted build without compiling. For directory output pass the folder instead of `index.html`. Supply the hash from your own build result. Never trust a digest from an unknown page. Do not mix `--since` with this mode. Mismatches fail with `SNAPSHOT_ARTIFACT_INVALID`.
+- To capture from Markdown, `agentic-report snapshot <input> --out <directory>` builds it
   and photographs it at 390, 768 and 1440 pixels, in the light and dark schemes, with normal and reduced
   motion — the first screen and the full page of each — and writes `contact-sheet.html` and
   `contact-sheet.png`. Every shot is taken on the page clock stopped after all motion has finished, so
@@ -1465,14 +1473,14 @@ Exit code `3` means an unexpected internal failure occurred.
   scheme stays dark.
 - `agentic-report snapshot <input> --out <directory> --measure` measures instead of photographing, at 320,
   360, 390, 768, 1024 and 1440 pixels unless `--widths` says otherwise, on the same stopped page clock. It
-  writes only `page.html` and prints one NDJSON record `{"type":"measure", width, scheme, motion, …}` per
-  combination, then the result with every `measurements` entry (`--human` prints a table): the pixels the
+  writes `page.html` for source input only and prints one NDJSON record `{"type":"measure", width, scheme, motion, …}` per
+  combination, then a summary without duplicate measurements. Use `--human` for a table. Each record includes the pixels the
   page scrolls sideways (`horizontalOverflow`) and the outermost elements beyond the window
   (`overflowing`); `smallText`, text under 11 px on screen (page text on a window up to 480 px under 12 px), SVG text at its on-screen size, text the reader cannot see (opacity 0.01 or less) excepted; `lowContrast`,
   text below 4.5:1 (3:1 for large text) against its composited background with the `opacity` of its
   ancestors applied, and `unmeasuredContrast`, text over an image or gradient; `coveredText`, text lines
   (the lines themselves, not the element's box) under a fixed or sticky element at some scroll position (a full-width top bar excepted); `emptyBands`
-  at least half a window high (not for `screens` and `slides`); `clippedHeadings` (a heading past the window inside a sideways-scrolling rail is reachable and not
+  at least half a window high (except for `screens`, `slides` and unused space below a page that fits in one viewport); `clippedHeadings` (a heading past the window inside a sideways-scrolling rail is reachable and not
   counted); `firstScreen` — the
   title and a primary action in the first window, `actionOnPage` (whether the page has a primary action at
   all) and `mainSceneShare`, the share of that window taken by

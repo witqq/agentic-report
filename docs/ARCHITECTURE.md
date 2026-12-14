@@ -347,8 +347,7 @@ Markdown + metadata + local assets + partials + semantic directives
 
 ## Public contracts
 
-The npm package exposes one `agentic-report` executable, one offline ESM root export, and separate `agentic-report/effect`, `agentic-report/geometry` and `agentic-report/live` subpaths. CLI discovery is
-available through `describe`/`discover`, scoped `schema`, and `examples`. `fix` and its ESM equivalent
+The npm package exposes one `agentic-report` executable, one offline ESM root export, and separate `agentic-report/effect`, `agentic-report/geometry` and `agentic-report/live` subpaths. The skill owns author guidance and lookup. Its catalog projects block examples and fields from the package. Integrations can use `getSourceContract()`, scoped `schema` and `examples`. `fix` and its ESM equivalent
 `fixReport()` apply the replacements diagnostics carry in their `fix` field — a file, a range in the
 authored text and the replacement — and write nothing else; a diagnostic carries that field only where
 applying it preserves every authored construction the range spans. `sitemap` and its ESM equivalent
@@ -369,8 +368,7 @@ exposes the same operation as `init <destination> [--starter <id>] [--json]`. Th
 optional format and confined prior-review overrides. Both run production preparation without output publication. Validation reports
 project/entry identity, format, runtime placement, and warnings. Inspection adds relative source inventory,
 observed directives/resources, the page `structure` (section properties and media counts collected by
-`src/render/page-structure.ts` from the rendered tree of the primary variant, including stage addresses and authored cue attributes), and a
-registry-derived authoring catalog. `src/core/snapshot.ts` builds a page and photographs it through a
+`src/render/page-structure.ts` from the rendered tree of the primary variant, including stage addresses and authored cue attributes). Discovery owns the registry catalogue independently of inspection. At the Markdown stage the data reader resolves a single-series plot into chart nodes with the same constraints as explicit points. The cards module groups direct level-three headings and their bodies before directive validation. These structures share rendering and review targets with authored blocks. `src/core/snapshot.ts` builds a page and photographs it through a
 Playwright the user installs beside the package; it imports only the fixed package names `playwright`,
 `playwright-core` and `@playwright/test`, and the package declares none of them as a dependency.
 
@@ -680,6 +678,10 @@ prefixes in their filenames. A non-empty destination is rejected to avoid destru
 files. The complete tree is built in a private sibling staging directory and renamed into place. An
 existing empty destination is restored if rename fails. Injected partial-write and rename failures verify
 cleanup, preservation, and immediate retry.
+
+The local resolver records both the chosen in-root reference and the resolved file when they differ. Each preparation owns its set, including a separate set for a previous Markdown edition. Inspection and build results expose the same choices. Reading files and detecting output collisions use resolved targets.
+
+The `contentHash` identifies the full [delivery](product/source-contract.md#build-from-esm). Both snapshot operations share the selection of source or existing build. With a trusted build hash, they use verified bytes in a private folder and recheck the original on completion. The skill compares every file against one reference build before measuring a supplied artifact.
 
 Single-file output is written exclusively to a private sibling file, closed, measured, and atomically
 renamed into place. Both formats refuse to replace a canonical source path or a hard-link alias of an

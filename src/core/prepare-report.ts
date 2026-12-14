@@ -18,7 +18,7 @@ import type {
   SourceDocument,
   SourceVariantDocument,
 } from '../contracts.js';
-import { AgenticReportError } from '../diagnostics.js';
+import { AgenticReportError, combineViolations } from '../diagnostics.js';
 import { bindReviewArtifact, type ResolvedReviewArtifact } from '../review/binding.js';
 import {
   MAX_REVIEW_FILE_BYTES,
@@ -44,7 +44,7 @@ import {
   isBuiltInThemeName,
   resolveBuiltInTheme,
 } from '../authoring/themes.js';
-import { loadSource, resolveLocalPath } from '../source/load-source.js';
+import { loadSource, resolveLocalPath, withInputAliases } from '../source/load-source.js';
 import { assembleExtensions } from '../extensions/assembly.js';
 import { ISLAND_STYLES } from '../extensions/island.js';
 import { createProviderCache, type ProviderCache } from '../extensions/provider.js';
@@ -98,7 +98,6 @@ export interface PreparedReport {
   readonly runtimePlacement: RuntimePlacement;
   readonly outputPath?: string;
   readonly html: string;
-  readonly contentHash: string;
   readonly share: boolean;
   readonly neutralizedSourceLinks: number;
   readonly embeddedAssets: number;
@@ -108,6 +107,7 @@ export interface PreparedReport {
   readonly observedDirectives: readonly string[];
   readonly observedResources: MarkdownRenderResult['observedResources'];
   readonly resourceSourceFiles: readonly string[];
+  readonly previousSourceFiles?: readonly string[];
   readonly reviewManifest: ReviewTargetManifest;
   /** Возможности страницы, чьи скрипты и стили она несёт (`src/page-features.ts`), в порядке таблицы. */
   readonly pageFeatures: readonly PageFeatureId[];
@@ -121,7 +121,33 @@ export interface PreparedReport {
   readonly changes?: EditionChanges;
 }
 
-export async function prepareReport(options: PrepareReportOptions): Promise<PreparedReport> {
+export function prepareReport(options: PrepareReportOptions): Promise<PreparedReport> {
+  return withInputAliases(async (aliases) => {
+    const prepared = await preparePage(options);
+    if (!aliases.size) return prepared;
+    const { inputRoot, sourceFiles } = prepared.source;
+    const used = new Set([...sourceFiles, ...prepared.resourceSourceFiles]);
+    const choices: string[] = [];
+    for (const [selected, target] of aliases) {
+      const relative = path.relative(inputRoot, selected);
+      if (relative === '..' || relative.startsWith('..' + path.sep) || path.isAbsolute(relative))
+        continue;
+      if (used.has(target)) choices.push(selected);
+      else {
+        // A directory reference selects individual files, for example a film manifest and tracks.
+        for (const file of used)
+          if (file.startsWith(target + path.sep))
+            choices.push(path.join(selected, path.relative(target, file)));
+      }
+    }
+    return {
+      ...prepared,
+      resourceSourceFiles: unique([...prepared.resourceSourceFiles, ...choices]),
+    };
+  });
+}
+
+async function preparePage(options: PrepareReportOptions): Promise<PreparedReport> {
   const source = await loadSource(options.input, options.manifestDefaults);
   const format = options.format ?? source.manifest.output.format;
   const runtimePlacement = runtimePlacementForFormat(format);
@@ -152,12 +178,19 @@ export async function prepareReport(options: PrepareReportOptions): Promise<Prep
   const declaredExtensions = source.extensions?.extensions ?? [];
   const providerCache = createProviderCache();
   // Прошлая редакция читается до сборки и до записи новой страницы: путь может совпадать с `--output`.
+  let previousSourceFiles: string[] | undefined;
   const since =
     options.since === undefined
       ? undefined
-      : await readSinceEdition(options.since, source.sourceFiles, readSourceEditions);
+      : await readSinceEdition(options.since, source.sourceFiles, async (input) => {
+          const previous = await prepareReport({ input });
+          previousSourceFiles = sourceInventory(previous);
+          return new Map(
+            previous.variants.map((variant) => [variant.locale, variant.editionRecord]),
+          );
+        });
   const editionWarnings: Diagnostic[] = [];
-  const preparedVariants: readonly PreparedPageVariant[] = await Promise.all(
+  const results = await Promise.allSettled(
     sourceVariants.map(async (variant) => ({
       ...variant,
       ...(await preparePageVariant(
@@ -173,6 +206,14 @@ export async function prepareReport(options: PrepareReportOptions): Promise<Prep
       )),
     })),
   );
+  const preparedVariants: PreparedPageVariant[] = [];
+  const errors: AgenticReportError[] = [];
+  for (const result of results) {
+    if (result.status === 'fulfilled') preparedVariants.push(result.value);
+    else if (result.reason instanceof AgenticReportError) errors.push(result.reason);
+    else throw result.reason;
+  }
+  if (errors.length) throw combineViolations(errors);
   const variants = requirePreparedVariants(preparedVariants);
 
   const allResourceSourceFiles = unique(
@@ -428,7 +469,6 @@ export async function prepareReport(options: PrepareReportOptions): Promise<Prep
     runtimePlacement,
     ...(outputPath === undefined ? {} : { outputPath }),
     html,
-    contentHash: createHash('sha256').update(html).digest('hex'),
     share: options.share === true,
     neutralizedSourceLinks: routedVariants.reduce(
       (sum, variant) => sum + variant.markdown.neutralizedSourceLinks,
@@ -453,10 +493,12 @@ export async function prepareReport(options: PrepareReportOptions): Promise<Prep
       }),
       { images: 0, videos: 0, downloads: 0, fonts: 0 },
     ),
-    resourceSourceFiles:
-      socialImage === undefined
-        ? allResourceSourceFiles
-        : unique([...allResourceSourceFiles, socialImage.sourcePath]),
+    resourceSourceFiles: unique([
+      ...allResourceSourceFiles,
+      ...(socialImage ? [socialImage.sourcePath] : []),
+      ...(priorReviewFile ? [priorReviewFile] : []),
+    ]),
+    ...(previousSourceFiles ? { previousSourceFiles } : {}),
     reviewManifest: primary.reviewManifest,
     pageFeatures,
     ...(routedPrior === undefined ? {} : { priorReview: routedPrior }),
@@ -489,12 +531,13 @@ function assertTopbarControls(
   });
 }
 
-/** Записи редакции прошлого исходника: он собирается в памяти текущей версией пакета. */
-async function readSourceEditions(
-  input: string,
-): Promise<ReadonlyMap<PageLocaleChoice, EditionRecord>> {
-  const prepared = await prepareReport({ input });
-  return new Map(prepared.variants.map((variant) => [variant.locale, variant.editionRecord]));
+/** Confined inputs of a single source, relative to its own root. */
+export function sourceInventory(prepared: PreparedReport): string[] {
+  return unique(
+    [...prepared.source.sourceFiles, ...prepared.resourceSourceFiles].map((file) =>
+      path.relative(prepared.source.inputRoot, file).split(path.sep).join('/'),
+    ),
+  ).sort();
 }
 
 function previousEditionFor(

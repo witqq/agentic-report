@@ -1,3 +1,4 @@
+import { nearestName } from '../authoring/suggest.js';
 import type { Element, ElementContent, Root as HastRoot } from 'hast';
 import type { Code, Root as MdastRoot } from 'mdast';
 import { decodeString } from 'micromark-util-decode-string';
@@ -43,7 +44,11 @@ import {
 import { interpretDirectiveAttributes } from '../authoring/schemas.js';
 import { BLOCK_STYLE_PROPERTY } from '../authoring/style-rules.js';
 import type { Diagnostic, DiagnosticFix, SourceMapSegment } from '../contracts.js';
-import { AgenticReportError, isTransportSafeReplacement } from '../diagnostics.js';
+import {
+  AgenticReportError,
+  combineViolations,
+  isTransportSafeReplacement,
+} from '../diagnostics.js';
 import { type AuthoredRule, declareAuthoredRules, runAuthoredRules } from './authored-rules.js';
 import { packageStrings } from '../localization.js';
 import { resolveSourceLocation, resolveSourceRange } from '../source/source-map.js';
@@ -210,6 +215,7 @@ export const remarkSemanticDirectives: Plugin<[DirectivePluginOptions], MdastRoo
     // independent fact.
     const refusedGlossaryKeys = new Set<string>();
     visit(tree, (node, _index, parent) => {
+      if (isDirectiveNode(node) && node.refusedExpansion) return SKIP;
       if (isCodeNode(node)) {
         const metadata = parseCodeTermMetadata(node.meta);
         if (metadata.kind === 'invalid') {
@@ -401,6 +407,7 @@ function validateBlocks(
   walk(tree, undefined, new Set());
 
   function walk(node: unknown, parent: unknown, skipped: ReadonlySet<BlockValidator>): void {
+    if (isDirectiveNode(node) && node.refusedExpansion) return;
     let below = skipped;
     const check = isDirectiveNode(node) ? blocks.get(node.name)?.validate : undefined;
     if (isDirectiveNode(node) && check !== undefined && !skipped.has(check)) {
@@ -433,13 +440,7 @@ function aggregateViolations(violations: readonly AgenticReportError[]): Agentic
       return left.arrival - right.arrival;
     })
     .map((entry) => entry.violation);
-  const [first, ...rest] = ordered;
-  if (first === undefined) throw new Error('Aggregate requested without any violation.');
-  if (rest.length === 0) return first;
-  return new AgenticReportError(
-    { ...first.diagnostic, related: rest.map((violation) => violation.diagnostic) },
-    { cause: first },
-  );
+  return combineViolations(ordered);
 }
 
 function isAppendixGlossaryParent(parent: unknown): boolean {
@@ -2241,18 +2242,24 @@ function invalidAttributeRemediation(attribute: DirectiveAttributeDefinition): s
   if (attribute.constraint.kind === 'integer') {
     return `Use an integer ${attribute.name} value.`;
   }
-  return `Provide a valid ${attribute.name} value described by the authoring schema.`;
+  if (attribute.constraint.kind === 'enum')
+    return 'Set ' + attribute.name + ' to one of ' + attribute.constraint.values.join(', ') + '.';
+  return attribute.description;
 }
 
 function unsupportedDirectiveError(
   node: DirectiveNode,
   directives: ReadonlyMap<string, DirectiveDefinition>,
 ): AgenticReportError {
+  const match = nearestName(node.name, directives.keys());
+  const hint = match
+    ? 'Did you mean ' + match + '?'
+    : 'Check the block name in the skill’s references/catalog.md.';
   return directiveError(
     node,
     'UNSUPPORTED_DIRECTIVE',
     `Unsupported semantic directive: ${node.name}`,
-    `Use ${[...directives.keys()].join(', ')}. Escape the colon as \\: when this text is ordinary prose.`,
+    `${hint} Escape the colon as \\: when this text is ordinary prose.`,
   );
 }
 

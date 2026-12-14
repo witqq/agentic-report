@@ -7,7 +7,7 @@ import { decorativeIcon } from '../render/icons.js';
 import { enumAttribute, linkAttribute } from './definitions.js';
 import { type BlockValidationContext, type BlockVerdict, defineBlock } from './define-block.js';
 import { takeStringProperty } from './hast.js';
-import { type DirectiveNode, isDirectiveNode } from './mdast.js';
+import { hasUnexpandedRows, type DirectiveNode, isDirectiveNode } from './mdast.js';
 
 function actionsDefinition(): DirectiveDefinition {
   const attributes = [
@@ -105,6 +105,7 @@ const actionGroupRules = declareAuthoredRules<ActionGroupSubject>({
 });
 
 function validateActions(node: DirectiveNode, context: BlockValidationContext): BlockVerdict {
+  if (hasUnexpandedRows(node)) return 'refused';
   const found: AgenticReportError[] = [];
   runAuthoredRules(
     actionGroupRules,

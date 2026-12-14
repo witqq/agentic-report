@@ -12,6 +12,7 @@ import type {
 import { AgenticReportError, sanitizeDiagnostic, sanitizeTransportValue } from '../diagnostics.js';
 import {
   prepareReport,
+  sourceInventory,
   validateRequestedFormat,
   validateRequestedUrl,
   type PreparedReport,
@@ -33,7 +34,7 @@ export async function validateReport(
   const prepared = await prepareAnalysis(options);
   return sanitizeTransportValue({
     contractVersion: authoringRegistry.contract.major,
-    projectPath: prepared.source.sourceRoot,
+    projectPath: prepared.source.inputRoot,
     entryPath: prepared.source.entryPath,
     format: prepared.format,
     runtimePlacement: prepared.runtimePlacement,
@@ -133,13 +134,14 @@ export async function inspectReport(
   const prepared = await prepareAnalysis(options);
   return sanitizeTransportValue({
     contractVersion: authoringRegistry.contract.major,
-    projectPath: prepared.source.sourceRoot,
+    projectPath: prepared.source.inputRoot,
     entryPath: prepared.source.entryPath,
     output: {
       format: prepared.format,
       runtimePlacement: prepared.runtimePlacement,
     },
     sourceFiles: sourceInventory(prepared),
+    ...(prepared.previousSourceFiles ? { previousSourceFiles: prepared.previousSourceFiles } : {}),
     structure: {
       layout: prepared.source.manifest.layout,
       motion: prepared.source.manifest.motion ?? DEFAULT_MOTION_LEVEL,
@@ -153,23 +155,6 @@ export async function inspectReport(
       ? {}
       : { extensions: inspectedExtensions(prepared) }),
     ...(prepared.changes === undefined ? {} : { changes: prepared.changes }),
-    catalog: {
-      commands: Object.fromEntries(
-        authoringRegistry.commands.map((command) => [command.id, command.description]),
-      ),
-      formats: [...authoringRegistry.output.formats],
-      starters: authoringRegistry.examples
-        .filter((example) => 'starter' in example)
-        .map((example) => ({
-          id: example.id,
-          title: example.title,
-          default: 'starter' in example && example.starter.default === true,
-        })),
-      capabilities: Object.fromEntries(
-        authoringRegistry.capabilities.map((capability) => [capability.id, capability.description]),
-      ),
-      page: structuredClone(authoringRegistry.page),
-    },
     warnings: prepared.warnings.map(sanitizeDiagnostic),
   });
 }
@@ -257,7 +242,7 @@ function inspectedExtensions(prepared: PreparedReport): InspectedExtension[] {
     name: extension.name,
     kind: extension.kind,
     manifest: path
-      .relative(prepared.source.sourceRoot, extension.manifestPath)
+      .relative(prepared.source.inputRoot, extension.manifestPath)
       .split(path.sep)
       .join('/'),
     description: extension.description,
@@ -273,20 +258,6 @@ function inspectedExtensions(prepared: PreparedReport): InspectedExtension[] {
         }
       : {}),
   }));
-}
-
-function sourceInventory(prepared: PreparedReport): string[] {
-  return [
-    ...new Set(
-      [...prepared.source.sourceFiles, ...prepared.resourceSourceFiles].map((file) =>
-        path.relative(prepared.source.sourceRoot, file).split(path.sep).join('/'),
-      ),
-    ),
-  ].sort(compareNames);
-}
-
-function compareNames(left: string, right: string): number {
-  return left < right ? -1 : left > right ? 1 : 0;
 }
 
 function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {

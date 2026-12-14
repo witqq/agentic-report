@@ -196,13 +196,21 @@ Every accepted field; anything else is refused as an unknown field.
 
 ## Directives
 
-76 directives are accepted.
+Examples show syntax only. Supply your own content, data paths and link destinations.
+
+77 directives are accepted.
 
 ### `action`
 
 Ordinary safe link inside an actions group.
 
 Forms: leaf. Children: label-or-generated-label. Required parent: `actions`.
+
+```text
+:::actions
+::action[Start]{href="#start" kind="primary" effect="magnetic"}
+:::
+```
 
 | Attribute | Values                          | Required | Default   |
 | --------- | ------------------------------- | -------- | --------- |
@@ -216,6 +224,13 @@ Responsive group containing ordinary action links.
 
 Forms: container. Children: action-directives.
 
+```text
+:::actions
+::action[Read the report]{href="#report"}
+::action[Source]{href="#source" kind="secondary"}
+:::
+```
+
 | Attribute   | Values                             | Required | Default |
 | ----------- | ---------------------------------- | -------- | ------- |
 | `placement` | `auto`, `edge`, `inline`, `bottom` | no       | `auto`  |
@@ -225,6 +240,14 @@ Forms: container. Children: action-directives.
 Markdown that appears on the next step of its slide in a presentation (layout slides); on any other page, and under reduced motion or in print, it is simply shown.
 
 Forms: container. Children: markdown.
+
+```text
+::::section{title="Slide"}
+:::appear{effect="fade"}
+Shown on the next step.
+:::
+::::
+```
 
 | Attribute | Values                        | Required | Default |
 | --------- | ----------------------------- | -------- | ------- |
@@ -236,6 +259,10 @@ Download link to a confined local file.
 
 Forms: text, leaf. Children: label-or-generated-label.
 
+```text
+Download :asset[the data]{src="data.json"} for the raw numbers.
+```
+
 | Attribute | Values                | Required | Default |
 | --------- | --------------------- | -------- | ------- |
 | `src`     | text (min 1, max 200) | yes      | —       |
@@ -245,6 +272,24 @@ Forms: text, leaf. Children: label-or-generated-label.
 One step of a scene="steps" or scene="scrub" section or of a playable demo: Markdown that scrolls past the pinned media or plays in turn; the nth beat shows the nth picture, lights its focus nodes in the diagram or its lines of the code block.
 
 Forms: container. Children: markdown. Required parent: `section` or `demo`.
+
+```text
+::::::section{title="How it works" scene="steps"}
+:::::diagram{title="Flow" description="Request to store."}
+::node{id="api" label="API"}
+::node{id="store" label="Store"}
+::edge{from="api" to="store"}
+:::::
+
+:::beat{title="One" focus="api"}
+The request arrives.
+:::
+
+:::beat{title="Two" focus="store"}
+It is stored.
+:::
+::::::
+```
 
 | Attribute | Values                | Required | Default |
 | --------- | --------------------- | -------- | ------- |
@@ -259,6 +304,16 @@ One named assignment bucket.
 
 Forms: leaf. Children: none. Required parent: `question`.
 
+```text
+:::::response{title="Triage" id="triage"}
+::::question{id="scope" kind="bucket" title="Scope"}
+::bucket{id="do" label="Do"}
+::bucket{id="skip" label="Skip"}
+::item{id="task" label="Task" note="Why it matters" meta="Issue 1" href="#1" bucket="do"}
+::::
+:::::
+```
+
 | Attribute | Values                | Required | Default |
 | --------- | --------------------- | -------- | ------- |
 | `id`      | text (min 1, max 64)  | yes      | —       |
@@ -269,6 +324,12 @@ Forms: leaf. Children: none. Required parent: `question`.
 Emphasized finding or notice containing Markdown.
 
 Forms: container. Children: markdown.
+
+```text
+:::callout{title="Watch" kind="warning"}
+The cache is cold after deploys.
+:::
+```
 
 | Attribute | Values                | Required | Default |
 | --------- | --------------------- | -------- | ------- |
@@ -281,6 +342,14 @@ One semantic card containing Markdown, optionally promoted to one safe whole-car
 
 Forms: container. Children: markdown. Required parent: `cards`.
 
+```text
+::::cards{title="Services"}
+:::card{title="API" href="#api" status="good"}
+Serving.
+:::
+::::
+```
+
 | Attribute | Values                          | Required | Default |
 | --------- | ------------------------------- | -------- | ------- |
 | `title`   | text (min 1, max 200)           | no       | —       |
@@ -290,9 +359,19 @@ Forms: container. Children: markdown. Required parent: `cards`.
 
 ### `cards`
 
-Responsive grid, normally containing card directives.
+Responsive grid. Start with a level-three heading for each card or use explicit card blocks for links and statuses.
 
 Forms: container. Children: markdown-and-card-directives.
+
+```text
+:::cards
+### One
+First.
+
+### Two
+Second.
+:::
+```
 
 | Attribute | Values                | Required | Default |
 | --------- | --------------------- | -------- | ------- |
@@ -303,6 +382,15 @@ Forms: container. Children: markdown-and-card-directives.
 Responsive bar, line, or pie chart rendered at compile time.
 
 Forms: container. Children: series-directives.
+
+```text
+:::::chart{title="Latency" description="Median latency per region." type="bar" y-label="ms"}
+::::series{label="p50"}
+::point{label="EU" value="42"}
+::point{label="US" value="37"}
+::::
+:::::
+```
 
 | Attribute     | Values                | Required | Default |
 | ------------- | --------------------- | -------- | ------- |
@@ -319,6 +407,12 @@ One labelled required or optional checklist item.
 
 Forms: leaf. Children: label-or-generated-label. Required parent: `checklist`.
 
+```text
+:::checklist{title="Before release" id="release"}
+::check-item{id="tests" label="Tests pass"}
+:::
+```
+
 | Attribute  | Values                | Required | Default |
 | ---------- | --------------------- | -------- | ------- |
 | `id`       | text (min 1, max 64)  | yes      | —       |
@@ -331,6 +425,13 @@ Static structured checklist containing stable check-item directives.
 
 Forms: container. Children: check-item-directives.
 
+```text
+:::checklist{title="Before release" id="release"}
+::check-item{id="tests" label="Tests pass" required=true}
+::check-item{id="notes" label="Notes written"}
+:::
+```
+
 | Attribute | Values                | Required | Default |
 | --------- | --------------------- | -------- | ------- |
 | `title`   | text (min 1, max 200) | yes      | —       |
@@ -342,6 +443,13 @@ Before and after of the same view: exactly two Markdown images, before then afte
 
 Forms: container. Children: markdown.
 
+```text
+:::compare{before="Old" after="New"}
+![Old layout](before.png)
+![New layout](after.png)
+:::
+```
+
 | Attribute | Values                | Required | Default  |
 | --------- | --------------------- | -------- | -------- |
 | `before`  | text (min 1, max 160) | no       | `Before` |
@@ -352,6 +460,20 @@ Forms: container. Children: markdown.
 A directed, responsive explanation made of named objects and timed actions.
 
 Forms: container. Children: markdown.
+
+```text
+::::composition{id="edit" title="First edit" kind="ownership"}
+:::object{id="layout" title="Layout" role="source"}
+Glow + shadow
+:::
+:::object{id="shape" title="Shape" role="result"}
+Inherited
+:::
+::cue{at="0" action="connect" target="layout" to="shape"}
+::cue{at="b2" action="copy" target="layout" to="shape"}
+::cue{at="b3" action="replace" target="shape" value="Glow + new shadow"}
+::::
+```
 
 | Attribute | Values                                                                                                                    | Required | Default        |
 | --------- | ------------------------------------------------------------------------------------------------------------------------- | -------- | -------------- |
@@ -368,6 +490,16 @@ Generated in-flow links to final primary sections using their exact visible head
 
 Forms: leaf. Children: none.
 
+```text
+# Page
+
+::contents
+
+::::section{title="First"}
+Text.
+::::
+```
+
 | Attribute | Values        | Required | Default |
 | --------- | ------------- | -------- | ------- |
 | `sticky`  | true or false | no       | `false` |
@@ -377,6 +509,17 @@ Forms: leaf. Children: none.
 A mock of a dialog or a notification feed: message directives in order, with an optional title and an illustrative mark.
 
 Forms: container. Children: message-directives.
+
+```text
+::::conversation{title="Night run" illustrative="true"}
+:::message{from="Moira" time="01:17" status="delivered"}
+Review finished: **0 findings**, 9 of 10 items accepted.
+:::
+:::message{from="You" time="01:18" side="out"}
+Merge it.
+:::
+::::
+```
 
 | Attribute      | Values                | Required | Default |
 | -------------- | --------------------- | -------- | ------- |
@@ -389,11 +532,21 @@ Ordinary Markdown prose with a localized copy control.
 
 Forms: container. Children: markdown-and-term-directives.
 
+```text
+:::copyable
+Run the migration before the deploy, then restart the workers.
+:::
+```
+
 ### `count`
 
 A number in running text that counts up from zero to its written value when it comes into view; the written value is what the page holds and shows without motion.
 
 Forms: text. Children: label-or-generated-label.
+
+```text
+Throughput reached :count[1,284] requests per second.
+```
 
 | Attribute | Values               | Required | Default |
 | --------- | -------------------- | -------- | ------- |
@@ -404,6 +557,20 @@ Forms: text. Children: label-or-generated-label.
 One declarative action at a time or step.
 
 Forms: leaf. Children: none. Required parent: `composition`.
+
+```text
+::::composition{id="edit" title="First edit" kind="ownership"}
+:::object{id="layout" title="Layout" role="source"}
+Glow + shadow
+:::
+:::object{id="shape" title="Shape" role="result"}
+Inherited
+:::
+::cue{at="0" action="connect" target="layout" to="shape"}
+::cue{at="b2" action="copy" target="layout" to="shape"}
+::cue{at="b3" action="replace" target="shape" value="Glow + new shadow"}
+::::
+```
 
 | Attribute    | Values                                                                                                | Required | Default |
 | ------------ | ----------------------------------------------------------------------------------------------------- | -------- | ------- |
@@ -430,6 +597,13 @@ Static Markdown decision or typed decision containing decision-option directives
 
 Forms: container. Children: decision-option-directives.
 
+```text
+:::decision{title="Ship it?" id="ship" required=true}
+::decision-option{id="yes" label="Yes"}
+::decision-option{id="no" label="No"}
+:::
+```
+
 | Attribute  | Values                | Required | Default |
 | ---------- | --------------------- | -------- | ------- |
 | `title`    | text (min 1, max 200) | no       | —       |
@@ -442,6 +616,12 @@ One labelled option inside a typed decision.
 
 Forms: leaf. Children: label-or-generated-label. Required parent: `decision`.
 
+```text
+:::decision{title="Ship it?" id="ship"}
+::decision-option{id="yes" label="Yes"}
+:::
+```
+
 | Attribute | Values                | Required | Default |
 | --------- | --------------------- | -------- | ------- |
 | `id`      | text (min 1, max 64)  | yes      | —       |
@@ -453,6 +633,27 @@ A slide deck inside the page: slide directives shown one at a time in a 16:9 slo
 
 Forms: container. Children: slide-directives.
 
+```text
+:::::deck{title="Quarter in review"}
+::::slide
+## Revenue grew 18%
+The quarter in one line.
+::::
+
+::::slide{transition="push"}
+## Three reasons
+
+:::appear
+New customers.
+:::
+
+:::notes
+Mention churn.
+:::
+::::
+:::::
+```
+
 | Attribute | Values                | Required | Default |
 | --------- | --------------------- | -------- | ------- |
 | `title`   | text (min 1, max 200) | no       | —       |
@@ -463,6 +664,12 @@ Forms: container. Children: slide-directives.
 Package-owned demo: a counter card, or with play a scene that reconstructs the product from ordinary directives (code, a diagram, cards, a picture) and plays its beats by time or by scroll; author code is never executed.
 
 Forms: container. Children: markdown.
+
+```text
+:::demo{title="Try it" start="2" step="3"}
+Press the button.
+:::
+```
 
 | Attribute | Values                         | Required | Default |
 | --------- | ------------------------------ | -------- | ------- |
@@ -477,6 +684,17 @@ Forms: container. Children: markdown.
 Directed flow diagram rendered as deterministic SVG.
 
 Forms: container. Children: diagram-part-directives.
+
+```text
+:::::diagram{title="Request path" description="A request passes the gateway to the service." draw="scroll"}
+::group{id="edge" label="Edge"}
+::node{id="gateway" label="Gateway" group="edge" kind="accent"}
+::node{id="service" label="Service" detail="Go"}
+::edge{from="gateway" to="service" label="HTTP" kind="call"}
+::legend{title="Legend"}
+::legend-item{node="accent" label="Public entry"}
+:::::
+```
 
 | Attribute     | Values                                | Required | Default       |
 | ------------- | ------------------------------------- | -------- | ------------- |
@@ -494,6 +712,17 @@ One change in unified diff form: exactly one fenced code block with @@ hunks, dr
 
 Forms: container. Children: markdown.
 
+````text
+:::diff{title="Guard the cache" file="src/cache.ts"}
+```diff
+@@ -1,2 +1,2 @@
+ const ttl = 60;
+-export const cache = new Map();
++export const cache = new Map<string, string>();
+```
+:::
+````
+
 | Attribute | Values                | Required | Default |
 | --------- | --------------------- | -------- | ------- |
 | `title`   | text (min 1, max 200) | no       | —       |
@@ -504,6 +733,12 @@ Forms: container. Children: markdown.
 Native disclosure with a visible summary.
 
 Forms: container. Children: markdown.
+
+```text
+:::disclosure{title="Method"}
+We sampled one week of traffic.
+:::
+```
 
 | Attribute | Values                | Required | Default |
 | --------- | --------------------- | -------- | ------- |
@@ -516,6 +751,14 @@ Repeats its Markdown once per item of a list from the page data when the page bu
 
 Forms: container. Children: markdown.
 
+```text
+::expect{data="run.blocks" count="2"}
+
+:::each{in="run.blocks" as="block"}
+- **{{block.title}}**: {{block.status}}
+:::
+```
+
 | Attribute | Values                | Required | Default |
 | --------- | --------------------- | -------- | ------- |
 | `in`      | text (min 1, max 200) | yes      | —       |
@@ -526,6 +769,17 @@ Forms: container. Children: markdown.
 One directed connection between diagram nodes; from equal to to is a step that repeats, drawn as a loop on the node in a flow and on the lifeline in a sequence.
 
 Forms: leaf. Children: none. Required parent: `diagram` or `zoom`.
+
+```text
+:::::diagram{title="Request path" description="A request passes the gateway to the service." draw="scroll"}
+::group{id="edge" label="Edge"}
+::node{id="gateway" label="Gateway" group="edge" kind="accent"}
+::node{id="service" label="Service" detail="Go"}
+::edge{from="gateway" to="service" label="HTTP" kind="call"}
+::legend{title="Legend"}
+::legend-item{node="accent" label="Public entry"}
+:::::
+```
 
 | Attribute | Values                                | Required | Default |
 | --------- | ------------------------------------- | -------- | ------- |
@@ -543,6 +797,18 @@ One dated timeline event with optional Markdown detail.
 
 Forms: container. Children: markdown. Required parent: `timeline`.
 
+```text
+::::timeline{title="Rollout" description="Three phases of the rollout."}
+:::event{date="May" title="Beta" kind="accent"}
+Ten teams.
+:::
+:::event{date="June" title="General availability"}
+Everyone.
+:::
+::legend-item{event="accent" label="Limited audience"}
+::::
+```
+
 | Attribute | Values                                    | Required | Default   |
 | --------- | ----------------------------------------- | -------- | --------- |
 | `date`    | text (min 1, max 160)                     | yes      | —         |
@@ -554,6 +820,14 @@ Forms: container. Children: markdown. Required parent: `timeline`.
 A control value over the page data: the build fails at this line when the data at the path diverges from the stated count, bounds or value. Renders nothing.
 
 Forms: leaf. Children: none.
+
+```text
+::expect{data="run.blocks" count="2"}
+
+:::each{in="run.blocks" as="block"}
+- **{{block.title}}**: {{block.status}}
+:::
+```
 
 | Attribute | Values                   | Required | Default |
 | --------- | ------------------------ | -------- | ------- |
@@ -569,11 +843,27 @@ A short small-caps line above the title that follows it, in the eyebrow colour o
 
 Forms: leaf. Children: label-or-generated-label.
 
+```text
+:::section{title="Results"}
+::eyebrow[Stage 7 · data]
+
+The run passed.
+:::
+```
+
 ### `filter`
 
 Client-side text filter for authored list items.
 
 Forms: container. Children: markdown.
+
+```text
+:::filter{title="Services"}
+- API
+- Worker
+- Scheduler
+:::
+```
 
 | Attribute     | Values                | Required | Default        |
 | ------------- | --------------------- | -------- | -------------- |
@@ -585,6 +875,14 @@ Forms: container. Children: markdown.
 One review finding with a severity, a title and Markdown detail.
 
 Forms: container. Children: markdown. Required parent: `findings`.
+
+```text
+::::findings
+:::finding{severity="note" title="Naming"}
+Prefer a verb.
+:::
+::::
+```
 
 | Attribute  | Values                               | Required | Default |
 | ---------- | ------------------------------------ | -------- | ------- |
@@ -598,6 +896,14 @@ Review findings in authored order, with a generated count per severity above the
 
 Forms: container. Children: finding-directives.
 
+```text
+::::findings{title="Review"}
+:::finding{severity="major" title="Cache never expires" location="src/cache.ts:12"}
+Entries stay forever.
+:::
+::::
+```
+
 | Attribute | Values                | Required | Default |
 | --------- | --------------------- | -------- | ------- |
 | `title`   | text (min 1, max 200) | no       | —       |
@@ -607,6 +913,12 @@ Forms: container. Children: finding-directives.
 Register a confined local font for one text role; the first declaration of each role replaces the theme font of that role.
 
 Forms: leaf. Children: none.
+
+```text
+::font{src="reader.woff" family="Reader" role="body"}
+
+Body text.
+```
 
 | Attribute | Values                            | Required | Default |
 | --------- | --------------------------------- | -------- | ------- |
@@ -619,6 +931,14 @@ Forms: leaf. Children: none.
 Reusable glossary definition containing Markdown, optionally moved from the document root or a direct section child into the appendix.
 
 Forms: container. Children: markdown.
+
+```text
+The :term[release packet]{key="release-packet"} ships weekly.
+
+:::glossary{key="release-packet" term="Release packet"}
+The bundle of changes that ships together.
+:::
+```
 
 | Attribute   | Values                | Required | Default  |
 | ----------- | --------------------- | -------- | -------- |
@@ -633,6 +953,17 @@ One labelled subsystem group around some nodes of a flow diagram.
 
 Forms: leaf. Children: none. Required parent: `diagram` or `zoom`.
 
+```text
+:::::diagram{title="Request path" description="A request passes the gateway to the service." draw="scroll"}
+::group{id="edge" label="Edge"}
+::node{id="gateway" label="Gateway" group="edge" kind="accent"}
+::node{id="service" label="Service" detail="Go"}
+::edge{from="gateway" to="service" label="HTTP" kind="call"}
+::legend{title="Legend"}
+::legend-item{node="accent" label="Public entry"}
+:::::
+```
+
 | Attribute | Values                | Required | Default |
 | --------- | --------------------- | -------- | ------- |
 | `id`      | text (min 1, max 64)  | yes      | —       |
@@ -643,6 +974,15 @@ Forms: leaf. Children: none. Required parent: `diagram` or `zoom`.
 One readable response item.
 
 Forms: leaf. Children: none. Required parent: `question`.
+
+```text
+:::::response{title="Review" id="review"}
+::::question{id="rank" kind="order" title="Order these"}
+::item{id="one" label="One" note="First" meta="A" href="#1"}
+::item{id="two" label="Two" note="Second" meta="B" href="#2"}
+::::
+:::::
+```
 
 | Attribute | Values                 | Required | Default |
 | --------- | ---------------------- | -------- | ------- |
@@ -660,11 +1000,30 @@ One emphasized opening thesis paragraph inside a section.
 
 Forms: container. Children: markdown. Required parent: `section`.
 
+```text
+::::section{title="Result"}
+:::lead
+The change is ready.
+:::
+::::
+```
+
 ### `legend`
 
 Optional title and policy for the diagram legend; at most one per diagram.
 
 Forms: leaf. Children: none. Required parent: `diagram`.
+
+```text
+:::::diagram{title="Request path" description="A request passes the gateway to the service." draw="scroll"}
+::group{id="edge" label="Edge"}
+::node{id="gateway" label="Gateway" group="edge" kind="accent"}
+::node{id="service" label="Service" detail="Go"}
+::edge{from="gateway" to="service" label="HTTP" kind="call"}
+::legend{title="Legend"}
+::legend-item{node="accent" label="Public entry"}
+:::::
+```
 
 | Attribute | Values                | Required | Default |
 | --------- | --------------------- | -------- | ------- |
@@ -676,6 +1035,17 @@ Forms: leaf. Children: none. Required parent: `diagram`.
 One legend entry: names a connection kind, a node emphasis, a node status, or a timeline event emphasis in the author's words, or hides a connection kind.
 
 Forms: leaf. Children: none. Required parent: `diagram` or `timeline`.
+
+```text
+:::::diagram{title="Request path" description="A request passes the gateway to the service." draw="scroll"}
+::group{id="edge" label="Edge"}
+::node{id="gateway" label="Gateway" group="edge" kind="accent"}
+::node{id="service" label="Service" detail="Go"}
+::edge{from="gateway" to="service" label="HTTP" kind="call"}
+::legend{title="Legend"}
+::legend-item{node="accent" label="Public entry"}
+:::::
+```
 
 | Attribute | Values                                    | Required | Default |
 | --------- | ----------------------------------------- | -------- | ------- |
@@ -692,6 +1062,10 @@ Words in running text marked by hand: underlined, circled or struck through in t
 
 Forms: text. Children: label-or-generated-label.
 
+```text
+The run returned :mark[three times]{shape="circle"} before it passed.
+```
+
 | Attribute | Values                          | Required | Default     |
 | --------- | ------------------------------- | -------- | ----------- |
 | `shape`   | `underline`, `circle`, `strike` | no       | `underline` |
@@ -702,6 +1076,12 @@ Forms: text. Children: label-or-generated-label.
 One message or notification: sender, time, Markdown text and an optional status; alone it is a notification, inside conversation it is one turn.
 
 Forms: container. Children: markdown.
+
+```text
+:::message{from="CI" time="09:41" status="failed" illustrative="true"}
+Build 412 failed on `tests/e2e/data.spec.ts`.
+:::
+```
 
 | Attribute      | Values               | Required | Default |
 | -------------- | -------------------- | -------- | ------- |
@@ -717,11 +1097,21 @@ A short label in the mono face for identifiers and readings: :meta[run 96 · 01:
 
 Forms: text. Children: label-or-generated-label.
 
+```text
+Taken from :meta[run 96 · 01:17] of the nightly flow.
+```
+
 ### `modal`
 
 Modal dialog opened by a package-owned control.
 
 Forms: container. Children: markdown.
+
+```text
+:::modal{title="Checklist" trigger="Open the checklist"}
+Every gate passed.
+:::
+```
 
 | Attribute | Values                | Required | Default       |
 | --------- | --------------------- | -------- | ------------- |
@@ -734,11 +1124,26 @@ The quiet continuation of a paragraph in the muted text colour; the sentence bef
 
 Forms: text. Children: label-or-generated-label.
 
+```text
+The run passed. :muted[Two retries, both on the network step.]
+```
+
 ### `node`
 
 One labelled node in a flow diagram.
 
 Forms: leaf. Children: none. Required parent: `diagram` or `zoom`.
+
+```text
+:::::diagram{title="Request path" description="A request passes the gateway to the service." draw="scroll"}
+::group{id="edge" label="Edge"}
+::node{id="gateway" label="Gateway" group="edge" kind="accent"}
+::node{id="service" label="Service" detail="Go"}
+::edge{from="gateway" to="service" label="HTTP" kind="call"}
+::legend{title="Legend"}
+::legend-item{node="accent" label="Public entry"}
+:::::
+```
 
 | Attribute | Values                                    | Required | Default   |
 | --------- | ----------------------------------------- | -------- | --------- |
@@ -756,11 +1161,35 @@ Speaker notes of a slide — a presentation section or a deck slide: never shown
 
 Forms: container. Children: markdown. Required parent: `section` or `slide`.
 
+```text
+::::section{title="Slide"}
+Slide text.
+
+:::notes
+Say this aloud.
+:::
+::::
+```
+
 ### `object`
 
 Named Markdown object on a composition stage.
 
 Forms: container. Children: markdown. Required parent: `composition` or `scene-group`.
+
+```text
+::::composition{id="edit" title="First edit" kind="ownership"}
+:::object{id="layout" title="Layout" role="source"}
+Glow + shadow
+:::
+:::object{id="shape" title="Shape" role="result"}
+Inherited
+:::
+::cue{at="0" action="connect" target="layout" to="shape"}
+::cue{at="b2" action="copy" target="layout" to="shape"}
+::cue{at="b3" action="replace" target="shape" value="Glow + new shadow"}
+::::
+```
 
 | Attribute   | Values                                         | Required | Default  |
 | ----------- | ---------------------------------------------- | -------- | -------- |
@@ -777,16 +1206,50 @@ One selectable answer option.
 
 Forms: leaf. Children: none. Required parent: `question`.
 
+```text
+:::::response{title="Your call" id="call"}
+::::question{id="pick" kind="single" title="Which option?"}
+::option{id="a" label="A"}
+::option{id="b" label="B"}
+::::
+:::::
+```
+
 | Attribute | Values                | Required | Default |
 | --------- | --------------------- | -------- | ------- |
 | `id`      | text (min 1, max 64)  | yes      | —       |
 | `label`   | text (min 1, max 200) | yes      | —       |
+
+### `plot`
+
+Draw one chart series from a JSON array. Label and value are paths relative to each row. Use chart for several series or explicit gaps.
+
+Forms: leaf. Children: none.
+
+```text
+::plot{title="Time" description="Minutes per stage" data="run.blocks" label="title" value="minutes" unit="min"}
+```
+
+| Attribute     | Values                | Required | Default |
+| ------------- | --------------------- | -------- | ------- |
+| `title`       | text (min 1, max 200) | yes      | —       |
+| `description` | text (min 1, max 300) | yes      | —       |
+| `data`        | text (min 1, max 200) | yes      | —       |
+| `label`       | text (min 1, max 200) | yes      | —       |
+| `value`       | text (min 1, max 200) | yes      | —       |
+| `x-label`     | text (min 1, max 160) | no       | —       |
+| `unit`        | text (min 1, max 160) | no       | —       |
+| `type`        | `bar`, `line`, `pie`  | no       | `bar`   |
 
 ### `plural`
 
 A number with its noun in the form the page language requires, settled when the page builds: :plural[5]{forms="file|files"} → 5 files.
 
 Forms: text. Children: label-or-generated-label.
+
+```text
+The review found :plural[3]{forms="finding|findings"} in two files.
+```
 
 | Attribute | Values                | Required | Default |
 | --------- | --------------------- | -------- | ------- |
@@ -797,6 +1260,15 @@ Forms: text. Children: label-or-generated-label.
 A labelled measurement or an explicit gap in a chart series.
 
 Forms: leaf. Children: none. Required parent: `series`.
+
+```text
+:::::chart{title="Latency" description="Median latency per region." type="bar" y-label="ms"}
+::::series{label="p50"}
+::point{label="EU" value="42"}
+::point{label="US" value="37"}
+::::
+:::::
+```
 
 | Attribute | Values                              | Required | Default |
 | --------- | ----------------------------------- | -------- | ------- |
@@ -810,6 +1282,12 @@ Non-modal contextual panel opened by a package-owned control.
 
 Forms: container. Children: markdown.
 
+```text
+:::popover{title="Context"}
+Measured on the staging cluster.
+:::
+```
+
 | Attribute | Values                | Required | Default        |
 | --------- | --------------------- | -------- | -------------- |
 | `title`   | text (min 1, max 200) | yes      | —              |
@@ -821,6 +1299,10 @@ A mini process in a line of text or a card: its steps, separated by ">" in the l
 
 Forms: text. Children: label-or-generated-label.
 
+```text
+The change is at :process[Plan > Build > Review > Ship]{current="Review" returns="Review>Build×2"} after two rounds.
+```
+
 | Attribute | Values                | Required | Default |
 | --------- | --------------------- | -------- | ------- |
 | `current` | text (min 1, max 80)  | no       | —       |
@@ -831,6 +1313,15 @@ Forms: text. Children: label-or-generated-label.
 One typed question inside a response workspace.
 
 Forms: container. Children: response-field-directives. Required parent: `response`.
+
+```text
+:::::response{title="Your call" id="call"}
+::::question{id="pick" kind="single" title="Which option?"}
+::option{id="a" label="A"}
+::option{id="b" label="B"}
+::::
+:::::
+```
 
 | Attribute | Values                                                                     | Required | Default |
 | --------- | -------------------------------------------------------------------------- | -------- | ------- |
@@ -848,6 +1339,15 @@ Local structured reader-response workspace with deterministic export.
 
 Forms: container. Children: response-question-directives.
 
+```text
+:::::response{title="Your call" id="call"}
+::::question{id="pick" kind="single" title="Which option?"}
+::option{id="a" label="A"}
+::option{id="b" label="B"}
+::::
+:::::
+```
+
 | Attribute | Values                | Required | Default |
 | --------- | --------------------- | -------- | ------- |
 | `title`   | text (min 1, max 200) | yes      | —       |
@@ -858,6 +1358,27 @@ Forms: container. Children: response-question-directives.
 A meaningful group of scene objects with a responsive package-owned arrangement.
 
 Forms: container. Children: markdown. Required parent: `composition`.
+
+```text
+::::::composition{id="stable" layout="column"}
+:::::scene-group{id="owners" title="Independent owners" layout="row"}
+::::object{id="original" title="Original"}
+Keeps its value.
+:::slot{id="value"}
+Glow + shadow
+:::
+::::
+::::object{id="local" title="Local"}
+Owns the edited copy.
+:::slot{id="value"}
+Waiting
+:::
+::::
+:::::
+::cue{at="b2" action="copy" target="original" slot="value" to="local" toSlot="value"}
+::cue{at="b3" action="replace" target="local" slot="value" value="Glow + new shadow"}
+::::::
+```
 
 | Attribute | Values                          | Required | Default |
 | --------- | ------------------------------- | -------- | ------- |
@@ -871,6 +1392,18 @@ Forms: container. Children: markdown. Required parent: `composition`.
 Labelled top-level page section containing Markdown.
 
 Forms: container. Children: markdown.
+
+```text
+# Page
+
+::::section{title="Result" id="result" composition="split" transition="reveal"}
+:::lead
+The change is ready.
+:::
+
+Detail in ordinary prose.
+::::
+```
 
 | Attribute          | Values                                                                                             | Required | Default     |
 | ------------------ | -------------------------------------------------------------------------------------------------- | -------- | ----------- |
@@ -907,6 +1440,15 @@ One named chart series containing data points.
 
 Forms: container. Children: point-directives. Required parent: `chart`.
 
+```text
+:::::chart{title="Latency" description="Median latency per region." type="bar" y-label="ms"}
+::::series{label="p50"}
+::point{label="EU" value="42"}
+::point{label="US" value="37"}
+::::
+:::::
+```
+
 | Attribute | Values                | Required | Default |
 | --------- | --------------------- | -------- | ------- |
 | `label`   | text (min 1, max 160) | yes      | —       |
@@ -917,6 +1459,27 @@ One slide of a deck: Markdown with optional appear steps and speaker notes.
 
 Forms: container. Children: markdown. Required parent: `deck`.
 
+```text
+:::::deck{title="Quarter in review"}
+::::slide
+## Revenue grew 18%
+The quarter in one line.
+::::
+
+::::slide{transition="push"}
+## Three reasons
+
+:::appear
+New customers.
+:::
+
+:::notes
+Mention churn.
+:::
+::::
+:::::
+```
+
 | Attribute    | Values                                 | Required | Default |
 | ------------ | -------------------------------------- | -------- | ------- |
 | `transition` | `fade`, `push`, `wipe`, `zoom`, `none` | no       | `fade`  |
@@ -926,6 +1489,27 @@ Forms: container. Children: markdown. Required parent: `deck`.
 Named changing value inside a stable object; content is independent of its owner.
 
 Forms: container. Children: markdown. Required parent: `object`.
+
+```text
+::::::composition{id="stable" layout="column"}
+:::::scene-group{id="owners" title="Independent owners" layout="row"}
+::::object{id="original" title="Original"}
+Keeps its value.
+:::slot{id="value"}
+Glow + shadow
+:::
+::::
+::::object{id="local" title="Local"}
+Owns the edited copy.
+:::slot{id="value"}
+Waiting
+:::
+::::
+:::::
+::cue{at="b2" action="copy" target="original" slot="value" to="local" toSlot="value"}
+::cue{at="b3" action="replace" target="local" slot="value" value="Glow + new shadow"}
+::::::
+```
 
 | Attribute | Values                | Required | Default |
 | --------- | --------------------- | -------- | ------- |
@@ -938,6 +1522,14 @@ The source line under the block before it — which data or footage, how many re
 
 Forms: leaf. Children: label-or-generated-label.
 
+```text
+| Stage | Items |
+| --- | --- |
+| Review | 9 |
+
+::source-line[Moira export of run 96, 212 records]{date="2026-09-25T01:17" zone="Europe/Moscow"}
+```
+
 | Attribute | Values               | Required | Default |
 | --------- | -------------------- | -------- | ------- |
 | `date`    | text (min 1, max 32) | no       | —       |
@@ -949,6 +1541,8 @@ Source location opened through an explicit IPv4 loopback editor helper without r
 
 Forms: text. Children: none.
 
+Use only the editor URL supplied by the local helper.
+
 | Attribute | Values                 | Required | Default |
 | --------- | ---------------------- | -------- | ------- |
 | `label`   | text (min 1, max 160)  | yes      | —       |
@@ -959,6 +1553,14 @@ Forms: text. Children: none.
 One screenshot with a loupe over one detail: the detail enlarged in place, the rest of the picture dimmed, and the explanation beside it.
 
 Forms: container. Children: markdown.
+
+```text
+:::spotlight{title="The cache switch" x="72" y="38" zoom="2.5"}
+![Settings with the cache switch on](before.png)
+
+The switch turns the build cache on for every branch.
+:::
+```
 
 | Attribute | Values                | Required | Default |
 | --------- | --------------------- | -------- | ------- |
@@ -973,6 +1575,13 @@ Process or tutorial sequence containing Markdown, normally an ordered list.
 
 Forms: container. Children: markdown.
 
+```text
+:::steps{title="Release"}
+1. Tag the commit.
+2. Publish the package.
+:::
+```
+
 | Attribute | Values                | Required | Default |
 | --------- | --------------------- | -------- | ------- |
 | `title`   | text (min 1, max 200) | no       | —       |
@@ -982,6 +1591,10 @@ Forms: container. Children: markdown.
 A word in running text that swaps on a beat to up to three other words and returns to the written one within five seconds; the widest word reserves the width, so the line never moves.
 
 Forms: text. Children: label-or-generated-label.
+
+```text
+Reviews become :swap[faster]{words="calmer, exact"} with a plan.
+```
 
 | Attribute | Values                | Required | Default |
 | --------- | --------------------- | -------- | ------- |
@@ -993,6 +1606,17 @@ One labelled panel inside tabs.
 
 Forms: container. Children: markdown. Required parent: `tabs`.
 
+```text
+::::tabs{title="Views"}
+:::tab{label="Summary"}
+Short.
+:::
+:::tab{label="Detail"}
+Long.
+:::
+::::
+```
+
 | Attribute | Values                | Required | Default |
 | --------- | --------------------- | -------- | ------- |
 | `label`   | text (min 1, max 160) | yes      | —       |
@@ -1003,6 +1627,16 @@ One Markdown table with a chosen narrow-track layout; a table without the direct
 
 Forms: container. Children: markdown.
 
+```text
+:::table{layout="scroll"}
+| Region | Q1 | Q2 | Q3 | Q4 |
+| --- | ---: | ---: | ---: | ---: |
+| North | 120 | 132 | 141 | 150 |
+| South | 98 | 101 | 117 | 123 |
+
+:::
+```
+
 | Attribute | Values                    | Required | Default |
 | --------- | ------------------------- | -------- | ------- |
 | `layout`  | `auto`, `stack`, `scroll` | no       | `auto`  |
@@ -1012,6 +1646,17 @@ Forms: container. Children: markdown.
 Keyboard-operable group of tab panels.
 
 Forms: container. Children: markdown-and-tab-directives.
+
+```text
+::::tabs{title="Views"}
+:::tab{label="Summary"}
+Short.
+:::
+:::tab{label="Detail"}
+Long.
+:::
+::::
+```
 
 | Attribute     | Values                   | Required | Default      |
 | ------------- | ------------------------ | -------- | ------------ |
@@ -1024,6 +1669,14 @@ Inline or standalone reference that opens a registered glossary explanation. Pro
 
 Forms: leaf, text. Children: label-or-generated-label.
 
+```text
+:::glossary{key="cache" term="Cache"}
+A store of recent answers.
+:::
+
+The :term{key="cache"} is warm.
+```
+
 | Attribute | Values               | Required | Default |
 | --------- | -------------------- | -------- | ------- |
 | `key`     | text (min 1, max 64) | yes      | —       |
@@ -1033,6 +1686,10 @@ Forms: leaf, text. Children: label-or-generated-label.
 A date or a moment written in the page language and, for a time, in a declared time zone, settled when the page builds: :time[2026-09-25T01:17]{zone="Europe/Moscow"}.
 
 Forms: text. Children: label-or-generated-label.
+
+```text
+The export was taken :time[2026-09-25T01:17]{zone="Europe/Moscow"} and covers :time[2026-09-24].
+```
 
 | Attribute | Values                             | Required | Default |
 | --------- | ---------------------------------- | -------- | ------- |
@@ -1045,6 +1702,18 @@ Semantic chronological sequence with bounded events.
 
 Forms: container. Children: event-directives.
 
+```text
+::::timeline{title="Rollout" description="Three phases of the rollout."}
+:::event{date="May" title="Beta" kind="accent"}
+Ten teams.
+:::
+:::event{date="June" title="General availability"}
+Everyone.
+:::
+::legend-item{event="accent" label="Limited audience"}
+::::
+```
+
 | Attribute     | Values                | Required | Default |
 | ------------- | --------------------- | -------- | ------- |
 | `title`       | text (min 1, max 200) | yes      | —       |
@@ -1055,6 +1724,14 @@ Forms: container. Children: event-directives.
 Switch controlling visibility of declarative content.
 
 Forms: container. Children: markdown.
+
+```text
+:::toggle{label="Show raw numbers" default="off"}
+| a | b |
+| - | - |
+| 1 | 2 |
+:::
+```
 
 | Attribute | Values                | Required | Default |
 | --------- | --------------------- | -------- | ------- |
@@ -1068,11 +1745,19 @@ A short line in running text typed in place, character by character, when it com
 
 Forms: text. Children: label-or-generated-label.
 
+```text
+Run :typing[agentic-report build page] and open the file.
+```
+
 ### `video`
 
 Embedded local video (webm, mp4, m4v, or ogv), or an agentic-screencast film named by from, as a looping muted clip, a background with a pause control, or a manually started video with sound (the default for a recording that carries sound); directory output ships every source for the browser to choose from, one file ships the most compatible; each source is typed with the codecs read from its file.
 
 Forms: leaf. Children: none.
+
+```text
+::video{src="clip.webm" poster="clip-poster.png" caption="The flow in motion."}
+```
 
 | Attribute     | Values                         | Required | Default |
 | ------------- | ------------------------------ | -------- | ------- |
@@ -1094,6 +1779,19 @@ Forms: leaf. Children: none.
 The inside of one node of a flow diagram, written as its own small flow: while the diagram is pinned on screen the camera flies into that node and the nested flow grows readable in its place.
 
 Forms: container. Children: zoom-part-directives. Required parent: `diagram`.
+
+```text
+::::::diagram{title="Service" description="A request reaches the API, and the API is a small flow of its own."}
+::node{id="client" label="Client"}
+::node{id="api" label="API"}
+::edge{from="client" to="api"}
+:::::zoom{node="api" title="Inside the API"}
+::node{id="router" label="Router"}
+::node{id="handler" label="Handler"}
+::edge{from="router" to="handler"}
+:::::
+::::::
+```
 
 | Attribute | Values                | Required | Default |
 | --------- | --------------------- | -------- | ------- |
@@ -1189,11 +1887,10 @@ Forms: container. Children: zoom-part-directives. Required parent: `diagram`.
   "build": "Compile a source into a default or share-safe static artifact.",
   "fix": "Apply the replacements the product computed exactly, and nothing else.",
   "theme": "Write an author theme file from one or two brand colours, their lightness shifted until every contrast pair passes in both schemes.",
-  "describe": "Return the complete source contract.",
   "schema": "Return manifest, directive, or complete source JSON Schema.",
   "examples": "List packaged examples and extensions. Use --id for one example and its companions.",
   "sitemap": "Write sitemap.xml and robots.txt for a published tree of pages built with a public URL.",
-  "snapshot": "Build a page and photograph it at several widths, in both schemes, with and without motion, with a contact sheet; with --measure, measure it instead of photographing.",
+  "snapshot": "Photograph or measure a source or a verified existing build. Use --from-build with its trusted contentHash to skip compilation.",
   "effect-check": "Build the examples of an effect extension and run the eleven effect checks in Chromium, reporting N of M checks passed."
 }
 ```

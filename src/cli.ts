@@ -54,12 +54,7 @@ import {
 import { createBrandTheme } from './authoring/brand-theme.js';
 import { initProject } from './authoring/init-project.js';
 import { listReferenceExtensions } from './authoring/reference-extensions.js';
-import {
-  getAuthoringSchema,
-  getSourceContract,
-  listExamples,
-  type SchemaScope,
-} from './discovery.js';
+import { getAuthoringSchema, sourceContract, listExamples, type SchemaScope } from './discovery.js';
 import { getNodeCompatibilityDiagnostic } from './node-compatibility.js';
 import { readInstalledPackageMetadata } from './package-metadata.js';
 
@@ -88,6 +83,7 @@ interface ThemeCommandOptions {
 
 interface SnapshotCommandOptions {
   readonly out: string;
+  readonly fromBuild?: string;
   readonly widths?: readonly number[];
   readonly schemes?: readonly SnapshotScheme[];
   readonly motion?: readonly SnapshotMotion[];
@@ -120,68 +116,14 @@ program.configureOutput({
 });
 program
   .name('agentic-report')
-  .description('Compile agent-friendly content sources into portable static HTML artifacts.')
+  .description(
+    'Start with Markdown. Run agentic-report build report.md to check it and write HTML. See build --help for output options.',
+  )
   .version(packageMetadata.version);
 
 program
-  .command('init')
-  .description('Initialize a packaged declarative starter.')
-  .argument('<destination>', 'Absent destination directory to create')
-  .option('--starter <id>', 'Packaged starter ID')
-  .option(
-    '--title <text>',
-    'Start with the selected layout and one plain heading, without sample files',
-  )
-  .option('--brief', 'Include an optional blank brief for the selected category')
-  .option('--json', 'Accepted; agent NDJSON is the default output')
-  .option('--human', 'Emit prose for a human reader instead of agent NDJSON')
-  .action(async (destination: string, commandOptions: InitCommandOptions) => {
-    try {
-      const result = await initProject({
-        destination,
-        ...(commandOptions.title === undefined ? {} : { title: commandOptions.title }),
-        brief: commandOptions.brief === true,
-        ...(commandOptions.starter === undefined ? {} : { starter: commandOptions.starter }),
-      });
-      writeInitSuccess(result, invocationRunId, outputMode);
-    } catch (error) {
-      const diagnostic = toDiagnostic(error);
-      emitDiagnostic(diagnostic, invocationRunId, outputMode);
-      process.exitCode = exitCodeForDiagnostic(diagnostic);
-    }
-  });
-
-program
-  .command('theme')
-  .description(
-    'Write a theme file from brand colours, their lightness shifted until every contrast pair passes. A logo cannot be read: the package carries no image decoder, so pass its colours.',
-  )
-  .requiredOption(
-    '--colors <list>',
-    'One or two brand colours, #rgb or #rrggbb, comma-separated: the accent, then the eyebrow accent',
-  )
-  .option('--extends <theme>', 'Built-in theme the new theme extends; the default theme if absent')
-  .option('-o, --output <path>', 'Absent .yaml, .yml or .json file to write', 'brand-theme.yaml')
-  .option('--json', 'Accepted; agent NDJSON is the default output')
-  .option('--human', 'Emit prose for a human reader instead of agent NDJSON')
-  .action(async (commandOptions: ThemeCommandOptions) => {
-    try {
-      const result = await createBrandTheme({
-        colors: commandOptions.colors,
-        ...(commandOptions.extends === undefined ? {} : { extends: commandOptions.extends }),
-        ...(commandOptions.output === undefined ? {} : { output: commandOptions.output }),
-      });
-      writeThemeSuccess(result, invocationRunId, outputMode);
-    } catch (error) {
-      const diagnostic = toDiagnostic(error);
-      emitDiagnostic(diagnostic, invocationRunId, outputMode);
-      process.exitCode = exitCodeForDiagnostic(diagnostic);
-    }
-  });
-
-program
   .command('build')
-  .description('Compile a Markdown file or source directory.')
+  .description('Check Markdown and write the finished page.')
   .argument('[input]', 'Markdown file or directory containing report.md/index.md', '.')
   .option('-o, --output <path>', 'Output HTML file or directory')
   .option('--format <format>', 'single-file or directory', parseFormat)
@@ -214,7 +156,64 @@ program
   });
 
 program
+  .command('init')
+  .helpGroup('Create and share:')
+  .description('Initialize a packaged declarative starter.')
+  .argument('<destination>', 'Absent destination directory to create')
+  .option('--starter <id>', 'Packaged starter ID')
+  .option(
+    '--title <text>',
+    'Start with the selected layout and one plain heading, without sample files',
+  )
+  .option('--brief', 'Include an optional blank brief for the selected category')
+  .option('--json', 'Accepted; agent NDJSON is the default output')
+  .option('--human', 'Emit prose for a human reader instead of agent NDJSON')
+  .action(async (destination: string, commandOptions: InitCommandOptions) => {
+    try {
+      const result = await initProject({
+        destination,
+        ...(commandOptions.title === undefined ? {} : { title: commandOptions.title }),
+        brief: commandOptions.brief === true,
+        ...(commandOptions.starter === undefined ? {} : { starter: commandOptions.starter }),
+      });
+      writeInitSuccess(result, invocationRunId, outputMode);
+    } catch (error) {
+      const diagnostic = toDiagnostic(error);
+      emitDiagnostic(diagnostic, invocationRunId, outputMode);
+      process.exitCode = exitCodeForDiagnostic(diagnostic);
+    }
+  });
+
+program
+  .command('theme')
+  .helpGroup('Create and share:')
+  .description('Create a theme from brand colours with automatic contrast adjustment.')
+  .requiredOption(
+    '--colors <list>',
+    'One or two brand colours, #rgb or #rrggbb, comma-separated: the accent, then the eyebrow accent',
+  )
+  .option('--extends <theme>', 'Built-in theme the new theme extends; the default theme if absent')
+  .option('-o, --output <path>', 'Absent .yaml, .yml or .json file to write', 'brand-theme.yaml')
+  .option('--json', 'Accepted; agent NDJSON is the default output')
+  .option('--human', 'Emit prose for a human reader instead of agent NDJSON')
+  .action(async (commandOptions: ThemeCommandOptions) => {
+    try {
+      const result = await createBrandTheme({
+        colors: commandOptions.colors,
+        ...(commandOptions.extends === undefined ? {} : { extends: commandOptions.extends }),
+        ...(commandOptions.output === undefined ? {} : { output: commandOptions.output }),
+      });
+      writeThemeSuccess(result, invocationRunId, outputMode);
+    } catch (error) {
+      const diagnostic = toDiagnostic(error);
+      emitDiagnostic(diagnostic, invocationRunId, outputMode);
+      process.exitCode = exitCodeForDiagnostic(diagnostic);
+    }
+  });
+
+program
   .command('serve')
+  .helpGroup('Create and share:')
   .description('Serve a local living document with source updates and a Codex conversation.')
   .argument('[input]', 'Markdown file or source directory', '.')
   .option(
@@ -291,10 +290,46 @@ program
   );
 
 program
+  .command('review')
+  .helpGroup('Create and share:')
+  .description('Resolve a versioned review artifact against its current Markdown source.')
+  .argument('<review>', 'Confined relative review JSON path')
+  .argument('[input]', 'Markdown file or directory containing report.md/index.md', '.')
+  .option('--json', 'Accepted; agent NDJSON is the default output')
+  .option('--human', 'Emit prose for a human reader instead of agent NDJSON')
+  .action(async (review: string, input: string) => {
+    try {
+      const result = await inspectReview({ input, review });
+      writeReviewSuccess(result, invocationRunId, outputMode);
+    } catch (error) {
+      const diagnostic = toDiagnostic(error);
+      emitDiagnostic(diagnostic, invocationRunId, outputMode);
+      process.exitCode = exitCodeForDiagnostic(diagnostic);
+    }
+  });
+
+program
+  .command('sitemap')
+  .helpGroup('Create and share:')
+  .description('Write sitemap.xml and robots.txt for a published tree of public pages.')
+  .argument('<directory>', 'Root directory of the published static tree')
+  .option('--json', 'Accepted; agent NDJSON is the default output')
+  .option('--human', 'Emit prose for a human reader instead of agent NDJSON')
+  .action(async (directory: string) => {
+    try {
+      const result = await generateSitemap({ directory });
+      writeSitemapSuccess(result, invocationRunId, outputMode);
+    } catch (error) {
+      const diagnostic = toDiagnostic(error);
+      emitDiagnostic(diagnostic, invocationRunId, outputMode);
+      process.exitCode = exitCodeForDiagnostic(diagnostic);
+    }
+  });
+
+program
   .command('validate')
-  .description(
-    'Validate a source through the production preparation pipeline without writing output.',
-  )
+  .helpGroup('Inspect and repair:')
+  .description('Check the source without writing HTML.')
   .argument('[input]', 'Markdown file or directory containing report.md/index.md', '.')
   .option('--format <format>', 'single-file or directory', parseFormat)
   .option('--review <path>', 'Confined prior review JSON sidecar')
@@ -324,7 +359,8 @@ program
 
 program
   .command('inspect')
-  .description('Inspect source usage and the available authoring catalog without writing output.')
+  .helpGroup('Inspect and repair:')
+  .description('Inspect this page’s structure, dependencies and diagnostics without writing it.')
   .option('--composition <id>', 'Inspect a single composition, its addresses, actions and state')
   .option('--at <moment>', 'Standalone composition time in seconds, a step like b2+1, or final')
   .argument('[input]', 'Markdown file or directory containing report.md/index.md', '.')
@@ -336,7 +372,7 @@ program
     'Previous edition the reader saw: a built page (.html or directory) or its source; the page shows what changed',
   )
   .option('--json', 'Accepted; agent NDJSON is the default output')
-  .option('--human', 'Emit the indented catalog for a human reader instead of agent NDJSON')
+  .option('--human', 'Emit indented JSON for a human reader instead of agent NDJSON')
   .action(async (input: string, commandOptions: AnalysisCommandOptions) => {
     try {
       if (commandOptions.at !== undefined && commandOptions.composition === undefined)
@@ -371,6 +407,7 @@ program
 
 program
   .command('fix')
+  .helpGroup('Inspect and repair:')
   .description('Apply the replacements the product computed exactly, and nothing else.')
   .argument('[input]', 'Markdown file or directory containing report.md/index.md', '.')
   .option('--format <format>', 'single-file or directory', parseFormat)
@@ -391,28 +428,14 @@ program
   });
 
 program
-  .command('sitemap')
-  .description('Write sitemap.xml and robots.txt for a published tree of public pages.')
-  .argument('<directory>', 'Root directory of the published static tree')
-  .option('--json', 'Accepted; agent NDJSON is the default output')
-  .option('--human', 'Emit prose for a human reader instead of agent NDJSON')
-  .action(async (directory: string) => {
-    try {
-      const result = await generateSitemap({ directory });
-      writeSitemapSuccess(result, invocationRunId, outputMode);
-    } catch (error) {
-      const diagnostic = toDiagnostic(error);
-      emitDiagnostic(diagnostic, invocationRunId, outputMode);
-      process.exitCode = exitCodeForDiagnostic(diagnostic);
-    }
-  });
-
-program
   .command('snapshot')
-  .description(
-    'Build a page and photograph it at several widths, in both schemes, with and without motion.',
+  .helpGroup('Inspect and repair:')
+  .description('Photograph a page or measure it at selected widths, schemes and motion settings.')
+  .argument('[input]', 'Markdown source, or finished file or folder with --from-build', '.')
+  .option(
+    '--from-build <contentHash>',
+    'Use the exact existing output verified against a trusted build result. Never take this hash from an untrusted file.',
   )
-  .argument('[input]', 'Markdown file or directory containing report.md/index.md', '.')
   .requiredOption('--out <directory>', 'Absent or empty directory for the page and its snapshots')
   .option('--widths <list>', 'Comma-separated viewport widths in pixels', parseWidths)
   .option('--schemes <list>', 'Comma-separated colour schemes: light, dark', (value: string) =>
@@ -436,6 +459,7 @@ program
       const options = {
         input,
         output: commandOptions.out,
+        ...(commandOptions.fromBuild === undefined ? {} : { fromBuild: commandOptions.fromBuild }),
         ...(commandOptions.widths === undefined ? {} : { widths: commandOptions.widths }),
         ...(commandOptions.schemes === undefined ? {} : { schemes: commandOptions.schemes }),
         ...(commandOptions.motion === undefined ? {} : { motions: commandOptions.motion }),
@@ -456,9 +480,8 @@ program
 
 program
   .command('effect-check')
-  .description(
-    'Build the examples of an effect extension and run the eleven effect checks in Chromium; prints N of M checks passed.',
-  )
+  .helpGroup('Reference and extensions:')
+  .description('Exercise a custom effect in Chromium.')
   .argument('<manifest>', 'Extension manifest with kind: effect')
   .requiredOption(
     '--out <directory>',
@@ -479,25 +502,8 @@ program
   });
 
 program
-  .command('review')
-  .description('Resolve a versioned review artifact against its current Markdown source.')
-  .argument('<review>', 'Confined relative review JSON path')
-  .argument('[input]', 'Markdown file or directory containing report.md/index.md', '.')
-  .option('--json', 'Accepted; agent NDJSON is the default output')
-  .option('--human', 'Emit prose for a human reader instead of agent NDJSON')
-  .action(async (review: string, input: string) => {
-    try {
-      const result = await inspectReview({ input, review });
-      writeReviewSuccess(result, invocationRunId, outputMode);
-    } catch (error) {
-      const diagnostic = toDiagnostic(error);
-      emitDiagnostic(diagnostic, invocationRunId, outputMode);
-      process.exitCode = exitCodeForDiagnostic(diagnostic);
-    }
-  });
-
-program
   .command('schema')
+  .helpGroup('Reference and extensions:')
   .description('Print manifest, directive, complete source, or theme schema data.')
   .option('--scope <scope>', 'manifest, directives, source, or theme', parseSchemaScope, 'manifest')
   .option('--json', 'Accepted; compact agent JSON is the default output')
@@ -512,21 +518,8 @@ program
   });
 
 program
-  .command('describe')
-  .alias('discover')
-  .description('Describe supported source and output abstractions for agents.')
-  .option('--json', 'Accepted; compact agent JSON is the default output')
-  .option('--human', 'Emit indented JSON for a human reader instead of compact agent JSON')
-  .action(() => {
-    process.stdout.write(
-      outputMode === 'agent'
-        ? `${JSON.stringify(getSourceContract())}\n`
-        : `${JSON.stringify(getSourceContract(), null, 2)}\n`,
-    );
-  });
-
-program
   .command('examples')
+  .helpGroup('Reference and extensions:')
   .option('--id <id>', 'Show one example and its companion pages')
   .description('List source examples and reference extensions shipped with the installed package.')
   .option('--json', 'Accepted; compact agent JSON is the default output')
@@ -568,7 +561,7 @@ program
     process.stdout.write(
       formatInstalledExamples(
         examplesRoot,
-        getSourceContract().contractVersion,
+        sourceContract.contractVersion,
         examples,
         outputMode === 'agent',
         extensions,
@@ -625,9 +618,9 @@ function writeSuccess(
   mode: OutputMode,
 ): void {
   const sanitized = sanitizeTransportValue(result);
-  emitWarnings(sanitized.warnings, runId, mode);
+  emitWarnings(sanitized.warnings, mode);
   if (mode === 'agent') {
-    emitResultRecord(sanitized, runId);
+    emitResultRecord({ ...sanitized, status: 'ready' }, runId);
     return;
   }
   process.stdout.write(
@@ -664,7 +657,7 @@ function writeThemeSuccess(result: CreateBrandThemeResult, runId: string, mode: 
 }
 
 function writeValidateSuccess(result: ValidateReportResult, runId: string, mode: OutputMode): void {
-  emitWarnings(result.warnings, runId, mode);
+  emitWarnings(result.warnings, mode);
   if (mode === 'agent') {
     emitResultRecord(result, runId);
     return;
@@ -708,7 +701,7 @@ function writeInspectSuccess(
   runId: string,
   mode: OutputMode,
 ): void {
-  emitWarnings(result.warnings, runId, mode);
+  emitWarnings(result.warnings, mode);
   if (mode === 'agent') {
     emitResultRecord(result, runId);
     return;
@@ -718,7 +711,7 @@ function writeInspectSuccess(
 
 function writeSnapshotSuccess(result: SnapshotReportResult, runId: string, mode: OutputMode): void {
   const sanitized = sanitizeTransportValue(result);
-  emitWarnings(sanitized.warnings, runId, mode);
+  emitWarnings(sanitized.warnings, mode);
   if (mode === 'agent') {
     emitResultRecord(sanitized, runId);
     return;
@@ -731,11 +724,12 @@ function writeSnapshotSuccess(result: SnapshotReportResult, runId: string, mode:
 /** Агенту — запись `measure` на каждое сочетание и итоговая; человеку — таблица, строка на сочетание. */
 function writeMeasureSuccess(result: MeasureReportResult, runId: string, mode: OutputMode): void {
   const sanitized = sanitizeTransportValue(result);
-  emitWarnings(sanitized.warnings, runId, mode);
+  emitWarnings(sanitized.warnings, mode);
   if (mode === 'agent') {
     for (const measurement of sanitized.measurements)
       process.stdout.write(`${JSON.stringify({ type: 'measure', runId, ...measurement })}\n`);
-    emitResultRecord(sanitized, runId);
+    const { measurements: _measurements, ...summary } = sanitized;
+    emitResultRecord(summary, runId);
     return;
   }
   const header = [
@@ -800,13 +794,14 @@ function writeMeasureSuccess(result: MeasureReportResult, runId: string, mode: O
 /** Агенту — одна запись на проверку и итоговая; человеку — строка на проверку и «N of M». */
 function writeEffectCheckSuccess(result: EffectCheckResult, runId: string, mode: OutputMode): void {
   const sanitized = sanitizeTransportValue(result);
-  emitWarnings(sanitized.warnings, runId, mode);
+  emitWarnings(sanitized.warnings, mode);
   if (mode === 'agent') {
     for (const check of sanitized.checks)
       process.stdout.write(
         `${JSON.stringify({ type: 'check', runId, effect: sanitized.effect, ...check })}\n`,
       );
-    emitResultRecord(sanitized, runId);
+    const { checks: _checks, ...summary } = sanitized;
+    emitResultRecord(summary, runId);
     return;
   }
   const lines = sanitized.checks.map(

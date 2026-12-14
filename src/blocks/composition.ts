@@ -32,7 +32,7 @@ import {
   titleAttribute,
 } from './definitions.js';
 import { hasClassName, hastText, prependDirectiveTitle } from './hast.js';
-import { isCodeNode, isDirectiveNode, type DirectiveNode } from './mdast.js';
+import { isCodeNode, isDirectiveNode, type DirectiveNode, hasUnexpandedRows } from './mdast.js';
 
 function definition(
   name: string,
@@ -133,6 +133,7 @@ function validate(node: DirectiveNode, context: BlockValidationContext): 'accept
         'Compositions cannot be nested. Put independent compositions beside one another.',
       );
   });
+  if (hasUnexpandedRows(node) || groups.some(hasUnexpandedRows)) return 'refused';
   if (objects.length === 0 || objects.length > 16) fail(node, 'A composition needs 1–16 objects.');
   if (cues.length > 64) fail(node, 'A composition supports at most 64 cues.');
   if (new Set(ids).size !== ids.length)

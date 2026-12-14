@@ -75,7 +75,7 @@ In a flow diagram, rename `direction` to `layout` and keep its value.
   see «Page data» below. It belongs to the primary entry, and every language variant reads the same files;
 - `theme`: a built-in theme name (`neutral` by default; the built-in themes with their intent and palette
   are listed in the generated [authoring catalog](../../skills/agentic-report/references/catalog.md#page-metadata)
-  and by `describe` under `page.themes`), a confined relative path to a `.yaml`, `.yml` or `.json` theme
+  and by `getSourceContract()` under `page.themes`), a confined relative path to a `.yaml`, `.yml` or `.json` theme
   file, or a theme object in the frontmatter; see «Themes» below;
 - `scheme`: `system`, `light`, or `dark`;
 - `layout`: one of the page layouts listed in the
@@ -172,7 +172,7 @@ The filled sheet from the packaged sample is never copied. A starter is also a b
 hashes and the local gallery’s public preview paths, including previous editions when applicable.
 These are package data. A normal page build does not copy other pages addressed by relative links.
 
-`page.categories` in `describe` lists the five categories with their purpose, recommended layout,
+`page.categories` in `getSourceContract()` lists the five categories with their purpose, recommended layout,
 subvariants, and brief dimensions, and every example in `examples` names its `category` and `subvariant`.
 A category is a recommendation: the compiler never checks or restricts which directives, modes, or
 effects a page of a given category uses.
@@ -186,20 +186,20 @@ The ESM `validateReport({ input, format?, review?, url? })` and `inspectReport({
 production source and render preparation without output publication. CLI `validate [input] [--format
 <format>] [--url <url>] [--json]` and `inspect [input] [--format <format>] [--url <url>] [--json]` are adapters of the same
 functions. Validation reports resolved project/entry identity, output format, derived runtime placement,
-and warnings. Inspection also reports sorted relative source files, the page `structure` (layout, motion level, media
+and warnings. Inspection reports paths relative to the selected directory (or the resolved entry’s directory for a file input), including a selected review file. For linked local inputs within the source root, the list includes both the selected name and its actual target. Do not collapse the two when checking for changes. With a Markdown comparison, `previousSourceFiles` lists paths relative to that separate source. Inspection includes the page `structure` (layout, motion level, media
 shown before the first section, per section its resolved recipe, place, surface, motion attributes,
-and media counts, and per card group its card, form, plain-card and linked-card counts, and the ids, addresses and cue attributes of its compositions), observed directives and local-resource occurrence counts, and the
-registry-derived command/format/starter/capability catalog.
+and media counts, and per card group its card, form, plain-card and linked-card counts, and the ids, addresses and cue attributes of its compositions), observed directives and local-resource occurrence counts. For block syntax, see the [skill catalog](../../skills/agentic-report/references/catalog.md).
 
-`snapshot [input] --out <directory> [--widths <list>] [--schemes <list>] [--motion <list>] [--measure] [--json]` builds
+`snapshot [input] --out <directory> [--widths <list>] [--schemes <list>] [--motion <list>] [--measure] [--from-build <contentHash>] [--json]` by default builds
 the source into `<directory>/page.html` and photographs it through a Playwright installed beside the
 package, then writes a contact sheet; with `--measure` it writes no pictures and reports one `measure`
 record per width, scheme and motion instead (overflow, small text, contrast with opacity, covered text,
 empty bands, clipped headings, first screen, stops, page errors, wide and sparse tables, the reading
-column, code broken inside a word, diagram labels, off-scheme blocks). It never overwrites a non-empty destination. Both commands read
-and validate all resources required by the selected format but do not create or replace an output artifact.
+column, code broken inside a word, diagram labels, off-scheme blocks). It never overwrites a non-empty destination. With `--from-build`, pass the existing HTML file or the full output directory and a trusted build hash. The snapshot uses a private byte-identical copy, checks the original again after inspection, and reports the original page path. Both capture and measurement skip compilation. A separate destination is required. `--since` only works with source input.
 
 ### Build from ESM
+
+`contentHash` is the SHA-256 digest of standalone HTML bytes. For a directory, compute SHA-256 over the UTF-8 compact JSON array of pairs `[relativePath, lowercaseSha256Hex]` ordered by relative path using JavaScript string ordering. Include `index.html` and all files under `assets/`, with forward slashes. The snapshot and skill comparison require the exact folder. Links, extra files and missing assets are rejected. Only use a trusted build result as the reference. A self-reported digest cannot establish the safety of a page.
 
 `buildReport({ input, output?, format?, review?, share?, url?, since?, manifestDefaults? })` is the publishing operation.
 `BuildReportOptions.manifestDefaults` accepts the exported `BuildManifestDefaults` type with four optional
@@ -256,8 +256,7 @@ The manifest `reportRevision` is a SHA-256 identity over the complete confined l
 report—entry, metadata, expanded partials, theme and data files, every file of the declared extensions
 (manifests, templates, styles, effect modules, island entries and assets), and referenced local resources—plus the target-manifest version,
 source-contract version, target-algorithm version, and canonical target inventory. It is independent of output destination
-and `single-file` versus `directory`; `BuildReportResult.contentHash` remains the hash of the serialized
-output HTML and is a separate contract.
+and `single-file` versus `directory`; `BuildReportResult.contentHash` identifies the finished file or directory separately.
 
 A single-language review artifact is strict version-3 JSON with a bound report revision. A multilingual
 artifact is strict version 4 and additionally requires `report.locale` to be one of the report's declared
@@ -509,7 +508,7 @@ with `THEME_OUTSIDE_SOURCE`, and an unreadable or malformed file with `THEME_REA
 points to the field's line in the theme file or frontmatter. Theme files are part of the source graph: they
 are protected from output collision like any source file. These values select package-owned styles only;
 CSS values, class names, JSX, templates, URLs, and callbacks are not accepted.
-`agentic-report describe --json` and the ESM `getSourceContract()` return the built-in themes with their
+The ESM function `getSourceContract()` returns the built-in themes with their
 intent and palette under `page.themes`, and the theme fields, accents, font families and contrast pairs
 under `page.theme`.
 The public landing uses `midnight`, Executive brief `daylight`, vendor decision `calm-paper`, launch
@@ -541,6 +540,8 @@ unregistered name produces the normal directive diagnostic naming `\:` as the es
 and a registered one is interpreted by its own rules, so a bare `:term` without its required attribute
 reports the missing attribute instead of becoming text.
 
+In a `cards` container that begins with an H3, each direct H3 starts a card and the following Markdown belongs to that card until the next direct H3. Use explicit `card` children for individual links or statuses. Do not mix the two forms in one grid.
+
 ## Page data
 
 `data` lists JSON files; each is addressed by its file name without `.json` (`data/run-96.json` is
@@ -570,6 +571,8 @@ On a page that declares `data`, the build settles the data before any directive 
   number of items of a list, `min` and `max` bound the number of items or a number's value (`min="1"`: not
   empty), `equals` compares a text, number or `true`/`false` value as written. The build fails with
   `DATA_EXPECTATION_FAILED` at the `expect` line when the data diverge.
+
+For a single series, write `::plot{title="Time" description="Minutes by stage" data="run.stages" label="title.en" value="minutes" unit="min"}`. The path in `data` selects 1–12 rows. Each label is a nonempty string or number and each value a JSON number accepted by `point`. Use static field paths. A missing number fails with the file and indexed address. Use `chart` for several series or intentional gaps. Optional `type` accepts bar, line or pie. Optional `x-label` names the category axis. The series and value axis use `unit` or the value field name by default.
 
 There is no expression language: a derived value — a streak, «k of N», a sum — is written into the JSON
 before the build, or produced by a provider extension. `each` and `expect` on a page without `data` fail
@@ -1482,7 +1485,7 @@ A rule only judges; what a judgement changes for the rest of the document — th
 claims, the definition a glossary key registers — happens once the whole set accepted the subject, so a
 refused subject takes nothing away from an accepted one.
 
-`getSourceContract().authoredRules` and `describe` expose the rule sets, their rule ids and those
+`getSourceContract().authoredRules` exposes the rule sets, their rule ids and those
 dependencies as data, readable without compiling a source. The sets are the declared ones, not every
 judgement the phase makes: checks written before this arrangement — among them the children a
 question accepts, code-fence metadata, the shape of a response form, and document-wide checks — are
@@ -1491,16 +1494,15 @@ as what the phase declares, not as an inventory of everything it checks.
 
 ## Diagnostics and safety
 
+A successful CLI build reports `status: ready` with warnings in the result only. Repeated warnings list the first source, total `occurrences` and `alsoAt` positions. A failure reports `status: blocked` without identifying a new page. A prior file may still exist.
+
 Every command that reports a run — `build`, `validate`, `inspect` and the others the
 [agent reference](../AGENT-REFERENCE.md#choose-a-page-category-and-initialize-its-starter) lists as run
 commands — writes only NDJSON records to stdout by default — `--json` names that default and `--human`
 selects the prose projection of the same records — including failures detected while parsing CLI
 arguments. Every record has a per-invocation `runId`, but no
 independent transport version. Diagnostics contain a code, level, message, remediation, and optional
-source/details, plus an optional `related` inventory carrying the remaining authored violations
-of the same directive phase in source order and shaped like the diagnostic itself, minus the three that only
-repeat a refusal already reported; it is absent when the run
-found exactly one, and a failure of another stage ends the run with a single diagnostic. Unexpected internal causes do not cross the transport. Expected diagnostics sanitize
+source/details and one flat `related` list when several independent violations were found. Variant preparation merges failures in declaration order, starting with the primary language. Each directive pass reports errors in source order. A failure in loading shared inputs can prevent all variant checks. No partial translation is published. Unexpected internal causes do not cross the transport. Expected diagnostics sanitize
 credential-bearing URL user information, signed-URL and other recognized credential
 query/fragment/assignment values, credential-named detail fields, and corresponding path text to
 `[REDACTED]`. Successful CLI records and ESM analysis identities use the same boundary; a redacted path is

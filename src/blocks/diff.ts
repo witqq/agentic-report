@@ -13,7 +13,7 @@ import { parseUnifiedDiff } from '../render/unified-diff.js';
 import { titleAttribute } from './definitions.js';
 import { type BlockValidationContext, type BlockVerdict, defineBlock } from './define-block.js';
 import { hasClassName, hastRawText, stringProperty, takeStringProperty } from './hast.js';
-import { type DirectiveNode, isCodeNode } from './mdast.js';
+import { hasUnexpandedRows, type DirectiveNode, isCodeNode } from './mdast.js';
 
 function diffDefinition(): DirectiveDefinition & { readonly name: 'diff' } {
   const attributes = [
@@ -90,6 +90,7 @@ const diffRules = declareAuthoredRules<DiffSubject>({
 });
 
 function validateDiff(node: DirectiveNode, context: BlockValidationContext): BlockVerdict {
+  if (hasUnexpandedRows(node)) return 'refused';
   const found: AgenticReportError[] = [];
   const outcome = runAuthoredRules(
     diffRules,

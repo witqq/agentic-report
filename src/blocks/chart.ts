@@ -14,6 +14,7 @@ import { type BlockEnhancementContext, defineBlock } from './define-block.js';
 import { validateVisualization } from './visualization-checks.js';
 
 /** The chart family: a chart, its series, and their points. */
+export const chartForm = enumAttribute('type', 'Chart form.', ['bar', 'line', 'pie'], 'bar');
 
 function enhanceChart(node: Element, context: BlockEnhancementContext): void {
   enhanceVisualization(
@@ -37,7 +38,7 @@ export const chart = defineBlock({
       attributes: [
         requiredTitleAttribute(),
         descriptionAttribute(),
-        enumAttribute('type', 'Chart form.', ['bar', 'line', 'pie'], 'bar'),
+        chartForm,
         textAttribute('x-label', 'Horizontal-axis label.', false),
         textAttribute('y-label', 'Vertical-axis label.', false),
         booleanAttribute(

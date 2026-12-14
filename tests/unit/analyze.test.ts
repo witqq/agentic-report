@@ -26,7 +26,6 @@ import { MAX_REVIEW_FILE_BYTES } from '../../src/review/contract.js';
 import { MULTILINGUAL_REVIEW_CONTRACT_VERSION } from '../../src/review/contract.js';
 import { prepareReport } from '../../src/core/prepare-report.js';
 import { AgenticReportError } from '../../src/diagnostics.js';
-import { authoringRegistry } from '../../src/authoring/registry.js';
 import { createTestWorkspace, removeTestWorkspace } from '../helpers/workspace.js';
 
 const workspaces: string[] = [];
@@ -37,6 +36,38 @@ afterEach(async () => {
 });
 
 describe('report analysis', () => {
+  it('keeps the selected paths of linked partials with their own current or previous source', async () => {
+    const root = await createTestWorkspace('source-aliases');
+    workspaces.push(root);
+    for (const name of ['current', 'previous']) {
+      const folder = path.join(root, name);
+      await mkdir(folder);
+      await writeFile(path.join(folder, 'report.md'), '# Note\n\n{{include: ' + name + '.md}}\n');
+      await writeFile(path.join(folder, 'body.md'), name + ' edition.\n');
+      await symlink('body.md', path.join(folder, name + '.md'));
+    }
+    const input = path.join(root, 'current');
+    const since = path.join(root, 'previous');
+    const [page, prior] = await Promise.all([
+      inspectReport({ input, since }),
+      inspectReport({ input: since }),
+    ]);
+    expect(page.sourceFiles).toEqual(['body.md', 'current.md', 'report.md']);
+    expect(page.previousSourceFiles).toEqual(['body.md', 'previous.md', 'report.md']);
+    expect(prior.sourceFiles).toEqual(page.previousSourceFiles);
+    expect(prior.previousSourceFiles).toBeUndefined();
+    // A linked directory entry reads partials next to the resolved document.
+    await symlink('previous/report.md', path.join(root, 'report.md'));
+    const nested = await inspectReport({ input, since: root });
+    expect(nested.previousSourceFiles).toEqual([
+      'previous/body.md',
+      'previous/previous.md',
+      'previous/report.md',
+      'report.md',
+    ]);
+    expect((await inspectReport({ input: root })).sourceFiles).toEqual(nested.previousSourceFiles);
+  });
+
   it('keeps build bytes stable while validate and inspect share its production preparation', async () => {
     const workspace = await createTestWorkspace('analysis-parity');
     workspaces.push(workspace);
@@ -110,32 +141,9 @@ describe('report analysis', () => {
         directives: ['asset', 'callout', 'demo', 'font'],
         resources: { images: 2, videos: 0, downloads: 1, fonts: 1 },
       },
-      catalog: { formats: ['single-file', 'directory'], page: authoringRegistry.page },
       warnings: [],
     });
-    expect(Object.keys(inspected.catalog.commands).sort()).toStrictEqual([
-      'build',
-      'describe',
-      'effect-check',
-      'examples',
-      'fix',
-      'init',
-      'inspect',
-      'review',
-      'schema',
-      'serve',
-      'sitemap',
-      'snapshot',
-      'theme',
-      'validate',
-    ]);
-    expect(inspected.catalog.starters.map(({ id }) => id)).toStrictEqual([
-      'document',
-      'answer',
-      'presentation',
-      'dashboard',
-      'landing',
-    ]);
+    expect(inspected).not.toHaveProperty('catalog');
 
     const directoryTree = await hashTree(directoryPath);
     const repeatedDirectoryTree = await hashTree(repeatedDirectoryPath);
@@ -143,7 +151,10 @@ describe('report analysis', () => {
     expect({ ...repeatedDirectory, outputPath: directory.outputPath }).toStrictEqual(directory);
     const directoryIndex = await readFile(path.join(directoryPath, 'index.html'));
     expect(directory.bytes).toBe(directoryIndex.byteLength);
-    expect(directory.contentHash).toBe(sha256(directoryIndex));
+    // A changed script must invalidate the build even if index.html is unchanged.
+    expect(directory.contentHash).toBe(
+      sha256(Buffer.from(JSON.stringify(Object.entries(directoryTree)))),
+    );
     expect(directory).toMatchObject({
       format: 'directory',
       embeddedAssets: 0,
@@ -398,6 +409,9 @@ describe('report analysis', () => {
           },
         ],
       }),
+    );
+    expect((await inspectReport({ input: workspace, review: 'prior.json' })).sourceFiles).toContain(
+      'prior.json',
     );
     const exact = path.join(workspace, 'exact.html');
     await buildReport({ input: workspace, output: exact, review: 'prior.json' });

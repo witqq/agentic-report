@@ -6,7 +6,7 @@ import { declareAuthoredRules, runAuthoredRules } from '../render/authored-rules
 import { interactiveContainer, textAttribute } from './definitions.js';
 import { type BlockValidationContext, type BlockVerdict, defineBlock } from './define-block.js';
 import { stringProperty } from './hast.js';
-import { type DirectiveNode, isTraversableNode } from './mdast.js';
+import { hasUnexpandedRows, type DirectiveNode, isTraversableNode } from './mdast.js';
 import type { PackageStrings } from '../localization.js';
 
 interface CompareSubject {
@@ -46,6 +46,7 @@ const compareRules = declareAuthoredRules<CompareSubject>({
 });
 
 function validateCompare(node: DirectiveNode, context: BlockValidationContext): BlockVerdict {
+  if (hasUnexpandedRows(node)) return 'refused';
   const found: AgenticReportError[] = [];
   const outcome = runAuthoredRules(
     compareRules,

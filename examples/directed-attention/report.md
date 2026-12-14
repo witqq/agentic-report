@@ -1,5 +1,4 @@
 ---
-title: Follow a message without losing the map
 language: en
 layout: dashboard
 theme: midnight

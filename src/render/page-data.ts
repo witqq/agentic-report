@@ -22,6 +22,7 @@
 import type { Root as MdastRoot, RootContent } from 'mdast';
 import type { Plugin } from 'unified';
 
+import { MAX_SERIES_POINTS } from '../authoring/directive-contract.js';
 import { authoringRegistry } from '../authoring/registry.js';
 import { interpretDirectiveAttributes } from '../authoring/schemas.js';
 import { type DirectiveNode, isDirectiveNode, type LocatedNode } from '../blocks/mdast.js';
@@ -46,7 +47,12 @@ export interface PageDataOptions {
   readonly observedDirectives?: Set<string>;
 }
 
-type Scope = ReadonlyMap<string, unknown>;
+interface Binding {
+  readonly value: unknown;
+  readonly path: string;
+  readonly file: string;
+}
+type Scope = ReadonlyMap<string, Binding>;
 
 interface ParentNode {
   children: RootContent[];
@@ -54,16 +60,31 @@ interface ParentNode {
 
 export const remarkPageData: Plugin<[PageDataOptions], MdastRoot> = (options) => (tree) => {
   if (options.data === undefined) return;
-  const scope: Scope = new Map(options.data.files.map((file) => [file.name, file.value]));
+  const scope: Scope = new Map(
+    options.data.files.map((file) => [
+      file.name,
+      { value: file.value, path: file.name, file: file.file },
+    ]),
+  );
   processChildren(tree as unknown as ParentNode, scope, options);
 };
+
+// Keep an authored neighbour until diagnostics finish. A rejected body cannot be interpreted.
+function refusedExpansion(node: DirectiveNode): RootContent {
+  const refused: DirectiveNode = { ...node, refusedExpansion: true, children: [] };
+  return refused as RootContent;
+}
 
 function processChildren(parent: ParentNode, scope: Scope, options: PageDataOptions): void {
   const replaced: RootContent[] = [];
   for (const child of parent.children) {
     if (isDirectiveNode(child) && child.name === EACH_DIRECTIVE) {
       options.observedDirectives?.add(EACH_DIRECTIVE);
-      replaced.push(...expandEach(child, scope, options));
+      const prior = options.violations.length;
+      const expanded = expandEach(child, scope, options);
+      if (!expanded.length && options.violations.length > prior)
+        replaced.push(refusedExpansion(child));
+      else replaced.push(...expanded);
       continue;
     }
     if (isDirectiveNode(child) && child.name === EXPECT_DIRECTIVE) {
@@ -72,11 +93,149 @@ function processChildren(parent: ParentNode, scope: Scope, options: PageDataOpti
       if (!checkExpectation(child, scope, options)) replaced.push(child);
       continue;
     }
+    if (
+      isDirectiveNode(child) &&
+      child.name === 'plot' &&
+      child.type === 'leafDirective' &&
+      !child.children?.length
+    ) {
+      options.observedDirectives?.add(child.name);
+      const keys = ['data', 'value', 'label'];
+      if (keys.some((key) => child.attributes?.[key]?.includes('{{'))) {
+        options.violations.push(
+          located(
+            child,
+            options,
+            'PLOT_PATH_INVALID',
+            'Plot data, label and value must be field paths.',
+            'Write data="run.stages" label="name" value="minutes" directly. Do not interpolate a path.',
+            {},
+          ),
+        );
+        replaced.push(refusedExpansion(child));
+        continue;
+      }
+      substitute(child, scope, options);
+      const chart = expandPlot(child, scope, options);
+      replaced.push(chart ?? refusedExpansion(child));
+      continue;
+    }
     substitute(child, scope, options);
     if (hasChildren(child)) processChildren(child, scope, options);
     replaced.push(child);
   }
   parent.children = replaced;
+}
+
+/** Produce the normal chart tree without reparsing data as Markdown or interpolating it twice. */
+function expandPlot(
+  node: DirectiveNode,
+  scope: Scope,
+  options: PageDataOptions,
+): RootContent | undefined {
+  const reading = interpretDirectiveAttributes(
+    directiveDefinition(node.name),
+    node.attributes ?? {},
+  );
+  if (!reading.ok) return node as RootContent;
+  const { data, label, value, title, description, type, unit = value } = reading.values;
+  const rows = resolvePath(scope, String(data));
+  if (!rows.ok) {
+    options.violations.push(pathViolation(node, rows, String(data), options));
+    return;
+  }
+  const { path: source, file } = rows;
+  if (!Array.isArray(rows.value)) {
+    options.violations.push(
+      located(
+        node,
+        options,
+        'DATA_NOT_A_LIST',
+        source + ' must be an array of chart rows.',
+        'Choose an array in the declared JSON data.',
+        { path: source, dataFile: file },
+      ),
+    );
+    return;
+  }
+  if (!rows.value.length || rows.value.length > MAX_SERIES_POINTS) {
+    options.violations.push(
+      located(
+        node,
+        options,
+        'PLOT_ROW_COUNT',
+        source + ' contains ' + rows.value.length + ' rows.',
+        'Choose a series of 1 to ' + MAX_SERIES_POINTS + ' rows or use a table.',
+        { path: source, dataFile: file },
+      ),
+    );
+    return;
+  }
+  const points: RootContent[] = [];
+  let failed = false;
+  const position = node.position;
+  const point = directiveDefinition('point');
+  for (let i = 0; i < rows.value.length; i++) {
+    const row = source + '.' + i + '.';
+    const category = resolvePath(scope, row + label);
+    const measure = resolvePath(scope, row + value);
+    const valid = (field: string, text: string) =>
+      interpretDirectiveAttributes(point, { label: 'row', value: '0', [field]: text }).ok;
+    const badLabel =
+      !category.ok ||
+      !['string', 'number'].includes(typeof category.value) ||
+      !valid('label', String(category.value));
+    const badMeasure =
+      !measure.ok || typeof measure.value !== 'number' || !valid('value', String(measure.value));
+    for (const [invalid, field, expected] of [
+      [badLabel, label, 'a nonempty category of up to 160 characters'],
+      [badMeasure, value, 'a finite number in range with up to four decimal places'],
+    ] as const) {
+      if (!invalid) continue;
+      const fieldPath = row + field;
+      options.violations.push(
+        located(
+          node,
+          options,
+          'PLOT_FIELD_INVALID',
+          'Chart row ' + (i + 1) + ' needs ' + expected + ' at ' + fieldPath + '.',
+          'Correct the field path or the JSON row. For an intentional gap use chart with an explicit missing point.',
+          { path: fieldPath, dataFile: file },
+        ),
+      );
+      failed = true;
+    }
+    if (!failed && category.ok && measure.ok)
+      points.push({
+        type: 'leafDirective',
+        name: 'point',
+        attributes: { label: String(category.value), value: String(measure.value) },
+        children: [],
+        position,
+      } as RootContent);
+  }
+  if (failed) return;
+  const series = {
+    type: 'containerDirective',
+    name: 'series',
+    plotSource: { dataFile: file, path: source, label: String(label), value: String(value) },
+    position,
+    attributes: { label: String(unit) },
+    children: points,
+  } as const satisfies DirectiveNode;
+  return {
+    type: 'containerDirective',
+    name: 'chart',
+    position,
+    attributes: {
+      title: String(title),
+      description: String(description),
+      type: String(type),
+      'y-label': String(unit),
+      ...(reading.values['x-label'] ? { 'x-label': String(reading.values['x-label']) } : {}),
+    },
+    children: [series],
+  } as RootContent;
 }
 
 function expandEach(node: DirectiveNode, scope: Scope, options: PageDataOptions): RootContent[] {
@@ -110,25 +269,32 @@ function expandEach(node: DirectiveNode, scope: Scope, options: PageDataOptions)
         node,
         options,
         'DATA_NOT_A_LIST',
-        `each needs a list at ${listPath}, and the data there is ${describe(resolved.value)}.`,
+        `each needs a list at ${resolved.path}, and the data there is ${describe(resolved.value)}.`,
         'Point in at a JSON array, or write the value directly with {{…}}.',
-        { path: listPath },
+        { path: resolved.path, dataFile: resolved.file },
       ),
     );
     return [];
   }
   const items: readonly unknown[] = resolved.value;
   const body = ((node.children ?? []) as RootContent[]).filter((child) => !isDirectiveLabel(child));
-  const inner = (item: unknown): Scope => new Map([...scope, [itemName, item]]);
-  const repeat = (template: readonly RootContent[], item: unknown): RootContent[] => {
+  const repeat = (
+    template: readonly RootContent[],
+    item: unknown,
+    index: number,
+  ): RootContent[] => {
+    const inner = new Map(scope);
+    inner.set(itemName, { value: item, path: resolved.path + '.' + index, file: resolved.file });
     const holder: ParentNode = { children: structuredClone([...template]) };
-    processChildren(holder, inner(item), options);
+    processChildren(holder, inner, options);
     return holder.children;
   };
   const [only] = body;
   if (body.length === 1 && only?.type === 'list') {
     const list = structuredClone(only);
-    list.children = items.flatMap((item) => repeat(only.children, item) as typeof only.children);
+    list.children = items.flatMap(
+      (item, index) => repeat(only.children, item, index) as typeof only.children,
+    );
     return list.children.length === 0 ? [] : [list];
   }
   if (body.length === 1 && only?.type === 'table') {
@@ -139,11 +305,11 @@ function expandEach(node: DirectiveNode, scope: Scope, options: PageDataOptions)
     processChildren(headerHolder, scope, options);
     table.children = [
       ...(headerHolder.children as typeof only.children),
-      ...items.flatMap((item) => repeat(rows, item) as typeof only.children),
+      ...items.flatMap((item, index) => repeat(rows, item, index) as typeof only.children),
     ];
     return [table];
   }
-  return items.flatMap((item) => repeat(body, item));
+  return items.flatMap((item, index) => repeat(body, item, index));
 }
 
 /** Answers whether the expectation was read; a refusal is recorded, a divergence too. */
@@ -154,14 +320,23 @@ function checkExpectation(node: DirectiveNode, scope: Scope, options: PageDataOp
   );
   if (!reading.ok || node.type !== 'leafDirective') return false;
   const { values } = reading;
-  const dataPath = String(values.data);
+  const requested = String(values.data);
+  const resolved = resolvePath(scope, requested);
+  if (!resolved.ok) {
+    options.violations.push(pathViolation(node, resolved, requested, options));
+    return true;
+  }
+  const dataPath = resolved.path;
   const count = typeof values.count === 'number' ? values.count : undefined;
   const min = typeof values.min === 'number' ? values.min : undefined;
   const max = typeof values.max === 'number' ? values.max : undefined;
   const equals = typeof values.equals === 'string' ? values.equals : undefined;
   const fail = (message: string, remediation: string): true => {
     options.violations.push(
-      located(node, options, 'DATA_EXPECTATION_FAILED', message, remediation, { path: dataPath }),
+      located(node, options, 'DATA_EXPECTATION_FAILED', message, remediation, {
+        path: dataPath,
+        dataFile: resolved.file,
+      }),
     );
     return true;
   };
@@ -170,11 +345,6 @@ function checkExpectation(node: DirectiveNode, scope: Scope, options: PageDataOp
       `expect at ${dataPath} states nothing to check.`,
       'Add count, min, max or equals: expect is a control value, not a comment.',
     );
-  const resolved = resolvePath(scope, dataPath);
-  if (!resolved.ok) {
-    options.violations.push(pathViolation(node, resolved, dataPath, options));
-    return true;
-  }
   const value = resolved.value;
   if (Array.isArray(value)) {
     if (equals !== undefined)
@@ -212,12 +382,12 @@ function checkExpectation(node: DirectiveNode, scope: Scope, options: PageDataOp
   if (typeof value === 'number') {
     if (min !== undefined && value < min)
       return fail(
-        `${dataPath} is ${value}; the page expects at least ${min}.`,
+        `${resolved.path} does not meet the declared min constraint.`,
         'Fix the data, or change the page and its expectation together.',
       );
     if (max !== undefined && value > max)
       return fail(
-        `${dataPath} is ${value}; the page expects at most ${max}.`,
+        `${resolved.path} does not meet the declared max constraint.`,
         'Fix the data, or change the page and its expectation together.',
       );
   }
@@ -225,7 +395,7 @@ function checkExpectation(node: DirectiveNode, scope: Scope, options: PageDataOp
     const text = scalarText(value);
     if (text !== equals)
       return fail(
-        `${dataPath} is ${text === undefined ? describe(value) : JSON.stringify(text)}; the page expects ${JSON.stringify(equals)}.`,
+        `${resolved.path} differs from the declared equals constraint.`,
         'Fix the data, or change the page and its expectation together.',
       );
   }
@@ -284,11 +454,11 @@ function replacePlaceholders(
           node,
           options,
           'DATA_VALUE_NOT_TEXT',
-          `{{${dataPath}}} is ${describe(resolved.value)}, which has no text to show.`,
+          `{{${resolved.path}}} is ${describe(resolved.value)}, which has no text to show.`,
           resolved.value === null
             ? 'Write in the data what the page should say for a missing value, such as "unknown".'
             : 'Point the placeholder at a text, number or true/false value, or repeat a list with each.',
-          { path: dataPath },
+          { path: resolved.path, dataFile: resolved.file },
         ),
       );
       return whole;
@@ -298,20 +468,35 @@ function replacePlaceholders(
 }
 
 type Resolution =
-  | { readonly ok: true; readonly value: unknown }
+  | ({ readonly ok: true } & Binding)
   | { readonly ok: false; readonly reason: 'unknown-name' }
-  | { readonly ok: false; readonly reason: 'missing'; readonly at: string };
+  | {
+      readonly ok: false;
+      readonly reason: 'missing';
+      readonly at: string;
+      readonly path: string;
+      readonly file: string;
+    };
 
 function resolvePath(scope: Scope, dataPath: string): Resolution {
   const [root, ...segments] = dataPath.split('.');
-  if (root === undefined || !scope.has(root)) return { ok: false, reason: 'unknown-name' };
-  let value = scope.get(root);
-  let walked = root;
+  const binding = root === undefined ? undefined : scope.get(root);
+  if (!binding) return { ok: false, reason: 'unknown-name' };
+  let value = binding.value;
+  let walked = binding.path;
+  const missing = () =>
+    ({
+      ok: false,
+      reason: 'missing',
+      at: walked,
+      file: binding.file,
+      path: [binding.path, ...segments].join('.'),
+    }) as const;
   for (const segment of segments) {
     walked = `${walked}.${segment}`;
     if (Array.isArray(value) && /^[0-9]+$/u.test(segment)) {
       const index = Number(segment);
-      if (index >= value.length) return { ok: false, reason: 'missing', at: walked };
+      if (index >= value.length) return missing();
       value = value[index];
       continue;
     }
@@ -321,10 +506,10 @@ function resolvePath(scope: Scope, dataPath: string): Resolution {
       Array.isArray(value) ||
       !Object.hasOwn(value, segment)
     )
-      return { ok: false, reason: 'missing', at: walked };
+      return missing();
     value = (value as Record<string, unknown>)[segment];
   }
-  return { ok: true, value };
+  return { ok: true, value, path: walked, file: binding.file };
 }
 
 function pathViolation(
@@ -347,9 +532,9 @@ function pathViolation(
         node,
         options,
         'DATA_PATH_MISSING',
-        `The data has nothing at ${resolution.at} (reading ${dataPath}).`,
+        `The data has nothing at ${resolution.at} (reading ${resolution.path}).`,
         'Fix the path, or add the field to the data; a missing value is not shown as empty text.',
-        { path: dataPath, missing: resolution.at },
+        { path: resolution.path, dataFile: resolution.file, missing: resolution.at },
       );
 }
 
@@ -364,8 +549,7 @@ function describe(value: unknown): string {
   if (value === null) return 'null';
   if (Array.isArray(value)) return `a list of ${value.length} items`;
   if (typeof value === 'object') return 'an object';
-  if (typeof value === 'string') return `the text ${JSON.stringify(value)}`;
-  return `${typeof value} ${String(value)}`;
+  return typeof value;
 }
 
 function directiveDefinition(name: string) {

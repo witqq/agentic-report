@@ -1,5 +1,4 @@
 ---
-title: Delivery health dashboard
 description: A dense operational summary built from the shared page primitives.
 language: en
 localizations:

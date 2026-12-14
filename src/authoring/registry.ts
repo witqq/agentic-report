@@ -664,7 +664,6 @@ export const authoringRegistry = {
       description:
         'Write an author theme file from one or two brand colours, their lightness shifted until every contrast pair passes in both schemes.',
     },
-    { id: 'describe', description: 'Return the complete source contract.' },
     {
       id: 'schema',
       description: 'Return manifest, directive, or complete source JSON Schema.',
@@ -682,7 +681,7 @@ export const authoringRegistry = {
     {
       id: 'snapshot',
       description:
-        'Build a page and photograph it at several widths, in both schemes, with and without motion, with a contact sheet; with --measure, measure it instead of photographing.',
+        'Photograph or measure a source or a verified existing build. Use --from-build with its trusted contentHash to skip compilation.',
     },
     {
       id: 'effect-check',

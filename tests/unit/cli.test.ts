@@ -70,6 +70,7 @@ describe('CLI transport', () => {
     expect(machine).toMatchObject({ exitCode: 1, stderr: '' });
     expect(JSON.parse(machine.stdout)).toEqual({
       type: 'diagnostic',
+      status: 'blocked',
       runId: expect.stringMatching(/^[0-9a-f-]{36}$/u),
       level: 'error',
       code: 'NODE_VERSION_UNSUPPORTED',
@@ -280,18 +281,7 @@ describe('CLI transport', () => {
     );
   });
 
-  it('keeps describe/discover, all schema scopes and examples equal to the ESM API', async () => {
-    for (const command of ['describe', 'discover']) {
-      const compact = await runCli([command, '--json']);
-      const pretty = await runCli([command, '--human']);
-      expect(compact).toMatchObject({ exitCode: 0, stderr: '' });
-      expect(pretty).toMatchObject({ exitCode: 0, stderr: '' });
-      expect(JSON.parse(compact.stdout)).toEqual(getSourceContract());
-      expect(JSON.parse(pretty.stdout)).toEqual(getSourceContract());
-      expect(compact.stdout.split('\n')).toHaveLength(2);
-      expect(pretty.stdout.split('\n').length).toBeGreaterThan(2);
-    }
-
+  it('keeps all schema scopes and examples equal to the ESM API', async () => {
     for (const scope of ['manifest', 'directives', 'source'] as const) {
       const result = await runCli(['schema', '--scope', scope]);
       expect(result).toMatchObject({ exitCode: 0, stderr: '' });
@@ -334,7 +324,7 @@ describe('CLI transport', () => {
       'theme',
       'serve',
     ];
-    const indented = ['inspect', 'schema', 'describe'];
+    const indented = ['inspect', 'schema'];
 
     // The two lists are checked against the CLI itself, not against a number written here: a command
     // added later would otherwise keep its promise unobserved, which is exactly how `fix` first
@@ -343,7 +333,6 @@ describe('CLI transport', () => {
     const commandSection = rootHelp.stdout.slice(rootHelp.stdout.indexOf('Commands:'));
     const registered = [...commandSection.matchAll(/^ {2}([a-z][a-z-]*)[ |]/gmu)]
       .map(([, name]) => name)
-      // `help` is commander's own, not a product command, and answers no report.
       .filter((name) => name !== 'help');
     expect(registered.length).toBeGreaterThan(0);
     expect([...registered].sort()).toEqual([...prose, ...indented].sort());
@@ -365,38 +354,21 @@ describe('CLI transport', () => {
   }, 20_000);
 
   it('lists every registered command in the machine-readable catalog', async () => {
-    // The catalog is what an agent reads: the machine route is the default, so a command missing
-    // from it does not exist for the consumer the product is written for. Registration and catalog
-    // live in different files, and nothing sliced them together before — which is how `fix` reached
-    // the distributed contract unlisted. Sets are compared in both directions, so the next command
-    // added on one side alone fails here rather than at a later reading of the contract.
     const rootHelp = await runCli(['--help']);
     const commandSection = rootHelp.stdout.slice(rootHelp.stdout.indexOf('Commands:'));
     const registered = [...commandSection.matchAll(/^ {2}([a-z][a-z-]*)[ |]/gmu)]
       .map(([, name]) => name)
-      // `help` is commander's own, not a product command.
       .filter((name) => name !== 'help');
     expect(registered.length).toBeGreaterThan(0);
 
-    const described = await runCli(['describe']);
-    expect(described).toMatchObject({ exitCode: 0, stderr: '' });
-    const catalog = Object.keys(
-      (JSON.parse(described.stdout) as { readonly commands: Record<string, string> }).commands,
-    );
-
-    expect([...catalog].sort()).toEqual([...registered].sort());
-    expect(getSourceContract().commands).toEqual(
-      (JSON.parse(described.stdout) as { readonly commands: Record<string, string> }).commands,
-    );
+    expect(Object.keys(getSourceContract().commands).sort()).toEqual([...registered].sort());
   });
 
   it('applies the output rule to every command the agent reference lists', async () => {
     // The rule is stated as a property of the CLI, so it is observed on every command rather than
     // on the ones that were convenient to change: a command that rejects the flags, or answers the
     // same way with and without them, breaks the statement the distributed documents make.
-    // Each command runs in its own process, so all nine answers are gathered at once: run one after
-    // another they spent the test's whole time budget on process start-up under a loaded suite.
-    const commands = ['schema', 'describe', 'examples'] as const;
+    const commands = ['schema', 'examples'] as const;
     const answers = await Promise.all(
       commands.map(async (command) => {
         const [agent, accepted, human] = await Promise.all([
@@ -610,6 +582,7 @@ describe('CLI transport', () => {
     const { type: inspectType, runId: inspectRunId, ...inspectResult } = inspectRecord;
     expect(inspectType).toBe('result');
     expect(inspectRunId).toMatch(/^[0-9a-f-]{36}$/u);
+    expect(inspectResult).not.toHaveProperty('catalog');
     expect(inspectResult).toMatchObject({
       contractVersion: 2,
       projectPath: source,
@@ -619,13 +592,6 @@ describe('CLI transport', () => {
       observed: {
         directives: ['asset', 'callout', 'demo', 'font'],
         resources: { images: 2, videos: 0, downloads: 1, fonts: 1 },
-      },
-      catalog: {
-        commands: expect.objectContaining({
-          validate: expect.any(String),
-          inspect: expect.any(String),
-          build: expect.any(String),
-        }),
       },
       warnings: [],
     });
@@ -956,7 +922,31 @@ describe('CLI transport', () => {
     expect(fixedJson.stdout).not.toContain('path-sentinel');
   });
 
-  it('emits an analysis warning before the NDJSON result and retains it in the result', async () => {
+  it('groups matching warnings at both locations and cannot report an old file as ready', async () => {
+    const workspace = await createTestWorkspace('cli-groups');
+    workspaces.push(workspace);
+    const file = path.join(workspace, 'report.md');
+    const args = ['build', file, '-o', path.join(workspace, 'result.html')];
+    await writeFile(
+      file,
+      '# Area\n\n::contents{sticky="true"}\n\n## Cards\n\n::contents{sticky="true"}\n',
+    );
+    const ready = await runCli(args, workspace);
+    expect(JSON.parse(ready.stdout)).toMatchObject({
+      status: 'ready',
+      warnings: [{ occurrences: 2, source: { line: 3 }, alsoAt: [{ line: 7 }] }],
+    });
+    await writeFile(file, '# Area\n\n::plott\n\n::badblock\n');
+    const stopped = await runCli(args, workspace);
+    expect(stopped.exitCode).toBe(1);
+    expect(JSON.parse(stopped.stdout)).toMatchObject({
+      status: 'blocked',
+      remediation: expect.stringContaining('plot'),
+      source: { line: 3 },
+      related: [{ source: { line: 5 } }],
+    });
+  });
+  it('delivers a warning once in the analysis result', async () => {
     const workspace = await createTestWorkspace('cli-analysis-warning');
     workspaces.push(workspace);
     const source = path.join(workspace, 'source');
@@ -973,19 +963,13 @@ describe('CLI transport', () => {
       .trim()
       .split('\n')
       .map((line) => JSON.parse(line) as Record<string, unknown>);
-    expect(records).toHaveLength(2);
+    expect(records).toHaveLength(1);
     expect(records[0]).toMatchObject({
-      type: 'diagnostic',
-      level: 'warning',
-      code: 'SOCIAL_IMAGE_NOT_PUBLISHED',
-    });
-    expect(records[1]).toMatchObject({
       type: 'result',
       format: 'single-file',
       runtimePlacement: 'inline',
       warnings: [{ level: 'warning', code: 'SOCIAL_IMAGE_NOT_PUBLISHED' }],
     });
-    expect(records[0]?.runId).toBe(records[1]?.runId);
   });
 
   it('emits NDJSON with correlation context for an invalid option value', async () => {

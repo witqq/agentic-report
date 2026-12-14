@@ -13,7 +13,7 @@ import {
   defineBlock,
 } from './define-block.js';
 import { actionButton, prependDirectiveTitle, stringProperty } from './hast.js';
-import { type DirectiveNode, isDirectiveNode } from './mdast.js';
+import { type DirectiveNode, isDirectiveNode, hasUnexpandedRows } from './mdast.js';
 
 /**
  * The demo block has two lives. Without `play` it is the package-owned counter: a titled card with a
@@ -113,6 +113,7 @@ const demoSceneRules = declareAuthoredRules<DemoSceneSubject>({
       id: 'scene-beat-count',
       check: ({ demo, play, beats, fail }) =>
         play === 'none' ||
+        hasUnexpandedRows(demo) ||
         (beats.length >= DEMO_SCENE_BEATS.minimum && beats.length <= DEMO_SCENE_BEATS.maximum)
           ? undefined
           : fail(
@@ -156,19 +157,21 @@ const demoSceneRules = declareAuthoredRules<DemoSceneSubject>({
     },
     {
       id: 'scene-focus-nodes',
-      check: ({ beats, nodes, focus, fail }) =>
-        beats.flatMap((beat) => {
-          const missing = focus(beat).filter((id) => !nodes.has(id));
-          return missing.length === 0
-            ? []
-            : [
-                fail(
-                  beat,
-                  `beat focus names nodes or connections the demo's diagram does not have: ${missing.join(', ')}.`,
-                  'Name node or connection ids of the diagram on the demo stage, or remove focus.',
-                ),
-              ];
-        }),
+      check: ({ demo, beats, nodes, focus, fail }) =>
+        hasUnexpandedRows(demo)
+          ? undefined
+          : beats.flatMap((beat) => {
+              const missing = focus(beat).filter((id) => !nodes.has(id));
+              return missing.length === 0
+                ? []
+                : [
+                    fail(
+                      beat,
+                      `beat focus names nodes or connections the demo's diagram does not have: ${missing.join(', ')}.`,
+                      'Name node or connection ids of the diagram on the demo stage, or remove focus.',
+                    ),
+                  ];
+            }),
     },
   ],
 });

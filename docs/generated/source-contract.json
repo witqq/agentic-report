@@ -912,7 +912,7 @@
       "handoffs": ["semantic-document", "reader-runtime"]
     },
     "cards": {
-      "description": "Responsive grid, normally containing card directives.",
+      "description": "Responsive grid. Start with a level-three heading for each card or use explicit card blocks for links and statuses.",
       "forms": ["container"],
       "attributes": {
         "title": {
@@ -2880,6 +2880,84 @@
           "maxLength": 300,
           "required": false,
           "description": "A text, number or true/false value written exactly like this."
+        }
+      },
+      "children": "none",
+      "placement": {},
+      "resource": "none",
+      "runtime": "none",
+      "security": { "authorCode": false, "rawHtml": false, "localResourceOnly": false },
+      "handoffs": ["semantic-document"]
+    },
+    "plot": {
+      "description": "Draw one chart series from a JSON array. Label and value are paths relative to each row. Use chart for several series or explicit gaps.",
+      "forms": ["leaf"],
+      "attributes": {
+        "title": {
+          "kind": "string",
+          "normalization": "trim",
+          "minLength": 1,
+          "maxLength": 200,
+          "required": true,
+          "description": "Visible title."
+        },
+        "description": {
+          "kind": "string",
+          "normalization": "trim",
+          "minLength": 1,
+          "maxLength": 300,
+          "required": true,
+          "description": "Meaningful plain-text description for the visual."
+        },
+        "data": {
+          "kind": "string",
+          "normalization": "trim",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^[A-Za-z_][A-Za-z0-9_-]*(?:\\.(?:[A-Za-z_][A-Za-z0-9_-]*|[0-9]+))*$",
+          "required": true,
+          "description": "JSON array such as run.stages."
+        },
+        "label": {
+          "kind": "string",
+          "normalization": "trim",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^[A-Za-z_][A-Za-z0-9_-]*(?:\\.(?:[A-Za-z_][A-Za-z0-9_-]*|[0-9]+))*$",
+          "required": true,
+          "description": "Category field in each row, for example title.en."
+        },
+        "value": {
+          "kind": "string",
+          "normalization": "trim",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^[A-Za-z_][A-Za-z0-9_-]*(?:\\.(?:[A-Za-z_][A-Za-z0-9_-]*|[0-9]+))*$",
+          "required": true,
+          "description": "Numeric field in each row, for example minutes."
+        },
+        "x-label": {
+          "kind": "string",
+          "normalization": "trim",
+          "minLength": 1,
+          "maxLength": 160,
+          "required": false,
+          "description": "Horizontal-axis label."
+        },
+        "unit": {
+          "kind": "string",
+          "normalization": "trim",
+          "minLength": 1,
+          "maxLength": 160,
+          "required": false,
+          "description": "Series name and vertical axis label. Defaults to the value field."
+        },
+        "type": {
+          "kind": "enum",
+          "values": ["bar", "line", "pie"],
+          "required": false,
+          "default": "bar",
+          "description": "Chart form."
         }
       },
       "children": "none",
@@ -5559,11 +5637,10 @@
     "build": "Compile a source into a default or share-safe static artifact.",
     "fix": "Apply the replacements the product computed exactly, and nothing else.",
     "theme": "Write an author theme file from one or two brand colours, their lightness shifted until every contrast pair passes in both schemes.",
-    "describe": "Return the complete source contract.",
     "schema": "Return manifest, directive, or complete source JSON Schema.",
     "examples": "List packaged examples and extensions. Use --id for one example and its companions.",
     "sitemap": "Write sitemap.xml and robots.txt for a published tree of pages built with a public URL.",
-    "snapshot": "Build a page and photograph it at several widths, in both schemes, with and without motion, with a contact sheet; with --measure, measure it instead of photographing.",
+    "snapshot": "Photograph or measure a source or a verified existing build. Use --from-build with its trusted contentHash to skip compilation.",
     "effect-check": "Build the examples of an effect extension and run the eleven effect checks in Chromium, reporting N of M checks passed."
   }
 }

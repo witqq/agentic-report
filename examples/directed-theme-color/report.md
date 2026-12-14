@@ -1,5 +1,4 @@
 ---
-title: A theme reference and its rendered color
 language: en
 localizations:
   ru: report.ru.md

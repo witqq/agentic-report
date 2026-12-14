@@ -1,6 +1,5 @@
 ---
 contractVersion: 2
-title: Three questions before the payments migration
 description: Open questions the platform team must settle before moving card payments to the new provider, each with its context and a place to answer.
 language: en
 localizations:
