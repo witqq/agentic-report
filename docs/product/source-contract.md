@@ -186,19 +186,20 @@ The ESM `validateReport({ input, format?, review?, url? })` and `inspectReport({
 production source and render preparation without output publication. CLI `validate [input] [--format
 <format>] [--url <url>] [--json]` and `inspect [input] [--format <format>] [--url <url>] [--json]` are adapters of the same
 functions. Validation reports resolved project/entry identity, output format, derived runtime placement,
-and warnings. Inspection also reports sorted relative source files, the page `structure` (layout, motion level, media
+and warnings. Inspection also reports sorted relative source files including a selected review file. With a Markdown comparison, `previousSourceFiles` lists paths relative to that separate source. Inspection includes the page `structure` (layout, motion level, media
 shown before the first section, per section its resolved recipe, place, surface, motion attributes,
 and media counts, and per card group its card, form, plain-card and linked-card counts, and the ids, addresses and cue attributes of its compositions), observed directives and local-resource occurrence counts. For block syntax, see the [skill catalog](../../skills/agentic-report/references/catalog.md).
 
-`snapshot [input] --out <directory> [--widths <list>] [--schemes <list>] [--motion <list>] [--measure] [--json]` builds
+`snapshot [input] --out <directory> [--widths <list>] [--schemes <list>] [--motion <list>] [--measure] [--from-build <contentHash>] [--json]` by default builds
 the source into `<directory>/page.html` and photographs it through a Playwright installed beside the
 package, then writes a contact sheet; with `--measure` it writes no pictures and reports one `measure`
 record per width, scheme and motion instead (overflow, small text, contrast with opacity, covered text,
 empty bands, clipped headings, first screen, stops, page errors, wide and sparse tables, the reading
-column, code broken inside a word, diagram labels, off-scheme blocks). It never overwrites a non-empty destination. Both commands read
-and validate all resources required by the selected format but do not create or replace an output artifact.
+column, code broken inside a word, diagram labels, off-scheme blocks). It never overwrites a non-empty destination. With `--from-build`, pass the existing HTML file or the full output directory and a trusted build hash. The snapshot uses a private byte-identical copy, checks the original again after inspection, and reports the original page path. Both capture and measurement skip compilation. A separate destination is required. `--since` only works with source input.
 
 ### Build from ESM
+
+`contentHash` is the SHA-256 digest of standalone HTML bytes. For a directory, compute SHA-256 over the UTF-8 compact JSON array of pairs `[relativePath, lowercaseSha256Hex]` ordered by relative path using JavaScript string ordering. Include `index.html` and all files under `assets/`, with forward slashes. The snapshot and skill comparison require the exact folder. Links, extra files and missing assets are rejected. Only use a trusted build result as the reference. A self-reported digest cannot establish the safety of a page.
 
 `buildReport({ input, output?, format?, review?, share?, url?, since?, manifestDefaults? })` is the publishing operation.
 `BuildReportOptions.manifestDefaults` accepts the exported `BuildManifestDefaults` type with four optional
@@ -255,8 +256,7 @@ The manifest `reportRevision` is a SHA-256 identity over the complete confined l
 report—entry, metadata, expanded partials, theme and data files, every file of the declared extensions
 (manifests, templates, styles, effect modules, island entries and assets), and referenced local resources—plus the target-manifest version,
 source-contract version, target-algorithm version, and canonical target inventory. It is independent of output destination
-and `single-file` versus `directory`; `BuildReportResult.contentHash` remains the hash of the serialized
-output HTML and is a separate contract.
+and `single-file` versus `directory`; `BuildReportResult.contentHash` identifies the finished file or directory separately.
 
 A single-language review artifact is strict version-3 JSON with a bound report revision. A multilingual
 artifact is strict version 4 and additionally requires `report.locale` to be one of the report's declared

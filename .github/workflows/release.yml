@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Existing annotated tag, for example v0.25.0
+        description: Existing annotated tag, for example v1.0.0
         required: true
         type: string
 

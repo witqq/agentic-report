@@ -187,6 +187,7 @@ export interface BuildReportResult {
   readonly bytes: number;
   readonly embeddedAssets: number;
   readonly externalAssets: number;
+  /** SHA-256 of standalone HTML or the entire directory inventory including all file hashes. */
   readonly contentHash: string;
   readonly share: boolean;
   readonly neutralizedSourceLinks: number;
@@ -202,6 +203,8 @@ export type SnapshotMotion = 'normal' | 'reduce';
 
 export interface SnapshotReportOptions {
   readonly input: string;
+  /** Trusted build contentHash. With it, input is the finished HTML or complete output directory. */
+  readonly fromBuild?: string;
   /** Absent or empty directory that receives the built page, the snapshots and the contact sheet. */
   readonly output: string;
   readonly widths?: readonly number[];
@@ -566,6 +569,8 @@ export interface InspectReportResult {
     readonly runtimePlacement: 'inline' | 'external';
   };
   readonly sourceFiles: readonly string[];
+  /** Only for a previous Markdown source, relative to that explicitly selected source's root. */
+  readonly previousSourceFiles?: readonly string[];
   readonly structure: PageStructure;
   readonly observed: {
     readonly directives: readonly string[];

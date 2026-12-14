@@ -13,7 +13,7 @@ npx skills add witqq/agentic-report --skill agentic-report
 Use Node.js 24.18.0 or newer. Write a heading and a paragraph in `report.md` and build once.
 
 ```sh
-npx --yes agentic-report@0.25.0 build report.md --output ./my-page.html
+npx --yes agentic-report@1.0.0 build report.md --output ./my-page.html
 ```
 
 For one series of values from JSON, look up `plot` in the skill’s `references/catalog.md`. For several Markdown cards, start each with a level-three heading inside one `cards` block. The examples illustrate syntax. Choose the content and layout for your reader.
@@ -80,7 +80,7 @@ When the user does not trust the published package, do not silently fall back to
 release tag, let the user inspect the repository, and run the locally compiled CLI:
 
 ```sh
-git clone --branch v0.25.0 --depth 1 https://github.com/witqq/agentic-report.git
+git clone --branch v1.0.0 --depth 1 https://github.com/witqq/agentic-report.git
 cd agentic-report
 git rev-parse HEAD
 git tag --points-at HEAD
@@ -288,7 +288,7 @@ a recommendation: any directive works on a page of any category. The subvariants
 contents of each starter are in the
 [agent reference](../AGENT-REFERENCE.md#choose-a-page-category-and-initialize-its-starter).
 
-`npx --yes agentic-report@0.25.0 examples --json` lists installed starters and examples. Find nested pages
+`npx --yes agentic-report@1.0.0 examples --json` lists installed starters and examples. Find nested pages
 by title and absolute entry path in `companions`.
 
 ## Write and check the page
@@ -308,14 +308,14 @@ you can run any of the following checks separately.
 node skills/agentic-report/scripts/prose-check.mjs ./my-page
 node skills/agentic-report/scripts/design-check.mjs ./my-page
 npx --yes playwright@1.66.0 install chromium
-npx --yes -p agentic-report@0.25.0 -p playwright@1.66.0 agentic-report snapshot ./my-page --out ./my-page-snapshots
+npx --yes -p agentic-report@1.0.0 -p playwright@1.66.0 agentic-report snapshot ./my-page --out ./my-page-snapshots
 node skills/agentic-report/scripts/handover.mjs ./my-page --artifact ./my-page.html
 ```
 
 `node skills/agentic-report/scripts/craft.mjs <topic>` prints the rules that decide a choice — `table`,
 `landing-first-screen`, `motion`, a directive name, or a rule id — at the moment the agent makes it.
 
-The last command checks HTML bytes (only `index.html` for directories). Add `--code` for visible
+For a snapshot of a finished page, use its file or full folder instead of the source and add `--from-build <contentHash>` from your own trusted build. Handover checks the file or all directory resources against one reference build. Add `--code` for visible
 syntax colours. Integrations requiring the full review must request `init --brief`, prepare the
 [checklist](../../skills/agentic-report/references/process.md#strict-review) and pass `--strict`.
 Ordinary delivery needs no extra documents. Neither `build` nor `validate` enforces editorial advice.
@@ -325,8 +325,8 @@ Ordinary delivery needs no extra documents. Neither `build` nor `validate` enfor
 For integration details, use the installed package. The skill includes a searchable catalog of syntax examples.
 
 ```sh
-npx --yes agentic-report@0.25.0 schema --scope source
-npx --yes agentic-report@0.25.0 examples --json
+npx --yes agentic-report@1.0.0 schema --scope source
+npx --yes agentic-report@1.0.0 examples --json
 ```
 
 Read the [complete agent reference](../AGENT-REFERENCE.md), the [declarative source contract](../product/source-contract.md),

@@ -9,9 +9,9 @@ Use Node.js 24.18.0 or newer. Initialize a suitable packaged starter, replace it
 once, and open the result:
 
 ```bash
-npx --yes agentic-report@0.25.0 init ./my-report --starter document --json
+npx --yes agentic-report@1.0.0 init ./my-report --starter document --json
 # Edit ./my-report/report.md and its local assets.
-npx --yes agentic-report@0.25.0 build ./my-report --output ./my-report.html --json
+npx --yes agentic-report@1.0.0 build ./my-report --output ./my-report.html --json
 ```
 
 Open `my-report.html` through `file://`. Build runs the complete source and render preparation before
@@ -142,9 +142,9 @@ initialisation. The compiler ignores it. The optional [strict review](../skills/
 uses it for project decisions and exceptions to design or prose rules.
 
 From the skill folder, `node scripts/handover.mjs ./my-report --artifact ./my-report.html` compares the
-supplied HTML with a new build. For a directory it compares only `index.html`. Pass the same build
+supplied HTML with a new build. For a directory it compares `index.html` and every resource. Pass the whole folder, without unrelated files or links. Pass the same build
 options. Integrations that require syntax colour checking must also pass `--code`. To require the full
-design, writing, browser and checklist review, add `--strict`. Without any options the script checks
+design, writing, browser and checklist review, add `--strict`. A requested `--no-browser "reason"` skips only measurement. The gate returns `passed: false` with `skipped`, which the checklist marks `n/a`. Without any options the script checks
 a build only. A successful build alone does not establish that an existing artifact is current.
 
 For writing help see [opening and revising a page](../skills/agentic-report/references/prose.md).
@@ -1406,9 +1406,9 @@ never read because its container was rejected leaves its key unknown, so a refer
 listed beside the refusal of that container. The
 inventory covers the directive phase: a failure of another stage, such as reading the source graph or
 publishing the artifact, still ends the run with one diagnostic. The final result contains an absolute output path, format, HTML byte size, embedded/external
-occurrence counts, an HTML SHA-256 content hash, the selected share profile, exact neutralized source-link
+occurrence counts, a SHA-256 content hash, the selected share profile, exact neutralized source-link
 count, and warnings. Asset counters describe authored/generated
-occurrences, while `contentHash` hashes the generated HTML rather than an entire directory tree.
+occurrences. `contentHash` covers the HTML file or the complete [directory inventory](product/source-contract.md#build-from-esm).
 A successful build has `status: ready`. A failure has `status: blocked`. Never treat an earlier file at the requested destination as newly built. Warnings appear only in the result. Matching warnings carry `occurrences` and `alsoAt` with the remaining positions. The ESM result keeps individual warnings and source dependencies. Its rejected promise carries the diagnostic. Code reading a catalogue from inspection should use `getSourceContract()` and `listExamples()` instead. Measurements and effect checks each have their own record and are omitted from the final summary.
 
 ### Move an integration to the current CLI
@@ -1467,7 +1467,8 @@ Exit code `3` means an unexpected internal failure occurred.
   trailing `/` (`SITEMAP_PATH_MISMATCH`) — an agentic-report page has no URL
   (`SITEMAP_PAGE_WITHOUT_URL`), the tree has no agentic-report page (`SITEMAP_NO_PAGES`), contains a symbolic
   link or special file (`SITEMAP_SPECIAL_FILE`), or the path is not a directory (`SITEMAP_DIRECTORY_INVALID`).
-- Look at the page before handing it over: `agentic-report snapshot <input> --out <directory>` builds it
+- Use `agentic-report snapshot ./page.html --from-build <contentHash> --out ./shots` to capture a trusted build without compiling. For directory output pass the folder instead of `index.html`. Supply the hash from your own build result. Never trust a digest from an unknown page. Do not mix `--since` with this mode. Mismatches fail with `SNAPSHOT_ARTIFACT_INVALID`.
+- To capture from Markdown, `agentic-report snapshot <input> --out <directory>` builds it
   and photographs it at 390, 768 and 1440 pixels, in the light and dark schemes, with normal and reduced
   motion — the first screen and the full page of each — and writes `contact-sheet.html` and
   `contact-sheet.png`. Every shot is taken on the page clock stopped after all motion has finished, so
@@ -1481,14 +1482,14 @@ Exit code `3` means an unexpected internal failure occurred.
   scheme stays dark.
 - `agentic-report snapshot <input> --out <directory> --measure` measures instead of photographing, at 320,
   360, 390, 768, 1024 and 1440 pixels unless `--widths` says otherwise, on the same stopped page clock. It
-  writes only `page.html` and prints one NDJSON record `{"type":"measure", width, scheme, motion, …}` per
-  combination, then the result with every `measurements` entry (`--human` prints a table): the pixels the
+  writes `page.html` for source input only and prints one NDJSON record `{"type":"measure", width, scheme, motion, …}` per
+  combination, then a summary without duplicate measurements. Use `--human` for a table. Each record includes the pixels the
   page scrolls sideways (`horizontalOverflow`) and the outermost elements beyond the window
   (`overflowing`); `smallText`, text under 11 px on screen (page text on a window up to 480 px under 12 px), SVG text at its on-screen size, text the reader cannot see (opacity 0.01 or less) excepted; `lowContrast`,
   text below 4.5:1 (3:1 for large text) against its composited background with the `opacity` of its
   ancestors applied, and `unmeasuredContrast`, text over an image or gradient; `coveredText`, text lines
   (the lines themselves, not the element's box) under a fixed or sticky element at some scroll position (a full-width top bar excepted); `emptyBands`
-  at least half a window high (not for `screens` and `slides`); `clippedHeadings` (a heading past the window inside a sideways-scrolling rail is reachable and not
+  at least half a window high (except for `screens`, `slides` and unused space below a page that fits in one viewport); `clippedHeadings` (a heading past the window inside a sideways-scrolling rail is reachable and not
   counted); `firstScreen` — the
   title and a primary action in the first window, `actionOnPage` (whether the page has a primary action at
   all) and `mainSceneShare`, the share of that window taken by

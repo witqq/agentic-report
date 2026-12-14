@@ -190,6 +190,14 @@ test.describe('snapshot --measure', () => {
     test.skip(testInfo.project.name !== 'desktop-chromium');
     await page.setViewportSize({ width: 390, height: 844 });
 
+    // Blank space below a short note is only a trailing defect if it creates a scroll.
+    await page.setContent('<!doctype html><h1>Notice</h1><p>Open Friday</p>');
+    expect((await page.evaluate(measureInPage, MEASURE_OPTIONS)).emptyBands).toEqual([]);
+    await page.addStyleTag({ content: 'body { padding-bottom: 1100px }' });
+    expect((await page.evaluate(measureInPage, MEASURE_OPTIONS)).emptyBands.length).toBeGreaterThan(
+      0,
+    );
+
     await page.setContent(CLEAN);
     const clean = await page.evaluate(measureInPage, MEASURE_OPTIONS);
     // Ловит замер, который находит дефект на странице без дефектов (ложная тревога).

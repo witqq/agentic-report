@@ -19,15 +19,17 @@ with Codex discussion and source updates; it does not deploy a cloud service.
 Use Node.js 24.18.0 or newer. For existing Markdown just run `agentic-report build report.md`. To start with a blank titled note in a new directory, use the following commands.
 
 ```sh
-npx --yes agentic-report@0.25.0 init ./my-page --title "Release note"
+npx --yes agentic-report@1.0.0 init ./my-page --title "Release note"
 # Write the note in ./my-page/report.md. Skip init if you already have Markdown.
-npx --yes agentic-report@0.25.0 build ./my-page/report.md --output ./my-page.html
+npx --yes agentic-report@1.0.0 build ./my-page/report.md --output ./my-page.html
 ```
 
 For one series of values from JSON, look up `plot` in the skill’s `references/catalog.md`. For several Markdown cards, start each with a level-three heading inside one `cards` block. The examples illustrate syntax. Choose the content and layout for your reader.
 
 Open `my-page.html` directly through `file://`. `build` validates the complete source before publishing the
 artifact, so `validate` is an optional diagnostic-only preflight and `inspect` is optional page inspection. Use `--format directory` only when separate content-addressed assets are useful.
+
+To inspect a finished page without rebuilding, pass the trusted `contentHash` returned by your build to `snapshot ./page.html --from-build <contentHash> --out ./shots`. For directory output pass the folder. See [browser setup and verification](skills/agentic-report/references/process.md#look-at-the-result).
 
 Plain Markdown needs no frontmatter. For an existing page, see the [source contract](docs/product/source-contract.md#metadata)
 for version 2 syntax and the [review format](docs/product/source-contract.md#review-workspace-reader-interface)
@@ -66,7 +68,7 @@ If you do not want to execute the published `agentic-report` npm package, clone 
 inspect the repository, run its checks, and invoke the compiled CLI directly:
 
 ```sh
-git clone --branch v0.25.0 --depth 1 https://github.com/witqq/agentic-report.git
+git clone --branch v1.0.0 --depth 1 https://github.com/witqq/agentic-report.git
 cd agentic-report
 git rev-parse HEAD
 git tag --points-at HEAD
@@ -122,7 +124,7 @@ The result identifies `formula`, line 6 and the expression `count >= 20`. Inspec
 
 ## Local living document
 
-Run `npx --yes agentic-report@0.25.0 serve ../my-page --human` from the author Codex session. A reviewed checkout uses `pnpm build`, then `node dist/node/cli.js serve ../my-page --human`. Open the printed URL,
+Run `npx --yes agentic-report@1.0.0 serve ../my-page --human` from the author Codex session. A reviewed checkout uses `pnpm build`, then `node dist/node/cli.js serve ../my-page --human`. Open the printed URL,
 select text and choose **Ask agent** to write beside the passage, or send a general chat question. Waiting
 questions show their order and can be cancelled immediately; the chat panel also offers width and visual
 settings. The same agent receives the questions, streams its reply and edits original sources; valid rebuilt

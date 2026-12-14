@@ -5,13 +5,13 @@
  * each part can be made to fail on its own while the rest of the page stays clean.
  */
 import { execFile } from 'node:child_process';
-import { createHash } from 'node:crypto';
-import { mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
+import { link, mkdir, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { withBuiltPage } from '../../src/core/artifact.js';
 import { initProject } from '../../src/index.js';
 // @ts-expect-error — модуль скилла написан на JavaScript без объявлений типов.
 import { handover } from '../../skills/agentic-report/scripts/handover.mjs';
@@ -41,7 +41,12 @@ let page: string;
 let cli: string;
 let clean: { report: string; brief: string; checklist: string };
 
-async function measure(config: { defects?: number; browserMissing?: boolean }): Promise<void> {
+async function measure(config: {
+  defects?: number;
+  browserMissing?: boolean;
+  mutate?: string;
+  replaceLink?: [string, string];
+}): Promise<void> {
   await writeFile(path.join(root, 'measure.json'), JSON.stringify(config));
 }
 async function restore(): Promise<void> {
@@ -92,6 +97,8 @@ beforeAll(async () => {
       "if (command === 'snapshot') {",
       `  (await import('node:fs')).writeFileSync(${JSON.stringify(path.join(root, 'snapshot-args.json'))}, JSON.stringify(rest));`,
       `  const config = JSON.parse(readFileSync(${JSON.stringify(path.join(root, 'measure.json'))}, 'utf8'));`,
+      "  if(config.mutate) (await import('node:fs')).appendFileSync(config.mutate, 'changed');",
+      "  if(config.replaceLink){const fs=await import('node:fs');const [file,to]=config.replaceLink;fs.unlinkSync(file);fs.symlinkSync(to,file);}",
       '  if (config.browserMissing) {',
       "    console.log(JSON.stringify({ type: 'diagnostic', level: 'error', code: 'SNAPSHOT_BROWSER_MISSING', message: 'Snapshots need Playwright next to agentic-report, and none was found.', remediation: 'Install playwright.' }));",
       '    process.exit(1);',
@@ -115,7 +122,6 @@ describe('hand-over gate', () => {
   it('accepts the compiled walkthrough and rejects another coloured build and an uncoloured walkthrough', async () => {
     await restore();
     const artifact = path.join(root, 'compiled');
-    const entry = path.join(artifact, 'index.html');
     const flags = ['--url', 'https://example.org/guide', '--share'];
     const build = () =>
       run(process.execPath, [
@@ -132,15 +138,13 @@ describe('hand-over gate', () => {
       writeFile(path.join(page, 'report.md'), clean.report + '\n' + fence + '\n');
     const check = () => writeFile(path.join(page, 'shots', '390.png'), 'frame');
     await source('```js\nconst counter = 42;\n```');
-    await build();
+    const receipt = JSON.parse((await build()).stdout);
     await check();
     const args = [script, page, '--cli', cli, '--code', '--artifact', artifact, ...flags];
     const { stdout } = await run(process.execPath, args);
     expect(JSON.parse(stdout).artifact).toEqual({
-      path: entry,
-      sha256: createHash('sha256')
-        .update(await readFile(entry))
-        .digest('hex'),
+      path: artifact,
+      sha256: receipt.contentHash,
     });
     // The exact same coloured page still renders, but now belongs to a different source.
     await source('```js\nconst counter = 64;\n```');
@@ -158,6 +162,65 @@ describe('hand-over gate', () => {
       stdout: expect.stringContaining('lacks visible syntax colours'),
     });
   }, 60_000);
+
+  it('measures the delivered folder and refuses changes to its assets even when the HTML matches', async () => {
+    await restore();
+    // Default single-file inspection would fail the size limit even though this folder is valid.
+    const manifest = path.join(page, 'agentic-report.yaml');
+    await writeFile(manifest, 'output:\n  maxInlineBytes: 1\n');
+    await writeFile(path.join(page, 'shots', '390.png'), 'frame');
+    const artifact = path.join(root, 'delivery');
+    const receipt = JSON.parse(
+      (
+        await run(process.execPath, [
+          cli,
+          'build',
+          page,
+          '--format',
+          'directory',
+          '--output',
+          artifact,
+        ])
+      ).stdout,
+    );
+    const args = [script, page, '--cli', cli, '--artifact', artifact];
+    const accepted = JSON.parse((await run(process.execPath, [...args, '--strict'])).stdout);
+    expect(accepted.verdict).toBe('pass');
+    const measureArgs = JSON.parse(await readFile(path.join(root, 'snapshot-args.json'), 'utf8'));
+    expect(measureArgs.slice(0, 3)).toEqual([artifact, '--from-build', receipt.contentHash]);
+    const scripts = await readdir(path.join(artifact, 'assets'));
+    const runtime = scripts.find((name) => name.endsWith('.js'));
+    if (!runtime) throw new Error('Expected the external runtime.');
+    const file = path.join(artifact, 'assets', runtime);
+    const output = path.join(root, 'shots');
+    const inspect = (fn: () => Promise<void>) =>
+      withBuiltPage(artifact, output, receipt.contentHash, fn);
+    const outside = path.join(root, 'same-bytes');
+    await writeFile(outside, await readFile(file));
+    // A change during inspection invalidates its result. A byte-identical link is still outside.
+    await expect(inspect(async () => writeFile(file, 'modified'))).rejects.toMatchObject({
+      diagnostic: { code: 'SNAPSHOT_ARTIFACT_INVALID' },
+    });
+    await expect(run(process.execPath, args)).rejects.toMatchObject({ code: 1 });
+    await rm(file);
+    await expect(run(process.execPath, args)).rejects.toMatchObject({ code: 1 });
+    await link(outside, file);
+    await expect(inspect(async () => {})).rejects.toMatchObject({
+      diagnostic: { code: 'SNAPSHOT_ARTIFACT_INVALID' },
+    });
+    await expect(run(process.execPath, args)).rejects.toMatchObject({ code: 1 });
+    await rm(file);
+    await symlink(outside, file);
+    let opened = false;
+    await expect(
+      inspect(async () => {
+        opened = true;
+      }),
+    ).rejects.toMatchObject({ diagnostic: { code: 'SNAPSHOT_ARTIFACT_INVALID' } });
+    expect(opened).toBe(false);
+    await expect(run(process.execPath, args)).rejects.toMatchObject({ code: 1 });
+    await rm(manifest);
+  }, 60000);
 
   it('checks a plain artifact without a brief, checklist, browser or code colours and rejects changed HTML', async () => {
     const source = path.join(root, 'plain');
@@ -330,6 +393,10 @@ describe('hand-over gate', () => {
       noBrowser: 'the sandbox has no display',
     });
     expect(skipped.verdict).toBe('pass');
+    expect(skipped.checks[2]?.passed).toBe(false);
+    expect(await readFile(path.join(page, 'checklist.md'), 'utf8')).toContain(
+      '- [n/a] `snapshot --measure`',
+    );
     expect(skipped.checks[2]?.skipped).toBe('the sandbox has no display');
     expect(await readFile(path.join(page, 'checklist.md'), 'utf8')).toContain(
       'not measured, no browser: the sandbox has no display',
@@ -357,6 +424,77 @@ describe('hand-over gate', () => {
     expect(failed(result)).toEqual(['checklist']);
     expect(result.checks[3]?.findings.map((finding) => finding.message)).toEqual(['Open: Look']);
   }, 60_000);
+
+  it('binds a previous source to the selected file without reading its unrelated brief', async () => {
+    await restore();
+    const folder = path.join(root, 'previous');
+    await mkdir(folder);
+    const old = path.join(folder, 'old.md');
+    const other = path.join(folder, 'newer.md');
+    const since = path.join(folder, 'choice.md');
+    await writeFile(old, '# First\n');
+    await writeFile(other, '# Second\n');
+    await symlink(old, since);
+    // This brief is outside the previous source and must never be opened.
+    await symlink(path.join(page, 'brief.md'), path.join(folder, 'brief.md'));
+    await measure({ replaceLink: [since, other] });
+    const result = await gate(page, { strict: true, cli, since });
+    expect(result.checks[0]?.findings[0]?.message).toContain('changed during inspection');
+    expect(await readFile(path.join(page, 'checklist.md'), 'utf8')).toBe(clean.checklist);
+  }, 60000);
+
+  it('does not stamp a different revision or write through aliases to the page', async () => {
+    const report = path.join(page, 'report.md');
+    const checklist = path.join(page, 'checklist.md');
+    const artifact = path.join(root, 'edited.html');
+    const preview = path.join(page, 'preview.png');
+    const manifest = path.join(page, 'agentic-report.yaml');
+    const previous = path.join(root, 'previous-source.md');
+    await writeFile(previous, '# Previous edition\n\nOne paragraph.\n');
+    for (const mutate of [artifact, report, preview, previous, manifest]) {
+      await restore();
+      if (mutate === preview) {
+        await writeFile(
+          preview,
+          await readFile('tests/fixtures/authoring/corpus/landing-page/preview.png'),
+        );
+        await writeFile(report, clean.report + '\n![A preview](preview.png)\n');
+        await writeFile(path.join(page, 'shots', '390.png'), 'frame');
+      }
+      const flags = mutate === previous ? ['--since', previous] : [];
+      await run(process.execPath, [cli, 'build', page, '--output', artifact, ...flags]);
+      await measure({ mutate });
+      await expect(
+        run(process.execPath, [
+          script,
+          page,
+          '--strict',
+          '--cli',
+          cli,
+          '--artifact',
+          artifact,
+          ...flags,
+        ]),
+      ).rejects.toMatchObject({
+        code: 1,
+        stdout: expect.stringContaining('changed during inspection'),
+      });
+      expect(await readFile(checklist, 'utf8')).toBe(clean.checklist);
+    }
+    await rm(manifest);
+    await restore();
+    for (const alias of [symlink, link]) {
+      await rm(checklist);
+      await alias(report, checklist);
+      try {
+        await expect(gate(page, { strict: true, cli })).rejects.toThrow(/link/u);
+        expect(await readFile(report, 'utf8')).toBe(clean.report);
+      } finally {
+        await rm(checklist);
+        await restore();
+      }
+    }
+  }, 60000);
 
   it('refuses an external checklist alias before reading its items or stamping its target', async () => {
     // The default checklist is source-derived: stamping it must never follow a link outside the page.

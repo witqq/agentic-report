@@ -30,9 +30,9 @@ Use Node.js 24.18.0 or newer. Start with the [agent quickstart](agent/index.html
 [direct Markdown version](agent/index.md), or install the [agent skill](../skills/agentic-report/SKILL.md).
 
 ```sh
-npx --yes agentic-report@0.25.0 init ./my-page --starter landing --json
+npx --yes agentic-report@1.0.0 init ./my-page --starter landing --json
 # Edit ./my-page/report.md and its local assets.
-npx --yes agentic-report@0.25.0 build ./my-page --output ./my-page.html --json
+npx --yes agentic-report@1.0.0 build ./my-page --output ./my-page.html --json
 ```
 
 Open `my-page.html` through `file://` and try the main action. You can also start with your own Markdown.
@@ -61,7 +61,7 @@ If you prefer to inspect the implementation instead of executing the published `
 package, clone a specific release tag and run the compiler directly from its build:
 
 ```sh
-git clone --branch v0.25.0 --depth 1 https://github.com/witqq/agentic-report.git
+git clone --branch v1.0.0 --depth 1 https://github.com/witqq/agentic-report.git
 cd agentic-report
 git rev-parse HEAD
 git tag --points-at HEAD
@@ -259,6 +259,9 @@ the parts of a path or identifier.
 
 - `single-file` is the default: one portable HTML file with embedded local resources and runtime.
 - `directory` writes `index.html` plus content-hashed resources for larger pages.
+
+A build returns `contentHash` for the whole output. Use `snapshot ./page.html --from-build <contentHash> --out ./shots` with your own trusted hash to inspect exact bytes. For a directory, pass the folder.
+
 - Both formats open through normal `file://` and preserve the same supported interactions.
 - On the reference static host, mutable HTML, Markdown, and release metadata revalidate on every use;
   content-hashed directory assets alone receive a one-year immutable cache policy.

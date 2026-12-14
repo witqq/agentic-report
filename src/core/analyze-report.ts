@@ -12,6 +12,7 @@ import type {
 import { AgenticReportError, sanitizeDiagnostic, sanitizeTransportValue } from '../diagnostics.js';
 import {
   prepareReport,
+  sourceInventory,
   validateRequestedFormat,
   validateRequestedUrl,
   type PreparedReport,
@@ -140,6 +141,7 @@ export async function inspectReport(
       runtimePlacement: prepared.runtimePlacement,
     },
     sourceFiles: sourceInventory(prepared),
+    ...(prepared.previousSourceFiles ? { previousSourceFiles: prepared.previousSourceFiles } : {}),
     structure: {
       layout: prepared.source.manifest.layout,
       motion: prepared.source.manifest.motion ?? DEFAULT_MOTION_LEVEL,
@@ -256,20 +258,6 @@ function inspectedExtensions(prepared: PreparedReport): InspectedExtension[] {
         }
       : {}),
   }));
-}
-
-function sourceInventory(prepared: PreparedReport): string[] {
-  return [
-    ...new Set(
-      [...prepared.source.sourceFiles, ...prepared.resourceSourceFiles].map((file) =>
-        path.relative(prepared.source.sourceRoot, file).split(path.sep).join('/'),
-      ),
-    ),
-  ].sort(compareNames);
-}
-
-function compareNames(left: string, right: string): number {
-  return left < right ? -1 : left > right ? 1 : 0;
 }
 
 function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {

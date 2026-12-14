@@ -679,6 +679,8 @@ files. The complete tree is built in a private sibling staging directory and ren
 existing empty destination is restored if rename fails. Injected partial-write and rename failures verify
 cleanup, preservation, and immediate retry.
 
+The `contentHash` identifies the full [delivery](product/source-contract.md#build-from-esm). Both snapshot operations share the selection of source or existing build. With a trusted build hash, they use verified bytes in a private folder and recheck the original on completion. The skill compares every file against one reference build before measuring a supplied artifact.
+
 Single-file output is written exclusively to a private sibling file, closed, measured, and atomically
 renamed into place. Both formats refuse to replace a canonical source path or a hard-link alias of an
 entry, manifest, included partial, or referenced local asset. Publication failures are structured and do

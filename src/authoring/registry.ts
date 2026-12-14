@@ -681,7 +681,7 @@ export const authoringRegistry = {
     {
       id: 'snapshot',
       description:
-        'Build a page and photograph it at several widths, in both schemes, with and without motion, with a contact sheet; with --measure, measure it instead of photographing.',
+        'Photograph or measure a source or a verified existing build. Use --from-build with its trusted contentHash to skip compilation.',
     },
     {
       id: 'effect-check',

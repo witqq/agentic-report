@@ -1890,7 +1890,7 @@ Forms: container. Children: zoom-part-directives. Required parent: `diagram`.
   "schema": "Return manifest, directive, or complete source JSON Schema.",
   "examples": "List packaged examples and extensions. Use --id for one example and its companions.",
   "sitemap": "Write sitemap.xml and robots.txt for a published tree of pages built with a public URL.",
-  "snapshot": "Build a page and photograph it at several widths, in both schemes, with and without motion, with a contact sheet; with --measure, measure it instead of photographing.",
+  "snapshot": "Photograph or measure a source or a verified existing build. Use --from-build with its trusted contentHash to skip compilation.",
   "effect-check": "Build the examples of an effect extension and run the eleven effect checks in Chromium, reporting N of M checks passed."
 }
 ```

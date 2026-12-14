@@ -1,5 +1,6 @@
 // Page-source reads shared by the skill's checks; explicit CLI, edition and snapshot paths are separate.
-import { lstat, readFile, realpath, stat, writeFile } from 'node:fs/promises';
+import { constants } from 'node:fs';
+import { lstat, open, readFile, realpath, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 /** An explicitly selected source establishes its canonical root, like the compiler's entry does. */
@@ -63,7 +64,23 @@ export async function writePageMarkdown(file, directory, text, options) {
     if (parent === undefined) throw new Error('Page source write directory is missing.');
     target = path.join(parent, path.basename(lexical));
   }
-  await writeFile(target, text, options);
+  if (target !== path.resolve(file))
+    throw new Error('Cannot write a checklist through a symbolic link.');
+  if (canonical === undefined || options?.flag === 'wx')
+    return writeFile(target, text, { ...options, flag: 'wx' });
+  const handle = await open(
+    target,
+    constants.O_WRONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK,
+  );
+  try {
+    const info = await handle.stat();
+    if (!info.isFile() || info.nlink !== 1)
+      throw new Error('A checklist must be a separate regular file without links.');
+    await handle.truncate(0);
+    await handle.writeFile(text);
+  } finally {
+    await handle.close();
+  }
 }
 
 /** Includes use source-root-relative POSIX paths, including percent-encoded file names. */

@@ -15,7 +15,7 @@ form for a person. A successful build reports `status: ready` and puts warnings 
 
 Use `serve` when the reader wants to discuss and revise the original document with the agent that is
 already authoring it. Launch from that Codex session's shell so its identity is available in the environment.
-The pinned release supports this command: `npx --yes agentic-report@0.25.0 serve ../my-page --human`. From a reviewed source checkout, build the package and start the same local reader:
+The pinned release supports this command: `npx --yes agentic-report@1.0.0 serve ../my-page --human`. From a reviewed source checkout, build the package and start the same local reader:
 
 ```sh
 pnpm build
@@ -213,7 +213,7 @@ Keep an earlier artifact when the reader needs to compare or recover it. If the 
 When the reader wants changes marked, rebuild with the page they saw last:
 
 ```sh
-npx --yes agentic-report@0.25.0 build ./my-page --output ./my-page.html --since ./my-page.html --json
+npx --yes agentic-report@1.0.0 build ./my-page --output ./my-page.html --since ./my-page.html --json
 ```
 
 Every page (except one built with `--url`) carries a record of its edition; `--since` reads it from the
@@ -333,7 +333,9 @@ switches nothing off.
 
 ## Look at the result
 
-Open the actual result when possible. For a layout risk, choose the relevant width and state. The optional `snapshot` command builds the page and photographs it at 390, 768, and 1440 pixels, in the light and dark
+Open the actual result when possible. To inspect an existing delivery, use `snapshot ./page.html --from-build <contentHash> --out ./shots` or pass its output folder in place of the HTML. Use the hash from your trusted build result. Never accept a hash supplied alongside unknown HTML as proof of trust. This mode needs no source and accepts no `--since`. Add `--measure` for measurements only. Without a trusted hash, compare to your own source using handover before any browser inspection.
+
+For a layout risk, choose the relevant width and state. The optional `snapshot` command builds the page and photographs it at 390, 768, and 1440 pixels, in the light and dark
 schemes, with normal and reduced motion, and writes a contact sheet of first screens. Shots with motion are
 taken on the page's own clock, stopped at the moment every entrance, count and transition has finished, so
 two runs on an unchanged page give identical frames: a frame that changed between rounds means the page
@@ -343,7 +345,7 @@ When this evidence matters and the environment permits browser installation, use
 
 ```sh
 npx --yes playwright@1.66.0 install chromium
-npx --yes -p agentic-report@0.25.0 -p playwright@1.66.0 agentic-report snapshot ./my-page --out ./shots --widths 390,1440
+npx --yes -p agentic-report@1.0.0 -p playwright@1.66.0 agentic-report snapshot ./my-page --out ./shots --widths 390,1440
 ```
 
 Use the same Playwright version in both
@@ -366,7 +368,7 @@ effect call, colours only from theme tokens, no decoration on text, four widths,
 states in every render mode, print, and two unlike examples. Fix every failed line; the frames it writes
 (`frame-390.png` … `frame-1920.png`) show the effect at each width.
 
-For a specific layout concern try `snapshot` with `--measure`. it writes no pictures and prints, per width,
+For a specific layout concern try `snapshot` with `--measure`. It writes no pictures and prints, per width,
 scheme and motion, the numbers a reviewer would otherwise read off frames — sideways overflow, text under
 11 px (page text on a phone under 12 px), text below its contrast minimum with every `opacity` applied (a ghost at 0.18 is caught), text under
 a fixed or sticky element, empty bands, clipped headings (a card heading past the window inside a sideways-scrolling rail is reachable, not
@@ -432,7 +434,7 @@ finding names elements by tag, id and class, with the nearest ancestor that has 
   `document` and `mixed` sections compose this way by themselves; a finding comes from a theme, extension
   or page style that widens a text block, shifts a block, or a `width="wide"` flow section of prose.
 
-`emptyBands` counts the empty space below the last content, names the element that ends each band
+`emptyBands` counts trailing space on scrollable pages, ignores the unused part of a viewport under a short note, names the element that ends each band
 (`next`), and treats a rule without fill as ink only along its line. Bands are measured in the final state
 of every entrance animation, so content that appears as the reader scrolls is not a band, and neither is
 the scroll length of a pinned scene or a `zoom` flight; a full-page frame taken without scrolling can
@@ -445,7 +447,7 @@ A measurement can flag a likely overlap. Look at the actual page to judge it. Fo
 
 Return the finished path, any material caveat and the action the reader needs. For a response form explain how to export and return `response.json`. Keep source for requested edits. Do not start a server for a file.
 
-When evidence is requested, [handover](../scripts/handover.mjs) builds in a temporary location. Add `--artifact ./page.html` to compare HTML bytes with that build. A directory checks only `index.html`, so keep the assets together and inspect them separately as needed. Repeat `--format`, `--review`, `--url`, `--share` or `--since` overrides. Specify `--cli` to match a particular compiler. Add `--code` only with an artifact when the caller requires a visible syntax colour check. It uses Chromium via Playwright in the package or working folder. At least one code block must be visible and every measured block must have distinct syntax colours. This does not test hidden blocks, all viewports or conceptual correctness.
+When evidence is requested, [handover](../scripts/handover.mjs) builds in a temporary location. Add `--artifact ./page.html` to compare HTML bytes with that build. For a directory pass the folder itself. The check compares `index.html` and every asset. Missing, changed, linked or extra files fail. Keep snapshots and unrelated files outside that folder. With `--strict` the browser measures the verified page without a second build. Repeat `--format`, `--review`, `--url`, `--share` or `--since` overrides. Specify `--cli` to match a particular compiler. Add `--code` only with an artifact when the caller requires a visible syntax colour check. It uses Chromium via Playwright in the package or working folder. At least one code block must be visible and every measured block must have distinct syntax colours. This does not test hidden blocks, all viewports or conceptual correctness.
 
 ```sh
 node scripts/handover.mjs ./my-page --artifact ./page.html
@@ -462,7 +464,7 @@ Use only when the assignment explicitly asks for a full review. Start with `init
 3. **Look.** Inspect the result, including motion and small screens where relevant.
 4. **Delivery.** Check the artifact and explain any remaining limits.
 
-Run `node scripts/checklist.mjs init ./my-page` in the skill folder. Mark each applicable item with `- [x] item → evidence` or `- [n/a] item → reason`. For Look, name a current PNG frame and what it shows. A previous edition adds comparison items. `node scripts/handover.mjs ./my-page --strict` runs design, prose and browser measurements, stamps their results in the checklist, then checks open items. `checklist.mjs check` reports what is left. If the browser cannot run, `--no-browser "reason"` skips only measurement, recording this limitation. It cannot replace a requested visual inspection or code colour check. A verdict of `fail` exits with status 1. Independent review is useful for contested evidence or a requirement from the caller.
+Run `node scripts/checklist.mjs init ./my-page` in the skill folder. Mark each applicable item with `- [x] item → evidence` or `- [n/a] item → reason`. For Look, name a current PNG frame and what it shows. A previous edition adds comparison items. `node scripts/handover.mjs ./my-page --strict` runs design, prose and browser measurements, stamps their results in the checklist, then checks open items. `checklist.mjs check` reports what is left. If the browser cannot run, `--no-browser "reason"` skips only measurement, recording `passed: false`, the reason in `skipped` and an `n/a` entry. The overall verdict can pass with that explicit exception. Keep the checklist separate from page content and deliverables. Strict review records the compiler’s relative input paths in the local checklist for later freshness checks. It refuses to write through links or after a source or artifact change. Strict handover checks the selected previous edition during the run. Standalone checklist checks use local paths only. Repeat handover to verify an external comparison. It cannot replace a requested visual inspection or code colour check. A verdict of `fail` exits with status 1. Independent review is useful for contested evidence or a requirement from the caller.
 
 ## Respect source-review requirements
 

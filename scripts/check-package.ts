@@ -1678,7 +1678,9 @@ const snapshotArgv = [
   `playwright@${playwrightVersion}`,
   'agentic-report',
   'snapshot',
-  journeyPage,
+  directoryOutput,
+  '--from-build',
+  requireString(directoryRecord.contentHash, 'trusted directory build hash'),
   '--out',
   path.join(skillJourneyRoot, 'snapshots'),
   '--widths',
@@ -1692,7 +1694,11 @@ const snapshotOutcome = await execFileAsync(npxExecutable, snapshotArgv, {
 });
 const snapshotResult = requireSingleNdjsonRecord(snapshotOutcome, 'snapshot');
 const snapshotShots = snapshotResult.shots;
-if (!Array.isArray(snapshotShots) || snapshotShots.length !== 8) {
+if (
+  snapshotResult.page !== directoryRecord.outputPath ||
+  !Array.isArray(snapshotShots) ||
+  snapshotShots.length !== 8
+) {
   throw new Error(
     'Snapshot from the installed tarball did not take 2 widths × 2 schemes × 2 motions.',
   );

@@ -119,7 +119,10 @@ describe('report analysis', () => {
     expect({ ...repeatedDirectory, outputPath: directory.outputPath }).toStrictEqual(directory);
     const directoryIndex = await readFile(path.join(directoryPath, 'index.html'));
     expect(directory.bytes).toBe(directoryIndex.byteLength);
-    expect(directory.contentHash).toBe(sha256(directoryIndex));
+    // A changed script must invalidate the build even if index.html is unchanged.
+    expect(directory.contentHash).toBe(
+      sha256(Buffer.from(JSON.stringify(Object.entries(directoryTree)))),
+    );
     expect(directory).toMatchObject({
       format: 'directory',
       embeddedAssets: 0,
@@ -374,6 +377,9 @@ describe('report analysis', () => {
           },
         ],
       }),
+    );
+    expect((await inspectReport({ input: workspace, review: 'prior.json' })).sourceFiles).toContain(
+      'prior.json',
     );
     const exact = path.join(workspace, 'exact.html');
     await buildReport({ input: workspace, output: exact, review: 'prior.json' });

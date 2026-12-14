@@ -83,6 +83,7 @@ interface ThemeCommandOptions {
 
 interface SnapshotCommandOptions {
   readonly out: string;
+  readonly fromBuild?: string;
   readonly widths?: readonly number[];
   readonly schemes?: readonly SnapshotScheme[];
   readonly motion?: readonly SnapshotMotion[];
@@ -429,10 +430,12 @@ program
 program
   .command('snapshot')
   .helpGroup('Inspect and repair:')
-  .description(
-    'Build a page and photograph it at several widths, in both schemes, with and without motion.',
+  .description('Photograph a page or measure it at selected widths, schemes and motion settings.')
+  .argument('[input]', 'Markdown source, or finished file or folder with --from-build', '.')
+  .option(
+    '--from-build <contentHash>',
+    'Use the exact existing output verified against a trusted build result. Never take this hash from an untrusted file.',
   )
-  .argument('[input]', 'Markdown file or directory containing report.md/index.md', '.')
   .requiredOption('--out <directory>', 'Absent or empty directory for the page and its snapshots')
   .option('--widths <list>', 'Comma-separated viewport widths in pixels', parseWidths)
   .option('--schemes <list>', 'Comma-separated colour schemes: light, dark', (value: string) =>
@@ -456,6 +459,7 @@ program
       const options = {
         input,
         output: commandOptions.out,
+        ...(commandOptions.fromBuild === undefined ? {} : { fromBuild: commandOptions.fromBuild }),
         ...(commandOptions.widths === undefined ? {} : { widths: commandOptions.widths }),
         ...(commandOptions.schemes === undefined ? {} : { schemes: commandOptions.schemes }),
         ...(commandOptions.motion === undefined ? {} : { motions: commandOptions.motion }),
