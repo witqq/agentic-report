@@ -289,6 +289,20 @@ if (d) {
 
 Measure mounted text after fonts settle. Use `sceneRect(ctx.measure.rect(host))` to convert a page measurement to `{x,y,w,h}` and subtract the stage origin before working locally. Include each returned `bounds` among the next label's obstacles. Placement tries `start`, `middle` (default) or `end` first. An empty path or undefined label means no candidate fit. Clear the old drawing and keep the text alternative. Routing can extend beyond the stage, so check the path against the available margins.
 
+## Compare cases
+
+For two fixed images use `compare`. When the reader can test a prediction, start with the
+[comparison models](../../../extensions/compare-cases/README.md). Copy the folder to `extensions/compare-cases` inside the report root.
+Choose capacity for an inclusive limit, walk for a strict limit or subscription for an authored process.
+In the matching HTML file edit the JSON values under `#scenario`, keeping the keys. Declare the YAML
+manifest on the page and use its island name. Leave the controller and styles alone.
+
+Introduce the rule and let the reader predict a nearby case before revealing the outcome.
+Keep the same baseline across steps. Include an input that changes the result and another that
+shows what stays true. In an authored trace explain the source and uncertainty of the decisive step.
+Use one manifest name and entry per data set. Update the Markdown fallback too. It is also visible
+during loading. For capture, sample the named bounds `baseline` and `alternative` on the same step.
+
 ## Reference extensions
 
 The package ships reference extensions for every level in its `extensions/` folder, and the public site
@@ -296,13 +310,14 @@ publishes their READMEs under the same paths. `agentic-report examples` lists th
 with the installed path of each manifest, README and example; start from the one closest to your need and
 copy its folder beside your page.
 
-| Extension                           | Folder                       | Level     | What it shows                                                                                           |
-| ----------------------------------- | ---------------------------- | --------- | ------------------------------------------------------------------------------------------------------- |
-| `key-figure`                        | `extensions/key-figure`      | 1a        | the simplest template: one card, required date and source                                               |
-| `product-theatre`, `theatre-script` | `extensions/product-theatre` | 1a and 1b | a frame block and a provider as a pair: a product run from a JSON scenario, replayed as a steps scene   |
-| `loom`                              | `extensions/loom`            | 2         | a local effect: each host has its own geometry and progress, and states that exist in every render mode |
-| `focus-frame`                       | `extensions/focus-frame`     | 2         | a small WebGL effect on a section image, with token colours and matching 2D/still rendering             |
-| `slo-budget`                        | `extensions/slo-budget`      | 3         | an island: theme tokens, language, reported height, `renderAt`, and a static body with the page's case  |
+| Extension                                                   | Folder                       | Level     | What it shows                                                                                           |
+| ----------------------------------------------------------- | ---------------------------- | --------- | ------------------------------------------------------------------------------------------------------- |
+| `key-figure`                                                | `extensions/key-figure`      | 1a        | the simplest template: one card, required date and source                                               |
+| `product-theatre`, `theatre-script`                         | `extensions/product-theatre` | 1a and 1b | a frame block and a provider as a pair: a product run from a JSON scenario, replayed as a steps scene   |
+| `loom`                                                      | `extensions/loom`            | 2         | a local effect: each host has its own geometry and progress, and states that exist in every render mode |
+| `focus-frame`                                               | `extensions/focus-frame`     | 2         | a small WebGL effect on a section image, with token colours and matching 2D/still rendering             |
+| `compare-capacity`, `compare-walk`, `compare-subscriptions` | `extensions/compare-cases`   | 3         | compare a fixed case with a variable input on a shared timeline                                         |
+| `slo-budget`                                                | `extensions/slo-budget`      | 3         | an island: theme tokens, language, reported height, `renderAt`, and a static body with the page's case  |
 
 Each README says when to use the extension and when not, lists its attributes and describes its static
-equivalent; each folder holds two example pages to build with `agentic-report build`.
+equivalent; each manifest names two example pages to build with `agentic-report build`.

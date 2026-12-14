@@ -1,0 +1,7 @@
+kind: island
+name: compare-capacity
+description: Compare batch admission at three loads on one capacity scale.
+staticEquivalent: The Markdown body explains the rule and boundary cases for print and readers without scripts.
+entry: capacity.html
+assets: [app.js, style.css]
+examples: [capacity.md, capacity-boundary.md]

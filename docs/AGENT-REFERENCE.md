@@ -9,9 +9,9 @@ Use Node.js 24.18.0 or newer. Initialize a suitable packaged starter, replace it
 once, and open the result:
 
 ```bash
-npx --yes agentic-report@1.0.0 init ./my-report --starter document --json
+npx --yes agentic-report@1.1.0 init ./my-report --starter document --json
 # Edit ./my-report/report.md and its local assets.
-npx --yes agentic-report@1.0.0 build ./my-report --output ./my-report.html --json
+npx --yes agentic-report@1.1.0 build ./my-report --output ./my-report.html --json
 ```
 
 Open `my-report.html` through `file://`. Build runs the complete source and render preparation before
@@ -1376,13 +1376,14 @@ Start from a reference extension rather than a blank folder. The package ships t
 the installed paths of its `manifest`, `readme` and `examples`. Copy the folder beside your page and declare
 its manifest:
 
-| Extension                                                    | Level                                 | What it shows                                                   |
-| ------------------------------------------------------------ | ------------------------------------- | --------------------------------------------------------------- |
-| [`key-figure`](../extensions/key-figure/README.md)           | block                                 | a figure that cannot lose its date and source                   |
-| [`product-theatre`](../extensions/product-theatre/README.md) | block and provider (`theatre-script`) | a product run from a JSON scenario, replayed as a steps scene   |
-| [`loom`](../extensions/loom/README.md)                       | effect                                | cloth woven beside a section as the reader goes through it      |
-| [`focus-frame`](../extensions/focus-frame/README.md)         | effect                                | a small WebGL frame around an image with 2D and still fallbacks |
-| [`slo-budget`](../extensions/slo-budget/README.md)           | island                                | an error-budget calculator with a static body for print         |
+| Extension                                                    | Level                                 | What it shows                                                      |
+| ------------------------------------------------------------ | ------------------------------------- | ------------------------------------------------------------------ |
+| [`key-figure`](../extensions/key-figure/README.md)           | block                                 | a figure that cannot lose its date and source                      |
+| [`product-theatre`](../extensions/product-theatre/README.md) | block and provider (`theatre-script`) | a product run from a JSON scenario, replayed as a steps scene      |
+| [`loom`](../extensions/loom/README.md)                       | effect                                | cloth woven beside a section as the reader goes through it         |
+| [`focus-frame`](../extensions/focus-frame/README.md)         | effect                                | a small WebGL frame around an image with 2D and still fallbacks    |
+| [Compare cases](../extensions/compare-cases/README.md)       | island                                | keep a baseline visible while trying a new input or ownership rule |
+| [`slo-budget`](../extensions/slo-budget/README.md)           | island                                | an error-budget calculator with a static body for print            |
 
 When to extend at all and how to choose the level is in the skill's
 [extensions reference](../skills/agentic-report/references/extensions.md).

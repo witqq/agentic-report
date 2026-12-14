@@ -1,0 +1,7 @@
+kind: island
+name: compare-subscriptions
+description: Trace one operation under different cancellation policies and numbers of owners.
+staticEquivalent: The static explanation gives both policies, owners and results.
+entry: subscription.html
+assets: [app.js, style.css]
+examples: [subscription.md, ownership.md]

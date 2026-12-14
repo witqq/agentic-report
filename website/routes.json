@@ -2193,6 +2193,96 @@
       "href": "examples/presentation/pilot.md",
       "source": "../examples/presentation/pilot.md",
       "kind": "copy"
+    },
+    {
+      "id": "extension-compare-cases",
+      "href": "extensions/compare-cases/README.md",
+      "source": "../extensions/compare-cases/README.md",
+      "kind": "copy"
+    },
+    {
+      "id": "source-extensions-compare-cases-app-js",
+      "href": "extensions/compare-cases/app.js",
+      "source": "../extensions/compare-cases/app.js",
+      "kind": "copy"
+    },
+    {
+      "id": "source-extensions-compare-cases-capacity-boundary-md",
+      "href": "extensions/compare-cases/capacity-boundary.md",
+      "source": "../extensions/compare-cases/capacity-boundary.md",
+      "kind": "copy"
+    },
+    {
+      "id": "source-extensions-compare-cases-capacity-html",
+      "href": "extensions/compare-cases/capacity.html",
+      "source": "../extensions/compare-cases/capacity.html",
+      "kind": "copy"
+    },
+    {
+      "id": "source-extensions-compare-cases-capacity-md",
+      "href": "extensions/compare-cases/capacity.md",
+      "source": "../extensions/compare-cases/capacity.md",
+      "kind": "copy"
+    },
+    {
+      "id": "source-extensions-compare-cases-capacity-yaml",
+      "href": "extensions/compare-cases/capacity.yaml",
+      "source": "../extensions/compare-cases/capacity.yaml",
+      "kind": "copy"
+    },
+    {
+      "id": "source-extensions-compare-cases-ownership-md",
+      "href": "extensions/compare-cases/ownership.md",
+      "source": "../extensions/compare-cases/ownership.md",
+      "kind": "copy"
+    },
+    {
+      "id": "source-extensions-compare-cases-style-css",
+      "href": "extensions/compare-cases/style.css",
+      "source": "../extensions/compare-cases/style.css",
+      "kind": "copy"
+    },
+    {
+      "id": "source-extensions-compare-cases-subscription-html",
+      "href": "extensions/compare-cases/subscription.html",
+      "source": "../extensions/compare-cases/subscription.html",
+      "kind": "copy"
+    },
+    {
+      "id": "source-extensions-compare-cases-subscription-md",
+      "href": "extensions/compare-cases/subscription.md",
+      "source": "../extensions/compare-cases/subscription.md",
+      "kind": "copy"
+    },
+    {
+      "id": "source-extensions-compare-cases-subscription-yaml",
+      "href": "extensions/compare-cases/subscription.yaml",
+      "source": "../extensions/compare-cases/subscription.yaml",
+      "kind": "copy"
+    },
+    {
+      "id": "source-extensions-compare-cases-walk-boundary-md",
+      "href": "extensions/compare-cases/walk-boundary.md",
+      "source": "../extensions/compare-cases/walk-boundary.md",
+      "kind": "copy"
+    },
+    {
+      "id": "source-extensions-compare-cases-walk-html",
+      "href": "extensions/compare-cases/walk.html",
+      "source": "../extensions/compare-cases/walk.html",
+      "kind": "copy"
+    },
+    {
+      "id": "source-extensions-compare-cases-walk-md",
+      "href": "extensions/compare-cases/walk.md",
+      "source": "../extensions/compare-cases/walk.md",
+      "kind": "copy"
+    },
+    {
+      "id": "source-extensions-compare-cases-walk-yaml",
+      "href": "extensions/compare-cases/walk.yaml",
+      "source": "../extensions/compare-cases/walk.yaml",
+      "kind": "copy"
     }
   ]
 }
