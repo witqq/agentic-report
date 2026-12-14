@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Will both tasks start?</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main></main>
+    <script type="application/json" id="scenario">
+      {
+        "limit": 4,
+        "unit": "slots",
+        "fixed": 2,
+        "inclusive": true,
+        "label": "Running",
+        "addition": "Batch",
+        "values": [1, 2, 3],
+        "yes": "Start now",
+        "no": "Enqueue",
+        "boundary": "Model · The whole batch must fit. Admission says nothing about when queued work starts.",
+        "labels": {
+          "model": "Illustrative model",
+          "change": "Change",
+          "choice": "Alternative input",
+          "step": "Shared step",
+          "baseline": "Baseline",
+          "alternative": "Alternative",
+          "inputs": "Inputs",
+          "combine": "Combine",
+          "outcome": "Outcome",
+          "predict": "Change one input. Which outcome do you expect?",
+          "compare": "Compare the totals with the mark. What happens at equality?",
+          "allowed": "allowed",
+          "excluded": "excluded"
+        }
+      }
+    </script>
+    <script src="app.js"></script>
+  </body>
+</html>

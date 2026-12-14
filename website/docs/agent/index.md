@@ -13,7 +13,7 @@ npx skills add witqq/agentic-report --skill agentic-report
 Use Node.js 24.18.0 or newer. Write a heading and a paragraph in `report.md` and build once.
 
 ```sh
-npx --yes agentic-report@1.0.0 build report.md --output ./my-page.html
+npx --yes agentic-report@1.1.0 build report.md --output ./my-page.html
 ```
 
 For one series of values from JSON, look up `plot` in the skill’s `references/catalog.md`. For several Markdown cards, start each with a level-three heading inside one `cards` block. The examples illustrate syntax. Choose the content and layout for your reader.
@@ -80,7 +80,7 @@ When the user does not trust the published package, do not silently fall back to
 release tag, let the user inspect the repository, and run the locally compiled CLI:
 
 ```sh
-git clone --branch v1.0.0 --depth 1 https://github.com/witqq/agentic-report.git
+git clone --branch v1.1.0 --depth 1 https://github.com/witqq/agentic-report.git
 cd agentic-report
 git rev-parse HEAD
 git tag --points-at HEAD
@@ -110,6 +110,8 @@ Read the [knowledge map](../../skills/agentic-report/references/knowledge.md), [
 Use a [composition](../../skills/agentic-report/references/directed-scenes.md) to follow a value between named owners. In `examples --json`, find `policy.md` under `companions`. Pass its entry to `inspect` with `--composition boundary --at b2+1` to see which condition sets the price. Build the page to try previous and next steps.
 
 Use `agentic-report/geometry` to route SVG connections and place measured labels in your own drawing. A declared effect gets the same functions on `ctx.geometry`.
+
+For a rule whose result changes with one input, try the [interactive comparison](../../extensions/compare-cases/README.md). Keep a baseline visible and put the printable answer in the Markdown body.
 
 A sandboxed model can opt into `sample` to acknowledge a requested time and expose the bounds of a named `data-island-target`. Keep the static explanation. Reported geometry cannot establish text readability.
 
@@ -288,7 +290,7 @@ a recommendation: any directive works on a page of any category. The subvariants
 contents of each starter are in the
 [agent reference](../AGENT-REFERENCE.md#choose-a-page-category-and-initialize-its-starter).
 
-`npx --yes agentic-report@1.0.0 examples --json` lists installed starters and examples. Find nested pages
+`npx --yes agentic-report@1.1.0 examples --json` lists installed starters and examples. Find nested pages
 by title and absolute entry path in `companions`.
 
 ## Write and check the page
@@ -308,7 +310,7 @@ you can run any of the following checks separately.
 node skills/agentic-report/scripts/prose-check.mjs ./my-page
 node skills/agentic-report/scripts/design-check.mjs ./my-page
 npx --yes playwright@1.66.0 install chromium
-npx --yes -p agentic-report@1.0.0 -p playwright@1.66.0 agentic-report snapshot ./my-page --out ./my-page-snapshots
+npx --yes -p agentic-report@1.1.0 -p playwright@1.66.0 agentic-report snapshot ./my-page --out ./my-page-snapshots
 node skills/agentic-report/scripts/handover.mjs ./my-page --artifact ./my-page.html
 ```
 
@@ -325,8 +327,8 @@ Ordinary delivery needs no extra documents. Neither `build` nor `validate` enfor
 For integration details, use the installed package. The skill includes a searchable catalog of syntax examples.
 
 ```sh
-npx --yes agentic-report@1.0.0 schema --scope source
-npx --yes agentic-report@1.0.0 examples --json
+npx --yes agentic-report@1.1.0 schema --scope source
+npx --yes agentic-report@1.1.0 examples --json
 ```
 
 Read the [complete agent reference](../AGENT-REFERENCE.md), the [declarative source contract](../product/source-contract.md),

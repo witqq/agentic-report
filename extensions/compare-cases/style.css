@@ -1,0 +1,166 @@
+:root {
+  font: 1rem/1.45 var(--font-body, system-ui);
+  color: var(--color-text, CanvasText);
+  --ink: var(--color-accent, LinkText);
+  --edge: var(--color-border, GrayText);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+main {
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-card, 0.8rem);
+  padding: clamp(0.65rem, 3vw, 1.5rem);
+  background: var(--color-surface, Canvas);
+}
+header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  align-items: center;
+}
+p {
+  margin: 0.5rem 0;
+}
+#rule,
+.sum,
+.reason {
+  font: 0.92rem/1.55 var(--font-mono, monospace);
+  font-variant-numeric: tabular-nums;
+}
+#steps,
+#choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+#steps {
+  margin-block: 1rem;
+}
+button {
+  color: inherit;
+  background: transparent;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  font: inherit;
+  min-height: var(--control-md, 2.6rem);
+  padding-inline: 0.6rem;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-control, 0.45rem);
+}
+button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+  border-color: var(--ink);
+  box-shadow: inset 0 -3px var(--ink);
+}
+button:focus-visible {
+  outline: 3px solid var(--color-focus, Highlight);
+  outline-offset: 2px;
+}
+.pair > section {
+  min-width: 0;
+  padding: clamp(0.5rem, 2vw, 1rem);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-card, 0.8rem);
+}
+#alternative {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(0.5rem, 3vw, 2rem);
+}
+small {
+  display: block;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  color: var(--color-text-muted, GrayText);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+.value,
+strong {
+  display: block;
+  font: 600 clamp(1rem, 3vw, 1.4rem)/1.3 var(--font-heading, system-ui);
+  padding-block: 0.3rem;
+}
+.track {
+  height: 1.75rem;
+  background: var(--edge);
+  border-radius: 0.3rem;
+  position: relative;
+  display: flex;
+  margin: 0.75rem 0.25rem 0.75rem 0;
+}
+.first {
+  background: var(--ink);
+  border-radius: 0.3rem 0 0 0.3rem;
+}
+.extra {
+  background: repeating-linear-gradient(120deg, var(--ink) 0 3px, transparent 3px 6px);
+}
+.line {
+  position: absolute;
+  top: -0.35rem;
+  bottom: -0.35rem;
+  border-left: 3px solid var(--color-text, CanvasText);
+  box-shadow: -1px 0 var(--color-surface, Canvas);
+}
+.sum {
+  display: block;
+  min-height: 3.1em;
+}
+.reason {
+  display: block;
+  min-height: 1.55em;
+}
+#explain {
+  margin: 1rem 0 0;
+  border-top: 1px solid var(--edge);
+  padding-top: 0.8rem;
+}
+@media (max-width: 420px) {
+  .sum,
+  .reason {
+    font-size: 0.8rem;
+  }
+  .sum {
+    min-height: 4.7em;
+  }
+  button {
+    padding-inline: 0.38rem;
+    font-size: 0.9rem;
+  }
+}
+
+.track[hidden] {
+  display: none;
+}
+
+fieldset {
+  border: 0;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.slot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.slot > * {
+  grid-area: 1 / 1;
+}
+.slot > [data-measure] {
+  visibility: hidden;
+  pointer-events: none;
+}
+.slot > [data-measure]::before {
+  content: attr(data-measure);
+}

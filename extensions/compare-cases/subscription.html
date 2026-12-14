@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Who owns cancellation?</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main></main>
+    <script type="application/json" id="scenario">
+      {
+        "rule": "A leaves. Does the shared operation stop?",
+        "stages": [
+          [
+            "Attach",
+            "attach",
+            0,
+            "One operation belongs to the group. Which callers still need the result?"
+          ],
+          ["Detach", "detach", 3, "Compare who owns the decision to stop."],
+          [
+            "Outcome",
+            "outcome",
+            6,
+            "This model assumes exactly one departure. A network failure is a different event."
+          ]
+        ],
+        "cases": [
+          {
+            "title": "Group · two",
+            "rows": [
+              ["A + B → request"],
+              ["remove(A) → {B}"],
+              ["size = 1", "Keep running", "B receives the result if the request succeeds."]
+            ]
+          },
+          {
+            "title": "Group · one",
+            "rows": [
+              ["A → request"],
+              ["remove(A) → ∅"],
+              ["size = 0", "Abort", "Nobody is waiting."]
+            ]
+          },
+          {
+            "title": "Caller · two",
+            "rows": [
+              ["A + B → request"],
+              ["A → abort()"],
+              ["B is still waiting", "Abort", "B loses its result too."]
+            ]
+          }
+        ],
+        "labels": {
+          "model": "Illustrative model",
+          "change": "Change",
+          "choice": "Alternative input",
+          "step": "Shared step",
+          "baseline": "Baseline",
+          "alternative": "Alternative"
+        }
+      }
+    </script>
+    <script src="app.js"></script>
+  </body>
+</html>

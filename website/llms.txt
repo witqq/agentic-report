@@ -48,7 +48,7 @@ locale. Single-language review export is version 3; multilingual export is versi
 - Directed compositions, external timing and whole-interface orientation: skills/agentic-report/references/directed-scenes.md
 - Extending the vocabulary: skills/agentic-report/references/extensions.md
 - Reference extensions: extensions/key-figure/README.md, extensions/product-theatre/README.md,
-  extensions/loom/README.md,
+  extensions/loom/README.md, extensions/compare-cases/README.md,
   extensions/focus-frame/README.md, extensions/slo-budget/README.md
 - Selected-text Review Workspace demo: examples/review-workspace/index.html
 - Incident review demo: examples/incident-review/index.html
@@ -63,8 +63,8 @@ locale. Single-language review export is version 3; multilingual export is versi
 
 Requires Node.js 24.18.0 or newer. The first npx run requires npm registry access. Start with:
 
-    npx --yes agentic-report@1.0.0 init ./my-page --starter landing --json
-    npx --yes agentic-report@1.0.0 build ./my-page --output ./my-page.html --json
+    npx --yes agentic-report@1.1.0 init ./my-page --starter landing --json
+    npx --yes agentic-report@1.1.0 build ./my-page --output ./my-page.html --json
 
 Start with your own Markdown or edit `my-page/report.md` between the two commands and open `my-page.html` through `file://`. Build validates
 the source before writing. Use snapshot --from-build with the finished file or folder and your own trusted build contentHash to avoid recompiling. Only `init --brief` creates a blank planning sheet. Full handover checks

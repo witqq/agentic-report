@@ -1,0 +1,7 @@
+kind: island
+name: compare-walk
+description: Compare arrival times against a strict closing time.
+staticEquivalent: The Markdown body explains the rule and boundary cases for print and readers without scripts.
+entry: walk.html
+assets: [app.js, style.css]
+examples: [walk.md, walk-boundary.md]

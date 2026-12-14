@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Can you catch the train?</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main></main>
+    <script type="application/json" id="scenario">
+      {
+        "limit": 12,
+        "unit": "min",
+        "fixed": 4,
+        "inclusive": false,
+        "label": "Wait",
+        "addition": "Walk",
+        "values": [2, 6, 8],
+        "yes": "Catch the train",
+        "no": "Miss the train",
+        "boundary": "Model · The gate closes at minute 12. A longer walk or a queue changes the prediction.",
+        "labels": {
+          "model": "Illustrative model",
+          "change": "Change",
+          "choice": "Alternative input",
+          "step": "Shared step",
+          "baseline": "Baseline",
+          "alternative": "Alternative",
+          "inputs": "Inputs",
+          "combine": "Combine",
+          "outcome": "Outcome",
+          "predict": "Change one input. Which outcome do you expect?",
+          "compare": "Compare the totals with the mark. What happens at equality?",
+          "allowed": "allowed",
+          "excluded": "excluded"
+        }
+      }
+    </script>
+    <script src="app.js"></script>
+  </body>
+</html>
