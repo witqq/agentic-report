@@ -1,11 +1,10 @@
 {
   "serviceName": "agentic-report",
   "dockerComposePath": "docker-compose.remote.yml",
-  "dockerfile": "Dockerfile",
   "buildContext": ".",
   "platform": "linux/amd64",
   "remoteDir": "/opt/agentic-report",
-  "imageName": "agentic-report-site",
+  "images": [{ "dockerfile": "Dockerfile", "imageName": "agentic-report-site" }],
   "deploymentType": "build",
   "healthCheck": {
     "containerName": "agentic-report-site",
