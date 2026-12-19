@@ -1296,14 +1296,19 @@ script after the runtime only on such pages and creates `<iframe sandbox="allow-
 idle, when visible, or never (`none`). Messages use protocol `agentic-report-island` version 1: the page
 sends `init { tokens, scheme, language, reducedMotion }`, `theme { tokens, scheme }` when the root's
 attributes or the system scheme change, `renderAt { t }` from the page clock (`registerTimed`) and
-`resize { width, height }`; the island answers `ready`, `height { px }` and `width { px, frame }` — the
+`resize { width, height }`. The island reports `height { px }` and `width { px, frame }` — the
 right edge of its ink (text lines, pictures, canvases, fields) plus the same inset as on the left, at the
 current frame width. When that is more than 48 px narrower than the figure, the controller narrows the
 frame to it, and if the island's layout reflows there (narrower ink or a taller island) it searches the
 width between by halves to a 16 px step; the width holds until the figure's width changes. The figure
 keeps the last report in `data-island-ink`, which `snapshot --measure` reads. The bridge applies tokens as
-custom properties on the island root and exposes `window.agenticReportIsland.on(type, callback)`. Until
-`ready` the static body shows; print and readers without scripts always see it, never the frame.
+custom properties on the island root and exposes `window.agenticReportIsland.on(type, callback)`.
+
+Each new frame window announces its bridge with `ready`. The host replies with `init`. After the
+synchronous handlers run, the bridge measures the content height, reports any change and sends
+`initialized`. Only then does the host hide the static body and start a pending sample. Returning
+to a saved language can create a fresh window for the same frame element, so that window goes
+through initialization again. Print and readers without scripts keep the static answer.
 
 A model that registers `sample` at startup opts out of width fitting. Its `ready` advertises support. The host sends `sample` with a request number, scene seconds, named intervals and an optional target. The bridge serializes callbacks and replies `sampled` with the same request and time. The controller checks the sending frame, protocol, version, current request, time and geometry. A superseded request becomes `stale`. The timeout bounds the wait. The result is a declaration from an opaque origin.
 

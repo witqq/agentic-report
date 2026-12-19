@@ -30,9 +30,9 @@ Use Node.js 24.18.0 or newer. Start with the [agent quickstart](agent/index.html
 [direct Markdown version](agent/index.md), or install the [agent skill](../skills/agentic-report/SKILL.md).
 
 ```sh
-npx --yes agentic-report@1.1.0 init ./my-page --starter landing --json
+npx --yes agentic-report@1.2.0 init ./my-page --starter landing --json
 # Edit ./my-page/report.md and its local assets.
-npx --yes agentic-report@1.1.0 build ./my-page --output ./my-page.html --json
+npx --yes agentic-report@1.2.0 build ./my-page --output ./my-page.html --json
 ```
 
 Open `my-page.html` through `file://` and try the main action. You can also start with your own Markdown.
@@ -61,7 +61,7 @@ If you prefer to inspect the implementation instead of executing the published `
 package, clone a specific release tag and run the compiler directly from its build:
 
 ```sh
-git clone --branch v1.1.0 --depth 1 https://github.com/witqq/agentic-report.git
+git clone --branch v1.2.0 --depth 1 https://github.com/witqq/agentic-report.git
 cd agentic-report
 git rev-parse HEAD
 git tag --points-at HEAD
@@ -198,6 +198,8 @@ Integrations can read the installed contract with `getSourceContract()` or reque
 To explain a decision, give one input to both branches and put the results next to the condition. A [composition](../skills/agentic-report/references/directed-scenes.md) keeps each object in place. Readers can use the step buttons to return to the exact code or read how the values changed in order. Open [the first edit](../examples/directed-first-edit/index.html), [two color paths](../examples/directed-theme-color/index.html) or [event delivery](../examples/directed-change-event/index.html).
 
 For the print shop example, find `policy.md` under `companions` in `agentic-report examples --json`. Pass its entry to `inspect` with `--composition boundary --at b2+1` to locate the condition in the source. Open the built page to see how wide the code column is on a phone. To follow links across several examples offline, build the folder described in [the atlas](../skills/agentic-report/references/atlas.md) and start from its index.
+
+In [Linked views](../extensions/linked-views/index.html) a parcel weighs exactly 10 kg. Change the sorting rule and follow the highlighted lines to see which conveyor the router selects. Then try 9 kg and 11 kg. Does the choice of rule still matter?
 
 For measured values, include the unit in the chart label. Leave a gap with `::point{label="11:00" missing="true"}` if no reading exists. A zero is a reading. The expandable data table keeps each value available in print.
 

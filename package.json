@@ -1,6 +1,6 @@
 {
   "name": "agentic-report",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Local declarative page builder for agent-authored interactive HTML artifacts.",
   "type": "module",
   "license": "MIT",

@@ -112,7 +112,7 @@ Markdown хранит объяснение. Локальный JSON задаёт
 Для живого документа запустите локальный просмотр из диалога Codex, в котором создаётся исходник:
 
 ```sh
-npx --yes agentic-report@1.1.0 serve ./my-page --human
+npx --yes agentic-report@1.2.0 serve ./my-page --human
 ```
 
 Откройте напечатанный адрес localhost. Выделите фрагмент и выберите **Ask agent**. Ответ появится
@@ -145,6 +145,9 @@ npx --yes agentic-report@1.1.0 serve ./my-page --human
 [Обзор возможностей](examples/capability-tour/index.html) связывает работающие
 приёмы с Markdown. [Визуальный каталог](examples/visual-catalog/index.html)
 показывает полные компоновки.
+
+В [примере с посылкой](extensions/linked-views/index.html) можно изменить вес или правило сортировки.
+Подсветка в коде покажет, как программа выбирает конвейер и возвращает ответ.
 
 ::::disclosure{title="Все примеры и их исходники" open="false"}
 
@@ -185,6 +188,8 @@ npx --yes agentic-report@1.1.0 serve ./my-page --human
 [Русский исходник Review](examples/review-workspace/report.ru.md) ·
 [Пример прежнего ревью](examples/review-workspace/prior-review.json) ·
 [Структурированный Response](examples/response-workspace/index.html) ·
+[Пример с посылкой](extensions/linked-views/parcel.ru.md) ·
+[Файлы модели](extensions/linked-views/README.md) ·
 [Манифест примеров](examples/manifest.json)
 
 ::::
@@ -205,8 +210,8 @@ npx --yes agentic-report@1.1.0 serve ./my-page --human
 Нужен Node.js 24.18.0 или новее. Первый запуск требует доступа к реестру npm.
 
 ```sh
-npx --yes agentic-report@1.1.0 init ./my-page --starter document --json
-npx --yes agentic-report@1.1.0 build ./my-page --output ./my-page.html --json
+npx --yes agentic-report@1.2.0 init ./my-page --starter document --json
+npx --yes agentic-report@1.2.0 build ./my-page --output ./my-page.html --json
 ```
 
 Между командами отредактируйте `my-page/report.md`. Готовый HTML открывается прямо с диска;

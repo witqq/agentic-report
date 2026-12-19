@@ -15,7 +15,7 @@ form for a person. A successful build reports `status: ready` and puts warnings 
 
 Use `serve` when the reader wants to discuss and revise the original document with the agent that is
 already authoring it. Launch from that Codex session's shell so its identity is available in the environment.
-The pinned release supports this command: `npx --yes agentic-report@1.1.0 serve ../my-page --human`. From a reviewed source checkout, build the package and start the same local reader:
+The pinned release supports this command: `npx --yes agentic-report@1.2.0 serve ../my-page --human`. From a reviewed source checkout, build the package and start the same local reader:
 
 ```sh
 pnpm build
@@ -213,7 +213,7 @@ Keep an earlier artifact when the reader needs to compare or recover it. If the 
 When the reader wants changes marked, rebuild with the page they saw last:
 
 ```sh
-npx --yes agentic-report@1.1.0 build ./my-page --output ./my-page.html --since ./my-page.html --json
+npx --yes agentic-report@1.2.0 build ./my-page --output ./my-page.html --since ./my-page.html --json
 ```
 
 Every page (except one built with `--url`) carries a record of its edition; `--since` reads it from the
@@ -345,7 +345,7 @@ When this evidence matters and the environment permits browser installation, use
 
 ```sh
 npx --yes playwright@1.66.0 install chromium
-npx --yes -p agentic-report@1.1.0 -p playwright@1.66.0 agentic-report snapshot ./my-page --out ./shots --widths 390,1440
+npx --yes -p agentic-report@1.2.0 -p playwright@1.66.0 agentic-report snapshot ./my-page --out ./shots --widths 390,1440
 ```
 
 Use the same Playwright version in both

@@ -670,6 +670,8 @@ width keeps the full frame.
 
 The [comparison extension](../../extensions/compare-cases/README.md) uses this contract to keep a baseline visible while the reader changes a second case. Its data belongs to the extension entry. The Markdown body supplies a complete answer for print.
 
+The [linked views extension](../../extensions/linked-views/README.md) uses the same island contract for a request and its reply. Each step shows two active lines, the transferred value and the current result. The selected input and rule belong to the model. A recording restores its authored choices on each seek.
+
 A sandboxed model can opt into `sample` to acknowledge a requested time and expose the bounds of a named `data-island-target`. Keep the static explanation. Reported geometry cannot establish text readability. Register before DOMContentLoaded. A sampled model retains the full width. The callback receives `{t,moments}` and may return a promise. Each moment contains `name`, `start` and `end` in scene seconds.
 
 **`kind: effect`** adds `module` (an ES module using `defineEffect` from `agentic-report/effect`),

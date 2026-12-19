@@ -74,15 +74,16 @@ const moiraAttribution = `<style data-site-attribution-style>
 const moiraAttributionFooter = `<footer class="site-attribution" data-site-attribution><a href="https://moira-mcp.com/" aria-label="Made with Moira">Made with Moira</a></footer>`;
 
 const addMoiraAttribution = (source: string): string => {
-  if (!source.includes('</head>') || !source.includes('</body>')) {
+  // An island embeds another HTML document in an attribute. The outer head closes first, the body last.
+  const head = source.indexOf('</head>');
+  const body = source.lastIndexOf('</body>');
+  if (head < 0 || body <= head) {
     throw new Error('Compiled site page is missing the expected HTML document boundaries.');
   }
   if (source.includes('data-site-attribution')) {
     throw new Error('Compiled site page already contains a site attribution marker.');
   }
-  return source
-    .replace('</head>', `${moiraAttribution}</head>`)
-    .replace('</body>', `${moiraAttributionFooter}</body>`);
+  return `${source.slice(0, head)}${moiraAttribution}${source.slice(head, body)}${moiraAttributionFooter}${source.slice(body)}`;
 };
 
 const isWithin = (root: string, candidate: string): boolean => {

@@ -132,7 +132,7 @@ it does not connect to Codex.
 For a living document, run the local reader from the Codex conversation writing that source:
 
 ```sh
-npx --yes agentic-report@1.1.0 serve ./my-page --human
+npx --yes agentic-report@1.2.0 serve ./my-page --human
 ```
 
 Open the printed localhost address. Select a passage and choose **Ask agent**. The reply streams into
@@ -164,6 +164,9 @@ A system map sits beside alternatives and the rollout that follows the decision.
 The [capability tour](examples/capability-tour/index.html) pairs working
 techniques with Markdown. The [visual catalogue](examples/visual-catalog/index.html)
 shows complete compositions.
+
+In [Linked views](extensions/linked-views/index.html), change a parcel’s weight or the sorting rule.
+Watch the two highlighted lines as the router sends its answer back.
 
 ::::disclosure{title="Browse all examples and their sources" open="false"}
 
@@ -204,6 +207,8 @@ These are real captures of maintained examples in both colour schemes.
 [Review source](examples/review-workspace/report.md) ·
 [Prior review example](examples/review-workspace/prior-review.json) ·
 [Structured Response](examples/response-workspace/index.html) ·
+[Linked views source](extensions/linked-views/parcel.md) ·
+[Model files](extensions/linked-views/README.md) ·
 [Packaged example manifest](examples/manifest.json)
 
 ::::
@@ -223,8 +228,8 @@ the decision. Let me comment on passages, and inspect the finished page on mobil
 Use Node.js 24.18.0 or newer. The first invocation needs access to the npm registry.
 
 ```sh
-npx --yes agentic-report@1.1.0 init ./my-page --starter document --json
-npx --yes agentic-report@1.1.0 build ./my-page --output ./my-page.html --json
+npx --yes agentic-report@1.2.0 init ./my-page --starter document --json
+npx --yes agentic-report@1.2.0 build ./my-page --output ./my-page.html --json
 ```
 
 Edit `my-page/report.md` between the commands. Open the resulting HTML directly from disk; it needs no

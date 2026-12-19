@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Parcel routing</title>
+    <link rel="stylesheet" href="model.css" />
+  </head>
+  <body>
+    <main></main>
+    <script src="model.js"></script>
+    <script>
+      window.linkedViews((language) => {
+        const label = (en, ru) => (language.startsWith('ru') ? ru : en);
+        const pending = label('Pending', 'Нет ответа');
+        const weightLabel = (kg) => `${kg} ${label('kg', 'кг')}`;
+        const weights = [9, 10, 11];
+        const limit = 10;
+        const rules = [
+          { title: label('Strict limit', 'Строго меньше'), inclusive: false },
+          { title: label('Limit included', 'Включая предел'), inclusive: true },
+        ];
+
+        // Compute the displayed comparison, active branch and reply from one policy.
+        function version({ title, inclusive }) {
+          const condition = (value) => `${value} ${inclusive ? '≤' : '<'} ${limit}`;
+          return {
+            title,
+            code: {
+              order: ['kg = weigh(parcel)', 'route = choose(kg)', 'send(route)'],
+              router: [
+                'choose(kg)',
+                `  if ${condition('kg')}`,
+                '    return standard',
+                '  return heavy',
+              ],
+            },
+            cases: weights.map((kg) => {
+              const standard = inclusive ? kg <= limit : kg < limit;
+              const route = standard ? label('Standard', 'Обычный') : label('Heavy', 'Грузовой');
+              const weight = weightLabel(kg);
+              return [
+                {
+                  link: weight,
+                  reason: label(
+                    'The order sends the weight to the router.',
+                    'Сервис заказов передаёт вес на склад.',
+                  ),
+                  lines: [2, 1],
+                  values: [weight, pending, pending],
+                  result: label(
+                    'Which conveyor will receive this parcel?',
+                    'На какой конвейер попадёт посылка?',
+                  ),
+                },
+                {
+                  link: `kg = ${kg}`,
+                  reason: label(
+                    'Check the boundary. Does this rule accept the weight?',
+                    'Проверьте границу. Подходит ли вес под это правило?',
+                  ),
+                  lines: [2, 2],
+                  values: [weight, condition(kg), pending],
+                  result: label(
+                    'Predict the route, then choose Receive.',
+                    'Предскажите маршрут и нажмите «Ответ».',
+                  ),
+                },
+                {
+                  link: route,
+                  reason: standard
+                    ? label(
+                        'The weight meets the standard conveyor rule.',
+                        'Посылка подходит для обычного конвейера.',
+                      )
+                    : label(
+                        'The weight falls outside the standard conveyor rule.',
+                        'Для обычного конвейера посылка слишком тяжёлая.',
+                      ),
+                  lines: [standard ? 3 : 4, 3],
+                  values: [weight, `${condition(kg)} · ${standard}`, route],
+                  result: label(
+                    `${route} conveyor selected.`,
+                    standard ? 'Обычный конвейер.' : 'Грузовой конвейер для тяжёлых посылок.',
+                  ),
+                },
+              ];
+            }),
+          };
+        }
+
+        return {
+          labels: {
+            version: label('Dispatch rule', 'Правило сортировки'),
+            input: label('Parcel weight', 'Вес посылки'),
+            step: label('Follow one parcel', 'Путь посылки'),
+            inspect: label(
+              'Inspect a participant or the transfer',
+              'Выберите участника или передачу',
+            ),
+            values: label('State at this step', 'Значения на этом шаге'),
+          },
+          actors: {
+            order: {
+              title: label('Order', 'Заказ'),
+              role: label(
+                'Sends the weight in kilograms and keeps the returned route.',
+                'Передаёт вес в килограммах и сохраняет маршрут из ответа.',
+              ),
+            },
+            router: {
+              title: label('Router', 'Склад'),
+              role: label(
+                'Chooses the conveyor by checking the weight against the dispatch rule.',
+                'Сравнивает вес с пределом и выбирает конвейер.',
+              ),
+            },
+          },
+          steps: [
+            { name: 'request', at: 0, title: label('Weigh', 'Вес'), from: 'order', to: 'router' },
+            {
+              name: 'decide',
+              at: 3,
+              title: label('Compare', 'Сравнение'),
+              from: 'order',
+              to: 'router',
+            },
+            {
+              name: 'receive',
+              at: 6,
+              title: label('Receive', 'Ответ'),
+              from: 'router',
+              to: 'order',
+            },
+          ],
+          fields: [label('Weight', 'Вес'), label('Rule', 'Условие'), label('Route', 'Маршрут')],
+          inputs: weights.map(weightLabel),
+          versions: rules.map(version),
+          record: { version: 1, input: 1 },
+        };
+      });
+    </script>
+  </body>
+</html>
