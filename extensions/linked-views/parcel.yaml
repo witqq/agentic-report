@@ -1,0 +1,7 @@
+kind: island
+name: parcel-route
+description: Compare a routing rule on the same input and follow a transfer between two participants.
+entry: parcel.html
+assets: [model.css, model.js]
+staticEquivalent: The printed explanation describes the threshold and both routes.
+examples: [parcel.md, boundary.md]

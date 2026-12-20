@@ -19,9 +19,9 @@ with Codex discussion and source updates; it does not deploy a cloud service.
 Use Node.js 24.18.0 or newer. For existing Markdown just run `agentic-report build report.md`. To start with a blank titled note in a new directory, use the following commands.
 
 ```sh
-npx --yes agentic-report@1.1.0 init ./my-page --title "Release note"
+npx --yes agentic-report@1.2.0 init ./my-page --title "Release note"
 # Write the note in ./my-page/report.md. Skip init if you already have Markdown.
-npx --yes agentic-report@1.1.0 build ./my-page/report.md --output ./my-page.html
+npx --yes agentic-report@1.2.0 build ./my-page/report.md --output ./my-page.html
 ```
 
 For one series of values from JSON, look up `plot` in the skill’s `references/catalog.md`. For several Markdown cards, start each with a level-three heading inside one `cards` block. The examples illustrate syntax. Choose the content and layout for your reader.
@@ -68,7 +68,7 @@ If you do not want to execute the published `agentic-report` npm package, clone 
 inspect the repository, run its checks, and invoke the compiled CLI directly:
 
 ```sh
-git clone --branch v1.1.0 --depth 1 https://github.com/witqq/agentic-report.git
+git clone --branch v1.2.0 --depth 1 https://github.com/witqq/agentic-report.git
 cd agentic-report
 git rev-parse HEAD
 git tag --points-at HEAD
@@ -112,6 +112,9 @@ Open `report-atlas/index.html` to compare actual pages. A separately installed s
 
 ## Show how a rule changes the result
 
+Try [Linked views](extensions/linked-views/README.md). Which conveyor takes a parcel weighing exactly 10 kg?
+Switch from `<` to `≤` and follow the answer back through both listings. In the local atlas search for `parcel-route`.
+
 In the [print shop](examples/directed-change-event/technical-views/policy.md), a batch of twenty qualifies for a discount in one calculation and misses it in another. The reader can step back to the condition, compare the amounts and copy the original code. A [composition](skills/agentic-report/references/directed-scenes.md) keeps the code, values and labelled paths together. For a changing measurement, a [chart](docs/AGENT-REFERENCE.md#data-visualizations) leaves gaps where a reading is missing and supplies a printable table.
 
 To locate the condition in the installed example, use the absolute entry of `policy.md` from `agentic-report examples --json` in place of the path below.
@@ -124,7 +127,7 @@ The result identifies `formula`, line 6 and the expression `count >= 20`. Inspec
 
 ## Local living document
 
-Run `npx --yes agentic-report@1.1.0 serve ../my-page --human` from the author Codex session. A reviewed checkout uses `pnpm build`, then `node dist/node/cli.js serve ../my-page --human`. Open the printed URL,
+Run `npx --yes agentic-report@1.2.0 serve ../my-page --human` from the author Codex session. A reviewed checkout uses `pnpm build`, then `node dist/node/cli.js serve ../my-page --human`. Open the printed URL,
 select text and choose **Ask agent** to write beside the passage, or send a general chat question. Waiting
 questions show their order and can be cancelled immediately; the chat panel also offers width and visual
 settings. The same agent receives the questions, streams its reply and edits original sources; valid rebuilt
@@ -410,7 +413,8 @@ pages, and `agentic-report examples` lists them: [`key-figure`](extensions/key-f
 [`product-theatre`](extensions/product-theatre/README.md) (a block and a provider),
 [`loom`](extensions/loom/README.md) and
 [`focus-frame`](extensions/focus-frame/README.md) (effects) and
-[`slo-budget`](extensions/slo-budget/README.md) and [compare cases](extensions/compare-cases/README.md) (islands). When to extend and which level to take is in
+[`slo-budget`](extensions/slo-budget/README.md), [compare cases](extensions/compare-cases/README.md)
+and [linked views](extensions/linked-views/README.md) (islands). When to extend and which level to take is in
 the skill's [extensions reference](skills/agentic-report/references/extensions.md).
 
 ### Pages served on the web

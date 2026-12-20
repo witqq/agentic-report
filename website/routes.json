@@ -2283,6 +2283,60 @@
       "href": "extensions/compare-cases/walk.yaml",
       "source": "../extensions/compare-cases/walk.yaml",
       "kind": "copy"
+    },
+    {
+      "id": "linked-views",
+      "href": "extensions/linked-views/index.html",
+      "source": "../extensions/linked-views/parcel.md",
+      "kind": "page"
+    },
+    {
+      "id": "extension-linked-views",
+      "href": "extensions/linked-views/README.md",
+      "source": "../extensions/linked-views/README.md",
+      "kind": "copy"
+    },
+    {
+      "id": "source-extensions-linked-views-model-css",
+      "href": "extensions/linked-views/model.css",
+      "source": "../extensions/linked-views/model.css",
+      "kind": "copy"
+    },
+    {
+      "id": "source-extensions-linked-views-model-js",
+      "href": "extensions/linked-views/model.js",
+      "source": "../extensions/linked-views/model.js",
+      "kind": "copy"
+    },
+    {
+      "id": "source-extensions-linked-views-parcel-html",
+      "href": "extensions/linked-views/parcel.html",
+      "source": "../extensions/linked-views/parcel.html",
+      "kind": "copy"
+    },
+    {
+      "id": "source-extensions-linked-views-parcel-yaml",
+      "href": "extensions/linked-views/parcel.yaml",
+      "source": "../extensions/linked-views/parcel.yaml",
+      "kind": "copy"
+    },
+    {
+      "id": "source-extensions-linked-views-parcel-md",
+      "href": "extensions/linked-views/parcel.md",
+      "source": "../extensions/linked-views/parcel.md",
+      "kind": "copy"
+    },
+    {
+      "id": "source-extensions-linked-views-parcel-ru-md",
+      "href": "extensions/linked-views/parcel.ru.md",
+      "source": "../extensions/linked-views/parcel.ru.md",
+      "kind": "copy"
+    },
+    {
+      "id": "source-extensions-linked-views-boundary-md",
+      "href": "extensions/linked-views/boundary.md",
+      "source": "../extensions/linked-views/boundary.md",
+      "kind": "copy"
     }
   ]
 }

@@ -3,7 +3,7 @@ name: agentic-report
 description: Build or revise a local HTML page in Markdown. Use for landing pages, visual stories, reports, research, diagrams, code reviews, dashboards, forms, slides and local discussion with Codex. Delivers an offline file or folder. Remote hosting, collaborative editing, deployment and custom application development are outside this skill.
 license: MIT
 metadata:
-  version: '1.1.0'
+  version: '1.2.0'
   homepage: https://agentic-report.witqq.dev/
   compatibility: Node.js 24.18.0 or newer. The first npx run needs registry access. Optional snapshots need Playwright and Chromium.
 ---
@@ -29,7 +29,7 @@ A sample may illustrate the clarity, tone or scope the author wants. Keep the qu
 **Create.** Start `report.md` with `# Heading` and a paragraph. Keep assets beside it. Use the CLI from the same installation. In a source checkout, run `pnpm build` and use `node dist/node/cli.js` from that checkout for all commands. For a standalone skill, use the matching release (source contract 2 in `schema --json`).
 
 ```sh
-npx --yes agentic-report@1.1.0 build ./report.md --output ./page.html --json
+npx --yes agentic-report@1.2.0 build ./report.md --output ./page.html --json
 ```
 
 For a new folder, `init ./my-page --starter <category> --title "Your title"` starts with a layout and heading. Choose `document`, `landing`, `dashboard`, `answer` or `presentation`. Without `--title` you get a filled example. Reuse an established structure when it fits. Replace sample claims, links and assets. See [categories](references/playbook.md) and [composition](references/compose.md).
@@ -62,10 +62,12 @@ When a reader needs to test a prediction, [compare two cases on a shared timelin
 
 For a model that must acknowledge an exact state, [expose a named area](references/extensions.md#share-a-model-state).
 
+When the reader can change an input or a rule and trace a reply, use [Linked views](references/extensions.md#linked-views). The same model can supply a recording.
+
 For one technique use `examples --id <id>`. For the full collection use the [atlas](references/atlas.md), `examples --json` or the [gallery builder](scripts/build-atlas.mjs) with `--out ./gallery`.
 
 ## Deliver or check
 
-Read the opening through to the close without the conversation. Restore any knowledge the page silently borrows from the brief. For each conclusion, read the passage that supports it. If the reader has to guess how the fact leads to the conclusion, explain the step or qualify the claim. Can the reader tell which choices remain open and which claims the examples support? Open the result from disk where possible. Try the action that matters. Inspect risky views such as a dense table on a phone or a changing scene with reduced motion. For a requested snapshot use `npx --yes -p agentic-report@1.1.0 -p playwright@1.66.0 agentic-report snapshot ./report.md --out ./shots --widths 390,1440`. For exact delivered bytes, replace the source with the finished file or folder and add `--from-build <contentHash>` from your own build result. See [process](references/process.md) for browser setup, private builds, delivery and targeted verification. [Design advice](references/design-rules.md) helps resolve visible problems. No separate brief, checklist, variations or review round are required for an ordinary request.
+Read the opening through to the close without the conversation. Restore any knowledge the page silently borrows from the brief. For each conclusion, read the passage that supports it. If the reader has to guess how the fact leads to the conclusion, explain the step or qualify the claim. Can the reader tell which choices remain open and which claims the examples support? Open the result from disk where possible. Try the action that matters. Inspect risky views such as a dense table on a phone or a changing scene with reduced motion. For a requested snapshot use `npx --yes -p agentic-report@1.2.0 -p playwright@1.66.0 agentic-report snapshot ./report.md --out ./shots --widths 390,1440`. For exact delivered bytes, replace the source with the finished file or folder and add `--from-build <contentHash>` from your own build result. See [process](references/process.md) for browser setup, private builds, delivery and targeted verification. [Design advice](references/design-rules.md) helps resolve visible problems. No separate brief, checklist, variations or review round are required for an ordinary request.
 
 Return the artifact path, the key result and relevant limitations. If a linked export changes, rebuild and revisit affected claims. Use `--format directory` for larger media and deliver the whole folder. For a requested comparison to a build, `node scripts/handover.mjs ./report.md --artifact ./page.html` compares the file or the entire output folder, including its assets. Add `--code` for an explicit syntax colour check. The separate [strict workflow](references/process.md#strict-review) uses `init --brief` and `handover.mjs --strict`. When asked only to assess an existing page, report concrete issues and their effect within that scope.

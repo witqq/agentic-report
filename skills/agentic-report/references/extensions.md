@@ -289,6 +289,22 @@ if (d) {
 
 Measure mounted text after fonts settle. Use `sceneRect(ctx.measure.rect(host))` to convert a page measurement to `{x,y,w,h}` and subtract the stage origin before working locally. Include each returned `bounds` among the next label's obstacles. Placement tries `start`, `middle` (default) or `end` first. An empty path or undefined label means no candidate fit. Clear the old drawing and keep the text alternative. Routing can extend beyond the stage, so check the path against the available margins.
 
+## Linked views
+
+For a fixed relationship, use a diagram. When readers need to change a value or a rule and see which
+branch returns a result, start from [Linked views](../../../extensions/linked-views/README.md).
+For a fixed baseline beside an alternative, use [Compare cases](#compare-cases).
+Use [video](compose.md#show-a-recording) when the timing or the order of real actions matters.
+
+Find `parcel-route` under `extensions` in `agentic-report examples --json`. Copy the folder into the
+source root and declare its `parcel.yaml` manifest. In the HTML entry adapt the inputs, rules,
+participants and steps. Keep the selected participant's identity when the reply reverses the roles.
+Show the rule before the outcome. Compare both active lines, the value table and the reply at the
+boundary and on each side. Give the complete answer in the island's Markdown body too.
+
+For Agentic Screencast use the same built page. [Sample](#share-a-model-state) the named active line
+`line-router` on both sides of the transfer, rewind and check that the later answer disappears.
+
 ## Compare cases
 
 For two fixed images use `compare`. When the reader can test a prediction, start with the
@@ -317,6 +333,7 @@ copy its folder beside your page.
 | `loom`                                                      | `extensions/loom`            | 2         | a local effect: each host has its own geometry and progress, and states that exist in every render mode |
 | `focus-frame`                                               | `extensions/focus-frame`     | 2         | a small WebGL effect on a section image, with token colours and matching 2D/still rendering             |
 | `compare-capacity`, `compare-walk`, `compare-subscriptions` | `extensions/compare-cases`   | 3         | compare a fixed case with a variable input on a shared timeline                                         |
+| `parcel-route`                                              | `extensions/linked-views`    | 3         | follow one participant through a request and its reply while varying an input or a rule                 |
 | `slo-budget`                                                | `extensions/slo-budget`      | 3         | an island: theme tokens, language, reported height, `renderAt`, and a static body with the page's case  |
 
 Each README says when to use the extension and when not, lists its attributes and describes its static

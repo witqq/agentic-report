@@ -12,7 +12,8 @@
  * `width { px, frame }` — ширину своей краски при данной ширине рамки. Рамка острова, содержимое
  * которого заметно уже рамки, облегает его (поиск ниже): пустой полосы внутри рамки справа нет; при смене
  * ширины рисунка рамка сначала снова получает всю ширину, и остров меряется заново.
- * Пока остров не ответил `ready`, читатель видит статичное тело; печать видит его всегда.
+ * Каждое новое окно рамки сообщает `ready`. После `init` и измерения высоты оно отвечает
+ * `initialized`. До этого виден статический текст. При печати он виден всегда.
  */
 
 import { THEME_TOKENS } from '../authoring/theme-tokens.js';
@@ -159,9 +160,13 @@ function hydrate(figure: HTMLElement): void {
   frame.title =
     figure.querySelector('figcaption')?.textContent?.trim() || figure.dataset.islandName || '';
   const fixedHeight = figure.dataset.islandHeight !== undefined;
-  let ready = false;
+  // Reattaching a saved locale recreates the frame's browsing context.
+  // Only that context can acknowledge its own init and initial height.
+  let initializing: Window | null = null;
+  let active: Window | null = null;
+  const ready = (): boolean => active !== null && active === frame.contentWindow;
   const send = (message: Record<string, unknown>): void => {
-    if (!ready) return;
+    if (!ready()) return;
     frame.contentWindow?.postMessage({ protocol: PROTOCOL, version: VERSION, ...message }, '*');
   };
   /*
@@ -192,7 +197,7 @@ function hydrate(figure: HTMLElement): void {
   };
   const hugReport = (px: number, across: number): void => {
     // До `init` остров ещё не построил содержимое: мерить нечего.
-    if (!ready || !Number.isFinite(px) || px <= 0 || !Number.isFinite(across)) return;
+    if (!ready() || !Number.isFinite(px) || px <= 0 || !Number.isFinite(across)) return;
     figure.dataset.islandInk = String(Math.round(px));
     const room = figure.clientWidth;
     // A seekable model needs its entire drawing area even at the first state.
@@ -215,7 +220,7 @@ function hydrate(figure: HTMLElement): void {
   };
   let lastTime: number | undefined;
   const renderAt = (t: number) => {
-    if (!ready) return;
+    if (!ready()) return;
     lastTime = t;
     send({ type: 'renderAt', t });
   };
@@ -263,11 +268,12 @@ function hydrate(figure: HTMLElement): void {
             resolve(value);
           },
         };
-        if (ready) pending.start();
+        if (ready()) pending.start();
       }),
   );
   let lastTheme = '';
   const sendTheme = (): void => {
+    if (!ready()) return;
     const payload = { tokens: tokens(figure), scheme: scheme() };
     const key = JSON.stringify(payload);
     if (key === lastTheme) return;
@@ -275,7 +281,8 @@ function hydrate(figure: HTMLElement): void {
     send({ type: 'theme', ...payload });
   };
   window.addEventListener('message', (event) => {
-    if (event.source !== frame.contentWindow) return;
+    const source = frame.contentWindow;
+    if (!source || event.source !== source) return;
     const message = event.data as IslandMessage | null;
     if (
       message === null ||
@@ -290,18 +297,30 @@ function hydrate(figure: HTMLElement): void {
       return;
     }
     if (message.type === 'ready') {
-      if (ready) return;
+      if (ready() || initializing === source) return;
+      initializing = source;
+      lastTime = undefined;
       if (message.sample === true) figure.dataset.islandSample = 'enabled';
-      ready = true;
       const payload = { tokens: tokens(figure), scheme: scheme() };
       lastTheme = JSON.stringify(payload);
-      send({
-        type: 'init',
-        ...payload,
-        language: document.documentElement.lang,
-        reducedMotion: reducedMotion(),
-      });
+      source.postMessage(
+        {
+          protocol: PROTOCOL,
+          version: VERSION,
+          type: 'init',
+          ...payload,
+          language: document.documentElement.lang,
+          reducedMotion: reducedMotion(),
+        },
+        '*',
+      );
+      return;
+    }
+    if (message.type === 'initialized' && initializing === source) {
+      active = source;
+      initializing = null;
       figure.dataset.islandState = 'live';
+      sendTheme();
       pending?.start();
       return;
     }
@@ -345,7 +364,11 @@ function hydrate(figure: HTMLElement): void {
 }
 
 function schedule(figure: HTMLElement): void {
-  if (figure.dataset.islandScheduled !== undefined) return;
+  if (figure.dataset.islandScheduled !== undefined) {
+    // A reinserted frame shows the static answer until its new document is initialized.
+    if (figure.dataset.islandState === 'live') figure.dataset.islandState = 'loading';
+    return;
+  }
   figure.dataset.islandScheduled = '';
   switch (figure.dataset.hydrate) {
     case 'load':

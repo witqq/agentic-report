@@ -168,6 +168,7 @@ Companion pages and edition pairs belong to their parent example; translations r
 | compare-capacity      | island: Compare batch admission at three loads on one capacity scale.                                                                                                                               | [README](../../../extensions/compare-cases/README.md), [capacity.md](../../../extensions/compare-cases/capacity.md), [capacity-boundary.md](../../../extensions/compare-cases/capacity-boundary.md)             |
 | compare-subscriptions | island: Trace one operation under different cancellation policies and numbers of owners.                                                                                                            | [README](../../../extensions/compare-cases/README.md), [subscription.md](../../../extensions/compare-cases/subscription.md), [ownership.md](../../../extensions/compare-cases/ownership.md)                     |
 | compare-walk          | island: Compare arrival times against a strict closing time.                                                                                                                                        | [README](../../../extensions/compare-cases/README.md), [walk.md](../../../extensions/compare-cases/walk.md), [walk-boundary.md](../../../extensions/compare-cases/walk-boundary.md)                             |
+| parcel-route          | island: Compare a routing rule on the same input and follow a transfer between two participants.                                                                                                    | [README](../../../extensions/linked-views/README.md), [parcel.md](../../../extensions/linked-views/parcel.md), [boundary.md](../../../extensions/linked-views/boundary.md)                                      |
 | slo-budget            | island: An error-budget calculator the reader fills in, showing how much of the budget is spent and when it runs out at the current pace.                                                           | [README](../../../extensions/slo-budget/README.md), [example-incident.md](../../../extensions/slo-budget/example-incident.md), [example-guide.md](../../../extensions/slo-budget/example-guide.md)              |
 
 ## Complete source files
@@ -414,6 +415,14 @@ Original example and extension files, including companions, partials, data and m
 - [extensions/key-figure/example-quarterly.md](../../../extensions/key-figure/example-quarterly.md)
 - [extensions/key-figure/extension.yaml](../../../extensions/key-figure/extension.yaml)
 - [extensions/key-figure/template.md](../../../extensions/key-figure/template.md)
+- [extensions/linked-views/README.md](../../../extensions/linked-views/README.md)
+- [extensions/linked-views/boundary.md](../../../extensions/linked-views/boundary.md)
+- [extensions/linked-views/model.css](../../../extensions/linked-views/model.css)
+- [extensions/linked-views/model.js](../../../extensions/linked-views/model.js)
+- [extensions/linked-views/parcel.html](../../../extensions/linked-views/parcel.html)
+- [extensions/linked-views/parcel.md](../../../extensions/linked-views/parcel.md)
+- [extensions/linked-views/parcel.ru.md](../../../extensions/linked-views/parcel.ru.md)
+- [extensions/linked-views/parcel.yaml](../../../extensions/linked-views/parcel.yaml)
 - [extensions/loom/README.md](../../../extensions/loom/README.md)
 - [extensions/loom/effect.mjs](../../../extensions/loom/effect.mjs)
 - [extensions/loom/example-craft.md](../../../extensions/loom/example-craft.md)

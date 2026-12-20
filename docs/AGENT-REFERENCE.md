@@ -9,9 +9,9 @@ Use Node.js 24.18.0 or newer. Initialize a suitable packaged starter, replace it
 once, and open the result:
 
 ```bash
-npx --yes agentic-report@1.1.0 init ./my-report --starter document --json
+npx --yes agentic-report@1.2.0 init ./my-report --starter document --json
 # Edit ./my-report/report.md and its local assets.
-npx --yes agentic-report@1.1.0 build ./my-report --output ./my-report.html --json
+npx --yes agentic-report@1.2.0 build ./my-report --output ./my-report.html --json
 ```
 
 Open `my-report.html` through `file://`. Build runs the complete source and render preparation before
@@ -1383,6 +1383,7 @@ its manifest:
 | [`loom`](../extensions/loom/README.md)                       | effect                                | cloth woven beside a section as the reader goes through it         |
 | [`focus-frame`](../extensions/focus-frame/README.md)         | effect                                | a small WebGL frame around an image with 2D and still fallbacks    |
 | [Compare cases](../extensions/compare-cases/README.md)       | island                                | keep a baseline visible while trying a new input or ownership rule |
+| [Linked views](../extensions/linked-views/README.md)         | island                                | follow a request and reply while varying the input or rule         |
 | [`slo-budget`](../extensions/slo-budget/README.md)           | island                                | an error-budget calculator with a static body for print            |
 
 When to extend at all and how to choose the level is in the skill's
