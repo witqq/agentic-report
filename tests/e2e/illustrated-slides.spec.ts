@@ -99,6 +99,46 @@ for (const format of ['single-file', 'directory'] as const) {
           article.style.paddingTop = '1100px';
         });
         await expect(slide.locator('.semantic-appear')).toBeInViewport();
+        // Manual scrolling keeps the fragment. A hashchange-only controller
+        // leaves the reader at the link and ignores the next arrow key.
+        const back = page.getByRole('link', { name: 'Back' });
+        await page.locator('#detail').evaluate((detail) => {
+          detail.style.marginTop = '120vh';
+        });
+        const historyLength = await page.evaluate(() => history.length);
+        for (const width of [1280, 375]) {
+          await page.setViewportSize({ width, height: 700 });
+          for (const byKey of [true, false]) {
+            await back.scrollIntoViewIfNeeded();
+            await expect(slide).not.toBeInViewport();
+            await expect(page).toHaveURL(/#rings\/1$/u);
+            if (byKey) await back.press('Enter');
+            else await back.click();
+            await expect(page.locator('#tour [data-deck-stage]')).toBeFocused();
+            await expect(slide.locator('.semantic-appear')).toBeInViewport();
+            await page.keyboard.press('ArrowRight');
+            await expect(page.locator('#finish')).toBeVisible();
+            await page.keyboard.press('ArrowLeft');
+            await expect(slide.locator('.semantic-appear')).toBeVisible();
+          }
+        }
+        expect(await page.evaluate(() => history.length)).toBe(historyLength);
+        // A later instant scroll can silently cancel the page's motion policy.
+        await page.emulateMedia({ reducedMotion: 'no-preference' });
+        await back.scrollIntoViewIfNeeded();
+        const positions = await back.evaluate(async (link: HTMLAnchorElement) => {
+          const samples = [window.scrollY];
+          link.click();
+          while (document.documentElement.hasAttribute('data-reading-travel')) {
+            await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+            samples.push(window.scrollY);
+          }
+          return samples;
+        });
+        expect(new Set(positions).size).toBeGreaterThan(2);
+        await expect(slide.locator('.semantic-appear')).toBeInViewport();
+        await expect(page.locator('#tour [data-deck-stage]')).toBeFocused();
+        await page.emulateMedia({ reducedMotion: 'reduce' });
       }
       await page.setViewportSize({ width: 375, height: 700 });
       await page.reload();

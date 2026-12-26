@@ -490,14 +490,34 @@ export function installReadingPosition(page: HTMLElement, still: MediaQueryList)
         event.metaKey ||
         event.ctrlKey ||
         event.shiftKey ||
-        event.altKey ||
-        ownAnchors()
+        event.altKey
       )
         return;
       const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
       if (!(link instanceof HTMLAnchorElement)) return;
       const href = link.getAttribute('href') ?? '';
       if (link.target !== '' && link.target !== '_self') return;
+      // Activating the current fragment emits no hashchange. The reader may
+      // have scrolled away or paged a nested deck without changing the URL.
+      if (
+        href.startsWith('#') &&
+        link.hash === window.location.hash &&
+        !link.hasAttribute('download')
+      ) {
+        const addressed = pageHash(link.hash, true);
+        const stage = addressed?.matches('[data-slide], [data-deck-stage]')
+          ? addressed.closest<HTMLElement>('[data-deck-stage]')
+          : null;
+        if (stage && page.contains(stage)) {
+          event.preventDefault();
+          stage.dispatchEvent(new Event('agentic-report:revisit'));
+          if (ownAnchors() || stage.closest('[data-deck-covering]'))
+            stage.scrollIntoView({ block: 'nearest' });
+          else landOnTarget(stage, !still.matches, false);
+          return;
+        }
+      }
+      if (ownAnchors()) return;
       const target = pageHash(href);
       if (target === undefined || !page.contains(target)) return;
       openAround(target);

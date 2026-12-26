@@ -28,7 +28,7 @@ const lead = [
   '',
   '::::::section{title="Puzzle" id="puzzle"}',
 ];
-const inside = [...lead, deck, '::::::'].join('\n');
+const inside = [...lead, '[By position](#lesson%2F2)', '', deck, '::::::'].join('\n');
 const note = (text: string) => '<!-- fragment: answer -->\n' + text + '\n<!-- /fragment -->';
 
 for (const slides of [false, true]) {
@@ -142,6 +142,17 @@ for (const slides of [false, true]) {
       await page.goto(url + '#lesson%2F2');
       await expect(page.locator('#rings')).toBeVisible();
       await expect(answer).toBeHidden();
+      if (slides) {
+        // The inner deck leaves the outer URL alone. Scrolling to its stage
+        // without actually selecting the second slide would be insufficient.
+        await page.locator('#lesson [data-deck-stage]').press('ArrowLeft');
+        await expect(page.locator('#rings')).toBeHidden();
+        await expect(page).toHaveURL(/#lesson%2F2$/u);
+        await page.getByRole('link', { name: 'By position' }).press('Enter');
+        await expect(page.locator('#lesson [data-deck-stage]')).toBeFocused();
+        await expect(page.locator('#rings')).toBeVisible();
+        await expect(answer).toBeHidden();
+      }
       await page.goto(url + '#rings%2F1');
       await expect(answer).toBeVisible();
       await page.goto(url + '#%ZZ');

@@ -273,16 +273,16 @@ function installDeck(
   });
 
   // `#deck-id/3` opens the third slide of that deck; `#deck-id` alone keeps its first.
-  const fromHash = (): void => {
+  const selectAddress = (): boolean => {
     const match = slideAddress(window.location.hash);
     if (covering()) {
       const target = match ? document.getElementById(match.id) : null;
       if (!deck.contains(target)) leave(target);
     }
-    if (!match) return;
+    if (!match) return false;
     const named = slides.findIndex((slide) => slide.id === match.id);
-    if (named < 0 && (match.id !== deck.id || !match.position)) return;
-    openAround(deck);
+    if (named < 0 && (match.id !== deck.id || !match.position)) return false;
+    openAround(stage);
     controller.show(
       named >= 0
         ? { slide: named, step: match.position ?? 0 }
@@ -291,9 +291,14 @@ function installDeck(
     );
     // Step addresses have no literal DOM anchor to receive the reader's next key.
     stage.focus({ preventScroll: true });
-    deck.scrollIntoView({ block: 'start' });
+    return true;
+  };
+  const fromHash = (): void => {
+    if (selectAddress()) deck.scrollIntoView({ block: 'start' });
   };
   window.addEventListener('hashchange', fromHash, { signal });
+  // The link handler owns scrolling on a repeated address.
+  stage.addEventListener('agentic-report:revisit', selectAddress, { signal });
   controller.show({ slide: 0, step: 0 }, { instant: true });
   fromHash();
 
