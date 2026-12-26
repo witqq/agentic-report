@@ -4,7 +4,7 @@
 //   node scripts/prose-check.mjs <page-source>
 //
 // <page-source> is what `build` accepts: a Markdown file (read with the partials it includes) or a page
-// directory (every Markdown file in it except brief.md and checklist.md). Each file is checked against the
+// directory (excluding brief.md and checklist.md). Each file is checked against the
 // catalogue of its language — frontmatter `language`, then a `.ru.md`/`.en.md` name, then its letters:
 // references/prose-ru.md or references/prose-en.md. Prints one JSON document and exits 1 while a
 // blocking finding remains. Every finding has the shape design-check's advice has — { rule, id, message,
@@ -34,6 +34,12 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { confinedFile, includeFile, pageSource, readPageMarkdown } from './source-files.mjs';
+import {
+  indexFragmentRanges,
+  markdownCodeLines,
+  markdownIncludes,
+  normalizePackageRelativePosixReference,
+} from './fragment-selection.mjs';
 import { isCliEntry } from './cli-entry.mjs';
 
 const skillRoot = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
@@ -872,20 +878,13 @@ export function readProse(source) {
     else single('title', index + 1, value, value);
   }
 
-  let fence;
+  const codeLines = markdownCodeLines(lines.slice(end).join('\n'));
   for (let index = end; index < lines.length; index += 1) {
     const raw = lines[index];
     const lineNumber = index + 1;
-    const marker = /^\s*(`{3,}|~{3,})/u.exec(raw)?.[1];
-    if (fence !== undefined) {
-      if (marker !== undefined && marker[0] === fence[0] && marker.length >= fence.length)
-        fence = undefined;
-      continue;
-    }
-    if (marker !== undefined) {
+    if (codeLines.has(lineNumber - end)) {
       close();
       closeList();
-      fence = marker;
       continue;
     }
     for (const match of raw
@@ -1228,25 +1227,85 @@ async function markdownIn(directory) {
     .sort();
 }
 
-async function withIncludes(file, directory, seen = new Set()) {
-  const canonical = await confinedFile(file, directory, { markdown: true });
-  if (canonical === undefined || seen.has(canonical)) return [];
-  seen.add(canonical);
-  const text = await readPageMarkdown(canonical, directory);
-  const found = [canonical];
-  for (const match of text.matchAll(/\{\{\s*include:\s*([^}\s]+)\s*\}\}/gu))
-    found.push(...(await withIncludes(includeFile(match[1], directory), directory, seen)));
-  return found;
+function fragmentError(message, source) {
+  return new Error(
+    `${source.file}:${source.line}: ${message} Check the fragment key and its markers.`,
+  );
+}
+
+/** Preserve line numbers for findings and switches without exposing adjacent text to prose rules. */
+function selectedText({ text, ranges }) {
+  if (ranges.has(undefined)) return text;
+  let cursor = 0;
+  let result = '';
+  for (const { start, end } of [...ranges.values()].sort((a, b) => a.start - b.start)) {
+    result += text.slice(cursor, start).replace(/[^\n]/gu, '') + text.slice(start, end);
+    cursor = end;
+  }
+  return result;
+}
+
+async function pagePassages(source) {
+  const { resolved, directory, isDirectory } = await pageSource(source);
+  const inputs = new Map();
+  const texts = new Map();
+  async function visit(file, key, include) {
+    const canonical = await confinedFile(file, directory, { markdown: true });
+    if (canonical === undefined) {
+      if (key !== undefined) throw fragmentError('Missing Markdown file.', include);
+      return;
+    }
+    let input = inputs.get(canonical);
+    if (!input) {
+      const text = texts.get(canonical) ?? (await readPageMarkdown(canonical, directory));
+      input = { text, ranges: new Map() };
+      inputs.set(canonical, input);
+    }
+    if (input.ranges.has(key)) return;
+    const { text } = input;
+    let range = { start: 0, end: text.length };
+    if (key !== undefined) {
+      input.select ??= indexFragmentRanges(text, canonical, fragmentError);
+      range = input.select(key, include);
+    }
+    input.ranges.set(key, range);
+    for (const part of markdownIncludes(text.slice(range.start, range.end))) {
+      await visit(includeFile(part.partialReference, directory), part.key, {
+        file: canonical,
+        get line() {
+          return text.slice(0, range.start + part.matchStart).split('\n').length;
+        },
+      });
+    }
+  }
+
+  if (!isDirectory) await visit(resolved);
+  else {
+    const files = await markdownIn(directory);
+    // A directory may hold independent pages and translations. Classify partials by name
+    // without resolving any link. Only visit() follows links inside the selected ranges.
+    const partials = new Set();
+    for (const file of files) {
+      const text = await readPageMarkdown(file, directory);
+      texts.set(file, text);
+      for (const { partialReference } of markdownIncludes(text)) {
+        const relative = normalizePackageRelativePosixReference(partialReference);
+        if (relative.ok) partials.add(path.resolve(directory, relative.value));
+      }
+    }
+    const entry = ['report.md', 'index.md']
+      .map((name) => path.join(directory, name))
+      .find((file) => files.includes(file));
+    if (entry) await visit(entry);
+    for (const file of files) if (!inputs.has(file) && !partials.has(file)) await visit(file);
+  }
+  return { directory, inputs };
 }
 
 /** The files of a page source and the directory its brief lives in. */
 export async function pageFiles(source) {
-  const { resolved, directory, isDirectory } = await pageSource(source);
-  const seen = new Set();
-  const files = [];
-  for (const file of isDirectory ? await markdownIn(directory) : [resolved])
-    files.push(...(await withIncludes(file, directory, seen)));
-  return { directory, files };
+  const { directory, inputs } = await pagePassages(source);
+  return { directory, files: [...inputs.keys()] };
 }
 
 export async function knownRules() {
@@ -1258,16 +1317,16 @@ export async function knownRules() {
 }
 
 export async function checkPage(source) {
-  const { directory, files } = await pageFiles(source);
-  if (files.length === 0) throw new Error(`No Markdown page source found at ${source}.`);
+  const { directory, inputs } = await pagePassages(source);
+  if (inputs.size === 0) throw new Error(`No Markdown page source found at ${source}.`);
   const rules = await knownRules();
   const briefPath = path.join(directory, 'brief.md');
   const briefText = await readPageMarkdown(briefPath, directory, { optional: true });
   const { switchedOff, rejected } = parseProseSwitches(briefText, rules);
   const findings = [];
   const languages = {};
-  for (const file of files) {
-    const text = await readPageMarkdown(file, directory);
+  for (const [file, input] of inputs) {
+    const text = selectedText(input);
     const relative = path.relative(directory, file).split(path.sep).join('/');
     const language = detectLanguage(text, file);
     languages[relative] = language;

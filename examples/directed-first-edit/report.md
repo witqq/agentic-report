@@ -15,6 +15,8 @@ topbar: false
 
 [English source](report.md) · [Russian source](report.ru.md)
 
+<!-- fragment: sequence -->
+
 ::::composition{id="first-edit" title="Keep the glow. Change the shadow." kind="diagram-code"}
 :::object{id="layout" title="Layout owns the original" role="source"}
 **Glow + shadow**
@@ -39,3 +41,4 @@ shape.effects = next;
 ::cue{at="b3" action="focus" target="command" lines="2-3"}
 ::cue{at="b4" action="compare" target="layout" to="shape"}
 ::::
+<!-- /fragment -->

@@ -260,7 +260,6 @@
 
 @layer components {
   @media (max-width: 56.99rem) {
-    /* biome-ignore lint/style/noDescendingSpecificity: the phone padding and the desktop landing grid set different properties */
     :root[data-theme-topbar='ledger'] .report-shell,
     :root[data-theme-landing='ledger'][data-layout='landing'] .report-shell {
       padding-top: 0.25rem;

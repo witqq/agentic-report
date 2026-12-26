@@ -14,6 +14,7 @@ import type { Element, ElementContent, Root, RootContent, Text } from 'hast';
 import type { Plugin } from 'unified';
 
 import type { PageLocaleChoice } from '../authoring/registry.js';
+import { slideStepOf } from '../blocks/slide-steps.js';
 import type { EditionBlockChange, EditionChanges, EditionSectionChange } from '../contracts.js';
 import { packageStrings, type EditionStrings } from '../localization.js';
 import { shapeTable } from '../render/tables.js';
@@ -98,7 +99,6 @@ export const rehypeEditionCapture: Plugin<[EditionCollector], Root> = (collector
 };
 
 export const rehypeEdition: Plugin<[EditionPassOptions], Root> = (options) => (tree) => {
-  flattenFragments(tree);
   const collected = collectEdition(tree, {
     targets: options.targets,
     sectionIds: options.sectionIds(),
@@ -144,26 +144,6 @@ export const rehypeEdition: Plugin<[EditionPassOptions], Root> = (options) => (t
 };
 
 type Parent = Root | Element;
-
-/**
- * Подсветка кода заменяет блок фрагментом (`root` внутри дерева). Сериализация печатает фрагмент как
- * его детей; здесь он раскрывается на месте, чтобы обход видел блок кода обычным элементом.
- */
-function flattenFragments(node: Parent): void {
-  const children: (ElementContent | RootContent)[] = [];
-  let changed = false;
-  for (const child of node.children as (ElementContent | RootContent | Root)[]) {
-    if (child.type === 'root') {
-      changed = true;
-      flattenFragments(child);
-      children.push(...child.children);
-      continue;
-    }
-    if (child.type === 'element') flattenFragments(child);
-    children.push(child);
-  }
-  if (changed) node.children = children as typeof node.children;
-}
 
 class Decorator {
   private readonly parents = new Map<ElementContent | RootContent, Parent>();
@@ -758,7 +738,14 @@ class Decorator {
           )
           .replace(': → ', ': '),
       ),
-      ...(block.media ?? []).map((media) => this.strings.image(media.alt)),
+      ...(block.media ?? []).flatMap((media) => {
+        if (media.kind === 'strip') return [];
+        if (media.kind === 'video') {
+          if (block.kind === 'directive:video' && block.text) return [];
+          return [media.alt || this.strings.kind('directive:video')];
+        }
+        return [this.strings.image(media.alt)];
+      }),
     ];
     if (parts.length > 0)
       content.push(
@@ -924,10 +911,15 @@ class Decorator {
     const walk = (node: Parent, slide: string | undefined, step: string | undefined): void => {
       for (const child of node.children) {
         if (child.type !== 'element') continue;
+        // Embedded slides open around the actual changed block. Numeric presentation
+        // addresses would point outside the deck and lose both its owner and step.
         const ownSlide =
-          typeof child.properties.dataSlide === 'string' ? child.properties.dataSlide : slide;
-        const ownStep =
-          typeof child.properties.dataStep === 'string' ? child.properties.dataStep : step;
+          child.properties.dataDeck !== undefined || child.properties.dataSemantic === 'slide'
+            ? undefined
+            : typeof child.properties.dataSlide === 'string'
+              ? child.properties.dataSlide
+              : slide;
+        const ownStep = slideStepOf(child) ?? step;
         const index = child.properties.dataEditionChange;
         if (typeof index === 'string') {
           const entry = this.entries.get(Number(index));

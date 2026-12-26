@@ -5,13 +5,13 @@ by the commands, generated schemas, and source contract below is supported.
 
 ## Build the first page
 
-Use Node.js 24.18.0 or newer. Initialize a suitable packaged starter, replace its declarative content, build
-once, and open the result:
+Use Node.js 24.18.0 or newer. For a one-off run, let `npx` fetch the current package from npm.
+The other examples assume `agentic-report` is on your path.
 
 ```bash
-npx --yes agentic-report@1.2.0 init ./my-report --starter document --json
+npx --yes agentic-report@latest init ./my-report --starter document --json
 # Edit ./my-report/report.md and its local assets.
-npx --yes agentic-report@1.2.0 build ./my-report --output ./my-report.html --json
+npx --yes agentic-report@latest build ./my-report --output ./my-report.html --json
 ```
 
 Open `my-report.html` through `file://`. Build runs the complete source and render preparation before
@@ -178,9 +178,8 @@ return one reference document and write it as a single compact JSON line. The hu
 wherever prose exists — `init`, `build`, `validate`, `fix`, `review`, `sitemap`, `snapshot`, `effect-check`, `theme`, `serve` and `examples` — and the same
 document indented for `inspect` and `schema`, whose answer is a catalog or a schema that no
 summary line can carry.
-Both projections of a run carry the same facts — every
-independent violation, each with its `file:line:column` place — so choosing prose never hides a
-violation.
+Both projections report every independent violation. Human diagnostics show the file and any
+available line and column. Use the default JSON output for structured results such as `reusedFiles`.
 
 ## Discuss a living document locally
 
@@ -229,7 +228,8 @@ plus:
   and `emptyBlocks`, how many `sections` have nothing but their title, `tables` a header and no rows, and
   `cardGroups` no cards — usually a data `each` over an empty list. These are data for the skill, not a
   judgement of the content. For pages with named objects, `structure.compositions` also carries ids, object and slot addresses, and cue attributes (including any authored expression or value). The object bodies stay private.
-- sorted distinct `observed.directives` and image/download/font occurrence counts;
+- sorted distinct `observed.directives` and image, video, download and font occurrence counts.
+  Sample PNGs count as images. Look for their JSON and PNG paths in `sourceFiles`.
 - sanitized `warnings`.
 
 The ESM equivalents are:
@@ -271,8 +271,8 @@ The equivalent ESM API is `fixReport({ input, format? })`.
 
 ## Resolve review feedback to source
 
-A generated report contains an inert review-target manifest bound to the local source graph. A versioned
-review artifact created for that report can be resolved without writing output or changing Markdown:
+A report with Review Workspace enabled contains an inert review-target manifest bound to the local
+source graph. You can resolve feedback for that report without writing output or changing Markdown.
 
 The manifest accepts at most 5,000 reviewable targets and 750,000 serialized bytes. Both bounds apply; a
 report with long source-location records can reach the byte limit before the target-count limit.
@@ -297,8 +297,8 @@ const result = await inspectReview({ input: './my-report', review: 'review.json'
 
 `parseReviewArtifact()` enforces the closed single-language version-3 and multilingual version-4 thread
 schemas. Page imports and follow-up builds require the format that page exports. Version 4 requires
-`report.locale` so inspection resolves the correct source before binding targets. A segment omits
-`selection` for a whole-block thread or carries an
+`report.locale` so inspection resolves the correct source before binding targets.
+A segment can refer to a whole block, a [media address](product/source-contract.md#media-addresses) or an
 exact selected-text anchor: full `start.target` and `end.target` references, non-negative Unicode code-point
 `offset` values, and the bounded NFC `quote`; `segment.target` equals `selection.start.target`.
 `serializeReviewArtifact()` trims and normalizes human messages to Unicode NFC, then produces canonical
@@ -314,17 +314,30 @@ instead opens visibly labelled discussion for that whole persistent region witho
 anchor; ranges crossing dynamic owners are not captured. Saved ordinary-prose ranges stay highlighted with distinct open and
 resolved treatment. Hover or tap exposes **View thread**, and each range has a focusable keyboard marker.
 
-The topbar **Review** action opens only an overlay list of current comments and prior evidence plus local
-import and one **Export review.json** action. The list never changes report geometry; choosing a bound entry
-brings its target into view and opens the same popover. The list includes whole-block discussions.
-Readers select text to create a note. A multilingual page exports
+To discuss an image, give it a paragraph of its own and press **Comment**. On a `::video` player
+the button pauses playback at the current second. On a standalone composition object or slot it
+saves that region at the displayed time. On a [strip](#compare-cuts-and-return-a-frame-comment)
+it records the selected sample. Choosing the discussion from **Review** returns to that subject.
+
+Inspect `threads[].segments[]` in the JSON result. Each entry preserves `segment.media` for a
+media comment. Use `currentTarget.source` and `currentMedia` to find a resolved subject after
+an edit. A `changed` address warrants inspection. For `missing` or `ambiguous`, check the original
+view, object, event and media files before acting. `--human` only gives counts.
+
+The **Review** badge counts unresolved threads across current and prior discussions. Open the list
+to read them, import a file or choose **Export review.json**. A reply to a prior thread continues
+it in the current revision. Resolve that thread once to clear its count. Selecting a bound entry
+brings its target into view and opens the same popover.
+A multilingual page exports
 version 4 for the active locale and keeps each locale's threads isolated across switching. Empty, whitespace-only,
 oversized, outside-report, and package-control selections create nothing.
 
-Desktop uses a non-modal list overlay; mobile uses a modal sheet. Exact state import first verifies rendered
-quotes and offsets, then restores the highlights. Stale ranges remain prior evidence rather than being
-fuzzily relocated. Continuing a changed whole-block target from the list appends a current revision segment;
-the next export retains every historical message and resolution state. Build
+Desktop uses a non-modal list overlay and mobile uses a modal sheet. Export any local comments
+before importing. A valid file for the same revision replaces the active locale's discussions.
+Import an older revision into an empty workspace. There is no automatic merge. An old text range
+opens only if its quote still matches at the saved offsets. Replying to a matched prior discussion
+from the list or by reselecting its subject appends a current revision segment.
+The next export retains every historical message and resolution state. Build
 [`../examples/review-workspace/report.md`](../examples/review-workspace/report.md), select **68% in the
 revised cohort**, create a note, close it, reopen the highlighted range, and export the result.
 
@@ -368,14 +381,26 @@ output. Exact state resumes; stale bindings remain prior evidence until the revi
 After the person reads a page and asks for changes, rebuild with the page they saw:
 
 ```sh
-agentic-report build ./my-page --output ./my-page.html --since ./my-page.html
 agentic-report inspect ./my-page --since ./my-page.html
+agentic-report build ./my-page --output ./revised.html --since ./my-page.html
 ```
 
-The new page marks what changed; the result's `changes` names sections, block kinds, statuses and source
-lines without any text. `--since` also takes the previous source, and `validate` and `snapshot` accept it.
-The contract is in [`source-contract.md`](product/source-contract.md#editions-and-changes); when to use it
-is in the skill's `references/process.md`.
+Use `changes` to find affected sections, block kinds, statuses and source lines without returning the
+text. Follow the page's change list to each use of a revised passage, including a hidden slide step.
+`--since` also takes the previous source. Both `validate` and `snapshot` accept it.
+
+Change lists can preview hidden answers and preserve deleted text. For a staged audience reveal,
+use the comparison for review and deliver a separate build without `--since`.
+
+For a large page, keep the earlier directory intact and build to a fresh destination.
+
+```sh
+agentic-report build ./my-page --format directory --since ./first --output ./second
+```
+
+Pass the folder itself to reuse verified assets. The build still prepares the full page.
+Read `reusedFiles` in the JSON result for the paths actually copied. See
+[editions and changes](product/source-contract.md#editions-and-changes) for eligibility.
 
 ## Collect a structured reader response
 
@@ -500,6 +525,26 @@ and authored directive labels explicitly—the compiler does not machine-transla
 browser uses ordered system preferences to select an available variant, falls back to the primary, and
 shows a native selector only for the multilingual artifact. Manual switching replaces the whole page and
 keeps review/response/component state isolated by locale in the current tab.
+
+### Reuse one passage in several views
+
+See the [reader example](../examples/presentation/reader.md) for a complete page with two views.
+In your own `partials/risks.md`, put the markers on separate lines.
+
+```text
+<!-- fragment: fallback -->
+If the link fails, open the local copy.
+<!-- /fragment -->
+```
+
+Use `{{include: partials/risks.md#fallback}}` in both a slide and a details section. Give those
+containers distinct, stable IDs so review threads for the same words stay separate. Edit the passage
+once, then [check both uses](#show-what-changed-since-the-previous-edition). Omit `#fallback` to
+include the whole file. See [marker and path rules](product/source-contract.md#partials-and-markdown).
+
+From the skill folder, run `node scripts/prose-check.mjs ./my-report/report.md` to check each selected passage
+once at its original lines. A folder also checks independent pages and translations. Keep
+`scripts/fragment-selection.mjs` with the other scripts for offline use.
 
 ## Choose the page shape
 
@@ -631,9 +676,9 @@ or a separate showcase system:
 | [`review-workspace`](../examples/review-workspace/report.md)           | `document`  | Selected-text threads, prior feedback, and complete review export                                                                                               |
 | [`response-workspace`](../examples/response-workspace/report.md)       | `document`  | Typed triage, choices, ordering, scores, and comments                                                                                                           |
 
-Every starter, layout example, catalog, workspace example, and showcase declares its maintained Russian
-entry. Building any example produces one bilingual artifact; the initial variant follows the browser's
-ordered language preferences and the reader can switch it manually.
+On a bilingual example, the initial variant follows the browser's ordered language preferences
+and the reader can switch it manually. Companion pages such as the
+[frame review](../examples/directed-first-edit/review.md) can have a single language.
 
 From a checkout containing the package-owned source paths:
 
@@ -659,16 +704,15 @@ Use the `landing` starter for a new restrained product or project page. It is th
 as reports and decisions, not a frontend-project scaffold:
 
 ```bash
-npx --yes agentic-report init ./my-page --starter landing --json
-npx --yes agentic-report build ./my-page --output ./my-page.html --json
+agentic-report init ./my-page --starter landing --json
+agentic-report build ./my-page --output ./my-page.html --json
 ```
 
-Replace the starter content between initialization and build. The first zero-install `npx` run requires
-registry/network access and Node.js 24.18.0 or newer. The normal generated page then opens locally through
+Replace the starter content between initialization and build. The generated page opens locally through
 `file://` and requires the included package-owned browser runtime. Authors write no JSX, raw HTML, CSS, or
 browser JavaScript.
 
-The CLI and ESM entry read this floor from installed package metadata before accepting work. A lower CLI
+The CLI and ESM entry read the Node.js minimum from installed package metadata before accepting work. A lower CLI
 runtime exits with code `1` and `NODE_VERSION_UNSUPPORTED`; an ESM import throws `AgenticReportError` with
 the same diagnostic. Neither path continues after npm's engine warning.
 
@@ -986,6 +1030,11 @@ When a detail needs orientation, keep a recognizable landmark in view. An `overv
 
 Objects and slots keep stable scoped review owners; their changing Markdown belongs to those owners. Selecting text within one region visibly opens a discussion for that whole region, exported without `selection`; a range crossing dynamic owners is not captured. Ordinary prose keeps precise selected-text anchors. Seeking preserves mounted region reading state. Copied controls use the package interaction lifecycle, unrevealed owners and decorative travellers are inert, and authored connections retain a visible accessible printable transcript of their source, destination, relationship and label.
 
+To film the same stage, see [the companion scenario](../examples/directed-first-edit/film.md).
+For an external recording clock, `window.__reportComposition.bind(resolve, "first-edit", true)`
+maps anchors to seconds and hides copy and comment buttons and history on the selected stage.
+See the [clock contract](product/source-contract.md#directed-compositions).
+
 ### Directed motion
 
 Motion is part of the closed vocabulary and always has a still end state: under reduced motion every
@@ -1090,17 +1139,20 @@ found 0 vulnerabilities
 `::video{src=… }` embeds a local clip. `mode` is `clip` (muted, looping, playing while visible, with
 controls), `background` (muted and looping without controls, with a pause button; `poster` is required, and
 a missing one fails with `VIDEO_POSTER_REQUIRED`), or `manual` (controls and sound, playing only when the
-reader presses play). Hiding its tab pauses a manual video in place. Returning leaves it paused. Without `mode`, a recording whose file carries sound is `manual` and a silent one —
+reader presses play or chooses a chapter). Hiding its tab or slide pauses a manual video in place.
+Returning leaves it paused. Without `mode`, a recording whose file carries sound is `manual` and a silent one —
 including a film whose audio track is silence — is `clip`; the exact rule is in the
 [source contract](product/source-contract.md#semantic-primitives). `sources` lists further encodings of the
 same clip in order of preference; directory output offers all of them before `src`, each typed with the
 codecs, profile, level, and audio codec read from the file, so the browser plays the first one it can
 decode. One file embeds only the most compatible encoding and warns
 with `VIDEO_SOURCES_SINGLE_FILE`, so give H.264 MP4 as `src`. `chapters` points at a WebVTT file; its
-chapters appear as buttons under the clip that jump to each one. Under reduced motion nothing plays by
+buttons seek and start playback, scrolling the player back into view when needed. Check a paused frame
+on a short screen. Native controls can cover text drawn along the bottom. Under reduced motion nothing plays by
 itself. A looping clip or background takes `start` (the second where the loop begins and returns) and
 `seam="fade"` (the end of the loop dims and its start brightens); `expand="true"` on a clip adds an Expand
-button that opens it large with full controls and sound. `dark-poster` is the poster's frame in the dark
+button that opens it large with full controls and sound. Closing it returns the chosen time to the
+inline clip and focus to Expand. `dark-poster` is the poster's frame in the dark
 scheme, shown by the same rule as an image's dark variant below.
 
 `::video{from=…}` takes a film from `agentic-screencast web` instead of `src`: the path of its
@@ -1118,8 +1170,47 @@ Use an existing permitted recording or [choose the role and hand off to Agentic 
 ```markdown
 ::video{from="assets/exhibition" mode="manual" caption="A visit to the courtyard after dark."}
 
-::video{src="assets/guide.mp4" captions="assets/guide.vtt" poster="assets/hall.jpg" caption="The curator explains how the glass changes colour."}
+::video{id="guide" src="assets/guide.mp4" captions="assets/guide.vtt" poster="assets/hall.jpg" caption="The curator explains how the glass changes colour."}
 ```
+
+Keep the optional video `id` stable across caption edits and moves. Changing any encoding breaks
+the link to comments on the old recording. Use a strip to follow an event across cuts.
+
+### Compare cuts and return a frame comment
+
+Run `agentic-report examples --id directed-first-edit`. Build the `companions` entry ending in
+[`review.md`](../examples/directed-first-edit/review.md). It includes the interactive composition
+from `report.md#sequence` and two local Screencast captures. You can open the comparison without
+installing Screencast.
+
+```markdown
+::strip{id="edit" title="The first edit" src="samples.json" compare="prior.json"}
+```
+
+1. Move the **Current** slider to the second sample. The `copy` beat pairs frame 34 at 3.4 s with
+   frame 16 at 1.6 s in **Previous**. Both times are estimates. Use **Open** to inspect the code.
+2. Select `first-edit.shape` under **Object** on the side you want to discuss. Use **Comment**,
+   then **Review** to export `review.json`. For simultaneous events choose one under **Event**
+   or use **Frame only** to compare the same scene frame and local time.
+3. For a repeat review, work in a copy of the example directory. Save the export beside `review.md`
+   and run `agentic-report review review.json review.md` there. Preserve the strip ID, the side
+   and event names when replacing a capture. [Check the binding](#resolve-review-feedback-to-source)
+   before continuing the thread.
+
+To capture your own trusted scenario with Screencast, run
+`agentic-screencast frames film.md --strip --inspect --out cut.png`. Keep `cut.json` and
+`cut-frames/` together under the page source root. Use `src="cut.json"`. Omit `compare` until
+you have another cut. For a beat or sound to appear under **Event**, name it in the scenario
+and check for `named: true` in the capture. Recapture after editing the scenario, then rebuild the page. Use
+[`--since`](#show-what-changed-since-the-previous-edition) to locate changed blocks and reuse
+unchanged directory assets. Keep the raw JSON and labelled sheet private.
+
+Add `video="cut.mp4"` only with the complete current recording and a film clock with `estimated: false`.
+Verify the same edit by seeking both ways. For chapters and captions use a separate `::video`.
+See [frame strips](product/source-contract.md#frame-strips) for input limits and synchronization.
+To find a strip comment in Screencast, use `locateFrame(origin, current, segment.media)` from
+`agentic-screencast/compiler` with the original side's parsed manifest and the destination manifest.
+Keep the sampled frame and its timing error together when reporting a match.
 
 ### Presentations
 
@@ -1132,9 +1223,7 @@ arrives. Every directive works on a slide; a `scene="steps"` section is not pinn
 simply follow each other — because a slide has no page scroll to drive it.
 
 The reader turns slides with the arrow keys, Space, Page Up/Down, Home and End, a click on the slide, a
-horizontal swipe, or the buttons at the bottom corner. Without the runtime, in print, and under reduced
-motion every step is shown: printing puts each slide on its own page, and reduced motion turns without
-transitions.
+horizontal swipe, or the buttons at the bottom corner. Printing puts each slide on its own page.
 
 The address `#/<slide>/<step>` (slide from 1, step from 0) opens any
 slide and step directly, and `?view=film` removes the top bar and the controls; `?view=presenter` shows the
@@ -1148,15 +1237,43 @@ theme's `motion.pace`), published as `data-slide-duration` on the root; while it
 A few slides inside an ordinary page are a `deck` block, not a presentation page. `::::deck{title id}` holds
 only `:::slide` directives (1–60); a slide is Markdown with the same `appear` steps and `notes`, and its
 `transition` takes the values of `slide-transition`. Nest fences by depth: a slide that holds `:::appear` is
-`::::slide` inside `:::::deck`. The deck stands in the column as a wide block — a 16:9 slot whose type scales
+`::::slide` inside `:::::deck`. The deck stands in the column as a wide block whose type scales
 with its width — with previous and next buttons, a counter and a full-screen button under it. The arrow keys,
 Page Up/Down, Home and End page it while focus is inside, and a horizontal swipe pages it; on the whole screen
 Space, Enter, Backspace and a click do too. Full screen is the browser's (Escape leaves it); where a page cannot take it, as on an
 iPhone, the deck covers the window itself, Escape leaves, and Tab stays inside. Focus returns to the button.
-`#<id>/<n>` opens slide `n` of that deck. Each deck on a page keeps its own place; it writes no address and has
-no global API. Without the runtime and in print the slides follow one another with every step shown; under
-reduced motion the deck still pages, with every step open and no transitions. Speaker notes are accepted in a
-slide but never shown on the page. A page carries the deck's script and styles only when it has a deck.
+Following a link out of the full-screen deck gives the destination focus. Each deck keeps its own place
+and has no global API. Speaker notes in an embedded slide stay hidden.
+
+Give a slide an ID when a reader should return to it after you reorder the deck. This excerpt from
+a page uses the [shared passage](#reuse-one-passage-in-several-views) and a local image.
+
+```text
+:::::deck{id="tour"}
+::::slide{id="offline"}
+## What if the link fails?
+
+![The browser can open a local file or fetch a remote page](assets/architecture.png)
+
+:::appear{reduced="step"}
+{{include: partials/risks.md#fallback}}
+:::
+::::
+:::::
+
+[Question](#offline/0) · [Answer](#offline/1)
+```
+
+`#offline` and `#offline/0` both close the answer even on the active slide. `#offline/1` reveals it.
+`#tour/1` opens the first slide by position. Use a section ID
+the same way as a slide ID on a presentation page. Keep IDs distinct from headings and other anchors.
+On either kind of slide, reduced motion normally opens all steps. A single `reduced="step"` keeps the
+whole slide interactive without animation. Print and the static page show all steps.
+
+Put one standalone Markdown image with short copy on the slide. Wide slides place them side by side.
+Narrow slides follow source order. On a `slide`, choose `composition="start"` or `"end"` to place the
+image on a particular side. Use `composition="flow"` on a slide or presentation section to keep a
+stack. See [presentation rules](product/source-contract.md#presentations-and-embedded-decks) for layout and address limits.
 
 ### First screen and dramaturgy
 
@@ -1212,7 +1329,7 @@ visualizations, and further pictures, spans the whole section track, so put the 
 detail after it. `align="center"` centers only the full-width heading, lead, and actions while the body keeps the
 start edge, and split returns to normal flow before a desktop sidebar can make its
 tracks unreadable. Explicit sections own real labelled
-section/H2 markup and primary navigation, while heading-only sources use H2 primary links. H3 and component
+section/H2 markup and primary navigation, while heading-only sources use eligible H2 primary links. H3 and component
 anchors remain owned targets without becoming primary links. The packaged English/Russian `layout-mixed`
 source is the complete grammar catalog; locate it with `agentic-report examples --json`. The bilingual
 landing starter is the smaller copyable narrative. Use `terminal-portfolio` for console-led composition,
@@ -1257,18 +1374,19 @@ remains workstation-specific. For distribution, add `--share`: the label becomes
 payload is absent from output bytes, and the result reports the exact neutralized count. The profile does not
 scan arbitrary prose or replace ordinary links.
 
-`asset.src`, `video.src`, `video.poster`, `video.dark-poster`, and `font.src` must resolve to existing files
-under the canonical
-source root. A video is a `.webm`, `.mp4`, `.m4v`, or `.ogv` file (Playwright `recordVideo` writes WebM) and is
+`asset.src`, `video.src`, `video.poster`, `video.dark-poster`, `strip.src`, `strip.compare`, `strip.video`
+and `font.src` must resolve to existing files under the canonical source root.
+A video is a `.webm`, `.mp4`, `.m4v`, or `.ogv` file (Playwright `recordVideo` writes WebM) and is
 drawn as a muted, looping `<video>` with controls, or as a manual one with sound when its file carries sound;
 `![Alt](recording.webm)` gives the same player in place of the image. An image names its dark variant in an attribute block right after it,
 `![Alt](shot.png){dark="shot-dark.png"}`: a local PNG, JPEG, WebP, GIF, AVIF, or SVG file embedded or copied
 beside the light one; the runtime shows it while the image sits on a dark surface (a dark page, `system` under
 a dark system setting, a light page's `tone="contrast"` band), switches with the scheme toggle, and prints the
 light one. `dark` is the only image attribute (`IMAGE_ATTRIBUTE_UNKNOWN`, `IMAGE_DARK_VARIANT_EMPTY`,
-`INVALID_IMAGE_DARK_VARIANT`). The player starts while on screen and waits for the reader under reduced
+`INVALID_IMAGE_DARK_VARIANT`). Only clips and backgrounds start automatically while visible in normal
 motion. A section's `media-fit`,
-`media-aspect`, and `focal` frame the player as they frame an image. Embedded video counts
+`media-aspect`, and `focal` frame the player as they frame an image. A strip keeps the full frame
+visible in both pictures and playback. Embedded video counts
 toward `output.maxInlineBytes`, so long recordings belong in `--format directory`. The first font
 directive becomes the document font; later directives register additional faces. The text form uses its
 authored label; the leaf asset form receives `Download <filename>` so it remains visible and accessible.
@@ -1294,15 +1412,16 @@ Initial states are declarative, and all interaction code belongs to the package.
 ### Interaction behavior and limits
 
 Every interactive primitive — term and glossary, disclosure, tabs, modal, popover, filter, toggle, demo,
-copyable, Review Workspace, and response — has its initial state, keyboard route and pointer route in the
+copyable, strip, Review Workspace, and response — has its initial state, keyboard route and pointer route in the
 [interactive reader contract](product/source-contract.md#interactive-reader-contract). Initial states are
 declarative; authors never write interaction code. Each instance owns its state, so two tabs, overlays,
 filters, switches, demos, Review Workspaces, or response forms never change each other.
 
 ### Page navigation and bounded motion
 
-Two or more explicit sections produce one navigation list; a heading-only document uses its H2 headings
-when at least two exist. Exactly one primary link carries `aria-current="location"` for section,
+Two or more explicit sections produce one navigation list. With no explicit sections the page uses
+eligible H2 headings when at least two exist, skipping step and speaker-note headings.
+Exactly one primary link carries `aria-current="location"` for section,
 descendant, outside, invalid, scroll-boundary, and document-bottom states. Desktop contents are non-modal
 and collapse per document session. Mobile contents use a native modal dialog: Close receives initial
 focus, Tab stays contained, Escape/backdrop/Close return to the trigger, and a chosen link closes the dialog
@@ -1396,7 +1515,7 @@ agentic-report build ./my-report --output ./architecture.html --json
 ```
 
 Each stdout line is JSON. A diagnostic line contains `type`, `runId`, `level`, `code`, `message`, and
-`remediation`; a content-backed error includes the authored `source.file`, start/end line and column, while
+`remediation`. A content-backed error includes the authored `source.file` and available coordinates, while
 the referenced local path is kept in structured `details.target`. Process-level errors omit source
 locations. If more than one prepared language variant fails, the first diagnostic carries the others in one flat `related` list, in variant order. Within a directive pass violations follow source positions. A refused data block still occupies its authored position, so its caption does not become an orphan. Checks that depend on a refused interpretation stay silent. Errors before variant preparation can prevent those checks from running. A failure in any variant blocks publication. The final result contains an absolute output path, format, HTML byte size, embedded/external
 occurrence counts, a SHA-256 content hash, the selected share profile, exact neutralized source-link
@@ -1420,8 +1539,6 @@ function warningLocations(record) {
   );
 }
 ```
-
-To reproduce an earlier delivery, restore both the original source and its data in a separate folder. Pin the consumer to `agentic-report@0.25.0` and its matching skill there. Keep new syntax in the current project. A package downgrade cannot convert a `plot` or heading-based cards to earlier markup.
 
 ### Safety and exit codes
 
@@ -1467,10 +1584,10 @@ Exit code `3` means an unexpected internal failure occurred.
   `contact-sheet.png`. Every shot is taken on the page clock stopped after all motion has finished, so
   repeated runs on an unchanged page give identical frames. `--widths`, `--schemes` and `--motion` take
   comma-separated subsets. The destination
-  must be absent or empty (`SNAPSHOT_DESTINATION_EXISTS`). The package ships no browser: run the command
-  with Playwright beside it, `npx --yes -p agentic-report -p playwright@<version> agentic-report snapshot …`,
-  after `npx --yes playwright@<version> install chromium` once; without it the command fails with
-  `SNAPSHOT_BROWSER_MISSING` and those commands. Each shot and each measure switches the page to its
+  must be absent or empty (`SNAPSHOT_DESTINATION_EXISTS`). The package ships no browser. Follow
+  [browser setup](../skills/agentic-report/references/process.md#look-at-the-result) to run with
+  Playwright and its matching Chromium. Missing Playwright yields `SNAPSHOT_BROWSER_MISSING`.
+  Each shot and each measure switches the page to its
   scheme, as the reader's scheme toggle does, whatever `scheme` the page starts in; a theme with only a dark
   scheme stays dark.
 - `agentic-report snapshot <input> --out <directory> --measure` measures instead of photographing, at 320,

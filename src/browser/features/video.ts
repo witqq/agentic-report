@@ -107,6 +107,7 @@ function expandClip(button: HTMLButtonElement): void {
   });
   dialog.addEventListener('close', () => {
     player.pause();
+    if (player.readyState >= 1 && source.isConnected) source.currentTime = player.currentTime;
     dialog.remove();
     button.focus();
   });
@@ -125,6 +126,13 @@ function toggle(button: HTMLButtonElement): void {
 function seek(button: HTMLButtonElement): void {
   const video = button.closest('figure')?.querySelector('video');
   if (video instanceof HTMLVideoElement) {
+    // The page's scroll padding clears the sticky bar plus a gap. Leave a fully visible
+    // player in that gap alone. For a tall player above the list, nearest keeps the controls.
+    const frame = video.getBoundingClientRect();
+    const bar = document.querySelector('.topbar')?.getBoundingClientRect().bottom ?? 0;
+    if (frame.top < bar || frame.bottom > window.innerHeight) {
+      video.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+    }
     video.currentTime = seekTime(video, Number(button.dataset.videoSeek ?? '0'));
     void video.play().catch(() => undefined);
   }

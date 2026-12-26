@@ -16,6 +16,9 @@ Contract version: 2.
 | text             | `:name[label]{attributes}`                                                                                                                                                                                                                                                                                                                                                                                            |
 | numericColonText | `A colon that opens a digit-initial name, and a colon written against the preceding word, remain literal Markdown text: 21:01, 1:30:05, 3:1, 1:10:100, localhost:9000, ключ:значение and Пункт :2. Only the inline form without attributes or children is restored: a spaced unknown alphabetic name, any attributed or child-bearing form, and every block-level form stay directives; write \: for ordinary prose.` |
 | partial          | `{{include: relative/path.md}}`                                                                                                                                                                                                                                                                                                                                                                                       |
+| fragment         | `{{include: relative/path.md#key}} selects lines between <!-- fragment: key --> and <!-- /fragment --> on separate lines. Keys match ^[a-z][a-z0-9-]*$ and are unique within a file. No nesting. Code examples do not declare fragments.`                                                                                                                                                                             |
+
+Keep the [Markdown fragment reader](../scripts/fragment-selection.mjs) with the skill scripts for offline prose checks.
 
 ## Page metadata
 
@@ -198,7 +201,7 @@ Every accepted field; anything else is refused as an unknown field.
 
 Examples show syntax only. Supply your own content, data paths and link destinations.
 
-77 directives are accepted.
+78 directives are accepted.
 
 ### `action`
 
@@ -237,7 +240,7 @@ Forms: container. Children: action-directives.
 
 ### `appear`
 
-Markdown that appears on the next step of its slide in a presentation (layout slides); on any other page, and under reduced motion or in print, it is simply shown.
+Markdown shown on the next step of a deck or presentation slide. Printed in full. Use reduced="step" for a staged answer even without motion.
 
 Forms: container. Children: markdown.
 
@@ -251,6 +254,7 @@ Shown on the next step.
 
 | Attribute | Values                        | Required | Default |
 | --------- | ----------------------------- | -------- | ------- |
+| `reduced` | `open`, `step`                | no       | `open`  |
 | `effect`  | `rise`, `fade`, `wipe`, `pop` | no       | `rise`  |
 
 ### `asset`
@@ -629,7 +633,7 @@ Forms: leaf. Children: label-or-generated-label. Required parent: `decision`.
 
 ### `deck`
 
-A slide deck inside the page: slide directives shown one at a time in a 16:9 slot of the column, paged with buttons and keys, and opened on the whole screen; without the runtime and in print the slides follow one another.
+Embed slides with buttons, keyboard control and a full-screen view. The 16:9 stage grows to fit its contents. In print and without the runtime, all slides follow one another.
 
 Forms: container. Children: slide-directives.
 
@@ -1480,9 +1484,11 @@ Mention churn.
 :::::
 ```
 
-| Attribute    | Values                                 | Required | Default |
-| ------------ | -------------------------------------- | -------- | ------- |
-| `transition` | `fade`, `push`, `wipe`, `zoom`, `none` | no       | `fade`  |
+| Attribute     | Values                                 | Required | Default |
+| ------------- | -------------------------------------- | -------- | ------- |
+| `id`          | text (min 1, max 64)                   | no       | —       |
+| `composition` | `auto`, `start`, `end`, `flow`         | no       | `auto`  |
+| `transition`  | `fade`, `push`, `wipe`, `zoom`, `none` | no       | `fade`  |
 
 ### `slot`
 
@@ -1585,6 +1591,24 @@ Forms: container. Children: markdown.
 | Attribute | Values                | Required | Default |
 | --------- | --------------------- | -------- | ------- |
 | `title`   | text (min 1, max 200) | no       | —       |
+
+### `strip`
+
+Inspect local scene samples from Screencast frames --strip, compare edits and review an object at a specific moment. Does not render or edit a movie.
+
+Forms: leaf. Children: none.
+
+```text
+::strip{id="crossing" title="Crossing the river" src="cut.json"}
+```
+
+| Attribute | Values                | Required | Default |
+| --------- | --------------------- | -------- | ------- |
+| `id`      | text (min 1, max 64)  | yes      | —       |
+| `title`   | text (min 1, max 200) | yes      | —       |
+| `src`     | text (min 1, max 200) | yes      | —       |
+| `compare` | text (min 1, max 200) | no       | —       |
+| `video`   | text (min 1, max 200) | no       | —       |
 
 ### `swap`
 
@@ -1761,6 +1785,7 @@ Forms: leaf. Children: none.
 
 | Attribute     | Values                         | Required | Default |
 | ------------- | ------------------------------ | -------- | ------- |
+| `id`          | text (min 1, max 64)           | no       | —       |
 | `src`         | text (min 1, max 200)          | no       | —       |
 | `from`        | text (min 1, max 200)          | no       | —       |
 | `sources`     | text (min 1, max 600)          | no       | —       |

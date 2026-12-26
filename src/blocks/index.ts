@@ -39,6 +39,7 @@ import { sourceLink } from './source-link.js';
 import { sourceLine } from './source-line.js';
 import { spotlight } from './spotlight.js';
 import { steps } from './steps.js';
+import { strip } from './strip.js';
 import { table } from './table.js';
 import { tab, tabs } from './tabs.js';
 import { eyebrow, meta, muted } from './text-roles.js';
@@ -127,6 +128,7 @@ export const BUILT_IN_BLOCKS: readonly [Block, ...Block[]] = [
   compositionSlot,
   asset,
   video,
+  strip,
   font,
   dataEach,
   dataExpectation,

@@ -18,11 +18,24 @@ Category: `document`. This guide demonstrates a declarative teaching scene.
 | `interactivity` | What does the reader do?               | Read the result or watch the timed explanation.                                    | inferred from the source       |
 | `delivery`      | How is it used?                        | A self-contained local HTML page.                                                  | inferred from the examples     |
 | `depth`         | How much detail is shown?              | One mechanism through visible states; illustrative code names its operations.      | inferred from the source       |
-| `review`        | Does it need in-page review?           | No in-page review.                                                                 | inferred from the frontmatter  |
+| `review`        | Does it need in-page review?           | Only the English companion `review.md` collects comments on the two cuts.          | inferred from the frontmatter  |
 
 ## Media
 
-No external media files; the values and code are authored in Markdown.
+The stills show the `first-edit` composition in `report.md`, sampled with Agentic Screencast
+`frames --strip --inspect` at 10 fps. The short cut uses “Two effects.” for the first beat.
+Both cuts use estimated timings.
+
+| File                             | Origin     | Source                                             | Licence |
+| -------------------------------- | ---------- | -------------------------------------------------- | ------- |
+| `prior-frames/edit-000004.png`   | screencast | Short opening of `film.md`, scene `edit`, frame 4  | MIT     |
+| `prior-frames/edit-000016.png`   | screencast | Short opening of `film.md`, scene `edit`, frame 16 | MIT     |
+| `prior-frames/edit-000033.png`   | screencast | Short opening of `film.md`, scene `edit`, frame 33 | MIT     |
+| `prior-frames/edit-000050.png`   | screencast | Short opening of `film.md`, scene `edit`, frame 50 | MIT     |
+| `samples-frames/edit-000013.png` | screencast | Full opening of `film.md`, scene `edit`, frame 13  | MIT     |
+| `samples-frames/edit-000034.png` | screencast | Full opening of `film.md`, scene `edit`, frame 34  | MIT     |
+| `samples-frames/edit-000050.png` | screencast | Full opening of `film.md`, scene `edit`, frame 50  | MIT     |
+| `samples-frames/edit-000068.png` | screencast | Full opening of `film.md`, scene `edit`, frame 68  | MIT     |
 
 ## Unresolved content facts
 

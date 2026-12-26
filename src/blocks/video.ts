@@ -1,7 +1,12 @@
 import type { DirectiveDefinition } from '../authoring/directive-contract.js';
 import type { AgenticReportError } from '../diagnostics.js';
 import { declareAuthoredRules, runAuthoredRules } from '../render/authored-rules.js';
-import { booleanAttribute, enumAttribute, pathAttribute } from './definitions.js';
+import {
+  booleanAttribute,
+  enumAttribute,
+  optionalIdentityAttribute,
+  pathAttribute,
+} from './definitions.js';
 import { type BlockValidationContext, type BlockVerdict, defineBlock } from './define-block.js';
 import type { DirectiveNode } from './mdast.js';
 
@@ -15,6 +20,10 @@ function videoDefinition(): DirectiveDefinition {
       'Embedded local video (webm, mp4, m4v, or ogv), or an agentic-screencast film named by from, as a looping muted clip, a background with a pause control, or a manually started video with sound (the default for a recording that carries sound); directory output ships every source for the browser to choose from, one file ships the most compatible; each source is typed with the codecs read from its file.',
     forms: ['leaf'],
     attributes: [
+      optionalIdentityAttribute(
+        'id',
+        'Stable review identity for a recording across edits to its caption and position.',
+      ),
       pathAttribute(
         'src',
         'Relative local video path: .webm, .mp4, .m4v, or .ogv. Give the most compatible encoding (H.264 MP4) here. Required unless from names a film.',
@@ -115,6 +124,7 @@ function videoDefinition(): DirectiveDefinition {
       tagName: 'figure',
       className: 'semantic-video',
       properties: [
+        'dataId',
         'dataVideoSource',
         'dataVideoFrom',
         'dataVideoSources',

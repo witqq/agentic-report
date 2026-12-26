@@ -1,10 +1,12 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.5.8/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.12/schema.json",
   "files": {
     "includes": [
       "**",
       "!dist",
+      "!skills/agentic-report/scripts/fragment-selection.mjs",
       "!node_modules",
+      "!.pnpm-store",
       "!coverage",
       "!site",
       "!test-results",

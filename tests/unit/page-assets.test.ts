@@ -20,6 +20,7 @@ import {
 } from '../../src/page-features.js';
 import { packageStylesheetFiles } from '../helpers/package-stylesheet.js';
 import { createTestWorkspace, removeTestWorkspace } from '../helpers/workspace.js';
+import { copyStrip } from '../helpers/strip.js';
 
 const workspaces: string[] = [];
 
@@ -37,6 +38,7 @@ const styleMarker = (id: string): string => `agentic-report style: ${id} */`;
 async function workspace(prefix: string): Promise<string> {
   const root = await createTestWorkspace(prefix);
   workspaces.push(root);
+  await copyStrip(root);
   await writeFile(path.join(root, 'data.json'), '{"local":true}\n');
   await writeFile(path.join(root, 'reader.woff'), 'package-owned-font-bytes');
   await copyFile(path.resolve('tests/fixtures/video/playback.webm'), path.join(root, 'clip.webm'));

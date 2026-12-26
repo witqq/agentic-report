@@ -306,6 +306,7 @@ export interface AuthoringRegistryDefinition {
     readonly entry: string;
     readonly metadata: readonly [string, ...string[]];
     readonly partialSyntax: string;
+    readonly fragmentSyntax: string;
     readonly directiveSyntax: Readonly<
       Record<'container' | 'nestedContainer' | 'leaf' | 'text' | 'numericColonText', string>
     >;
@@ -346,6 +347,8 @@ export const authoringRegistry = {
     entry: 'Markdown file or directory containing report.md/index.md',
     metadata: ['YAML/JSON manifest', 'YAML frontmatter'],
     partialSyntax: '{{include: relative/path.md}}',
+    fragmentSyntax:
+      '{{include: relative/path.md#key}} selects lines between <!-- fragment: key --> and <!-- /fragment --> on separate lines. Keys match ^[a-z][a-z0-9-]*$ and are unique within a file. No nesting. Code examples do not declare fragments.',
     directiveSyntax: {
       container: ':::name{attributes}\nMarkdown children\n:::',
       nestedContainer: 'Use a longer outer colon fence than nested directives.',
@@ -376,6 +379,7 @@ export const authoringRegistry = {
     },
     resources: [
       'local images',
+      'local Screencast frame-strip/1 JSON and adjacent PNG frames',
       'local video and web packages',
       'WebVTT chapters and captions',
       'downloadable local assets',
@@ -624,7 +628,8 @@ export const authoringRegistry = {
     },
     {
       id: 'review',
-      description: 'Resolve a versioned review artifact to current Markdown source locations.',
+      description:
+        'Resolve a versioned review artifact to current source locations, media and composition states.',
     },
   ],
   commands: [

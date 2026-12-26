@@ -8,6 +8,8 @@
 import { pageClock } from './clock.js';
 
 const clock = pageClock();
+/** A demo or a numeric input can also have a step. Only appear owns a reveal. */
+export const SLIDE_STEP = '[data-semantic="appear"][data-step]';
 
 /** Длительность перехода каждого вида при темпе темы «спокойно»; темп темы умножает её. */
 const SLIDE_TRANSITION_MS: Readonly<Record<string, number>> = {
@@ -41,20 +43,22 @@ export interface DeckController {
 /**
  * Shows one slide of `slides` at a time on `host`. Each change declares its fixed duration on the host
  * (`--slide-duration`, `data-slide-duration`); while it runs `data-slide-state` is `moving`, then
- * `settled`. Under reduced motion every step is open and nothing moves.
+ * `settled`. Reduced motion opens optional steps immediately and keeps manual steps still.
  */
 export function createDeckController(options: {
   readonly host: HTMLElement;
   readonly slides: readonly HTMLElement[];
   readonly motion: MediaQueryList;
-  readonly onShow?: (state: SlideState) => void;
+  readonly onShow?: (state: SlideState, instant: boolean) => void;
   readonly onSettle?: (state: SlideState) => void;
 }): DeckController {
   const { host, slides, motion } = options;
   const pace = (): number =>
     Number(getComputedStyle(document.documentElement).getPropertyValue('--motion-pace')) || 1;
   const stepsOf = (index: number): number =>
-    motion.matches ? 0 : Number(slides[index]?.dataset.slideSteps ?? '0');
+    motion.matches && !slides[index]?.hasAttribute('data-manual-steps')
+      ? 0
+      : Number(slides[index]?.dataset.slideSteps ?? '0');
   const transitionOf = (index: number): string => slides[index]?.dataset.slideTransition ?? 'fade';
   const durationOf = (index: number): number =>
     motion.matches ? 0 : Math.round((SLIDE_TRANSITION_MS[transitionOf(index)] ?? 0) * pace());
@@ -89,10 +93,20 @@ export function createDeckController(options: {
       else element.removeAttribute('inert');
     }
     const current = slides[slide];
-    for (const appear of current?.querySelectorAll<HTMLElement>('[data-step]') ?? []) {
+    for (const appear of current?.querySelectorAll<HTMLElement>(SLIDE_STEP) ?? []) {
       // A step of a deck inside this slide belongs to that deck.
       if (appear.closest('[data-slide]') !== current) continue;
-      appear.toggleAttribute('data-shown', motion.matches || Number(appear.dataset.step) <= step);
+      const shown = !stepsOf(slide) || Number(appear.dataset.step) <= step;
+      appear.toggleAttribute('data-shown', shown);
+      appear.toggleAttribute('inert', !shown);
+    }
+    // IntersectionObserver still sees an inert slide occupying the same grid cell.
+    for (const element of new Set([slides[previousSlide], current])) {
+      for (const video of element?.querySelectorAll('video') ?? []) {
+        if (video.hasAttribute('data-video-autoplay'))
+          video.dispatchEvent(new Event('agentic-report:slide'));
+        else if (video.closest('[inert]')) video.pause();
+      }
     }
     const duration = showOptions.instant
       ? 0
@@ -103,7 +117,7 @@ export function createDeckController(options: {
           : 0;
     host.style.setProperty('--slide-duration', `${duration}ms`);
     host.dataset.slideDuration = String(duration);
-    options.onShow?.(state);
+    options.onShow?.(state, showOptions.instant === true);
     host.dataset.slideState = 'moving';
     if (duration === 0) settle();
     else timer = clock.later(settle, duration);
@@ -116,6 +130,27 @@ export function createDeckController(options: {
     if (state.step > 0) show({ slide: state.slide, step: state.step - 1 });
     else if (state.slide > 0) show({ slide: state.slide - 1, step: stepsOf(state.slide - 1) });
   };
+  // Reading anchors and review threads can point into an inactive slide or a hidden answer.
+  const reveal = (event: Event): void => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const slide = slides.findIndex((element) => element.contains(target));
+    if (slide < 0) return;
+    let step = target.closest<HTMLElement>(SLIDE_STEP);
+    while (step && step.closest('[data-slide]') !== slides[slide]) {
+      step = step.parentElement?.closest<HTMLElement>(SLIDE_STEP) ?? null;
+    }
+    const required = Number(step?.dataset.step ?? 0);
+    // A direct link to the slide asks for the question again. A link inside it
+    // only needs enough steps to reveal the selected content.
+    if (
+      slide !== state.slide ||
+      state.step < required ||
+      (target === slides[slide] && state.step !== required)
+    )
+      show({ slide, step: required }, { instant: true });
+  };
+  host.addEventListener('agentic-report:reveal', reveal);
   return {
     show,
     forward,
@@ -130,11 +165,13 @@ export function createDeckController(options: {
         ? Promise.resolve()
         : new Promise((resolve) => settledWaiters.push(resolve)),
     destroy: () => {
+      host.removeEventListener('agentic-report:reveal', reveal);
       if (timer !== 0) clock.cancelLater(timer);
       host.removeAttribute('data-slide-state');
       host.removeAttribute('data-slide-duration');
       host.style.removeProperty('--slide-duration');
       for (const slide of slides) {
+        for (const step of slide.querySelectorAll(SLIDE_STEP)) step.removeAttribute('inert');
         slide.removeAttribute('data-slide-current');
         slide.removeAttribute('data-slide-leaving');
         slide.removeAttribute('aria-hidden');

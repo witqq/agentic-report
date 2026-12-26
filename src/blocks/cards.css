@@ -5,6 +5,15 @@
     }
   }
 
+  /* Карточки строками: линия цвета заголовков сверху, без рамки, фона и скругления. */
+  :root[data-theme-cards='ruled'] .semantic-cards > .semantic-card {
+    border: 0;
+    border-top: 1px solid var(--color-heading);
+    border-radius: 0;
+    padding: 1rem 0 0;
+    background: transparent;
+  }
+
   .semantic-section[data-composition='stack'] > .semantic-cards > .semantic-card:nth-child(2) {
     --stack-index: 1;
   }
@@ -78,15 +87,6 @@
     border: 0;
   }
 
-  /* Карточки строками: линия цвета заголовков сверху, без рамки, фона и скругления. */
-  :root[data-theme-cards='ruled'] .semantic-cards > .semantic-card {
-    border: 0;
-    border-top: 1px solid var(--color-heading);
-    border-radius: 0;
-    padding: 1rem 0 0;
-    background: transparent;
-  }
-
   /*
    * Место под стрелку в углу держит только верхняя строка карточки — заголовок и состояние; текст ниже
    * идёт на всю ширину, и на телефоне длинное слово абзаца не рвётся.
@@ -122,7 +122,6 @@
      * Карточка ленты на телефоне — почти вся колонка с краем следующей и полями в 1rem: абзац в ней не уже
      * длинного русского слова («детерминированная»), и слово не рвётся посередине.
      */
-    /* biome-ignore lint/style/noDescendingSpecificity: the wide-screen rail width above is meant to win over this general rail rule */
     .semantic-section[data-media='gallery'] > .semantic-cards[data-gallery-rail] {
       --space-card: 1rem;
 

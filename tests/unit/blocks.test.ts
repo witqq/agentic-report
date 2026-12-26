@@ -13,6 +13,7 @@ import { packageStrings } from '../../src/localization.js';
 import { pageFeature } from '../../src/page-features.js';
 import { renderMarkdown } from '../../src/render/markdown.js';
 import { createTestWorkspace, removeTestWorkspace } from '../helpers/workspace.js';
+import { copyStrip } from '../helpers/strip.js';
 
 const workspaces: string[] = [];
 
@@ -185,6 +186,7 @@ function literalValue(node: { readonly type: unknown }): string | undefined {
 async function blockWorkspace(): Promise<string> {
   const workspace = await createTestWorkspace('blocks');
   workspaces.push(workspace);
+  await copyStrip(workspace);
   await writeFile(path.join(workspace, 'data.json'), '{"local":true}\n');
   await writeFile(path.join(workspace, 'reader.woff'), 'package-owned-font-bytes');
   await copyFile(

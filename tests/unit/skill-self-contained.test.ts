@@ -22,6 +22,12 @@ interface AllowedAddress {
 /** The only external addresses the skill may carry, each with the reason it is not knowledge. */
 const ALLOWED_ADDRESSES: readonly AllowedAddress[] = [
   {
+    file: 'scripts/fragment-selection.mjs',
+    address: 'https://sindresorhus.com',
+    reason:
+      'Copyright attribution in the MIT licence for is-plain-obj bundled with the Markdown parser.',
+  },
+  {
     file: 'SKILL.md',
     address: 'https://agentic-report.witqq.dev/',
     reason: "The product's own site: the skill's homepage in its frontmatter.",

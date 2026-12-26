@@ -336,6 +336,102 @@ describe('prose check', () => {
     expect(second.result.findings).toEqual([]);
   });
 
+  it('checks each selected passage once at its source line, without following unused includes', async () => {
+    const root = await createTestWorkspace('prose-fragments');
+    workspaces.push(root);
+    const entry = path.join(root, 'report.md');
+    const one = '{{include: a%20note.md#one}}';
+    await writeFile(entry, page('en', [one, '{{include: a note.md#two}}', one].join('\n')));
+    await writeFile(
+      path.join(root, 'a note.md'),
+      [
+        '~~~markdown',
+        '<!-- fragment: one -->',
+        '~~~',
+        '<!-- fragment: one -->',
+        'We leverage the pipeline.',
+        '{{include: shared.md#one}}',
+        '<!-- /fragment -->',
+        '<!-- fragment: hidden -->',
+        'We leverage PRIVATE_PROSE.',
+        '{{include: ../private.md}} {{include: unused.md}}',
+        '<!-- /fragment -->',
+        '<!-- fragment: two -->',
+        'A powerful engine builds the page from the files in this folder.',
+        '<!-- /fragment -->',
+      ].join('\r\n'),
+    );
+    await writeFile(
+      path.join(root, 'shared.md'),
+      '<!-- fragment: one -->\nI hope this helps.\n<!-- /fragment -->\nWe leverage PRIVATE_NESTED.',
+    );
+    await writeFile(path.join(root, 'unused.md'), 'We leverage PRIVATE_INCLUDE.');
+    await writeFile(path.join(root, 'other.md'), 'We leverage the library.');
+    for (const source of [entry, root]) {
+      const result = await checkSource(source);
+      expect(
+        result.findings
+          .filter((item) => item.blocking)
+          .map(({ file, line, rule }) => [file, line, rule]),
+      ).toEqual([
+        ['a note.md', 5, 'PR-MODEL-WORDS'],
+        ['a note.md', 13, 'PR-SALES'],
+        ['shared.md', 2, 'PR-CHAT'],
+        ...(source === root ? [['other.md', 1, 'PR-MODEL-WORDS']] : []),
+      ]);
+      expect(JSON.stringify(result)).not.toContain('PRIVATE_');
+    }
+  });
+
+  it('ignores fragment markers and includes in a fenced list example and checks the real line', async () => {
+    const root = await createTestWorkspace('prose-nested-fences');
+    workspaces.push(root);
+    const entry = path.join(root, 'report.md');
+    const notes = path.join(root, 'notes.md');
+    await writeFile(entry, '# Example\n\n{{include: notes.md#one}}');
+    const example = [
+      '- ~~~md',
+      '  <!-- fragment: one -->',
+      '  We leverage PRIVATE.',
+      '  <!-- /fragment -->',
+      '  ~~~',
+      '',
+      '<!-- fragment: one -->',
+      'Safe text.',
+      '<!-- /fragment -->',
+    ].join('\n');
+    await writeFile(notes, example);
+    for (const source of [entry, root]) expect((await checkSource(source)).findings).toEqual([]);
+    await writeFile(
+      notes,
+      example
+        .replace('PRIVATE.', 'PRIVATE. {{include: ../secret.md}}')
+        .replace('Safe text.', 'We leverage the pipeline.'),
+    );
+    for (const source of [entry, root]) {
+      const result = await checkSource(source);
+      expect(result.findings).toMatchObject([
+        { file: 'notes.md', line: 8, rule: 'PR-MODEL-WORDS', excerpt: 'We leverage the pipeline.' },
+      ]);
+      expect(JSON.stringify(result)).not.toContain('PRIVATE');
+    }
+  });
+
+  it('refuses a missing fragment and checks the path of an active nested include', async () => {
+    const root = await createTestWorkspace('prose-fragment-boundary');
+    workspaces.push(root);
+    const entry = path.join(root, 'report.md');
+    const notes = path.join(root, 'notes.md');
+    await writeFile(entry, page('en', '{{include: notes.md#one}}'));
+    await writeFile(notes, 'We leverage PRIVATE_TEXT.');
+    await expect(checkSource(entry)).rejects.toThrow(/No Markdown fragment/u);
+    await writeFile(
+      notes,
+      '<!-- fragment: one -->\n{{include: %2e%2e/private.md#x}}\n<!-- /fragment -->',
+    );
+    await expect(checkSource(entry)).rejects.toThrow(/page source directory/u);
+  });
+
   it('refuses lexical include escapes without serializing outside prose, for a file or a directory', async () => {
     // Catches private sibling text entering JSON findings before the compiler can refuse the include.
     const root = await createTestWorkspace('prose-include-escape');

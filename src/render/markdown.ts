@@ -47,6 +47,9 @@ import { rehypeTables } from './tables.js';
 import { rehypeUiPrimitives } from './ui-primitives.js';
 import { resolveSourceLocation } from '../source/source-map.js';
 import { readScreencastFilm } from './screencast-film.js';
+import { readScreencastStrip } from './screencast-strip.js';
+import type { StripModel } from '../strip-model.js';
+import { takeStringProperty } from '../blocks/hast.js';
 import type { ReviewTargetReference } from '../review/contract.js';
 import { rehypeReviewTargets, remarkReviewTargets } from '../review/targets.js';
 import {
@@ -67,7 +70,7 @@ import {
   type VideoStreams,
 } from './video-media.js';
 import type { ScreencastFilm } from './screencast-film.js';
-import { packageStrings } from '../localization.js';
+import { packageStrings, resolvePackageLocale } from '../localization.js';
 import { remarkExtensionExpansions } from '../extensions/expand.js';
 import { remarkCardHeadings } from '../blocks/cards.js';
 import { remarkPageData } from './page-data.js';
@@ -149,6 +152,7 @@ export interface MarkdownRenderResult {
   readonly neutralizedSourceLinks: number;
   readonly navigation: readonly NavigationItem[];
   readonly reviewTargets: readonly ReviewTargetReference[];
+  readonly strips: Readonly<Record<string, StripModel>>;
   readonly observedResources: {
     readonly images: number;
     readonly videos: number;
@@ -162,6 +166,8 @@ export interface MarkdownRenderResult {
 }
 
 interface AssetCollector {
+  reviewTargets: ReviewTargetReference[];
+  strips: Record<string, StripModel>;
   embeddedAssets: number;
   externalAssets: number;
   embeddedBytes: number;
@@ -464,7 +470,7 @@ function markCodeColumns(tree: Root): void {
   });
 }
 
-type AssetTargetKind = 'image' | 'video' | 'asset' | 'font';
+type AssetTargetKind = 'image' | 'video' | 'asset' | 'font' | 'strip';
 
 const rehypeAssets: Plugin<[AssetPluginOptions], Root> = (options) => async (tree) => {
   const targets: Array<{ readonly node: Element; readonly kind: AssetTargetKind }> = [];
@@ -472,6 +478,10 @@ const rehypeAssets: Plugin<[AssetPluginOptions], Root> = (options) => async (tre
     visit(root, 'element', (node: Element) => {
       // HAST templates keep their fragment in content, outside ordinary children.
       if (node.tagName === 'template' && node.content !== undefined) collectTargets(node.content);
+      if (node.tagName === 'figure' && typeof node.properties.dataStripSource === 'string') {
+        targets.push({ node, kind: 'strip' });
+        return;
+      }
       if (node.tagName === 'img' && typeof node.properties.src === 'string') {
         // Картинка Markdown с видеофайлом становится плеером: `<img>` видео не показывает.
         targets.push({
@@ -634,6 +644,8 @@ export async function renderMarkdown(
   options: MarkdownRenderOptions,
 ): Promise<MarkdownRenderResult> {
   const collector: AssetCollector = {
+    reviewTargets: [],
+    strips: {},
     embeddedAssets: 0,
     externalAssets: 0,
     embeddedBytes: 0,
@@ -648,7 +660,7 @@ export async function renderMarkdown(
   const features = new Set<string>();
   const shareTransform = { neutralizedSourceLinks: 0 };
   const navigationTransform = { items: [] as NavigationItem[] };
-  const reviewTargets: ReviewTargetReference[] = [];
+  const { reviewTargets } = collector;
   const structureCollector: PageStructureCollector = {};
   const edition: EditionCollector = { captured: new Map(), authoredSectionIds: new Set() };
   const { pipeline, vocabulary, islands, expansionUses, observedDirectives } =
@@ -735,6 +747,7 @@ export async function renderMarkdown(
     neutralizedSourceLinks: shareTransform.neutralizedSourceLinks,
     navigation: navigationTransform.items,
     reviewTargets,
+    strips: collector.strips,
     observedResources: collector.observedResources,
     ...(options.edition === undefined
       ? {}
@@ -767,6 +780,10 @@ async function processAssetTarget(
   }
   if (target.kind === 'video') {
     await processVideoTarget(target.node, source, options);
+    return;
+  }
+  if (target.kind === 'strip') {
+    await processStripTarget(target.node, source, options);
     return;
   }
   if (/^https?:\/\//i.test(source)) {
@@ -835,6 +852,64 @@ async function processAssetTarget(
   delete target.node.properties.dataFontRole;
 }
 
+async function processStripTarget(
+  node: Element,
+  source: string,
+  options: AssetPluginOptions,
+): Promise<void> {
+  const { collector } = options;
+  const compare = takeStringProperty(node, 'dataStripCompare');
+  const video = takeStringProperty(node, 'dataStripVideo');
+  const ru = resolvePackageLocale(options.language) === 'ru';
+  const resources = {
+    root: options.sourceRoot,
+    ru,
+    includeManifest(file: string, sha256: string) {
+      collector.sourceFiles.add(file);
+      collector.resourceDigests.set(file, sha256);
+    },
+    includeImage(file: string, bytes: Buffer, sha256: string) {
+      const resource = registerAsset(packageResource(file, bytes, sha256, options.format), options);
+      countEmbedded(resource, options);
+      collector.observedResources.images++;
+      return resource.url;
+    },
+  };
+  const current = await readScreencastStrip(source, 'current', resources);
+  if (video && (current.track.timebase !== 'film' || current.track.estimated))
+    throw new AgenticReportError({
+      level: 'error',
+      code: 'INVALID_STRIP_VIDEO',
+      message: 'A scene-only or estimated clock cannot locate a frame in the full recording.',
+      remediation:
+        'Omit video or run frames --strip on the whole film with final recordings, without --scene.',
+    });
+  const earlier = compare ? await readScreencastStrip(compare, 'previous', resources) : undefined;
+  const model: StripModel = {
+    current: current.track,
+    ...(earlier ? { previous: earlier.track } : {}),
+  };
+  const target = node.properties.dataReviewTarget;
+  if (typeof target === 'string') collector.strips[target] = model;
+  node.properties.dataStrip = JSON.stringify(model);
+  delete node.properties.dataStripSource;
+  node.children.push(current.panel);
+  if (earlier) node.children.push(earlier.panel);
+  if (video) {
+    const player: Element = {
+      type: 'element',
+      tagName: 'figure',
+      properties: {
+        dataMode: 'manual',
+        dataVideoCaption: ru ? 'Текущая запись' : 'Current recording',
+      },
+      children: [],
+    };
+    await processVideoTarget(player, video, options);
+    node.children.push(player);
+  }
+}
+
 /**
  * Встраивает локальное видео как `<video>`: картинку Markdown с видеофайлом — плеером на её месте,
  * директиву `video` — плеером с подписью. Без `mode` ролик со звуком — ручной (со звуком, запускает
@@ -870,15 +945,26 @@ async function processVideoTarget(
   const authored =
     film === undefined ? [...listed, source] : listed.length > 0 ? listed : film.sources;
   const candidates = await Promise.all(authored.map((reference) => probeVideo(reference, options)));
-  const chosen =
-    options.format === 'single-file'
-      ? [
-          [...candidates].sort(
-            (left, right) =>
-              compatibilityRank(left.streams.codec) - compatibilityRank(right.streams.codec),
-          )[0] as VideoCandidate,
-        ]
-      : candidates;
+  const preferred = [...candidates].sort(
+    (left, right) => compatibilityRank(left.streams.codec) - compatibilityRank(right.streams.codec),
+  )[0] as VideoCandidate;
+  const chosen = options.format === 'single-file' ? [preferred] : candidates;
+  const owner = node.properties.dataReviewTarget;
+  // A browser may choose another encoding on another device. The same source set
+  // identifies the recording in both layouts, including a one-file review by CLI.
+  const identity = createHash('sha256');
+  for (const { resource } of candidates) {
+    identity.update(resource.sha256);
+    options.collector.sourceFiles.add(resource.sourcePath);
+    options.collector.resourceDigests.set(resource.sourcePath, resource.sha256);
+  }
+  const recording = `sha256:${identity.digest('hex')}`;
+  if (typeof owner === 'string') {
+    const targets = options.collector.reviewTargets;
+    const index = targets.findIndex((target) => target.id === owner);
+    const target = targets[index];
+    if (target) targets[index] = { ...target, mediaSource: recording };
+  }
   // Фильм всегда несёт несколько кодировок: один файл берёт совместимую молча, это не выбор автора.
   if (options.format === 'single-file' && candidates.length > 1 && listed.length > 0) {
     const kept = chosen[0]?.reference ?? source;
@@ -898,7 +984,13 @@ async function processVideoTarget(
   }
   const sources: Element[] = [];
   for (const candidate of chosen) {
-    const video = await materializeLocalAsset(candidate.reference, options);
+    const { sourcePath, sha256, file } = candidate.resource;
+    const video = registerAsset(
+      options.format === 'directory'
+        ? candidate.resource
+        : packageResource(sourcePath, file.bytes, sha256, options.format),
+      options,
+    );
     countEmbedded(video, options);
     sources.push({
       type: 'element',
@@ -1005,6 +1097,7 @@ async function processVideoTarget(
   const player: Element = {
     type: 'element',
     tagName: 'video',
+    data: { recording },
     properties: {
       className: ['semantic-video-player'],
       playsInline: true,
@@ -1026,6 +1119,7 @@ async function processVideoTarget(
   };
   if (node.tagName === 'img') {
     node.tagName = 'video';
+    node.data = player.data;
     node.properties = player.properties;
     node.children = player.children;
     return;
@@ -1098,7 +1192,12 @@ async function processVideoTarget(
         },
       ]
     : [];
-  node.properties = { className: ['semantic-video'], dataMode: mode };
+  node.properties = {
+    className: ['semantic-video'],
+    dataMode: mode,
+    dataReviewTarget: owner,
+    dataId: node.properties.dataId,
+  };
   node.children = [
     player,
     ...toggle,
@@ -1159,6 +1258,7 @@ async function materializeDarkVariant(
 }
 
 interface VideoCandidate {
+  readonly resource: LocalResource & { readonly file: PreparedResourceFile };
   readonly reference: string;
   readonly baseType: string;
   readonly streams: VideoStreams;
@@ -1244,8 +1344,9 @@ async function probeVideo(reference: string, options: AssetPluginOptions): Promi
     });
   }
   const resource = await resolveLocalResource(reference, { ...options, format: 'directory' });
-  const streams = readVideoStreams(await readFile(resource.sourcePath), baseType);
-  return { reference, baseType, streams };
+  if (!resource.file) throw new Error('Missing recording bytes.');
+  const streams = readVideoStreams(resource.file.bytes, baseType);
+  return { reference, baseType, streams, resource: { ...resource, file: resource.file } };
 }
 
 async function prepareTrack(
@@ -1295,6 +1396,10 @@ function assetSource(target: {
   readonly node: Element;
   readonly kind: AssetTargetKind;
 }): string | undefined {
+  if (target.kind === 'strip')
+    return typeof target.node.properties.dataStripSource === 'string'
+      ? target.node.properties.dataStripSource
+      : undefined;
   const source =
     target.kind === 'image' || (target.kind === 'video' && target.node.tagName === 'img')
       ? target.node.properties.src
@@ -1311,6 +1416,10 @@ async function materializeLocalAsset(
   options: AssetPluginOptions,
 ): Promise<LocalResource> {
   const resource = await resolveLocalResource(source, options);
+  return registerAsset(resource, options);
+}
+
+function registerAsset(resource: LocalResource, options: AssetPluginOptions): LocalResource {
   if (resource.file !== undefined) {
     options.collector.resourceFiles.set(resource.file.relativePath, resource.file.bytes);
     options.collector.externalAssets += 1;
@@ -1375,11 +1484,19 @@ export async function resolveLocalResource(
       { cause: error },
     );
   }
+  const sha256 = createHash('sha256').update(bytes).digest('hex');
+  return packageResource(assetPath, bytes, sha256, options.format);
+}
+
+function packageResource(
+  assetPath: string,
+  bytes: Buffer,
+  sha256: string,
+  format: OutputFormat,
+): LocalResource {
   const mime = lookupMime(assetPath) || 'application/octet-stream';
   const extension = path.extname(assetPath).toLowerCase();
-  const sha256 = createHash('sha256').update(bytes).digest('hex');
-
-  if (options.format === 'single-file') {
+  if (format === 'single-file') {
     const url = `data:${mime};base64,${bytes.toString('base64')}`;
     return { url, extension, sourcePath: assetPath, sha256 };
   }

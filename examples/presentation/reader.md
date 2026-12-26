@@ -6,7 +6,7 @@ language: en
 
 # What can you send as one file?
 
-A single HTML attachment can carry the text, diagrams, video and questions. Save it and open it in a browser, even on a train with no signal.
+Watch the silent clip, then decide what to save for the journey home.
 
 :::section{title="Open the attachment" frame="browser" illustration="true"}
 
@@ -15,4 +15,37 @@ A single HTML attachment can carry the text, diagrams, video and questions. Save
 
 ## What stays with the reader?
 
-The author edits the Markdown and checks it before building the page. The reader needs only the finished HTML. They can watch the clip and answer a question offline. To share answers, they export them and send the file back.
+[Start the two slides](#train) or [go straight to the handoff](#handoff).
+
+:::::deck{id="journey"}
+::::slide{id="train"}
+
+## You lose signal on the train
+
+![Markdown passes through checks and becomes a page](assets/demo.poster.jpg)
+
+You saved the attachment before leaving. Can you still watch the clip?
+
+:::appear{reduced="step"}
+{{include: reader-note.md#handoff}}
+:::
+::::
+:::slide{id="reply" transition="push"}
+
+## What about your reply?
+
+If a page asks for answers, export them while the page is open. Send the file to the author when you're back online.
+
+[Read the handoff](#handoff)
+:::
+:::::
+
+::::section{title="Before you leave" id="handoff"}
+:::disclosure{title="Check what to save"}
+{{include: reader-note.md#handoff}}
+
+Open the file with the network off and choose a chapter. Can you read the captions and see the controls?
+
+[Return to the answer](#train/1)
+:::
+::::

@@ -10,7 +10,9 @@ import {
   parseReviewArtifact,
   parseReviewTargetManifest,
   serializeReviewArtifact,
+  reviewSubjectKey,
   type ReviewArtifact,
+  type ReviewMedia,
   type ReviewMessage,
   type ReviewSelectionAnchor,
   type ReviewTargetManifest,
@@ -18,7 +20,13 @@ import {
   type ReviewThread,
   type ReviewThreadSegment,
 } from '../review/contract.js';
-import type { ResolvedReviewArtifact } from '../review/binding.js';
+import {
+  bindReviewArtifact,
+  equivalentTarget,
+  resolvedSubject,
+  type ResolvedReviewThread,
+} from '../review/binding.js';
+import { installMediaDiscussion, mediaLabel, restoreReviewMedia } from './review-media.js';
 import { packageStrings } from '../localization.js';
 import { pageClock } from './clock.js';
 import { browserIcon } from './icon.js';
@@ -26,6 +34,7 @@ import { textWithoutEditionLayer } from './edition-text.js';
 import { openAround } from './reading-position.js';
 import {
   observeSurfaceResize,
+  overlayLayer,
   placeSurface,
   visualViewportBounds,
   type ViewportBounds,
@@ -78,6 +87,8 @@ interface ReviewSubject {
   readonly target: ReviewTargetReference;
   readonly label: string;
   readonly selection?: ReviewSelectionAnchor;
+  readonly media?: ReviewMedia;
+  readonly priorId?: string;
 }
 
 interface RenderedSelection {
@@ -134,20 +145,29 @@ function createController(
   manifest: ReviewTargetManifest,
   targets: ReadonlyMap<string, TargetDom>,
   el: Elements,
-  prior: { artifact: ReviewArtifact; resolved: ResolvedReviewArtifact } | undefined,
+  prior: ReviewArtifact | undefined,
   root: HTMLElement,
   strings: ReturnType<typeof packageStrings>,
   initial: ReviewArtifact | undefined,
 ): ReviewWorkspaceController {
   const locale = root.dataset.localizedPageVariant === 'ru' ? 'ru' : 'en';
   const multilingual = root.dataset.pageMultilingual === 'true';
-  let artifact = currentArtifact(
-    initial ?? prior?.artifact,
-    manifest.reportRevision,
-    locale,
-    multilingual,
-  );
+  let artifact = currentArtifact(initial ?? prior, manifest.reportRevision, locale, multilingual);
   const abort = new AbortController();
+  let history = bindReviewArtifact(artifact, manifest).threads;
+  let priorSubjects = indexPrior(history);
+  const unbound = new Set(
+    history
+      .filter((entry) =>
+        entry.segments.some(
+          (part) =>
+            part.segment.reportRevision === manifest.reportRevision &&
+            part.segment.media &&
+            !part.currentMedia,
+        ),
+      )
+      .map((entry) => entry.thread.id),
+  );
   let selected: ReviewSubject | undefined;
   let pendingAction: AnchoredAction | undefined;
   let pressedAction: AnchoredAction | undefined;
@@ -158,13 +178,61 @@ function createController(
   let popoverAnchor: Range | DOMRect | undefined;
   let renderedSelections: readonly RenderedSelection[] = [];
   let repositionFrame: number | undefined;
-  const markerHost = document.createElement('div');
-  markerHost.className = 'review-highlight-markers';
-  markerHost.dataset.reviewHighlightMarkers = '';
-  root.append(markerHost);
+  const markers = new Map<string, HTMLButtonElement>();
+  const layerOf = (subject: ReviewSubject) => {
+    const owner = targets.get(subject.target.id)?.element;
+    return (owner && overlayLayer(owner)) ?? root;
+  };
+  const placeInLayer = (surface: HTMLElement, subject: ReviewSubject) => {
+    const layer = layerOf(subject);
+    if (surface.parentElement !== layer) layer.append(surface);
+  };
+  const isMarker = (node: Node) =>
+    node instanceof Element && node.closest('[data-review-highlight-marker]') !== null;
   const stopPopoverResize = observeSurfaceResize(el.popover, scheduleReposition);
+  // A slide can become inert without a scroll or resize. Portalled text
+  // actually moves between parents, invalidating its live selection ranges.
+  const layers = new MutationObserver((changes) => {
+    if (!renderedSelections.length && el.popover.hidden && !pendingAction) return;
+    if (
+      changes.some(
+        ({ target }) => target instanceof Element && target.matches('[data-popover-trigger]'),
+      )
+    )
+      renderHighlights();
+    if (!el.popover.hidden && selected) {
+      const owner = targets.get(selected.target.id)?.element;
+      if (owner?.closest('[inert], [hidden], dialog:not([open])')) closePopover(false);
+      else placeInLayer(el.popover, selected);
+    }
+    scheduleReposition();
+  });
+  layers.observe(root, {
+    subtree: true,
+    attributeFilter: [
+      'data-deck-covering',
+      'inert',
+      'open',
+      'aria-expanded',
+      'aria-checked',
+      'aria-selected',
+    ],
+  });
 
   limit(el.message, abort.signal);
+  for (const owner of targets.values()) {
+    installMediaDiscussion(
+      owner,
+      manifest.strips?.[owner.target.id],
+      strings,
+      abort.signal,
+      (media, button) => {
+        closeDrawer(false);
+        select({ target: owner.target, media, label: mediaLabel(owner, media, strings) });
+        openPopover(button.getBoundingClientRect(), button);
+      },
+    );
+  }
   el.toggle.addEventListener(
     'click',
     () => (el.dialog.open ? closeDrawer() : openDrawer(el.toggle)),
@@ -211,7 +279,7 @@ function createController(
       if (window.getSelection()?.isCollapsed === false || !el.popover.hidden) return;
       const node = event.target;
       if (!(node instanceof Node)) return;
-      if (el.selectionAction.contains(node) || markerHost.contains(node)) return;
+      if (el.selectionAction.contains(node) || isMarker(node)) return;
       updateHighlightAction(event.clientX, event.clientY);
     },
     { signal: abort.signal },
@@ -223,7 +291,7 @@ function createController(
       if (!(node instanceof Node)) return;
       if (!el.selectionAction.contains(node)) pressedAction = undefined;
       if (el.popover.hidden || el.popover.contains(node)) return;
-      if (el.selectionAction.contains(node) || markerHost.contains(node)) return;
+      if (el.selectionAction.contains(node) || isMarker(node)) return;
       closePopover(false);
     },
     { signal: abort.signal },
@@ -232,9 +300,19 @@ function createController(
     'keyup',
     (event) => {
       if (event.key === 'Shift') updateSelectionAction(true);
-      if (event.key === 'Escape' && !el.popover.hidden) closePopover(true);
     },
     { signal: abort.signal },
+  );
+  // Dismiss the editor before its surrounding dialog or presentation.
+  document.addEventListener(
+    'keydown',
+    (event) => {
+      if (event.key !== 'Escape' || el.popover.hidden) return;
+      event.preventDefault();
+      event.stopPropagation();
+      closePopover(true);
+    },
+    { capture: true, signal: abort.signal },
   );
   window.addEventListener('resize', scheduleReposition, { signal: abort.signal });
   window.visualViewport?.addEventListener('resize', scheduleReposition, { signal: abort.signal });
@@ -259,21 +337,6 @@ function createController(
     { signal: abort.signal },
   );
   el.selectionAction.addEventListener('click', openPendingAction, { signal: abort.signal });
-  markerHost.addEventListener(
-    'click',
-    (event) => {
-      const node = event.target;
-      if (!(node instanceof Element)) return;
-      const marker = node.closest<HTMLButtonElement>('[data-review-highlight-marker]');
-      const entry = renderedSelections.find(
-        (item) => item.thread.id === marker?.dataset.reviewHighlightMarker,
-      );
-      if (!marker || !entry) return;
-      select(entry.subject);
-      openPopover(entry.range, marker);
-    },
-    { signal: abort.signal },
-  );
   mobileReview.addEventListener(
     'change',
     () => {
@@ -293,14 +356,23 @@ function createController(
       const segment = thread === undefined ? undefined : currentSegment(thread);
       if (!button || !segment) return;
       const subject = subjectForSegment(segment, targets, strings);
-      const range =
-        segment.selection === undefined ? undefined : reconstructRange(segment.selection, targets);
       const owner = targets.get(subject.target.id)?.element;
       const fallbackAnchor = button.getBoundingClientRect();
       closeDrawer(false);
-      if (owner !== undefined) openAround(owner);
+      if (owner !== undefined) {
+        openAround(owner, 'review');
+        if (subject.media && !restoreReviewMedia(owner, subject.media)) {
+          openDrawer(el.toggle);
+          showDrawerError(strings.reviewBinding('missing'));
+          return;
+        }
+      }
       owner?.scrollIntoView({ behavior: 'instant', block: 'center' });
+      // Opening a contextual panel can move its text and collapse an earlier DOM range.
+      const range =
+        segment.selection === undefined ? undefined : reconstructRange(segment.selection, targets);
       const anchor = range ?? owner?.getBoundingClientRect() ?? fallbackAnchor;
+      if (owner?.closest('[data-popover-portal]')) event.stopPropagation();
       select(subject);
       openPopover(anchor, el.toggle);
     },
@@ -312,16 +384,20 @@ function createController(
       const node = event.target;
       if (!(node instanceof Element)) return;
       const button = node.closest<HTMLButtonElement>('[data-review-prior-open]');
-      const entry = prior?.resolved.threads.find(
-        (item) => item.thread.id === button?.dataset.reviewPriorOpen,
-      );
-      const target =
-        entry?.currentTarget === undefined ? undefined : targets.get(entry.currentTarget.id);
-      if (!button || !entry || !target) return;
+      const entry = history.find((item) => item.thread.id === button?.dataset.reviewPriorOpen);
+      const subject = entry && mappedSubject(entry);
+      const target = subject && targets.get(subject.target.id);
+      if (!button || !subject || !target) return;
       closeDrawer(false);
-      openAround(target.element);
+      openAround(target.element, 'review');
+      if (subject.media && !restoreReviewMedia(target.element, subject.media)) {
+        openDrawer(el.toggle);
+        showDrawerError(strings.reviewBinding('missing'));
+        return;
+      }
       target.element.scrollIntoView({ behavior: 'instant', block: 'center' });
-      select({ target: target.target, label: target.label });
+      if (target.element.closest('[data-popover-portal]')) event.stopPropagation();
+      select(subject);
       openPopover(target.element.getBoundingClientRect(), el.toggle);
     },
     { signal: abort.signal },
@@ -365,6 +441,7 @@ function createController(
   }
 
   function openPopover(anchor: Range | DOMRect, opener: HTMLElement): void {
+    if (selected) placeInLayer(el.popover, selected);
     popoverAnchor = anchor;
     popoverOpener = opener;
     el.popover.hidden = false;
@@ -384,13 +461,30 @@ function createController(
     if (!restoreFocus) return;
     const opener = popoverOpener;
     popoverOpener = undefined;
-    if (opener === el.selectionAction) {
-      if (updateSelectionAction(true)) return;
+    if (opener === el.selectionAction && updateSelectionAction(true)) return;
+    const layer = selected && layerOf(selected);
+    const markerId = opener?.dataset.reviewHighlightMarker;
+    const control = markerId ? markers.get(markerId) : opener;
+    if (
+      control?.isConnected &&
+      !control.hidden &&
+      !control.closest('[inert]') &&
+      (!layer || layer === root || layer.contains(control))
+    ) {
+      control.focus({ preventScroll: true });
+      return;
+    }
+    const owner = selected && targets.get(selected.target.id)?.element;
+    if (!layer || layer === root) {
       el.toggle.focus({ preventScroll: true });
       return;
     }
-    if (opener?.isConnected && !opener.closest('[inert]')) opener.focus({ preventScroll: true });
-    else el.toggle.focus({ preventScroll: true });
+    const fallback =
+      owner?.querySelector<HTMLElement>('[data-review-media]') ??
+      layer.querySelector<HTMLElement>(':scope > [data-deck-stage], :scope > [data-modal-close]') ??
+      layer;
+    if (fallback === layer && !layer.hasAttribute('tabindex')) layer.tabIndex = -1;
+    fallback.focus({ preventScroll: true });
   }
 
   function select(subject: ReviewSubject): void {
@@ -428,6 +522,7 @@ function createController(
           reportRevision: manifest.reportRevision,
           target,
           ...(selected?.selection === undefined ? {} : { selection: selected.selection }),
+          ...(selected?.media === undefined ? {} : { media: selected.media }),
           resolved: false,
           messages: nextMessages,
         };
@@ -437,10 +532,16 @@ function createController(
         ? (existing?.segments.map((item) => (item.id === current.id ? segment : item)) ?? [segment])
         : [...(existing?.segments ?? []), segment],
     };
-    artifact = {
+    const next = {
       ...artifact,
       threads: [...artifact.threads.filter((item) => item.id !== thread.id), thread],
     };
+    try {
+      artifact = parseReviewArtifact(next);
+    } catch {
+      showPopoverError(strings.importFailed);
+      return;
+    }
     clearEditor();
     clearPopoverError();
     render();
@@ -488,6 +589,7 @@ function createController(
   }
 
   function currentSegment(thread: ReviewThread): ReviewThreadSegment | undefined {
+    if (unbound.has(thread.id)) return;
     return thread.segments.find((segment) => segment.reportRevision === manifest.reportRevision);
   }
 
@@ -495,15 +597,42 @@ function createController(
     return selected === undefined ? undefined : threadForSubject(selected);
   }
 
+  // A fresh selection and a list entry share the same resolved address. Index
+  // only unambiguous historical subjects, independently of the rendered list.
+  function indexPrior(entries: readonly ResolvedReviewThread[]): ReadonlyMap<string, string> {
+    const index = new Map<string, string>();
+    for (const entry of entries) {
+      if (entry.segments.some((part) => part.segment.reportRevision === manifest.reportRevision))
+        continue;
+      const last = entry.segments.at(-1);
+      const subject = last && resolvedSubject(last);
+      if (subject) index.set(reviewSubjectKey(subject), entry.thread.id);
+    }
+    return index;
+  }
+
   function threadForSubject(subject: ReviewSubject): ReviewThread | undefined {
+    const key = reviewSubjectKey(subject);
+    const id = subject.priorId ?? priorSubjects.get(key);
+    if (id !== undefined) return artifact.threads.find((thread) => thread.id === id);
     return artifact.threads.find((thread) => {
       const current = currentSegment(thread);
-      if (current && matchesSubject(current, subject)) return true;
-      if (subject.selection !== undefined) return false;
-      return prior?.resolved.threads.some(
-        (entry) => entry.thread.id === thread.id && entry.currentTarget?.id === subject.target.id,
-      );
+      return current && reviewSubjectKey(current) === key;
     });
+  }
+
+  function mappedSubject(entry: ResolvedReviewThread): ReviewSubject | undefined {
+    const last = entry.segments.at(-1);
+    const subject = last && resolvedSubject(last);
+    const owner = subject && targets.get(subject.target.id);
+    if (!subject || !owner || (subject.selection && !reconstructRange(subject.selection, targets)))
+      return;
+    const label = subject.selection
+      ? compactQuote(subject.selection.quote)
+      : subject.media
+        ? mediaLabel(owner, subject.media, strings)
+        : owner.label;
+    return { ...subject, priorId: entry.thread.id, label };
   }
 
   function nextMessageId(thread: ReviewThread | undefined, targetId: string): string {
@@ -533,7 +662,7 @@ function createController(
     renderPrior();
     renderHighlights();
     const openCount = artifact.threads.filter(
-      (item) => currentSegment(item)?.resolved === false,
+      (thread) => (currentSegment(thread) ?? thread.segments.at(-1))?.resolved === false,
     ).length;
     el.summary.textContent = strings.threadsSummary(artifact.threads.length, openCount);
     el.toggleCount.hidden = artifact.threads.length === 0;
@@ -605,43 +734,32 @@ function createController(
 
   function renderPrior(): void {
     el.priorList.replaceChildren();
-    const stale = prior?.resolved.reportStatus === 'stale' ? prior.resolved.threads : [];
-    const orphaned = artifact.threads.filter((thread) => currentSegment(thread) === undefined);
-    el.priorSection.hidden = stale.length === 0 && orphaned.length === 0;
+    const orphaned = new Set(
+      artifact.threads.filter((thread) => currentSegment(thread) === undefined).map((t) => t.id),
+    );
+    const stale = history.filter((entry) => orphaned.has(entry.thread.id));
+    el.priorSection.hidden = stale.length === 0;
     for (const entry of stale) {
       const li = document.createElement('li');
       li.className = 'review-response';
       const latest = entry.thread.segments.at(-1);
-      const summary = `${strings.prior} · ${strings.reviewBinding(entry.binding)} · ${latest?.resolved ? strings.resolved : strings.unresolved} · ${entry.thread.segments
+      const subject = mappedSubject(entry);
+      const unavailable = !subject && entry.binding !== 'ambiguous';
+      const summary = `${strings.prior} · ${strings.reviewBinding(unavailable ? 'missing' : entry.binding)} · ${latest?.resolved ? strings.resolved : strings.unresolved} · ${subject?.media ? subject.label + ' · ' : ''}${entry.thread.segments
         .flatMap((part) => part.messages)
         .map((item) => `${item.author === 'agent' ? strings.agent : strings.you}: ${item.message}`)
         .join(' / ')}`;
-      const target =
-        entry.currentTarget === undefined ? undefined : targets.get(entry.currentTarget.id);
-      if (target) {
+      if (subject) {
         const button = document.createElement('button');
         button.type = 'button';
         button.dataset.reviewPriorOpen = entry.thread.id;
         asUi(button, 'ui-row', 'sm');
-        button.setAttribute('aria-label', strings.openDiscussion(target.label));
+        button.setAttribute('aria-label', strings.openDiscussion(subject.label));
         button.textContent = summary;
         li.append(button);
       } else li.textContent = summary;
       el.priorList.append(li);
     }
-    if (stale.length === 0)
-      for (const thread of orphaned) {
-        const latest = thread.segments.at(-1);
-        const li = document.createElement('li');
-        li.className = 'review-response';
-        li.textContent = `${strings.historical} · ${latest?.resolved ? strings.resolved : strings.unresolved} · ${thread.segments
-          .flatMap((part) => part.messages)
-          .map(
-            (item) => `${item.author === 'agent' ? strings.agent : strings.you}: ${item.message}`,
-          )
-          .join(' / ')}`;
-        el.priorList.append(li);
-      }
   }
 
   function renderHighlights(): void {
@@ -674,7 +792,8 @@ function createController(
       if (resolved.length) registry.set(RESOLVED_HIGHLIGHT, new HighlightValue(...resolved));
     }
 
-    markerHost.replaceChildren();
+    for (const button of markers.values()) button.remove();
+    markers.clear();
     for (const entry of renderedSelections) {
       const marker = document.createElement('button');
       marker.type = 'button';
@@ -683,7 +802,12 @@ function createController(
       marker.dataset.reviewThreadState = entry.segment.resolved ? 'resolved' : 'open';
       marker.setAttribute('aria-label', strings.openNote(entry.subject.label));
       marker.append(browserIcon(COMMENT_ICON));
-      markerHost.append(marker);
+      marker.addEventListener('click', () => {
+        select(entry.subject);
+        openPopover(entry.range, marker);
+      });
+      markers.set(entry.thread.id, marker);
+      placeInLayer(marker, entry.subject);
       positionMarker(marker, entry.range);
     }
     positionPopover();
@@ -758,6 +882,7 @@ function createController(
       hideAction();
       return;
     }
+    placeInLayer(el.selectionAction, action.subject);
     el.selectionAction.style.maxWidth = `${Math.max(0, viewport.right - viewport.left - gutter * 2)}px`;
     el.selectionAction.hidden = false;
     const width = el.selectionAction.offsetWidth;
@@ -795,26 +920,35 @@ function createController(
     const file = el.importInput.files?.[0];
     el.importInput.value = '';
     if (!file) return;
-    const previous = artifact;
     try {
       if (file.size > MAX_REVIEW_FILE_BYTES)
         throw new ReaderImportError(strings.fileTooLarge(MAX_REVIEW_FILE_BYTES));
       const imported = parseReviewArtifact(JSON.parse(await file.text()) as unknown);
       if (imported.contractVersion !== artifact.contractVersion)
         throw new ReaderImportError(strings.unsupportedReview);
-      if (imported.report.revision !== manifest.reportRevision)
+      // A historical import is useful on a fresh revision. It must not erase
+      // local work or infer a merge between unrelated discussions.
+      if (imported.report.revision !== manifest.reportRevision && artifact.threads.length)
         throw new ReaderImportError(strings.differentRevision);
       if (
         imported.contractVersion === MULTILINGUAL_REVIEW_CONTRACT_VERSION &&
         imported.report.locale !== locale
       )
         throw new ReaderImportError(strings.differentRevision);
-      validateTargets(imported, manifest, root, strings);
-      artifact = imported;
+      const candidate = parseReviewArtifact(
+        currentArtifact(imported, manifest.reportRevision, locale, multilingual),
+      );
+      const resolved = bindReviewArtifact(candidate, manifest);
+      validateTargets(candidate, manifest, targets, strings, resolved.threads);
+      closePopover(false);
+      selected = undefined;
+      unbound.clear();
+      history = resolved.threads;
+      priorSubjects = indexPrior(history);
+      artifact = candidate;
       clearDrawerError();
       render();
     } catch (error) {
-      artifact = previous;
       showDrawerError(
         error instanceof ReviewContractError && error.unsupportedVersion
           ? strings.unsupportedReview
@@ -871,10 +1005,10 @@ function createController(
     if (pendingAction) positionAction(pendingAction);
     positionPopover();
     for (const entry of renderedSelections) {
-      const marker = markerHost.querySelector<HTMLButtonElement>(
-        `[data-review-highlight-marker="${CSS.escape(entry.thread.id)}"]`,
-      );
-      if (marker) positionMarker(marker, entry.range);
+      const marker = markers.get(entry.thread.id);
+      if (!marker) continue;
+      placeInLayer(marker, entry.subject);
+      positionMarker(marker, entry.range);
     }
   }
 
@@ -925,11 +1059,13 @@ function createController(
       if (el.dialog.open) el.dialog.close();
       el.popover.hidden = true;
       stopPopoverResize();
+      layers.disconnect();
       abort.abort();
       if (repositionFrame !== undefined) pageClock().cancelFrame(repositionFrame);
       highlightRegistry()?.delete(OPEN_HIGHLIGHT);
       highlightRegistry()?.delete(RESOLVED_HIGHLIGHT);
-      markerHost.remove();
+      for (const button of markers.values()) button.remove();
+      root.append(el.selectionAction, el.popover);
     },
   };
 }
@@ -989,6 +1125,13 @@ function subjectForSegment(
   targets: ReadonlyMap<string, TargetDom>,
   strings: ReturnType<typeof packageStrings>,
 ): ReviewSubject {
+  const owner = targets.get(segment.target.id);
+  if (segment.media && owner)
+    return {
+      target: segment.target,
+      media: segment.media,
+      label: mediaLabel(owner, segment.media, strings),
+    };
   if (segment.selection !== undefined)
     return {
       target: segment.target,
@@ -1005,13 +1148,6 @@ function subjectForSegment(
   };
 }
 
-function matchesSubject(segment: ReviewThreadSegment, subject: ReviewSubject): boolean {
-  return (
-    segment.target.id === subject.target.id &&
-    JSON.stringify(segment.selection) === JSON.stringify(subject.selection)
-  );
-}
-
 function captureSelection(targets: ReadonlyMap<string, TargetDom>):
   | {
       readonly subject: ReviewSubject;
@@ -1026,9 +1162,9 @@ function captureSelection(targets: ReadonlyMap<string, TargetDom>):
   if (insideEditionLayer(range.startContainer) || insideEditionLayer(range.endContainer)) return;
   const start = targetAt(range.startContainer, targets);
   const end = targetAt(range.endContainer, targets);
-  const article = start?.element.closest('.report-content article');
-  if (!start || !end || !article || end.element.closest('.report-content article') !== article)
-    return;
+  const scope = '.report-content article, [data-popover-portal]';
+  const article = start?.element.closest(scope);
+  if (!start || !end || !article || end.element.closest(scope) !== article) return;
   const dynamicRegion = '[data-composition-object], [data-composition-slot]';
   if (
     start.element.matches(dynamicRegion) ||
@@ -1129,8 +1265,8 @@ function reconstructRange(
   if (
     !start ||
     !end ||
-    JSON.stringify(start.target) !== JSON.stringify(anchor.start.target) ||
-    JSON.stringify(end.target) !== JSON.stringify(anchor.end.target)
+    !equivalentTarget(start.target, anchor.start.target) ||
+    !equivalentTarget(end.target, anchor.end.target)
   )
     return;
   const startPoint = pointAtCodePointOffset(start.element, anchor.start.offset);
@@ -1154,6 +1290,8 @@ function rangeAnchorRect(range: Range): DOMRect {
 }
 
 function visibleRangeAnchorRect(range: Range, viewport: ViewportBounds): DOMRect | undefined {
+  const start = range.startContainer;
+  if ((start instanceof Element ? start : start.parentElement)?.closest('[inert]')) return;
   return [...range.getClientRects()]
     .filter((rect) => rect.width > 0 || rect.height > 0)
     .filter(
@@ -1217,17 +1355,14 @@ function rangeContainsViewportPoint(range: Range, x: number, y: number): boolean
   );
 }
 
-function readPrior(
-  root: HTMLElement,
-): { artifact: ReviewArtifact; resolved: ResolvedReviewArtifact } | undefined {
+function readPrior(root: HTMLElement): ReviewArtifact | undefined {
   const template = root.querySelector<HTMLTemplateElement>('template[data-prior-review]');
   if (!template) return;
   try {
     const value = JSON.parse(template.content.textContent ?? '') as {
       artifact: unknown;
-      resolved: ResolvedReviewArtifact;
     };
-    return { artifact: parseReviewArtifact(value.artifact), resolved: value.resolved };
+    return parseReviewArtifact(value.artifact);
   } catch {
     return;
   }
@@ -1252,11 +1387,18 @@ function currentArtifact(
 function validateTargets(
   artifact: ReviewArtifact,
   manifest: ReviewTargetManifest,
-  root: HTMLElement,
+  targets: ReadonlyMap<string, TargetDom>,
   strings: ReturnType<typeof packageStrings>,
+  resolved: readonly ResolvedReviewThread[],
 ): void {
-  const targets = collectTargetOwners(manifest, root);
-  if (!targets) throw new ReaderImportError(strings.unknownCurrentTarget);
+  for (const entry of resolved)
+    for (const part of entry.segments)
+      if (
+        part.segment.reportRevision === manifest.reportRevision &&
+        part.segment.media &&
+        !part.currentMedia
+      )
+        throw new ReaderImportError(strings.unknownCurrentTarget);
   for (const thread of artifact.threads) {
     const currentSegments = thread.segments.filter(
       (segment) => segment.reportRevision === artifact.report.revision,
@@ -1264,36 +1406,12 @@ function validateTargets(
     if (currentSegments.length > 1) throw new ReaderImportError(strings.multipleCurrentSegments);
     for (const segment of currentSegments) {
       const current = manifest.targets.find((item) => item.id === segment.target.id);
-      if (!current || JSON.stringify(current) !== JSON.stringify(segment.target))
+      if (!current || !equivalentTarget(current, segment.target))
         throw new ReaderImportError(strings.unknownCurrentTarget);
       if (segment.selection !== undefined && !validSelectionAnchor(segment.selection, targets))
         throw new ReaderImportError(strings.invalidSelectionAnchor);
     }
   }
-}
-
-function collectTargetOwners(
-  manifest: ReviewTargetManifest,
-  root: HTMLElement,
-):
-  | ReadonlyMap<string, { readonly target: ReviewTargetReference; readonly element: HTMLElement }>
-  | undefined {
-  const result = new Map<
-    string,
-    { readonly target: ReviewTargetReference; readonly element: HTMLElement }
-  >();
-  for (const target of manifest.targets) {
-    const element = findTargetElement(target.id, root);
-    if (!element) return;
-    result.set(target.id, { target, element });
-  }
-  return result;
-}
-
-function findTargetElement(id: string, root: HTMLElement): HTMLElement | undefined {
-  return [...root.querySelectorAll<HTMLElement>('[data-review-target]')].find(
-    (element) => element.dataset.reviewTarget === id,
-  );
 }
 
 function validSelectionAnchor(

@@ -21,6 +21,11 @@
     gap: calc(1.25rem * var(--space-factor));
   }
 
+  .deck-stage:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+
   .semantic-slide {
     --slide-type: clamp(0.85rem, 2.2cqi, 2.6rem);
 
@@ -132,11 +137,6 @@
       both;
   }
 
-  .deck-stage:focus-visible {
-    outline: 2px solid var(--color-focus);
-    outline-offset: 3px;
-  }
-
   /* Шаг слайда: содержимое `appear` скрыто до своего шага и приходит выбранным способом. */
   .semantic-deck[data-deck-active] .semantic-slide .semantic-appear:not([data-shown]) {
     visibility: hidden;
@@ -229,14 +229,14 @@
       gap: 1rem;
     }
 
+    .semantic-slide {
+      break-inside: avoid;
+    }
+
     .semantic-deck[data-deck-active] > .deck-stage > .semantic-slide {
       grid-area: auto;
       visibility: visible;
       animation: none;
-    }
-
-    .semantic-slide {
-      break-inside: avoid;
     }
 
     .semantic-deck[data-deck-active] .semantic-slide .semantic-appear:not([data-shown]) {

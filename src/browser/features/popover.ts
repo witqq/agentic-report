@@ -7,7 +7,12 @@
 
 import { pageClock } from '../clock.js';
 import { provideFeature } from '../features.js';
-import { observeSurfaceResize, placeSurface, visualViewportBounds } from '../overlay-position.js';
+import {
+  observeSurfaceResize,
+  overlayLayer,
+  placeSurface,
+  visualViewportBounds,
+} from '../overlay-position.js';
 
 const clock = pageClock();
 const popoverPortals = new Map<
@@ -106,7 +111,7 @@ function portalPopoverPanel(popover: HTMLElement, panel: HTMLElement): void {
   if (popoverPortals.has(popover)) return;
   const placeholder = document.createComment('agentic-report popover portal');
   panel.replaceWith(placeholder);
-  overlayHostElement().append(panel);
+  (overlayLayer(popover) ?? overlayHostElement()).append(panel);
   panel.dataset.popoverPortal = '';
   if (popover.matches('[data-glossary-reference]')) panel.dataset.glossaryPortal = '';
   const stopResize = observeSurfaceResize(panel, schedulePopoverPositioning);
@@ -142,6 +147,23 @@ function overlayHostElement(): HTMLElement {
 function startPopoverPositioning(): void {
   popoverPositionAbort = new AbortController();
   const signal = popoverPositionAbort.signal;
+  // Keyboard navigation can hide the original trigger without an outside click.
+  const layers = new MutationObserver(() => {
+    for (const [owner, { panel }] of popoverPortals) {
+      if (owner.closest('[inert], [hidden], dialog:not([open])')) {
+        closePopover(owner, false);
+        continue;
+      }
+      const layer = overlayLayer(owner) ?? overlayHostElement();
+      if (panel.parentElement !== layer) layer.append(panel);
+    }
+    if (popoverPortals.size) schedulePopoverPositioning();
+  });
+  layers.observe(document.body, {
+    subtree: true,
+    attributeFilter: ['inert', 'open', 'data-deck-covering', 'hidden'],
+  });
+  signal.addEventListener('abort', () => layers.disconnect(), { once: true });
   window.addEventListener('resize', schedulePopoverPositioning, { signal });
   window.visualViewport?.addEventListener('resize', schedulePopoverPositioning, { signal });
   window.visualViewport?.addEventListener('scroll', schedulePopoverPositioning, { signal });

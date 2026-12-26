@@ -1,5 +1,6 @@
 import { isNormalizedPackageRelativePosixPath } from '../authoring/local-reference.js';
 import type { PageLocaleChoice } from '../authoring/registry.js';
+import { isStripModel, isStripName, type StripAddress, type StripModel } from '../strip-model.js';
 
 export const REVIEW_CONTRACT_VERSION = 3 as const;
 export const MULTILINGUAL_REVIEW_CONTRACT_VERSION = 4 as const;
@@ -41,13 +42,22 @@ export interface ReviewTargetReference {
   readonly kind: string;
   readonly fingerprint: string;
   readonly stableKey?: string;
+  /** Recording, image reference or composition timeline, without the underlying media. */
+  readonly mediaSource?: string;
+  readonly region?: string;
   readonly source: ReviewSourceReference;
 }
 export interface ReviewTargetManifest {
   readonly contractVersion: typeof REVIEW_TARGET_MANIFEST_VERSION;
   readonly reportRevision: string;
   readonly targets: readonly ReviewTargetReference[];
+  readonly strips?: Readonly<Record<string, StripModel>>;
 }
+export type ReviewMedia =
+  | StripAddress
+  | { readonly time: number }
+  | { readonly image: string }
+  | { readonly object: string; readonly time: number };
 export interface ReviewMessage {
   readonly id: string;
   readonly author: ReviewMessageAuthor;
@@ -62,6 +72,7 @@ export interface ReviewThreadSegment {
   readonly reportRevision: string;
   readonly target: ReviewTargetReference;
   readonly selection?: ReviewSelectionAnchor;
+  readonly media?: ReviewMedia;
   readonly resolved: boolean;
   readonly messages: readonly ReviewMessage[];
 }
@@ -164,13 +175,7 @@ export function parseReviewArtifact(input: unknown): ReviewArtifact {
   }
   unique(
     threads.flatMap((item) =>
-      item.segments
-        .filter((segment) => segment.reportRevision === revision)
-        .map((segment) =>
-          segment.selection === undefined
-            ? `block\0${segment.target.id}`
-            : `selection\0${segment.target.id}\0${JSON.stringify(segment.selection)}`,
-        ),
+      item.segments.filter((segment) => segment.reportRevision === revision).map(reviewSubjectKey),
     ),
     '$.threads',
     'thread subject',
@@ -199,7 +204,7 @@ export function parseReviewTargetManifest(
 ): ReviewTargetManifest {
   const record = manifestVersioned(input);
   const issues: ReviewContractIssue[] = [];
-  exact(record, ['contractVersion', 'reportRevision', 'targets'], '$', issues);
+  exact(record, ['contractVersion', 'reportRevision', 'targets'], '$', issues, ['strips']);
   const reportRevision = fingerprint(record.reportRevision, '$.reportRevision', issues);
   const targets: ReviewTargetReference[] = [];
   if (!Array.isArray(record.targets)) add(issues, '$.targets', 'must be an array');
@@ -222,8 +227,23 @@ export function parseReviewTargetManifest(
     'stable key',
     issues,
   );
+  const strips: Record<string, StripModel> = {};
+  if (record.strips !== undefined) {
+    const models = object(record.strips, '$.strips', issues);
+    const owners = new Set(targets.filter((t) => t.kind === 'directive:strip').map((t) => t.id));
+    for (const [key, model] of Object.entries(models ?? {})) {
+      if (!owners.has(key) || !isStripModel(model))
+        add(issues, `$.strips.${key}`, 'must be a valid strip model for a strip target');
+      else strips[key] = model;
+    }
+  }
   if (!reportRevision || issues.length) throw new ReviewContractError(issues);
-  return { contractVersion: REVIEW_TARGET_MANIFEST_VERSION, reportRevision, targets };
+  return {
+    contractVersion: REVIEW_TARGET_MANIFEST_VERSION,
+    reportRevision,
+    targets,
+    ...(record.strips === undefined ? {} : { strips }),
+  };
 }
 
 export function serializeReviewArtifact(input: ReviewArtifact): string {
@@ -315,15 +335,19 @@ function segment(
 ): ReviewThreadSegment | undefined {
   const record = object(input, path, issues);
   if (!record) return;
-  exact(
-    record,
-    ['id', 'reportRevision', 'target', 'selection', 'resolved', 'messages'],
-    path,
-    issues,
-  );
+  exact(record, ['id', 'reportRevision', 'target', 'resolved', 'messages'], path, issues, [
+    'selection',
+    'media',
+  ]);
   const id = identifier(record.id, `${path}.id`, issues);
   const reportRevision = fingerprint(record.reportRevision, `${path}.reportRevision`, issues);
   const owner = target(record.target, `${path}.target`, issues);
+  const media =
+    record.media === undefined || !owner
+      ? undefined
+      : mediaAddress(record.media, owner, `${path}.media`, issues);
+  if (record.media !== undefined && record.selection !== undefined)
+    add(issues, path, 'choose a text selection or a media address');
   const selection =
     record.selection !== undefined
       ? selectionAnchor(record.selection, `${path}.selection`, issues)
@@ -357,10 +381,112 @@ function segment(
         reportRevision,
         target: owner,
         ...(selection === undefined ? {} : { selection }),
+        ...(media === undefined ? {} : { media }),
         resolved: record.resolved,
         messages,
       }
     : undefined;
+}
+
+/** The sample identifies the strip moment. Its clocks verify the address, not the thread. */
+export function reviewSubjectKey(
+  subject: Pick<ReviewThreadSegment, 'target' | 'media' | 'selection'>,
+): string {
+  const { media, target, selection } = subject;
+  const address = !media
+    ? null
+    : 'scene' in media
+      ? [media.side, media.scene, media.frame, media.kind, media.id, media.object]
+      : 'image' in media
+        ? [media.image]
+        : [media.time, 'object' in media ? media.object : null];
+  return JSON.stringify([target.id, selection, address]);
+}
+
+function regionName(
+  value: unknown,
+  path: string,
+  issues: ReviewContractIssue[],
+): string | undefined {
+  if (typeof value === 'string' && /^[a-z][a-z0-9-]{0,63}(?::[a-z][a-z0-9-]{0,63})?$/u.test(value))
+    return value;
+  add(issues, path, 'must identify a local object or object:slot');
+  return;
+}
+
+function mediaAddress(
+  input: unknown,
+  owner: ReviewTargetReference,
+  path: string,
+  issues: ReviewContractIssue[],
+): ReviewMedia | undefined {
+  const value = object(input, path, issues);
+  if (!value) return;
+  if (owner.kind === 'markdown:paragraph') {
+    exact(value, ['image'], path, issues);
+    const image = fingerprint(value.image, `${path}.image`, issues);
+    if (image && image === owner.mediaSource) return { image };
+    add(issues, path, 'must identify the image in this paragraph');
+    return;
+  }
+  const { time } = value;
+  if (typeof time !== 'number' || !Number.isFinite(time) || time < 0) {
+    add(issues, `${path}.time`, 'must be finite non-negative seconds');
+    return;
+  }
+  if (owner.kind === 'directive:video') {
+    exact(value, ['time'], path, issues);
+    return { time };
+  }
+  if (owner.kind === 'directive:object' || owner.kind === 'directive:slot') {
+    exact(value, ['object', 'time'], path, issues);
+    const name = regionName(value.object, `${path}.object`, issues);
+    if (name && name === owner.region) return { object: name, time };
+    add(issues, path, 'must identify the selected composition region');
+    return;
+  }
+  if (owner.kind !== 'directive:strip') {
+    add(issues, path, 'requires a media target');
+    return;
+  }
+  exact(value, ['scene', 'frame', 'time', 'at', 'side'], path, issues, [
+    'kind',
+    'id',
+    'progress',
+    'object',
+  ]);
+  const { scene, at, side, kind, id, progress, object: name } = value;
+  const frame = nonNegative(value.frame, `${path}.frame`, issues);
+  if (
+    frame === undefined ||
+    !isStripName(scene) ||
+    (side !== 'current' && side !== 'previous') ||
+    typeof at !== 'number' ||
+    !Number.isFinite(at) ||
+    at < 0 ||
+    (name !== undefined && !isStripName(name))
+  ) {
+    add(issues, path, 'use a scene, sample number, scene seconds, side and optional object name');
+    return;
+  }
+  const sample = {
+    scene,
+    frame,
+    time,
+    at,
+    side,
+    ...(name === undefined ? {} : { object: name }),
+  } satisfies StripAddress;
+  if (kind === undefined && id === undefined && progress === undefined) return sample;
+  if (
+    !isStripName(kind) ||
+    !isStripName(id) ||
+    (progress !== undefined && !(typeof progress === 'number' && progress >= 0 && progress <= 1))
+  ) {
+    add(issues, path, 'use a named cue with both kind and id and optional progress from 0 to 1');
+    return;
+  }
+  return { ...sample, kind, id, ...(progress === undefined ? {} : { progress }) };
 }
 
 function selectionAnchor(
@@ -444,7 +570,11 @@ function target(
 ): ReviewTargetReference | undefined {
   const record = object(input, path, issues);
   if (!record) return;
-  exact(record, ['id', 'kind', 'fingerprint', 'stableKey', 'source'], path, issues);
+  exact(record, ['id', 'kind', 'fingerprint', 'source'], path, issues, [
+    'stableKey',
+    'mediaSource',
+    'region',
+  ]);
   const id = identifier(record.id, `${path}.id`, issues);
   const kind = token(record.kind, `${path}.kind`, issues);
   const hash = fingerprint(record.fingerprint, `${path}.fingerprint`, issues);
@@ -453,8 +583,24 @@ function target(
       ? undefined
       : identifier(record.stableKey, `${path}.stableKey`, issues);
   const source = sourceRef(record.source, `${path}.source`, issues);
+  const mediaSource =
+    record.mediaSource === undefined
+      ? undefined
+      : fingerprint(record.mediaSource, `${path}.mediaSource`, issues);
+  const region =
+    record.region === undefined ? undefined : regionName(record.region, `${path}.region`, issues);
+  if (region && kind !== 'directive:object' && kind !== 'directive:slot')
+    add(issues, `${path}.region`, 'requires a composition object or slot');
   return id && kind && hash && source
-    ? { id, kind, fingerprint: hash, ...(stableKey ? { stableKey } : {}), source }
+    ? {
+        id,
+        kind,
+        fingerprint: hash,
+        ...(stableKey ? { stableKey } : {}),
+        ...(mediaSource ? { mediaSource } : {}),
+        ...(region ? { region } : {}),
+        source,
+      }
     : undefined;
 }
 
@@ -502,12 +648,13 @@ function exact(
   allowed: readonly string[],
   path: string,
   issues: ReviewContractIssue[],
+  optional: readonly string[] = [],
 ): void {
   for (const key of Object.keys(value))
-    if (!allowed.includes(key)) add(issues, `${path}.${key}`, 'is not allowed');
+    if (!allowed.includes(key) && !optional.includes(key))
+      add(issues, `${path}.${key}`, 'is not allowed');
   for (const key of allowed)
-    if (key !== 'stableKey' && key !== 'selection' && !Object.hasOwn(value, key))
-      add(issues, `${path}.${key}`, 'is required');
+    if (!Object.hasOwn(value, key)) add(issues, `${path}.${key}`, 'is required');
 }
 function identifier(
   value: unknown,

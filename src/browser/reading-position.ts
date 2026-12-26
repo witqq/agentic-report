@@ -23,6 +23,8 @@
  */
 
 import { pageClock } from './clock.js';
+import { feature } from './features.js';
+import { slideAddress } from '../slide-address.js';
 import { showTabPanel } from './tab-panels.js';
 
 const HOLD_MS = 1000;
@@ -39,21 +41,52 @@ const root = document.documentElement;
 let initialHandled = false;
 
 /**
- * Раскрыть всё, что прячет цель: свёрнутые блоки `<details>` вокруг неё и неактивные панели вкладок (у
- * панели выбирается её вкладка); `true`, если что-то раскрылось. Цель в строке-заголовке блока видна и в
- * свёрнутом блоке, его она не раскрывает.
+ * Раскрыть контейнеры вокруг цели от внешних к внутренним. Так кнопка всплывающей
+ * панели уже видна при измерении, даже если сама панель переместится в другой слой.
+ * Переход к заголовку свёрнутого блока оставляет блок закрытым.
  */
-export function openAround(target: Element): boolean {
+export function openAround(target: Element, route: 'link' | 'review' = 'link'): boolean {
   let opened = false;
-  for (
-    let node = target.closest('details, [data-tab-panel]');
-    node !== null;
-    node = node.parentElement?.closest('details, [data-tab-panel]') ?? null
-  ) {
+  const cover = document.querySelector('[data-deck-covering]');
+  if (cover && !cover.contains(target)) {
+    cover.dispatchEvent(new CustomEvent('agentic-report:uncover', { detail: target }));
+    opened = true;
+  }
+  if (target.closest('[data-slide]')) {
+    const reveal = new Event('agentic-report:reveal', { bubbles: true });
+    target.dispatchEvent(reveal);
+  }
+  // Only choosing a discussion explicitly requests its hidden interactive
+  // context. A URL alone must never open a modal or move content into a portal.
+  const hosts =
+    route === 'review'
+      ? 'details, [data-tab-panel], [data-toggle-panel], [data-modal-dialog], [data-popover-panel]'
+      : 'details, [data-tab-panel]';
+  const path: Element[] = [];
+  for (let node = target.closest(hosts); node; node = node.parentElement?.closest(hosts) ?? null)
+    path.push(node);
+  for (const node of path.reverse()) {
     if (node instanceof HTMLDetailsElement) {
       if (node.open || node.querySelector(':scope > summary')?.contains(target) === true) continue;
       node.open = true;
       opened = true;
+    } else if (node instanceof HTMLDialogElement && !node.open) {
+      const control = node.parentElement?.querySelector<HTMLButtonElement>(
+        ':scope > [data-modal-open]',
+      );
+      if (control) feature('modal')?.open(control);
+      if (node.open) opened = true;
+    } else if (
+      node instanceof HTMLElement &&
+      node.hidden &&
+      node.matches('[data-toggle-panel], [data-popover-panel]')
+    ) {
+      const control = node.parentElement?.querySelector<HTMLButtonElement>(
+        ':scope > [data-toggle-control], :scope > [data-popover-trigger]',
+      );
+      if (control?.hasAttribute('data-toggle-control')) feature('toggle')?.(control);
+      else if (control) feature('popover')?.trigger(control);
+      if (!node.hidden) opened = true;
     } else if (showTabPanel(node)) opened = true;
   }
   return opened;
@@ -129,8 +162,20 @@ interface Landing {
   placedGoal: number;
 }
 
-function pageHash(hash: string): HTMLElement | undefined {
+function pageHash(hash: string, followPosition = false): HTMLElement | undefined {
   if (!hash.startsWith('#') || hash.length === 1 || hash.startsWith('#/')) return undefined;
+  // The deck handles a step or slide position on hashchange. Once it has
+  // selected the slide, hold its stage in place as earlier media load.
+  if (followPosition) {
+    const address = slideAddress(hash);
+    if (address?.position !== undefined)
+      return (
+        document
+          .getElementById(address.id)
+          ?.closest('[data-deck]')
+          ?.querySelector<HTMLElement>(':scope > [data-deck-stage]') ?? undefined
+      );
+  }
   try {
     return document.getElementById(decodeURIComponent(hash.slice(1))) ?? undefined;
   } catch {
@@ -430,7 +475,7 @@ export function installReadingPosition(page: HTMLElement, still: MediaQueryList)
       PerformanceNavigationTiming | undefined;
     const returning = entry?.type === 'reload' || entry?.type === 'back_forward';
     if (!(returning && restore())) {
-      const target = pageHash(window.location.hash);
+      const target = pageHash(window.location.hash, true);
       if (target !== undefined) landOnTarget(target, false, true);
     }
   }
@@ -445,14 +490,34 @@ export function installReadingPosition(page: HTMLElement, still: MediaQueryList)
         event.metaKey ||
         event.ctrlKey ||
         event.shiftKey ||
-        event.altKey ||
-        ownAnchors()
+        event.altKey
       )
         return;
       const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
       if (!(link instanceof HTMLAnchorElement)) return;
       const href = link.getAttribute('href') ?? '';
       if (link.target !== '' && link.target !== '_self') return;
+      // Activating the current fragment emits no hashchange. The reader may
+      // have scrolled away or paged a nested deck without changing the URL.
+      if (
+        href.startsWith('#') &&
+        link.hash === window.location.hash &&
+        !link.hasAttribute('download')
+      ) {
+        const addressed = pageHash(link.hash, true);
+        const stage = addressed?.matches('[data-slide], [data-deck-stage]')
+          ? addressed.closest<HTMLElement>('[data-deck-stage]')
+          : null;
+        if (stage && page.contains(stage)) {
+          event.preventDefault();
+          stage.dispatchEvent(new Event('agentic-report:revisit'));
+          if (ownAnchors() || stage.closest('[data-deck-covering]'))
+            stage.scrollIntoView({ block: 'nearest' });
+          else landOnTarget(stage, !still.matches, false);
+          return;
+        }
+      }
+      if (ownAnchors()) return;
       const target = pageHash(href);
       if (target === undefined || !page.contains(target)) return;
       openAround(target);
@@ -474,7 +539,7 @@ export function installReadingPosition(page: HTMLElement, still: MediaQueryList)
     'hashchange',
     () => {
       if (ownAnchors()) return;
-      const target = pageHash(window.location.hash);
+      const target = pageHash(window.location.hash, true);
       if (target === undefined || landing?.target === target) return;
       landOnTarget(target, !still.matches, false);
     },

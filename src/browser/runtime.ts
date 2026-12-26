@@ -381,6 +381,8 @@ function mountContent(scope: HTMLElement): Cleanup {
     if (diagramMotion) cleanups.push(diagramMotion);
     const video = feature('video')?.autoplay(scope, reducedMotion, localStrings);
     if (video) cleanups.push(video);
+    const strip = feature('strip')?.(scope);
+    if (strip) cleanups.push(strip);
     if (!scope.matches('[data-localized-page-variant]')) {
       const motion = createMotionController(reducedMotion, scope, false);
       const sync = (): void => motion.sync();

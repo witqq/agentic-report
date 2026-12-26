@@ -10,7 +10,6 @@ const siteRoot = path.resolve('test-results/e2e-site');
 const generatedRoot = path.resolve('test-results/e2e-generated');
 const fileUrl = (file: string): string => pathToFileURL(path.join(siteRoot, file)).href;
 const packageMetadata = JSON.parse(await readFile(path.resolve('package.json'), 'utf8')) as {
-  readonly version: string;
   readonly engines: { readonly node: string };
 };
 const minimumNodeVersion = packageMetadata.engines.node.match(/^>=(\d+\.\d+\.\d+)$/u)?.[1];
@@ -110,7 +109,9 @@ test('staged landing reaches live examples, human docs, and direct agent instruc
   ).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Build from source' })).toBeVisible();
   await expect(
-    page.getByText(`git clone --branch v${packageMetadata.version} --depth 1`, { exact: false }),
+    page.getByText(
+      /git clone --branch \S+ --depth 1 https:\/\/github\.com\/witqq\/agentic-report\.git/u,
+    ),
   ).toBeVisible();
   await expect(page.getByRole('link', { name: 'Open the quickstart' })).toHaveAttribute(
     'href',
@@ -122,11 +123,9 @@ test('staged landing reaches live examples, human docs, and direct agent instruc
     page.getByText(`Node.js ${minimumNodeVersion} or newer`, { exact: false }).first(),
   ).toBeVisible();
   await expect(
-    page
-      .getByText(`npx --yes agentic-report@${packageMetadata.version} init ./my-page`, {
-        exact: false,
-      })
-      .first(),
+    page.getByText(
+      /npx --yes agentic-report(?:@[\w.-]+)? build report\.md --output \.\/my-page\.html/u,
+    ),
   ).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Use it inside your own skill' })).toBeVisible();
   await expect(

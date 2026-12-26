@@ -1,4 +1,11 @@
 @layer treatments {
+  [data-composition-filming]
+    :is([data-copy-code], [data-copy-prose], [data-review-media], .composition-history) {
+    display: none;
+  }
+  [data-composition-filming] pre:has(> [data-copy-code]) {
+    padding-top: var(--space-card);
+  }
   .semantic-composition {
     max-width: 100%;
     padding-block: clamp(1rem, 3vw, 2rem);
@@ -90,17 +97,6 @@
   .semantic-scene-group[data-layout='grid'] > .scene-group-objects {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   }
-  [data-semantic='composition'][data-layout='row'] > .composition-stage,
-  .semantic-scene-group[data-layout='row'] > .scene-group-objects {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-  }
-  [data-semantic='composition'][data-layout='column'] > .composition-stage,
-  .semantic-scene-group[data-layout='column'] > .scene-group-objects {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  [data-semantic='composition'][data-layout='grid'] > .composition-stage {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
-  }
   :where(
       [data-semantic='composition']:not([data-layout='auto']) > .composition-stage,
       .scene-group-objects
@@ -184,18 +180,11 @@
   .semantic-composition[data-density='compact'] {
     padding-block: 0.5rem;
   }
-  .semantic-composition[data-density='compact'] .composition-stage {
-    padding-block: 0.75rem;
-  }
   .semantic-composition[data-density='compact'] .semantic-object {
     padding: 0.8rem 1rem;
   }
   .semantic-composition[data-density='compact'] .scene-group-objects {
     gap: 1rem;
-  }
-  .semantic-composition[data-density='compact'] .composition-content > p {
-    font-size: var(--text-md);
-    line-height: 1.45;
   }
   .semantic-composition .semantic-object:is([data-treatment='bare'], [data-treatment='rail']),
   .semantic-scene-group .semantic-object[data-treatment='auto']:where(:not([data-role='code'])) {
@@ -384,9 +373,6 @@
   [data-composition='swimlane'] .semantic-scene-group {
     border-block-start: 3px solid var(--color-accent);
   }
-  [data-composition='swimlane'] .semantic-scene-group[data-layout='auto'] > .scene-group-objects {
-    grid-template-columns: minmax(0, 1fr);
-  }
   [data-composition='layers']:where([data-layout='auto']) > .composition-stage {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -410,6 +396,7 @@
   [data-composition='pipeline'] .composition-stage {
     grid-template-columns: repeat(var(--composition-columns, 3), minmax(0, 1fr));
   }
+  /* biome-ignore lint/style/noDescendingSpecificity: the pipeline edge is a default beneath explicit group and object treatments */
   [data-composition='pipeline'] .semantic-object:where([data-treatment='auto']) {
     border-block-start: 3px solid var(--color-accent);
   }
@@ -491,6 +478,7 @@
     > .semantic-object {
     width: min(100%, 40rem);
   }
+  /* biome-ignore lint/style/noDescendingSpecificity: compact padding and explicit treatments take precedence over the lifecycle defaults */
   [data-composition='lifecycle']
     .semantic-object:where([data-treatment='auto']:not([data-role='code'])) {
     padding: 0.8rem 1rem 0.8rem 1.5rem;
@@ -505,6 +493,10 @@
     background: color-mix(in srgb, var(--color-accent) 6%, var(--color-surface));
     border-inline-start-color: var(--color-accent);
   }
+  [data-composition='lifecycle'] [data-role='result'] > .semantic-title::before {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+  }
   [data-composition='lifecycle']
     .semantic-object:not([data-role='code'])
     > .semantic-title::before {
@@ -516,9 +508,26 @@
     border: 2px solid currentColor;
     border-radius: 50%;
   }
-  [data-composition='lifecycle'] [data-role='result'] > .semantic-title::before {
-    background: var(--color-accent);
-    border-color: var(--color-accent);
+  [data-semantic='composition'][data-layout='row'] > .composition-stage,
+  .semantic-scene-group[data-layout='row'] > .scene-group-objects {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  [data-semantic='composition'][data-layout='column'] > .composition-stage,
+  .semantic-scene-group[data-layout='column'] > .scene-group-objects {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  [data-semantic='composition'][data-layout='grid'] > .composition-stage {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  }
+  [data-composition='swimlane'] .semantic-scene-group[data-layout='auto'] > .scene-group-objects {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .semantic-composition[data-density='compact'] .composition-stage {
+    padding-block: 0.75rem;
+  }
+  .semantic-composition[data-density='compact'] .composition-content > p {
+    font-size: var(--text-md);
+    line-height: 1.45;
   }
   @media (max-width: 48rem) {
     [data-composition='decision']:where([data-layout='auto']) > .composition-stage {

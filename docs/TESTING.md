@@ -14,12 +14,16 @@ pnpm test:e2e
 pnpm test:perf
 ```
 
-The scripts invoke Testfold. Do not call Vitest or Playwright directly during normal diagnosis. Testfold
-writes its summary to `test-results/summary.json` and failure reports under
-`test-results/artifacts/failures/**/*.md`; read both before inspecting raw logs or rerunning.
+The scripts build the package and invoke Testfold. Use them for diagnosis. Each invocation prints
+`TESTFOLD_RUN:{"runId":"…","runDir":"…"}` to stderr. Follow that absolute `runDir` under
+`test-results/runs/<runId>/`. Read `summary.json` and any `artifacts/failures/**/*.md` there
+before opening suite logs or rerunning. Check `success` and the process exit code. A suite with
+no passing tests can fail with zero failed assertions.
 
-The Testfold configuration rejects suites that produce zero test results. This guard prevents setup or
-discovery failures from being reported as successful empty runs.
+`test-runner.config.ts` directs Vitest and Playwright JSON to each suite's `TESTFOLD_RESULT_FILE`.
+The unit inventory check requires all test files under `tests/unit` to be collected. Select unit tests
+by name, for example `pnpm test:unit -- --testNamePattern='local frame-strip|Strip navigation'`.
+For browser tests, use `pnpm test:e2e -f frame-strip.spec.ts`. Repeat `-f` for additional files.
 
 `pnpm verify` is the required local, pull-request and release gate. It checks generated authoring projections,
 types, lint, formatting, the complete unit suite and the installed npm package through `pnpm pack:check`.
@@ -28,19 +32,18 @@ The package check opens its installed output in Chromium; it does not run the fu
 The full `pnpm test:e2e` suite runs in `.github/workflows/e2e.yml` every day at 03:00 UTC
 and can be started manually with `workflow_dispatch`. It does not block a pull request or release. Run it
 locally when changing browser behavior or diagnosing a nightly failure. `pnpm test` also runs unit and E2E
-through Testfold. Run these suites sequentially: both own files under `test-results/`, so concurrent workspace
-setup and cleanup would invalidate their results.
+through Testfold. Run these commands sequentially. Each rebuilds the shared `dist/` tree and browser
+runs also share generated fixtures under `test-results/`.
 
 Timed checks — tests that compare browser tasks or frame intervals with a budget at 4× CPU slowdown — live in
 `tests/perf` and run only through `pnpm test:perf` (`playwright.perf.config.ts`: one worker, one desktop
 Chromium project, no video or trace). A budget measured while other tests share the CPU measures them, not
 the page, so these checks are not part of `pnpm test`, `pnpm test:e2e` or `pnpm verify`. The nightly workflow
-runs them after the browser suite; because each run replaces `test-results/summary.json`, it keeps the two
-summaries as `summary-e2e.json` and `summary-perf.json` in the uploaded `test-results/` artifact. They are `motion-performance.spec.ts` (the motion showcase scrolls without
+runs them after the browser suite even if that suite fails. It uploads `test-results/` with separate
+run directories for both invocations. The timed checks cover `motion-performance.spec.ts` (the motion showcase scrolls without
 long tasks and near the display rate), `effect-check.spec.ts` (the sample effect passes all eleven
 `effect-check` checks and each planted defect fails exactly its check) and `reference-effect-checks.spec.ts`
-(the reference effects `loom` and `focus-frame` pass all eleven checks). `effect-check` itself stays a CLI
-command; only the test runs of it moved.
+(the reference effects `loom` and `focus-frame` pass all eleven checks).
 
 ## Tiers
 
@@ -143,6 +146,19 @@ command; only the test runs of it moved.
   while proving failed candidates are removed and prior destination bytes are preserved. Hostile concurrent
   path mutation, process/OS crash recovery,
   and a cross-platform determinism matrix are outside the proportionate filesystem contract.
+- `named-fragments.test.ts` uses the same passage in a slide and a details section. It checks
+  original locations and distinct review bindings after insertion, reordering, editing, duplication
+  and removal. It also covers markers in code, skipped includes outside the selection, invalid
+  markers, cycles and root escapes. `diagnostic-location.test.ts` distinguishes file-only diagnostics
+  from related diagnostics with line and column.
+- `skill-prose-check.test.ts` checks file and folder selection, original lines, repeated passages,
+  nested includes, code fences inside lists, unused passages and encoded path escapes.
+  `discovery.test.ts` includes the standalone fragment reader in its generated output check.
+- `shared-images.test.ts` repeats a video data URL with an 8 MiB payload beside Cyrillic text.
+  It checks both the single remaining URL and the exact byte saving before budget enforcement.
+- `directory-reuse.test.ts` blocks a fresh write for an unchanged resource, checks the changed file
+  and edits the new copy to verify the previous edition remains independent. It also checks fallback
+  for linked files, stale bytes and damaged copies, plus refusal to replace a nonempty directory.
 - Page data and text settled at build time: `tests/unit/page-data.test.ts` covers substitution into text,
   code, attributes and links, markup in data staying literal, `each` keeping one list and one table whole,
   `expect` failing at its line, every data refusal, confinement and the data file in the source graph;
@@ -253,13 +269,23 @@ command; only the test runs of it moved.
   reduced motion, prints one slide per page, keeps every slide within 400 pixels, and films the deck: frames
   taken by address in the film view repeat within 0.1% of pixels, a `next()` command clears the settled
   flag and restores it after its published duration (±60 ms), the frame then matches a direct load of the
-  same address, and the published durations are stable. `video-sources.test.ts` reads codecs from the
+  same address, and the published durations are stable.
+  `illustrated-slides.spec.ts` checks the actual picture and text positions on wide and narrow
+  screens, staged answers under reduced motion and in print, keyboard return from full screen,
+  a step staying in view after content above it grows, the answer closing when a link targets
+  the active slide again,
+  a bound discussion after reordering, hidden clip playback and time restored from the expanded
+  player. `slide-addresses.spec.ts` distinguishes named steps from deck positions, checks focus at
+  changes in an embedded deck and repeated passage, and rejects conflicting IDs and out-of-range
+  links. `video-sources.test.ts` reads codecs from the
   agentic-screencast encodings of the presentation example, checks source order and types in directory
   output, the single source and warning in one file, chapter buttons, the background poster requirement and
   the manual mode; `video-modes.spec.ts` plays that real clip in both formats, compares `currentSrc` with the
   first source Chromium can decode, seeks by chapter, pauses the background video with its button, keeps a
   manual video waiting, checks the active WebVTT cue after keyboard chapter selection through `file://`,
-  and plays nothing by itself under reduced motion. Real diagram and timeline checks preserve kind signals inside plain, accent and
+  and plays nothing by itself under reduced motion. Chapter tests compare the player with the sticky
+  bar and bottom edge in tall and short windows and check that a visible player stays put.
+  Real diagram and timeline checks preserve kind signals inside plain, accent and
   contrast contexts. Compact-operation checks observe unclipped bilingual labels, icons, touch targets and
   dialog focus return. Public action groups are checked for forced full-width expansion separately from
   naturally long text.
@@ -293,9 +319,8 @@ command; only the test runs of it moved.
   `navigator.languages` selection, unsupported preference fallback, conditional selector absence, complete
   metadata/content/navigation/chrome replacement, focus return, locale-local review/response/component
   state, version-4 active-locale export, localized visualization text and number formatting, and
-  desktop/mobile containment. Dedicated Review Workspace coverage builds both formats and distinguishes
-  always-on annotation on a `review: true` page from the retired mode/block-control and layout-shifting
-  designs. It exercises
+  desktop/mobile containment. Dedicated Review Workspace coverage builds both formats and checks
+  selection without a mode switch on a `review: true` page. It exercises
   desktop/mobile list-overlay semantics, unchanged report geometry, ordered user/agent messages, reply/edit,
   resolved/reopened highlights, unsupported version rejection, whole-block import, strict
   substring, inline-markup, adjacent, overlapping, and cross-target anchors, keyboard-focused localized
@@ -303,7 +328,10 @@ command; only the test runs of it moved.
   pointer-state isolation, visible current/prior list-origin focus return, offscreen list navigation, multiple
   notes in one canonical download, exact imported highlight restoration, malformed/mismatched range
   preservation, topbar/control/whitespace suppression, stale prior classification/continuation, and
-  idle-versus-active animation-frame bounds. Desktop flip/shift/clamp geometry and the mobile bounded bottom
+  idle-versus-active animation-frame bounds. `review-workspace.spec.ts` opens a prior thread by
+  keyboard, checks the message list's accessible name and verifies the badge and summary count
+  one unresolved thread before and after a reply, then zero after import and resolution.
+  The original segment must remain unchanged. Desktop flip/shift/clamp geometry and the mobile bounded bottom
   surface are exercised through both window and `visualViewport` movement. Measured contextual actions and
   focus markers are checked at constrained edges, after viewport movement, and after their saved range
   becomes wholly offscreen. At the exact 304-pixel width the saved marker must also remain fully separate
@@ -373,6 +401,35 @@ The deployment cache configuration has a unit contract check and a real-image ac
 HTML, release identity, direct documentation/source, and other unhashed routes must revalidate; twelve-hex
 content-addressed assets receive the long immutable policy. The running Nginx image must preserve MIME,
 ETag/conditional `304`, health, and real `404` behavior.
+
+## Frame comparison and review
+
+Run the relevant browser cases through Testfold, for example
+`pnpm test:e2e -f frame-strip.spec.ts -f review-media.spec.ts -f review-recording.spec.ts -f composition-review.spec.ts -f composition-filming.spec.ts`.
+
+- `strip.test.ts` checks adjacent PNGs after a move, private fields, dimensions, digests, timing,
+  refusal of linked frames and preservation of existing output. A beat called `landing` appears
+  only with `named: true`, as does an explicitly named `b2`. With the same pictures, renaming an
+  event must affect `--since` while editing private speech text alone must leave the strip unchanged.
+- `strip-model.test.ts` distinguishes absent events from duplicate names, tied samples and repeated
+  objects. It checks caption and voice overlap, simultaneous voices, scene boundaries and backward
+  seeks. `frame-strip.spec.ts` shifts an event within a later scene while keeping a sample at the
+  old second. It checks the paired frame, clip and player times, full pan distance, focus return,
+  exported address, updated binding and offline restoration across output formats.
+- `review-media.test.ts` checks deleted duplicates and changed recordings and cue schedules.
+  `review-media.spec.ts` reorders two views of one fragment, replaces a still in place and reopens
+  separate video moments on the original slide. A stale import must leave a local reply intact.
+  `review-recording.spec.ts` replaces the encoding the browser actually played while retaining
+  the fallback. The edition must change and the prior discussion must lose its jump.
+- `composition-review.spec.ts` checks distinct times on one object, whole-region selection and
+  thread continuity through both reselection and list replies. Converging histories stay separate.
+  `composition-filming.spec.ts` checks copy and comment control visibility after a cue copies
+  content, on a second stage and after rebinding the external clock.
+
+The timing fixture reuses one picture. For visual inspection open the
+[two cuts](../examples/directed-first-edit/review.md) as a built page on wide and compact screens.
+Check both versions, enlarge a sample, pan to its edges, return by keyboard and inspect print
+preview. With a recording, also inspect a paused frame for content under native controls.
 
 ## Page assets
 
@@ -446,7 +503,8 @@ validated names the file uses fixed labels, flags and numbers, with no authored 
 
 `tests/unit/live-server.test.ts` exercises the real loopback service and an executable JSONL Codex peer:
 source updates, failed builds, newly created partials, FIFO persistence and resume, interrupted sending
-without replay, selected subjects, streamed answers, unsupported approval refusal, idle child exit,
+without replay, selected subjects (including a video caption and a named fragment with a negative
+case for altered coordinates), streamed answers, unsupported approval refusal, idle child exit,
 duplicate entry ownership and foreign-origin/body/path boundaries. Run it through
 `pnpm test:unit -- --testNamePattern='living document'`; all files remain collected for the inventory
 guard while unrelated tests are skipped.
@@ -492,10 +550,10 @@ suite does not make a real model request.
 - Do not record artifact hashes, byte sizes, complete generated JSON, or descriptive prose as golden
   expectations. Determinism compares independent current builds; content-addressing and integrity compute the
   expected digest from the current input bytes. Assert an exact string only when that string is itself a
-  public, serialized, accessibility, diagnostic, localization, or security contract. The one exception is
-  equivalence with a published renderer: when a change must keep output byte-identical to a released
-  version, the expected bytes are captured from that published version, never from the working tree, and
-  are refreshed only by capturing them again from it — as the code-highlighting fixtures do with 0.16.0.
+  public, serialized, accessibility, diagnostic, localization, or security contract. For code highlighting,
+  capture the reference `pre` blocks with the full set of Shiki grammars in a separate process.
+  Compare the on-demand loader against that reference. Also check that a highlighted `pre` becomes
+  the scene stage and that the active beat highlights its intended lines.
 - Choose evidence that distinguishes the required behavior from a superficially similar implementation.
   For responsive or animated UI, assert geometry, state transitions, ordering, reduced-motion behavior, and
   bounded work directly. Use an ordinary settled viewport capture for visual inspection; a stitched

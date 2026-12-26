@@ -689,7 +689,7 @@ test.describe('scrub scene', () => {
 });
 
 test.describe('motion level', () => {
-  const GLOW = async (root: string): Promise<void> => {
+  const copyGlowExtension = async (root: string): Promise<void> => {
     await mkdir(path.join(root, 'extensions/glow'), { recursive: true });
     for (const file of ['effect.mjs', 'extension.yaml', 'example-one.md', 'example-two.md'])
       await writeFile(
@@ -710,7 +710,7 @@ test.describe('motion level', () => {
         `level-${level}`,
         GLOW_PAGE,
         `motion: ${level}\nextensions:\n  - extensions/glow/extension.yaml\n`,
-        GLOW,
+        copyGlowExtension,
       );
       await page.goto(url);
       const glow = () =>
@@ -734,7 +734,7 @@ test.describe('motion level', () => {
 });
 
 test.describe('pause control', () => {
-  const CONTINUOUS = async (root: string): Promise<void> => {
+  const writeDriftExtension = async (root: string): Promise<void> => {
     const dir = path.join(root, 'extensions/drift');
     await mkdir(dir, { recursive: true });
     await writeFile(
@@ -766,7 +766,7 @@ test.describe('pause control', () => {
       'pause',
       DRIFT_PAGE,
       'extensions:\n  - extensions/drift/extension.yaml\n',
-      CONTINUOUS,
+      writeDriftExtension,
     );
     await page.goto(url);
     const button = page.locator('.motion-pause-button');
@@ -810,7 +810,7 @@ test.describe('pause control', () => {
       'pause-reduced',
       DRIFT_PAGE,
       'extensions:\n  - extensions/drift/extension.yaml\n',
-      CONTINUOUS,
+      writeDriftExtension,
     );
     await page.goto(url);
     // Ловит: при уменьшенном движении непрерывное движение сразу идёт, и его приходится останавливать.

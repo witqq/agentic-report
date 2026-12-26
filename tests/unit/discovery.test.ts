@@ -332,6 +332,7 @@ describe('agent discovery contract', () => {
         'ReportManifestInput',
         'ReviewArtifact',
         'ReviewBinding',
+        'ReviewMedia',
         'ReviewMessage',
         'ReviewSelectionAnchor',
         'ReviewSelectionBoundary',
@@ -542,6 +543,7 @@ describe('agent discovery contract', () => {
 });
 
 const generatedProjectionPaths = [
+  'skills/agentic-report/scripts/fragment-selection.mjs',
   'skills/agentic-report/references/catalog.md',
   'skills/agentic-report/references/atlas.md',
   'docs/generated/manifest.schema.json',

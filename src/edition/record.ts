@@ -19,6 +19,13 @@ import type { Element, ElementContent, Root, Text } from 'hast';
 import { PAGE_LOCALES, type PageLocaleChoice } from '../authoring/registry.js';
 import { MAX_REVIEW_TARGETS, type ReviewTargetReference } from '../review/contract.js';
 
+declare module 'hast' {
+  interface ElementData {
+    /** Identity of a video across output formats, never serialized as a DOM attribute. */
+    recording?: string;
+  }
+}
+
 export const EDITION_RECORD_VERSION = 1 as const;
 export const MAX_EDITION_RECORD_BYTES = 2_000_000;
 export const MAX_EDITION_BLOCKS = MAX_REVIEW_TARGETS;
@@ -52,6 +59,8 @@ export interface EditionPoint {
 }
 
 export interface EditionMedia {
+  /** Existing image entries omit kind. */
+  readonly kind?: 'strip' | 'video';
   readonly digest: string;
   readonly alt: string;
 }
@@ -207,8 +216,12 @@ export function parseEditionRecord(value: unknown): EditionRecord {
       !objects(block.points, ['series', 'label', 'value'], ['series', 'label', 'value'])
     )
       issue(`${at}/points: must be points with series, label and value`);
-    if (block.media !== undefined && !objects(block.media, ['digest', 'alt'], ['digest', 'alt']))
-      issue(`${at}/media: must be media with digest and alt`);
+    if (
+      block.media !== undefined &&
+      (!objects(block.media, ['digest', 'alt', 'kind'], ['digest', 'alt']) ||
+        !block.media.every((m) => m.kind === undefined || m.kind === 'video' || m.kind === 'strip'))
+    )
+      issue(`${at}/media: expected an image, video or strip with digest and alt`);
   });
   if (issues.length > 0)
     throw new EditionContractError('Edition record does not match contract version 1.', issues);
@@ -225,7 +238,11 @@ function unknownKeys(
     if (!allowed.includes(key)) issue(`${at}/${key}: unknown field`);
 }
 
-function objects(value: unknown, allowed: readonly string[], required: readonly string[]): boolean {
+function objects(
+  value: unknown,
+  allowed: readonly string[],
+  required: readonly string[],
+): value is Record<string, string>[] {
   return (
     Array.isArray(value) &&
     value.every(
@@ -467,7 +484,13 @@ function collectBlock(
       handle: { element, target, runs: [], ...(code === undefined ? {} : { code }) },
     };
   }
-  const runs = ownRuns(element);
+  // Strip samples and the optional player have their own descriptions in media.
+  const caption =
+    kind === 'directive:strip' &&
+    element.children.find(
+      (child): child is Element => child.type === 'element' && child.tagName === 'figcaption',
+    );
+  const runs = ownRuns(caption || element);
   const text = runsText(runs);
   const media = ownMedia(element, options.resourceBytes);
   return {
@@ -565,6 +588,22 @@ export function runsText(runs: readonly TextRun[]): string {
 function ownMedia(element: Element, resources: ReadonlyMap<string, Buffer>): EditionMedia[] {
   const media: EditionMedia[] = [];
   const walk = (node: Element): void => {
+    // Only the published strip projection belongs to the edition. Source paths,
+    // spoken text and producer diagnostics cannot change what the reader sees.
+    if (typeof node.properties.dataStrip === 'string')
+      media.push({
+        kind: 'strip',
+        digest: `sha256:${createHash('sha256').update(node.properties.dataStrip).digest('hex')}`,
+        alt: '',
+      });
+    if (node.tagName === 'video' && typeof node.data?.recording === 'string') {
+      media.push({
+        kind: 'video',
+        digest: node.data.recording,
+        alt: String(node.properties.ariaLabel ?? ''),
+      });
+      return;
+    }
     for (const child of node.children) {
       if (child.type !== 'element') continue;
       if (typeof child.properties.dataReviewTarget === 'string') continue;
@@ -608,11 +647,9 @@ export function captureVisuals(tree: Root): Map<string, CapturedVisual> {
     }
     walk(node);
   };
-  // Подсветка кода оставляет в дереве фрагменты (`root`): обход проходит сквозь них, не меняя дерево.
   const walk = (node: Root | Element): void => {
-    for (const child of node.children as (ElementContent | Root)[]) {
+    for (const child of node.children) {
       if (child.type === 'element') visit(child);
-      else if (child.type === 'root') walk(child);
     }
   };
   walk(tree);

@@ -18,6 +18,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 
 import { AgenticReportError } from '../../src/diagnostics.js';
 import { validateReport } from '../../src/index.js';
+import { copyStrip } from '../helpers/strip.js';
 import { createTestWorkspace, removeTestWorkspace } from '../helpers/workspace.js';
 
 const workspaces: string[] = [];
@@ -138,6 +139,26 @@ async function materializeReferences(directory: string, source: string): Promise
   await materializeExtensions(directory, source);
   await materializeData(directory, source);
   await materializeFilms(directory, source);
+  if (source.includes('::strip{')) {
+    // The public pair uses estimated clocks. The video example needs a measured film clock.
+    if (source.includes('src="cut.json"')) {
+      await copyStrip(directory);
+      await cp('tests/fixtures/video/film/demo.h264.mp4', path.join(directory, 'cut.mp4'));
+      const cut = await readFile(path.join(directory, 'cut.json'), 'utf8');
+      await writeFile(
+        path.join(directory, 'earlier.json'),
+        cut.replaceAll('cut-frames/', 'earlier-frames/'),
+      );
+      await cp(path.join(directory, 'cut-frames'), path.join(directory, 'earlier-frames'), {
+        recursive: true,
+      });
+    } else {
+      for (const file of ['samples.json', 'samples-frames', 'prior.json', 'prior-frames'])
+        await cp(path.join('examples/directed-first-edit', file), path.join(directory, file), {
+          recursive: true,
+        });
+    }
+  }
   for (const match of source.matchAll(
     /(?:^|[\s"'(])((?:partials|assets|media)\/[\w./-]+\.(\w+))/gmu,
   )) {

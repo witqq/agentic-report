@@ -1,0 +1,32 @@
+{
+  "contract": "frame-strip/1",
+  "timebase": "film",
+  "estimated": false,
+  "fps": 25,
+  "width": 160,
+  "height": 90,
+  "total": 2.44,
+  "from": 0,
+  "to": 2.44,
+  "scenes": [
+    {
+      "id": "square",
+      "start": 0,
+      "end": 2.44,
+      "estimated": false
+    }
+  ],
+  "cues": [],
+  "frames": [
+    {
+      "scene": "square",
+      "frame": 0,
+      "time": 0,
+      "at": 0,
+      "file": "cut-frames/square-000000.png",
+      "digest": "d2359f769bedeceb6579a86af38fd9197157aed2e8ab03bfac4d0cc60f900fac",
+      "objects": [],
+      "active": []
+    }
+  ]
+}

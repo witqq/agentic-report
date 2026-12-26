@@ -1487,6 +1487,7 @@ async function checkPrint(session: Session, url: string, subject: Subject): Prom
       const hosts = [...document.querySelectorAll<HTMLElement>(selector)].map((host) => {
         const style = getComputedStyle(host);
         const text =
+          // biome-ignore lint/performance/useDomNodeTextContent: text hidden by print styles cannot serve as a printed equivalent
           host instanceof HTMLImageElement ? host.alt.trim() : (host.innerText ?? '').trim();
         return {
           visible: style.display !== 'none' && style.visibility === 'visible',

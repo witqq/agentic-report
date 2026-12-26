@@ -85,6 +85,7 @@
     { "$ref": "#/$defs/slot" },
     { "$ref": "#/$defs/asset" },
     { "$ref": "#/$defs/video" },
+    { "$ref": "#/$defs/strip" },
     { "$ref": "#/$defs/font" },
     { "$ref": "#/$defs/each" },
     { "$ref": "#/$defs/expect" },
@@ -1209,7 +1210,7 @@
           "properties": {
             "href": {
               "type": "string",
-              "pattern": "^\\s*(?:(?=(?:(?:#[A-Za-z][A-Za-z0-9_-]{0,127}|https?://[^\\s<>]+|mailto:[^\\s<>]+|tel:\\+?[0-9][0-9().-]{0,31}|sms:\\+?[0-9][0-9().,-]{0,63}(?:\\?body=[^\\s<>]*)?|(?!(?:[A-Za-z][A-Za-z0-9+.-]*:|//|/))[A-Za-z0-9.][^\\s<>\\\\]*))(?<!\\s)\\s*$)(?:\\S|\\S[\\s\\S]{0,498}\\S))\\s*$",
+              "pattern": "^\\s*(?:(?=(?:(?:#[A-Za-z][A-Za-z0-9_-]{0,127}(?:/[0-9]+)?|https?://[^\\s<>]+|mailto:[^\\s<>]+|tel:\\+?[0-9][0-9().-]{0,31}|sms:\\+?[0-9][0-9().,-]{0,63}(?:\\?body=[^\\s<>]*)?|(?!(?:[A-Za-z][A-Za-z0-9+.-]*:|//|/))[A-Za-z0-9.][^\\s<>\\\\]*))(?<!\\s)\\s*$)(?:\\S|\\S[\\s\\S]{0,498}\\S))\\s*$",
               "description": "Safe same-page, relative, HTTP(S), email, phone (tel:), or text-message (sms:) link target; executable and local-file schemes are rejected."
             },
             "kind": {
@@ -1515,6 +1516,12 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
+            "reduced": {
+              "type": "string",
+              "enum": ["open", "step"],
+              "description": "With reduced motion, step preserves the sequence of the entire slide without animation. The default opens all steps.",
+              "default": "open"
+            },
             "effect": {
               "type": "string",
               "enum": ["rise", "fade", "wipe", "pop"],
@@ -1571,6 +1578,17 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^\\s*(?:(?=(?:[a-z][a-z0-9-]{0,63})(?<!\\s)\\s*$)(?:\\S|\\S[\\s\\S]{0,62}\\S))\\s*$",
+              "description": "Unique page anchor. Link to #name or #name/2 for the second step after the slide moves."
+            },
+            "composition": {
+              "type": "string",
+              "enum": ["auto", "start", "end", "flow"],
+              "description": "Place a single Markdown illustration beside the copy on wide slides. Auto follows its position in the source, start or end chooses the picture side, flow keeps the stack.",
+              "default": "auto"
+            },
             "transition": {
               "type": "string",
               "enum": ["fade", "push", "wipe", "zoom", "none"],
@@ -1732,7 +1750,7 @@
             },
             "href": {
               "type": "string",
-              "pattern": "^\\s*(?:(?=(?:(?:#[A-Za-z][A-Za-z0-9_-]{0,127}|https?://[^\\s<>]+|mailto:[^\\s<>]+|tel:\\+?[0-9][0-9().-]{0,31}|sms:\\+?[0-9][0-9().,-]{0,63}(?:\\?body=[^\\s<>]*)?|(?!(?:[A-Za-z][A-Za-z0-9+.-]*:|//|/))[A-Za-z0-9.][^\\s<>\\\\]*))(?<!\\s)\\s*$)(?:\\S|\\S[\\s\\S]{0,498}\\S))\\s*$",
+              "pattern": "^\\s*(?:(?=(?:(?:#[A-Za-z][A-Za-z0-9_-]{0,127}(?:/[0-9]+)?|https?://[^\\s<>]+|mailto:[^\\s<>]+|tel:\\+?[0-9][0-9().-]{0,31}|sms:\\+?[0-9][0-9().,-]{0,63}(?:\\?body=[^\\s<>]*)?|(?!(?:[A-Za-z][A-Za-z0-9+.-]*:|//|/))[A-Za-z0-9.][^\\s<>\\\\]*))(?<!\\s)\\s*$)(?:\\S|\\S[\\s\\S]{0,498}\\S))\\s*$",
               "description": "Safe same-page, relative, HTTP(S), email, phone (tel:), or text-message (sms:) link target; executable and local-file schemes are rejected."
             },
             "status": {
@@ -2081,7 +2099,7 @@
             },
             "href": {
               "type": "string",
-              "pattern": "^\\s*(?:(?=(?:(?:#[A-Za-z][A-Za-z0-9_-]{0,127}|https?://[^\\s<>]+|mailto:[^\\s<>]+|tel:\\+?[0-9][0-9().-]{0,31}|sms:\\+?[0-9][0-9().,-]{0,63}(?:\\?body=[^\\s<>]*)?|(?!(?:[A-Za-z][A-Za-z0-9+.-]*:|//|/))[A-Za-z0-9.][^\\s<>\\\\]*))(?<!\\s)\\s*$)(?:\\S|\\S[\\s\\S]{0,498}\\S))\\s*$",
+              "pattern": "^\\s*(?:(?=(?:(?:#[A-Za-z][A-Za-z0-9_-]{0,127}(?:/[0-9]+)?|https?://[^\\s<>]+|mailto:[^\\s<>]+|tel:\\+?[0-9][0-9().-]{0,31}|sms:\\+?[0-9][0-9().,-]{0,63}(?:\\?body=[^\\s<>]*)?|(?!(?:[A-Za-z][A-Za-z0-9+.-]*:|//|/))[A-Za-z0-9.][^\\s<>\\\\]*))(?<!\\s)\\s*$)(?:\\S|\\S[\\s\\S]{0,498}\\S))\\s*$",
               "description": "Safe same-page, relative, HTTP(S), email, phone (tel:), or text-message (sms:) link target; executable and local-file schemes are rejected."
             },
             "bucket": {
@@ -3245,6 +3263,11 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^\\s*(?:(?=(?:[a-z][a-z0-9-]{0,63})(?<!\\s)\\s*$)(?:\\S|\\S[\\s\\S]{0,62}\\S))\\s*$",
+              "description": "Stable review identity for a recording across edits to its caption and position."
+            },
             "src": {
               "type": "string",
               "pattern": "^\\s*(?:(?:\\S|\\S[\\s\\S]{0,198}\\S))\\s*$",
@@ -3314,6 +3337,50 @@
               "default": false
             }
           }
+        }
+      },
+      "required": ["name", "form", "attributes"]
+    },
+    "strip": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": { "const": "strip" },
+        "form": { "type": "string", "enum": ["leaf"] },
+        "attributes": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^\\s*(?:(?=(?:[a-z][a-z0-9-]{0,63})(?<!\\s)\\s*$)(?:\\S|\\S[\\s\\S]{0,62}\\S))\\s*$",
+              "description": "Stable review identity. Keep it when replacing a strip."
+            },
+            "title": {
+              "type": "string",
+              "pattern": "^\\s*(?:(?:\\S|\\S[\\s\\S]{0,198}\\S))\\s*$",
+              "description": "Visible title."
+            },
+            "src": {
+              "type": "string",
+              "pattern": "^\\s*(?:(?:\\S|\\S[\\s\\S]{0,198}\\S))\\s*$",
+              "format": "relative-local-path",
+              "description": "Current frame-strip/1 JSON. Keep its sibling <name>-frames directory of PNGs."
+            },
+            "compare": {
+              "type": "string",
+              "pattern": "^\\s*(?:(?:\\S|\\S[\\s\\S]{0,198}\\S))\\s*$",
+              "format": "relative-local-path",
+              "description": "Earlier frame-strip/1 JSON. Align by scene, named event and progress, or by scene frame when no event is selected."
+            },
+            "video": {
+              "type": "string",
+              "pattern": "^\\s*(?:(?:\\S|\\S[\\s\\S]{0,198}\\S))\\s*$",
+              "format": "relative-local-path",
+              "description": "Local recording of the same full film. Requires an unestimated film clock in src. Scene samples alone cannot locate the scene in a film."
+            }
+          },
+          "required": ["id", "title", "src"]
         }
       },
       "required": ["name", "form", "attributes"]

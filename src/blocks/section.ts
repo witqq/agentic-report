@@ -590,6 +590,15 @@ const leadRules = declareAuthoredRules<LeadSubject>({
  * in that order.
  */
 function validateSection(section: DirectiveNode, context: BlockValidationContext): BlockVerdict {
+  // Keep an explicit vertical presentation distinct from the default flow of an ordinary page.
+  if (
+    context.page.layout === 'slides' &&
+    !section.attributes?.composition &&
+    section.data?.hProperties?.dataComposition === 'flow'
+  ) {
+    const { dataComposition: _default, ...rest } = section.data.hProperties;
+    section.data.hProperties = rest;
+  }
   const placement = (node: DirectiveNode, message: string, remediation: string) =>
     context.violation(node, 'INVALID_DIRECTIVE_PLACEMENT', message, remediation);
   const found: AgenticReportError[] = [];
@@ -899,18 +908,16 @@ function enhanceStepScenes(tree: HastRoot): void {
       (child): child is Element =>
         child.type === 'element' && child.properties.dataSemantic === 'beat',
     );
-    // Подсветка кода ставит на место блока свой фрагмент — узел `root` с `pre` внутри.
     const stage = section.children.find(
       (child) =>
-        ((child as { readonly type: string }).type === 'root' &&
-          hastContainsTag(child as unknown as Element, 'pre')) ||
-        (child.type === 'element' &&
-          child.properties.dataSemantic !== 'beat' &&
-          !hasClassName(child, 'semantic-section-title') &&
-          (hastContainsTag(child, 'img') ||
-            hastContainsTag(child, 'video') ||
-            hastContainsTag(child, 'pre') ||
-            child.properties.dataSemantic === 'diagram')),
+        child.type === 'element' &&
+        child.properties.dataSemantic !== 'beat' &&
+        !hasClassName(child, 'semantic-section-title') &&
+        (child.tagName === 'pre' ||
+          hastContainsTag(child, 'img') ||
+          hastContainsTag(child, 'video') ||
+          hastContainsTag(child, 'pre') ||
+          child.properties.dataSemantic === 'diagram'),
     );
     if (stage === undefined || beats.length === 0) return;
     let frame = 0;
@@ -1029,6 +1036,7 @@ function enhanceSlides(tree: HastRoot, strings: PackageStrings): void {
   for (const child of tree.children) {
     if (child.type !== 'element' || !isSection(child)) continue;
     numberSlide(child, slide);
+    if (child.properties.dataSlideCover === undefined) child.properties.dataComposition ??= 'flow';
     slide += 1;
   }
 }

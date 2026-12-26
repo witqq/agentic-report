@@ -18,6 +18,8 @@ const EDITION_KINDS_RU: Readonly<Record<string, string>> = {
   'directive:card': 'карточка',
   'directive:cards': 'карточки',
   'directive:section': 'раздел',
+  'directive:video': 'видео',
+  'directive:strip': 'лента кадров',
 };
 
 const editionRu: EditionStrings = {

@@ -19,9 +19,9 @@ with Codex discussion and source updates; it does not deploy a cloud service.
 Use Node.js 24.18.0 or newer. For existing Markdown just run `agentic-report build report.md`. To start with a blank titled note in a new directory, use the following commands.
 
 ```sh
-npx --yes agentic-report@1.2.0 init ./my-page --title "Release note"
+npx --yes agentic-report@latest init ./my-page --title "Release note"
 # Write the note in ./my-page/report.md. Skip init if you already have Markdown.
-npx --yes agentic-report@1.2.0 build ./my-page/report.md --output ./my-page.html
+npx --yes agentic-report@latest build ./my-page/report.md --output ./my-page.html
 ```
 
 For one series of values from JSON, look up `plot` in the skill’s `references/catalog.md`. For several Markdown cards, start each with a level-three heading inside one `cards` block. The examples illustrate syntax. Choose the content and layout for your reader.
@@ -65,10 +65,11 @@ see [Build from ESM](docs/product/source-contract.md#build-from-esm) for its typ
 ### Build from reviewed source instead of installing the package
 
 If you do not want to execute the published `agentic-report` npm package, clone a specific release tag,
-inspect the repository, run its checks, and invoke the compiled CLI directly:
+inspect the repository, run its checks, and invoke the compiled CLI directly. Set `tag` to the release tag
+you want to inspect, including the leading `v`.
 
 ```sh
-git clone --branch v1.2.0 --depth 1 https://github.com/witqq/agentic-report.git
+git clone --branch "$tag" --depth 1 https://github.com/witqq/agentic-report.git
 cd agentic-report
 git rev-parse HEAD
 git tag --points-at HEAD
@@ -125,9 +126,50 @@ agentic-report inspect examples/directed-change-event/technical-views/policy.md 
 
 The result identifies `formula`, line 6 and the expression `count >= 20`. Inspect the HTML to judge its size and position.
 
+## Present one answer and let readers explore it
+
+Build the [offline reader](examples/presentation/reader.md) and open the page at `#train`.
+Step forward once, go to the second slide and follow **Read the handoff**. Open **Check what to save**
+and return to `#train/1`. The next arrow key continues the talk. On a phone the illustration and question
+stack in reading order. The answer waits for a deliberate step even with reduced motion.
+
+```sh
+agentic-report build examples/presentation/reader.md --format directory -o ./first
+# Edit the handoff paragraph in examples/presentation/reader-note.md.
+agentic-report inspect examples/presentation/reader.md --since ./first
+agentic-report build examples/presentation/reader.md --format directory --since ./first -o ./review
+```
+
+Both appearances use `{{include: reader-note.md#handoff}}`. The [note](examples/presentation/reader-note.md)
+marks that paragraph with a pair of comments. Give each containing slide or section a stable `id`
+to keep discussions separate when you reorder the page. The comparison lists affected passages,
+and `reusedFiles` identifies verified assets copied from the earlier directory. Keep the comparison
+for the author. Build without `--since` for an audience that should discover the answer during the talk.
+
+## Compare the same action in two cuts
+
+The [review example](examples/directed-first-edit/review.md) shows one interactive diagram and two sets
+of frames captured from it. You can try the comparison offline with Report alone.
+
+```sh
+agentic-report examples --id directed-first-edit
+# From the package root, or substitute the absolute companion entry printed above.
+agentic-report build examples/directed-first-edit/review.md -o comparison.html
+```
+
+Move the current slider one step. Both sides show `copy` even though the samples fall at 3.4 and
+1.6 seconds. These are estimates. Choose `first-edit.shape`, use **Comment**, then export the
+discussion from **Review**. Keep the file beside the source in your working copy and run
+`agentic-report review review.json review.md` there.
+
+For your own material, keep the JSON from Agentic Screencast `frames --strip` with its adjacent
+`-frames` folder. Name the action before sampling both cuts. The [strip fields](skills/agentic-report/references/catalog.md#strip)
+let you attach one sequence, an earlier version and optionally the matching full recording.
+With overlapping actions, choose the intended event. A missing or ambiguous partner stays unpaired.
+
 ## Local living document
 
-Run `npx --yes agentic-report@1.2.0 serve ../my-page --human` from the author Codex session. A reviewed checkout uses `pnpm build`, then `node dist/node/cli.js serve ../my-page --human`. Open the printed URL,
+Run `npx --yes agentic-report@latest serve ../my-page --human` from the author Codex session. A reviewed checkout uses `pnpm build`, then `node dist/node/cli.js serve ../my-page --human`. Open the printed URL,
 select text and choose **Ask agent** to write beside the passage, or send a general chat question. Waiting
 questions show their order and can be cancelled immediately; the chat panel also offers width and visual
 settings. The same agent receives the questions, streams its reply and edits original sources; valid rebuilt
@@ -248,7 +290,8 @@ makes a presentation for a talk or independent reading, and a `deck` puts a few 
 full-screen view ([«Presentations»](docs/AGENT-REFERENCE.md#presentations)).
 
 Two opt-in layers return the reader's answer to the agent. Review Workspace (`review: true`) lets a reader
-select text, leave notes and export `review.json`, which `agentic-report review` binds back to the Markdown
+discuss text, a standalone image, an object's state or a moment in a `::video` player or frame strip. Export
+`review.json` and use `agentic-report review` to find the corresponding Markdown
 ([«Resolve review feedback to source»](docs/AGENT-REFERENCE.md#resolve-review-feedback-to-source)).
 Response Workspace collects typed answers — buckets, choices, order, scores, text — as `response.json`
 ([«Collect a structured reader response»](docs/AGENT-REFERENCE.md#collect-a-structured-reader-response)).
@@ -280,7 +323,7 @@ agentic-report build ./examples/cinematic-story --format directory --output ./ci
 agentic-report build ./examples/tutorial --share --output ./tutorial-share.html
 ```
 
-Open the HTML file or directory `index.html` directly through `file://`. In an installed package,
+Open the HTML file or directory `index.html` directly through `file://`.
 Start from your own material with `agentic-report init ./my-page --starter landing --title "Your title"`. This creates only the layout and heading. Without `--title` you get the complete example. Use `agentic-report examples --id landing` to locate one example.
 
 `agentic-report examples --json` returns absolute paths for main pages under `examples` and additional pages under `companions`. Pass the chosen `entry` file to `build`. These examples remain discovery-only and do not change the five `init` starters.

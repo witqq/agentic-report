@@ -631,6 +631,7 @@ async function preparePageVariant(
     source.sourceRoot,
     [...source.sourceDigests, ...markdown.resourceDigests],
     markdown.reviewTargets,
+    markdown.strips,
   );
   const layer = markdown.edition?.layer;
   const editionRecord: EditionRecord = {

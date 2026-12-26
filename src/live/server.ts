@@ -19,7 +19,7 @@ import { lookup } from 'mime-types';
 import { prepareReport, type PreparedReport } from '../core/prepare-report.js';
 import { AgenticReportError, sanitizeDiagnostic, toDiagnostic } from '../diagnostics.js';
 import { loadSource } from '../source/load-source.js';
-import { bindReviewArtifact } from '../review/binding.js';
+import { bindReviewArtifact, equivalentTarget } from '../review/binding.js';
 import { LiveCodex } from './codex.js';
 import { LiveCodexSession } from './session.js';
 import type { LiveAgent } from './agent.js';
@@ -557,7 +557,7 @@ export async function serveReport(options: ServeReportOptions): Promise<LiveRepo
         !manifest ||
         question.subject.revision !== manifest.reportRevision ||
         [question.subject.start, question.subject.end].some(
-          (t) => !manifest.targets.some((current) => JSON.stringify(current) === JSON.stringify(t)),
+          (t) => !manifest.targets.some((current) => equivalentTarget(current, t)),
         )
       )
         throw error(

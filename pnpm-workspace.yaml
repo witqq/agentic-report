@@ -12,3 +12,6 @@ confirmModulesPurge: false
 
 allowBuilds:
   esbuild: true
+
+minimumReleaseAgeExclude:
+  - testfold@0.5.0

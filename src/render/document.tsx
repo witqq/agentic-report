@@ -233,7 +233,6 @@ function PageVariant({
   const reviewDialogTitleId = allocateShellId('report-review-dialog-title', usedIds);
   const reviewPopoverId = allocateShellId('report-review-popover', usedIds);
   const reviewTargetTitleId = allocateShellId('report-review-target-title', usedIds);
-  const reviewThreadTitleId = allocateShellId('report-review-thread-title', usedIds);
   const editionDialogId = allocateShellId('report-edition-dialog', usedIds);
   const editionDialogTitleId = allocateShellId('report-edition-dialog-title', usedIds);
   const editionEntries = options.editionLayer?.entries ?? [];
@@ -475,7 +474,6 @@ function PageVariant({
             dialogTitle: reviewDialogTitleId,
             popover: reviewPopoverId,
             targetTitle: reviewTargetTitleId,
-            threadTitle: reviewThreadTitleId,
           }}
         />
       ) : null}
@@ -519,7 +517,6 @@ function ReviewMarkup({
     readonly dialogTitle: string;
     readonly popover: string;
     readonly targetTitle: string;
-    readonly threadTitle: string;
   };
 }) {
   return (
@@ -615,12 +612,10 @@ function ReviewMarkup({
         <p className="review-error" role="alert" data-review-popover-error hidden />
         <ol
           className="review-response-list review-thread-messages"
-          aria-labelledby={ids.threadTitle}
+          aria-label={strings.messagesInOrder}
           data-review-thread-messages
         />
-        <p id={ids.threadTitle} data-review-thread-empty>
-          {strings.noMessages}
-        </p>
+        <p data-review-thread-empty>{strings.noMessages}</p>
         <label className="review-field ui-field-group">
           <span className="ui-label">{strings.newMessage}</span>
           <textarea className="ui-field" rows={3} data-review-message />

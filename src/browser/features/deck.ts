@@ -7,6 +7,8 @@ import { createDeckController, type DeckController } from '../deck-controller.js
 import { contentElements, type Destroyable, provideFeature } from '../features.js';
 import { browserIcon } from '../icon.js';
 import { asUiButton } from '../ui.js';
+import { openAround } from '../reading-position.js';
+import { slideAddress } from '../../slide-address.js';
 
 function controlButton(label: string, icon: Parameters<typeof browserIcon>[0]): HTMLButtonElement {
   const button = document.createElement('button');
@@ -64,15 +66,21 @@ function installDeck(
   if (titled === null) stage.setAttribute('aria-label', strings().slides);
   else stage.setAttribute('aria-labelledby', titled);
 
+  const namedSlides = slides.some((slide) => slide.id);
   const controller: DeckController = createDeckController({
     host: deck,
     slides,
     motion,
-    onShow: ({ slide, step }) => {
+    onShow: ({ slide, step }, instant) => {
       counter.textContent = strings().slideCounter(slide + 1, slides.length);
       const focused = document.activeElement;
       previous.disabled = slide === 0 && step === 0;
       next.disabled = slide === slides.length - 1 && step === controller.stepsOf(slide);
+      const id = slides[slide]?.id;
+      if (!instant && namedSlides && document.documentElement.dataset.layout !== 'slides') {
+        const hash = id ? '#' + id + (step ? '/' + step : '') : '#' + deck.id + '/' + (slide + 1);
+        if (location.hash !== hash) history.replaceState(history.state, '', hash);
+      }
       // A button that has just become disabled drops its focus to the page; the stage keeps it in the deck.
       if (focused instanceof HTMLButtonElement && focused.disabled) stage.focus();
     },
@@ -88,9 +96,14 @@ function installDeck(
     full.replaceChildren(browserIcon(on ? X_ICON : SCREEN_FULL_ICON));
     full.setAttribute('aria-pressed', String(on));
   };
-  const leave = (returnFocus = true): void => {
-    if (document.fullscreenElement === deck) void document.exitFullscreen();
-    else if (deck.hasAttribute('data-deck-expanded')) {
+  // Outside content stays inert until the native fullscreenchange event.
+  let focusOnExit: HTMLElement | null | undefined;
+  const leave = (returnFocus: HTMLElement | null = full): void => {
+    if (document.fullscreenElement === deck) {
+      if (focusOnExit !== undefined) return;
+      focusOnExit = returnFocus;
+      void document.exitFullscreen();
+    } else if (deck.hasAttribute('data-deck-expanded')) {
       if (deck.hasAttribute('popover')) {
         deck.hidePopover();
         deck.removeAttribute('popover');
@@ -98,7 +111,7 @@ function installDeck(
       deck.removeAttribute('data-deck-expanded');
       document.documentElement.removeAttribute('data-deck-expanded');
       setCovering(false);
-      if (returnFocus) full.focus();
+      returnFocus?.focus({ preventScroll: returnFocus !== full });
     }
   };
   const enter = (): void => {
@@ -131,7 +144,20 @@ function installDeck(
       const on = document.fullscreenElement === deck;
       if (on === deck.hasAttribute('data-deck-covering')) return;
       setCovering(on);
-      if (!on) full.focus();
+      if (!on) {
+        const target = focusOnExit === undefined ? full : focusOnExit;
+        target?.focus({ preventScroll: target !== full });
+      }
+      focusOnExit = undefined;
+    },
+    { signal },
+  );
+  // An in-page link can move the document behind the deck without a hashchange.
+  // Give the normal reader its destination and keyboard focus back before it lands.
+  deck.addEventListener(
+    'agentic-report:uncover',
+    (event) => {
+      if (event instanceof CustomEvent && event.detail instanceof HTMLElement) leave(event.detail);
     },
     { signal },
   );
@@ -140,6 +166,15 @@ function installDeck(
     (event) => {
       if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
       const target = event.target;
+      // Dialog controls and contextual panels keep their own keys and Escape.
+      if (
+        target instanceof Element &&
+        (target.closest('dialog[open], [role="dialog"]')?.closest('[data-deck]') === deck ||
+          (event.key === 'Escape' &&
+            target.closest('[data-popover-trigger][aria-expanded="true"]'))) &&
+        event.key !== 'Tab'
+      )
+        return;
       // The browser leaves its full screen on Escape itself; a page event still arrives where it does not.
       if (event.key === 'Escape' && covering()) {
         event.preventDefault();
@@ -162,7 +197,7 @@ function installDeck(
       }
       if (
         target instanceof Element &&
-        target.closest('input, textarea, select, [contenteditable], [role="tablist"]')
+        target.closest('input, textarea, select, video, [contenteditable], [role="tablist"]')
       )
         return;
       const onControl = target instanceof Element && target.closest('button, a, summary') !== null;
@@ -196,7 +231,7 @@ function installDeck(
       if (
         !(target instanceof Element) ||
         target.closest(
-          'a, button, input, textarea, select, label, summary, details, video, iframe, [role="tab"]',
+          'a, button, input, textarea, select, label, summary, details, video, iframe, dialog[open], [role="tab"], [data-compare-stage]',
         )
       )
         return;
@@ -209,7 +244,14 @@ function installDeck(
   stage.addEventListener(
     'pointerdown',
     (event) => {
-      if (event.pointerType === 'touch') touchStart = { x: event.clientX, y: event.clientY };
+      if (
+        event.pointerType === 'touch' &&
+        !(
+          event.target instanceof Element &&
+          event.target.closest('input,video,[data-compare-stage]')
+        )
+      )
+        touchStart = { x: event.clientX, y: event.clientY };
     },
     { signal },
   );
@@ -231,21 +273,39 @@ function installDeck(
   });
 
   // `#deck-id/3` opens the third slide of that deck; `#deck-id` alone keeps its first.
+  const selectAddress = (): boolean => {
+    const match = slideAddress(window.location.hash);
+    if (covering()) {
+      const target = match ? document.getElementById(match.id) : null;
+      if (!deck.contains(target)) leave(target);
+    }
+    if (!match) return false;
+    const named = slides.findIndex((slide) => slide.id === match.id);
+    if (named < 0 && (match.id !== deck.id || !match.position)) return false;
+    openAround(stage);
+    controller.show(
+      named >= 0
+        ? { slide: named, step: match.position ?? 0 }
+        : { slide: (match.position ?? 1) - 1, step: 0 },
+      { instant: true },
+    );
+    // Step addresses have no literal DOM anchor to receive the reader's next key.
+    stage.focus({ preventScroll: true });
+    return true;
+  };
   const fromHash = (): void => {
-    const hash = decodeURIComponent(window.location.hash.slice(1));
-    const match = /^(.+)\/(\d+)$/u.exec(hash);
-    if (match === null || match[1] !== deck.id) return;
-    controller.show({ slide: Number(match[2]) - 1, step: 0 }, { instant: true });
-    deck.scrollIntoView({ block: 'start' });
+    if (selectAddress()) deck.scrollIntoView({ block: 'start' });
   };
   window.addEventListener('hashchange', fromHash, { signal });
+  // The link handler owns scrolling on a repeated address.
+  stage.addEventListener('agentic-report:revisit', selectAddress, { signal });
   controller.show({ slide: 0, step: 0 }, { instant: true });
   fromHash();
 
   return {
     destroy: () => {
       abort.abort();
-      leave(false);
+      leave(null);
       controller.destroy();
       bar.remove();
       stage.removeAttribute('tabindex');

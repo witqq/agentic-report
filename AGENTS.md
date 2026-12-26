@@ -112,7 +112,8 @@ tests.
 
 - Run tests only through `pnpm test`, `pnpm test:unit`, `pnpm test:e2e`, or `pnpm test:perf` (timed budgets,
   alone and never in parallel with another suite); these invoke Testfold.
-- Read `test-results/summary.json` and generated failure Markdown before rerunning failures.
+- Read `summary.json` and generated failure Markdown in the directory from `TESTFOLD_RUN`
+  (`test-results/runs/<runId>`) before rerunning failures.
 - Run `pnpm verify` before a commit when the environment supports browser tests.
 - Browser tests open normal generated artifacts through `file://`; do not introduce a test server or a
   hardcoded URL or port.

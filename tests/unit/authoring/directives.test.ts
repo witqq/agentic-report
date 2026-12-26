@@ -30,6 +30,7 @@ import { getAuthoringSchema, getSourceContract } from '../../../src/discovery.js
 import { parseCodeTermMetadata, restoreLiteralColonText } from '../../../src/render/directives.js';
 import { projectSemanticSanitizeSchema, renderMarkdown } from '../../../src/render/markdown.js';
 import { createTestWorkspace, removeTestWorkspace } from '../../helpers/workspace.js';
+import { copyStrip } from '../../helpers/strip.js';
 
 const workspaces: string[] = [];
 
@@ -43,6 +44,7 @@ const BUILD_TIME_DIRECTIVES: ReadonlySet<string> = new Set(['each', 'expect', 'p
 describe('registry-driven semantic directives', () => {
   it('renders every registered directive and permitted form with registry defaults', async () => {
     const workspace = await trackedWorkspace('directive-renderers');
+    await copyStrip(workspace);
     await writeFile(path.join(workspace, 'data.json'), '{"local":true}\n');
     await writeFile(path.join(workspace, 'reader.woff'), 'package-owned-font-bytes');
     await copyFile(
@@ -218,6 +220,7 @@ describe('registry-driven semantic directives', () => {
       ':asset[Named download]{src="data.json"}',
       '::asset{src="data.json"}',
       '::video{src="clip.webm" caption="Recorded run"}',
+      '::strip{id="square" title="Playback samples" src="cut.json"}',
       '::font{src="reader.woff" family="Reader Sans"}',
       '',
       '::::::composition{id="directed"}',
@@ -608,6 +611,7 @@ describe('registry-driven semantic directives', () => {
 
   it('projects every permitted form and explicit or default attribute into sanitized output', async () => {
     const workspace = await trackedWorkspace('directive-projection-matrix');
+    await copyStrip(workspace);
     await writeFile(path.join(workspace, 'local file.bin'), 'local-resource');
     await copyFile(
       path.resolve('tests/fixtures/video/playback.webm'),
@@ -2757,6 +2761,12 @@ function validAttributeValue(attribute: DirectiveAttributeDefinition): string {
 }
 
 function renderedAttributeValue(attribute: DirectiveAttributeDefinition): string {
+  if (
+    attribute.renderProperty === 'dataStripSource' ||
+    attribute.renderProperty === 'dataStripCompare'
+  )
+    return 'cut.json';
+  if (attribute.renderProperty === 'dataStripVideo') return 'local%20video.webm';
   // Видео и постер проверяются по типу файла, поэтому им нужны свои расширения.
   if (attribute.renderProperty === 'dataVideoSource') return 'local%20video.webm';
   if (attribute.renderProperty === 'dataVideoPoster') return 'local%20poster.png';
@@ -3089,6 +3099,9 @@ const DATA_AND_TEXT_PROJECTIONS: Readonly<Record<string, (value: string) => stri
   'spotlight.zoom': (value) => `--spot-zoom: ${value}"`,
   'video.seam': (value) =>
     value === 'fade' ? 'data-video-seam="fade"' : /^(?![\s\S]*data-video-seam)/u,
+  'strip.src': () => 'data-strip-side="current"',
+  'strip.compare': () => 'data-strip-side="previous"',
+  'strip.video': () => '<source src="data:video/webm;base64,',
   'video.expand': (value) =>
     value === 'true' ? 'data-video-expand=""' : /^(?![\s\S]*data-video-expand)/u,
   'tabs.orientation': (value) =>
@@ -3639,7 +3652,7 @@ function assertRenderedAttribute(
     case 'dataMode':
       if (directive.name === 'video') {
         expect(rendered.html, `${directive.name}.${attribute.name}`).toContain(
-          `<figure class="semantic-video" data-mode="${serialized}">`,
+          `<figure class="semantic-video" data-mode="${serialized}" data-review-target="`,
         );
         return;
       }

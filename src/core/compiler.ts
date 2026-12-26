@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import {
+  lstat,
   mkdir,
   mkdtemp,
   open,
@@ -15,6 +16,7 @@ import path from 'node:path';
 import type { BuildReportOptions, BuildReportResult } from '../contracts.js';
 import { artifactHash } from './artifact.js';
 import { AgenticReportError } from '../diagnostics.js';
+import { reuseResource } from './reuse-resource.js';
 import {
   prepareReport,
   validateRequestedFormat,
@@ -26,6 +28,8 @@ export async function buildReport(options: BuildReportOptions): Promise<BuildRep
   const requestedFormat = validateRequestedFormat(options.format);
   const share = validateShareOption(options.share);
   const url = validateRequestedUrl(options.url);
+  const since =
+    options.since === undefined ? undefined : path.resolve(validateSinceOption(options.since));
   const prepared = await prepareReport({
     input: options.input,
     ...(options.manifestDefaults === undefined
@@ -35,7 +39,7 @@ export async function buildReport(options: BuildReportOptions): Promise<BuildRep
     ...(options.output === undefined ? {} : { output: options.output }),
     ...(options.review === undefined ? {} : { review: options.review }),
     ...(url === undefined ? {} : { url }),
-    ...(options.since === undefined ? {} : { since: validateSinceOption(options.since) }),
+    ...(since === undefined ? {} : { since }),
     share,
     publication: true,
   });
@@ -54,11 +58,13 @@ export async function buildReport(options: BuildReportOptions): Promise<BuildRep
     throw publicationError(outputPath, error);
   }
   try {
-    await materializePreparedDirectory(prepared, directoryBuild.stagingPath);
-    const workingHtmlPath = path.join(directoryBuild.stagingPath, 'index.html');
-    const bytes = (await stat(workingHtmlPath)).size;
+    const { bytes, reusedFiles } = await materializePreparedDirectory(
+      prepared,
+      directoryBuild.stagingPath,
+      since,
+    );
     await publishDirectoryOutput(directoryBuild, outputPath);
-    return buildResult(prepared, path.join(outputPath, 'index.html'), bytes);
+    return buildResult(prepared, path.join(outputPath, 'index.html'), bytes, reusedFiles);
   } catch (error) {
     await removeStagingPath(directoryBuild.stagingPath, outputPath);
     if (error instanceof AgenticReportError) throw error;
@@ -93,19 +99,42 @@ async function publishSingleFile(prepared: PreparedReport, outputPath: string): 
 async function materializePreparedDirectory(
   prepared: PreparedReport,
   outputDirectory: string,
-): Promise<void> {
-  for (const file of prepared.resourceFiles) {
+  since: string | undefined,
+) {
+  const entry = path.join(outputDirectory, 'index.html');
+  await writeFile(entry, prepared.html, 'utf8');
+  const { size, mode } = await stat(entry);
+  const previous =
+    since !== undefined &&
+    prepared.previousSourceFiles === undefined &&
+    (await lstat(since).catch(() => undefined))?.isDirectory()
+      ? since
+      : undefined;
+  const assets =
+    previous &&
+    (await lstat(path.join(previous, 'index.html')).catch(() => undefined))?.isFile() &&
+    (await lstat(path.join(previous, 'assets')).catch(() => undefined))?.isDirectory()
+      ? path.join(previous, 'assets')
+      : undefined;
+  const reusedFiles: string[] = [];
+  const files = new Map(prepared.resourceFiles.map((file) => [file.relativePath, file]));
+  for (const file of files.values()) {
     const target = path.join(outputDirectory, ...file.relativePath.split('/'));
     await mkdir(path.dirname(target), { recursive: true });
-    await writeFile(target, file.bytes);
+    if (assets && (await reuseResource(assets, file, target, mode))) {
+      reusedFiles.push(file.relativePath);
+    } else {
+      await writeFile(target, file.bytes, { flag: 'wx' });
+    }
   }
-  await writeFile(path.join(outputDirectory, 'index.html'), prepared.html, 'utf8');
+  return { bytes: size, reusedFiles: previous === undefined ? undefined : reusedFiles };
 }
 
 function buildResult(
   prepared: PreparedReport,
   outputPath: string,
   bytes: number,
+  reusedFiles?: readonly string[],
 ): BuildReportResult {
   return {
     outputPath,
@@ -116,6 +145,7 @@ function buildResult(
     bytes,
     embeddedAssets: prepared.embeddedAssets,
     externalAssets: prepared.externalAssets,
+    ...(reusedFiles === undefined ? {} : { reusedFiles }),
     contentHash: artifactHash(prepared.html, prepared.resourceFiles),
     share: prepared.share,
     neutralizedSourceLinks: prepared.neutralizedSourceLinks,

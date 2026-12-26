@@ -22,7 +22,7 @@
   :root[data-layout='slides'] article > section[data-slide] {
     display: grid;
     min-block-size: calc(100svh - 4rem);
-    align-content: center;
+    align-content: safe center;
     margin: 0;
     font-size: clamp(1.05rem, 1.1vw + 0.7rem, 1.45rem);
     break-after: page;
@@ -30,11 +30,6 @@
 
   :root[data-layout='slides'] article > section[data-slide] {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  /* Слайд занимает экран сам: волосяная линия между главами документа у слайда лишняя. */
-  :root[data-layout='slides'] .report-content article > section[data-slide] {
-    border-top: 0;
   }
 
   /* Широкое содержимое слайда — схема, таблица, код — прокручивается в своей рамке, а не весь слайд. */
@@ -66,6 +61,11 @@
     min-block-size: 0;
     padding: clamp(1.25rem, 4vw, 4rem) clamp(1rem, 6vw, 6rem) 5rem;
     background: var(--color-bg);
+  }
+
+  /* Слайд занимает экран сам: волосяная линия между главами документа у слайда лишняя. */
+  :root[data-layout='slides'] .report-content article > section[data-slide] {
+    border-top: 0;
   }
 
   :root[data-slides-active] article > section[data-slide][data-slide-current],

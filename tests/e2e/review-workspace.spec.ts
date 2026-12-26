@@ -334,6 +334,7 @@ test('valid sparse message identities append without collision', async ({ page }
       }),
     ),
   });
+  await expect(page.locator('[data-review-summary]')).toHaveText('2 threads · unresolved: 1');
   await page.locator('[data-review-thread-open="thread-sparse"]').click();
   await page.locator('[data-review-message]').fill('Append after sparse identity.');
   await page.getByRole('button', { name: 'Add message' }).click();
@@ -767,29 +768,49 @@ for (const prior of [
     await expect(page.locator('[data-review-toggle]')).toBeFocused();
   });
 
-  test(`${prior.name} stale prior review keeps classified discussion outside current state`, async ({
+  test(`${prior.name} a prior thread counts once and only its current reply can be resolved`, async ({
     page,
   }) => {
     await page.goto(pathToFileURL(path.join(root, prior.stale)).href);
-    await page.locator('[data-review-toggle]').click();
-    if ((await page.locator('[data-review-dialog]').getAttribute('open')) === null)
-      await page.locator('[data-review-toggle]').click();
+    const toggle = page.locator('[data-review-toggle]');
+    const badge = toggle.locator('[data-review-toggle-count]');
+    const summary = page.locator('[data-review-summary]');
+    const messages = page.getByRole('list', { name: 'Messages in order', exact: true });
+    await expect(badge).toBeVisible();
+    await expect(badge).toHaveText('1');
+    await toggle.press('Enter');
     await expect(page.locator('[data-review-prior-section]')).toContainText(
       'Prior · changed · unresolved',
     );
-    await expect(page.locator('[data-review-summary]')).toContainText('1 thread · unresolved: 0');
-    await page.locator('[data-review-prior-open]').click();
-    await page.locator('[data-review-popover-close]').click();
-    await expect(page.locator('[data-review-toggle]')).toBeFocused();
-    await page.locator('[data-review-toggle]').click();
-    await page.locator('[data-review-prior-open]').click();
+    await expect(summary).toHaveText('1 thread · unresolved: 1');
+    await expect(page.locator('[data-review-current-section]')).toBeHidden();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('[data-review-prior-open]')).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('[data-review-message]')).toBeFocused();
+    await expect(messages.locator('p')).toHaveText([
+      'Revisit changed evidence.',
+      'Added supporting context.',
+    ]);
+    await expect(messages.getByRole('button', { name: 'Edit' })).toHaveCount(0);
+    await expect(page.locator('[data-review-resolve-thread]')).toBeHidden();
+    await page.keyboard.press('Escape');
+    await expect(toggle).toBeFocused();
+    await page.keyboard.press('Enter');
+    await page.locator('[data-review-prior-open]').press('Enter');
     const changed = page
       .locator('p[data-review-target]')
       .filter({ hasText: 'Changed evidence statement.' })
       .first();
     await page.locator('[data-review-message]').fill('Please revise the changed evidence again.');
-    await page.getByRole('button', { name: 'Add message' }).click();
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: 'Add message' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(messages.getByRole('button', { name: 'Edit' })).toHaveCount(1);
     const continued = await downloadedReview(page);
+    await expect(badge).toHaveText('1');
+    await expect(summary).toHaveText('1 thread · unresolved: 1');
+    await expect(page.locator('[data-review-prior-section]')).toBeHidden();
     const artifact = JSON.parse(continued.toString('utf8'));
     expect(artifact.threads[0].segments).toHaveLength(2);
     const changedId = await changed.getAttribute('data-review-target');
@@ -809,15 +830,29 @@ for (const prior of [
       messages: [{ author: 'user', message: 'Please revise the changed evidence again.' }],
     });
     await page.reload();
-    await page.locator('[data-review-toggle]').click();
-    if ((await page.locator('[data-review-dialog]').getAttribute('open')) === null)
-      await page.locator('[data-review-toggle]').click();
+    await toggle.press('Enter');
     await page.locator('[data-review-import]').setInputFiles({
       name: 'continued-review.json',
       mimeType: 'application/json',
       buffer: continued,
     });
-    await expect(page.locator('[data-review-summary]')).toContainText('1 thread · unresolved: 1');
+    const current = page.locator('[data-review-thread-open]');
+    await expect(current).toBeVisible();
+    await expect(summary).toHaveText('1 thread · unresolved: 1');
+    await current.press('Enter');
+    await expect(messages).toContainText('Please revise the changed evidence again.');
+    await page.getByRole('button', { name: 'Resolve thread', exact: true }).press('Enter');
+    await expect(badge).toHaveText('0');
+    await page.keyboard.press('Escape');
+    await expect(toggle).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(summary).toHaveText('1 thread · unresolved: 0');
+    await expect(current).toContainText(/\bresolved\b/u);
+    const resolved = JSON.parse((await downloadedReview(page)).toString('utf8'));
+    expect(resolved.threads[0].segments).toEqual([
+      artifact.threads[0].segments[0],
+      { ...artifact.threads[0].segments[1], resolved: true },
+    ]);
   });
 }
 

@@ -35,7 +35,7 @@ function deckDefinition(): DirectiveDefinition & { readonly name: 'deck' } {
   return {
     name: 'deck',
     description:
-      'A slide deck inside the page: slide directives shown one at a time in a 16:9 slot of the column, paged with buttons and keys, and opened on the whole screen; without the runtime and in print the slides follow one another.',
+      'Embed slides with buttons, keyboard control and a full-screen view. The 16:9 stage grows to fit its contents. In print and without the runtime, all slides follow one another.',
     forms: ['container'],
     attributes,
     children: 'slide-directives',
@@ -53,6 +53,16 @@ function deckDefinition(): DirectiveDefinition & { readonly name: 'deck' } {
 
 function slideDefinition(): DirectiveDefinition & { readonly name: 'slide' } {
   const attributes = [
+    optionalIdentityAttribute(
+      'id',
+      'Unique page anchor. Link to #name or #name/2 for the second step after the slide moves.',
+    ),
+    enumAttribute(
+      'composition',
+      'Place a single Markdown illustration beside the copy on wide slides. Auto follows its position in the source, start or end chooses the picture side, flow keeps the stack.',
+      ['auto', 'start', 'end', 'flow'],
+      'auto',
+    ),
     enumAttribute(
       'transition',
       'How the slide arrives: fade, push from the side, wipe from the start edge, zoom in, or none.',
@@ -118,7 +128,7 @@ function enhanceDeck(node: Element, context: BlockEnhancementContext): void {
   const { strings, allocateId } = context;
   const instance = context.nextInstance();
   const title = takeStringProperty(node, 'dataDirectiveTitle');
-  const authoredId = takeStringProperty(node, 'dataId');
+  const authoredId = stringProperty(node, 'dataId');
   node.properties.id = allocateId(authoredId ?? `deck-${instance}`);
   node.properties.dataDeck = '';
   const slides = node.children.filter(
@@ -126,6 +136,8 @@ function enhanceDeck(node: Element, context: BlockEnhancementContext): void {
       child.type === 'element' && child.properties.dataSemantic === 'slide',
   );
   slides.forEach((slide, index) => {
+    const id = stringProperty(slide, 'dataId');
+    if (id) slide.properties.id = allocateId(id);
     numberSlide(slide, index);
     slide.properties.dataSlideTransition = stringProperty(slide, 'dataTransition') ?? 'fade';
     delete slide.properties.dataTransition;
@@ -152,8 +164,7 @@ export const deck = defineBlock({
   validate: validateDeck,
   enhance: enhanceDeck,
   feature: 'deck',
-  staticEquivalent:
-    'The slides one after another, each a 16:9 card with every step shown; speaker notes stay hidden.',
+  staticEquivalent: 'The slides one after another with every step shown and speaker notes hidden.',
   examples: [DECK_EXAMPLE],
 });
 
@@ -161,6 +172,6 @@ export const deck = defineBlock({
 export const slide = defineBlock({
   definition: slideDefinition(),
   feature: 'deck',
-  staticEquivalent: 'One slide of the deck as a 16:9 card.',
+  staticEquivalent: 'One slide of the deck as a card.',
   examples: [DECK_EXAMPLE],
 });

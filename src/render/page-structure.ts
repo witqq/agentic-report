@@ -41,9 +41,6 @@ export const rehypePageStructure: Plugin<[PageStructureCollector], Root> =
       depth: number,
     ): void => {
       for (const child of children) {
-        // Подсветка кода вставляет на место блока свой фрагмент — узел `root` среди детей.
-        const node: { readonly type: string } = child;
-        if (node.type === 'root') visitChildren((node as Root).children, current, depth);
         if (child.type !== 'element') continue;
         visitElement(child, current, depth);
       }

@@ -1,10 +1,4 @@
 @layer components {
-  .visualization-caption:lang(ru)::before {
-    content: 'Рис. ' attr(data-figure-number);
-    @supports (content: '' / '') {
-      content: 'Рис. ' attr(data-figure-number) / '';
-    }
-  }
   .visualization-caption::before {
     color: var(--color-text-muted);
     font-size: var(--text-label);
@@ -12,6 +6,12 @@
     content: 'Fig. ' attr(data-figure-number);
     @supports (content: '' / '') {
       content: 'Fig. ' attr(data-figure-number) / '';
+    }
+  }
+  .visualization-caption:lang(ru)::before {
+    content: 'Рис. ' attr(data-figure-number);
+    @supports (content: '' / '') {
+      content: 'Рис. ' attr(data-figure-number) / '';
     }
   }
   .visualization-svg {

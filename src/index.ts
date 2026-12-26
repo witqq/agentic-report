@@ -55,6 +55,7 @@ export {
   type MultilingualReviewArtifact,
   type SingleLanguageReviewArtifact,
   type ReviewBinding,
+  type ReviewMedia,
   type ReviewMessage,
   type ReviewSelectionAnchor,
   type ReviewSelectionBoundary,

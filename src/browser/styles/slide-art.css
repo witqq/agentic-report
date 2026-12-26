@@ -1,0 +1,100 @@
+@layer components {
+  /* Single-column first. Reserve the image's natural proportions on a short stage. */
+  .deck-stage {
+    container: art-stage / inline-size;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .semantic-deck .semantic-slide[data-illustrated],
+  :root[data-layout='slides'] article > section[data-slide][data-illustrated] {
+    display: grid;
+    align-content: safe center;
+    align-items: center;
+    row-gap: 0.65em;
+    overflow-wrap: anywhere;
+  }
+  :is(.semantic-deck, :root[data-layout='slides'] article)
+    [data-illustrated]
+    > :is(p, h1, h2, h3, ul, ol, blockquote, .semantic-appear) {
+    box-sizing: border-box;
+    min-width: 0;
+    width: 100%;
+    margin-block: 0;
+    text-wrap: pretty;
+  }
+  :is(.semantic-deck, :root[data-layout='slides'] article) [data-illustrated] > :is(h1, h2, h3) {
+    text-wrap: balance;
+    line-height: 1.09;
+    letter-spacing: -0.025em;
+  }
+  :is(.semantic-deck, :root[data-layout='slides'] article)
+    [data-illustrated]
+    > [data-slide-art]
+    img {
+    display: block;
+    width: 100%;
+    max-height: 52svh;
+    margin: 0;
+    object-fit: contain;
+    border-radius: var(--radius-card);
+  }
+  .semantic-deck .semantic-slide[data-illustrated] {
+    aspect-ratio: auto;
+    min-block-size: 56.25cqi;
+    padding: 6%;
+  }
+
+  /* A 390px-tall landscape phone has about 520px left for a full-screen 16:9 stage. */
+  @container art-stage (min-width: 31rem) {
+    .semantic-deck .semantic-slide[data-illustrated] {
+      --slide-columns: minmax(0, 4fr) minmax(0, 5fr);
+      --slide-picture-track: 2;
+      --slide-copy-track: 1;
+      --slide-picture-row: 1 / span var(--slide-copy-rows);
+      --slide-gap: 5%;
+    }
+    .semantic-deck .semantic-slide[data-illustrated='start'] {
+      --slide-columns: minmax(0, 5fr) minmax(0, 4fr);
+      --slide-picture-track: 1;
+      --slide-copy-track: 2;
+    }
+    .semantic-deck .semantic-slide[data-illustrated] > [data-slide-art] img {
+      max-height: min(50cqi, 65svh);
+    }
+  }
+  @media screen and (min-width: 48rem) {
+    :root[data-layout='slides'] article > section[data-slide][data-illustrated] {
+      --slide-columns: minmax(0, 4fr) minmax(0, 5fr);
+      --slide-picture-track: 2;
+      --slide-copy-track: 1;
+      --slide-picture-row: 1 / span var(--slide-copy-rows);
+      --slide-gap: 5%;
+    }
+    :root[data-layout='slides'] article > section[data-slide][data-illustrated='start'] {
+      --slide-columns: minmax(0, 5fr) minmax(0, 4fr);
+      --slide-picture-track: 1;
+      --slide-copy-track: 2;
+    }
+    :root[data-layout='slides']
+      article
+      > section[data-slide][data-illustrated]
+      > [data-slide-art]
+      img {
+      max-height: 64svh;
+    }
+  }
+  .semantic-deck .semantic-slide[data-illustrated],
+  :root[data-layout='slides'] article > section[data-slide][data-illustrated] {
+    grid-template-columns: var(--slide-columns, minmax(0, 1fr));
+    column-gap: var(--slide-gap, 0);
+  }
+  [data-illustrated] > :not([data-slide-art]) {
+    grid-column: var(--slide-copy-track, auto);
+  }
+  [data-illustrated] > [data-slide-art] {
+    grid-column: var(--slide-picture-track, auto);
+    grid-row: var(--slide-picture-row, auto);
+  }
+  :root[data-layout='slides'] article > section[data-slide][data-illustrated] > p[data-slide-art] {
+    margin-inline: auto;
+  }
+}
