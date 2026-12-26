@@ -1,5 +1,6 @@
 import { execFile } from 'node:child_process';
-import { access, mkdir, readFile, symlink, writeFile } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
+import { access, mkdir, readFile, rename, stat, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
 
@@ -30,7 +31,8 @@ describe('release readiness', () => {
     const workspace = await createTestWorkspace('release-stale-candidate');
     workspaces.push(workspace);
     const evidence = path.join(workspace, 'test-results/package/candidate-evidence.json');
-    await mkdir(path.dirname(evidence), { recursive: true });
+    // A hard stop after removing the run can leave an empty lock directory.
+    await mkdir(path.join(path.dirname(evidence), '.checking'), { recursive: true });
     await writeFile(evidence, '{"evidenceKind":"previous-accepted-candidate"}');
     // The workspace has no package metadata: a real checker failure must retire the old acceptance.
     await expect(
@@ -41,6 +43,41 @@ describe('release readiness', () => {
       ),
     ).rejects.toThrow();
     await expect(access(evidence)).rejects.toMatchObject({ code: 'ENOENT' });
+  });
+
+  it('protects live checks and reclaims only the abandoned run before a failed preflight', async () => {
+    const workspace = await createTestWorkspace('release-interruption');
+    workspaces.push(workspace);
+    const root = path.join(workspace, 'test-results/package');
+    const legacy = path.join(root, 'candidate-existing');
+    const lock = path.join(root, '.checking');
+    const active = path.join(lock, `agentic-report-check-${process.pid}-${randomUUID()}`);
+    await mkdir(active, { recursive: true });
+    await mkdir(legacy);
+    const archive = path.join(legacy, 'accepted.tgz');
+    await writeFile(archive, 'verified bytes');
+    await symlink(legacy, path.join(active, 'linked'));
+    const check = () =>
+      promisify(execFile)(process.execPath, [path.resolve('scripts/check-package.ts')], {
+        cwd: workspace,
+        env: { ...process.env, TMPDIR: workspace, TEMP: workspace, TMP: workspace },
+      });
+    const contender = check();
+    await expect(contender).rejects.toThrow('Package check already running');
+    await access(active);
+
+    // The contender has exited. Replay an interrupted owner with both scratch locations present.
+    const name = `agentic-report-check-${contender.child.pid}-${randomUUID()}`;
+    const abandoned = path.join(lock, name);
+    await rename(active, abandoned);
+    const skill = path.join(workspace, name);
+    await mkdir(skill);
+    const stats = await stat(skill);
+    await writeFile(path.join(abandoned, '.skill'), `${stats.dev}:${stats.ino}`);
+    await expect(check()).rejects.toThrow('package.json');
+    await expect(access(skill)).rejects.toMatchObject({ code: 'ENOENT' });
+    await expect(access(lock)).rejects.toMatchObject({ code: 'ENOENT' });
+    expect(await readFile(archive, 'utf8')).toBe('verified bytes');
   });
 
   it('keeps the primary README source example buildable as written', async () => {

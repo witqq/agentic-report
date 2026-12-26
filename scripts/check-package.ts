@@ -1,5 +1,5 @@
 /**
- * Проверка выпускного кандидата npm (`pnpm pack:check`, после `pnpm build`). Скрипт собирает тарбол через
+ * Проверка выпускного кандидата npm (`pnpm pack:check`). Скрипт собирает тарбол через
  * `npm pack`, ставит его в чистого потребителя с изолированным поиском исполняемых файлов и доказывает, что
  * опубликованные байты работают у человека без этого репозитория: тесты репозитория ходят в `src/` и `dist/`
  * напрямую и не видят ни забытого в `files` каталога, ни шима, ни ресурса, который читается из рабочего
@@ -42,16 +42,12 @@ import {
   readdir,
   readFile,
   realpath,
-  rm,
   symlink,
   writeFile,
 } from 'node:fs/promises';
-import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
-
-import { chromium } from '@playwright/test';
 
 import { EXTENSION_KINDS } from '../src/extensions/types.ts';
 import {
@@ -59,13 +55,20 @@ import {
   inspectExecutableSearch,
   readPackedRegularFile,
 } from './package-provenance.ts';
-import { browserModuleSources, browserStylesheets } from './build-browser.ts';
+import { runPackageGate } from './package-gate.ts';
+
+// A separate process owns the run until every checker and its children have exited.
+if (process.argv[2] !== '--worker') {
+  await runPackageGate(import.meta.filename, process.argv.includes('--verify'));
+  process.exit(0);
+}
+const packageRunDirectory = requireString(process.argv[3], 'check workspace');
+const skillJourneyRoot = requireString(process.argv[4], 'external skill workspace');
+// The inventory reads dist/node/page-features.js, which exists only after the gate builds.
+const { browserModuleSources, browserStylesheets } = await import('./build-browser.ts');
+const { chromium } = await import('@playwright/test');
 
 const execFileAsync = promisify(execFile);
-const packageDirectory = path.resolve('test-results/package');
-const stableCandidateEvidencePath = path.join(packageDirectory, 'candidate-evidence.json');
-// A failed run must not leave a previous candidate looking accepted, even when preflight fails.
-await rm(stableCandidateEvidencePath, { force: true });
 const executableDirectory = path.dirname(process.execPath);
 const npmExecutable = path.join(
   executableDirectory,
@@ -107,8 +110,6 @@ const sourceThemeNames = requireArray(
   requireRecord(sourceContract.page, 'generated page contract').themes,
   'generated theme list',
 ).map((theme) => requireRecord(theme, 'generated theme').name);
-await mkdir(packageDirectory, { recursive: true });
-const packageRunDirectory = await mkdtemp(path.join(packageDirectory, 'candidate-'));
 const npmPackCacheDirectory = path.join(packageRunDirectory, '.npm-cache');
 const npmPackEnvironment: NodeJS.ProcessEnv = {
   PATH: [executableDirectory, '/usr/local/bin', '/usr/bin', '/bin'].join(path.delimiter),
@@ -192,9 +193,7 @@ if (!cli.startsWith('#!/usr/bin/env node')) {
   throw new Error('CLI build is missing its Node shebang.');
 }
 
-const consumersDirectory = path.resolve('test-results/package-consumers');
-await mkdir(consumersDirectory, { recursive: true });
-const consumerDirectory = await mkdtemp(path.join(consumersDirectory, 'consumer-'));
+const consumerDirectory = await mkdtemp(path.join(packageRunDirectory, 'consumer-'));
 const npmCacheDirectory = path.join(consumerDirectory, '.npm-cache');
 // The run owns its toolchain directory and its global prefix instead of demanding a clean machine:
 // only the interpreters it links are reachable, so a globally installed product cannot serve the
@@ -1618,7 +1617,6 @@ if (
 // Путь скилла от установленного тарбола во временном каталоге вне репозитория: стартер, проверка
 // оформления скриптом из пакета и снимки ровно той командой, что описана в SKILL.md, — с Playwright,
 // поставленным рядом через `npx -p`, потому что пакет браузера не везёт.
-const skillJourneyRoot = await mkdtemp(path.join(os.tmpdir(), 'agentic-report-skill-journey-'));
 // Ловит прогон внутри репозитория, где скилл мог бы опереться на его файлы, а не на пакет.
 if (skillJourneyRoot.startsWith(`${path.resolve('.')}${path.sep}`)) {
   throw new Error(`Skill journey must run outside the repository: ${skillJourneyRoot}`);
@@ -1708,7 +1706,6 @@ const contactSheetBytes = await readFile(requireString(contactSheet.image, 'cont
 if (contactSheetBytes.subarray(1, 4).toString('latin1') !== 'PNG') {
   throw new Error('Snapshot contact sheet is not a PNG image.');
 }
-await rm(skillJourneyRoot, { recursive: true, force: true });
 
 // Запись о кандидате пишется только после всех проверок: на стабильном пути
 // test-results/package/candidate-evidence.json не должен остаться принятым кандидат, проваливший путь скилла.
@@ -1748,7 +1745,7 @@ const candidateEvidenceBytes = `${JSON.stringify(
       sanitizedEnvironment: candidateNpxEnvironment,
     },
     tarball: {
-      path: tarballPath,
+      path: path.resolve('test-results/package', tarballSha256, tarballFilename),
       sha256: tarballSha256,
       integrity: tarballIntegrity,
       shasum: tarballShasum,
@@ -1779,15 +1776,14 @@ const candidateEvidenceBytes = `${JSON.stringify(
     localOnlyNpxCommands: candidateNpxEvidence,
     chromium: candidateBrowserEvidence,
   },
-  null,
+  // Paths in captured commands and diagnostics describe the run, not retained files.
+  (_key, value: unknown) =>
+    typeof value === 'string'
+      ? value.replaceAll(consumerDirectory, '<consumer>').replaceAll(packageRunDirectory, '<work>')
+      : value,
   2,
 )}\n`;
 await writeFile(path.join(packageRunDirectory, 'candidate-evidence.json'), candidateEvidenceBytes);
-await writeFile(stableCandidateEvidencePath, candidateEvidenceBytes);
-
-console.log(
-  `Package and clean npm consumer verified: ${tarballPath} (sha256 ${tarballSha256}, integrity ${tarballIntegrity}, shasum ${tarballShasum}, ${tarballSize} bytes, ${packedFiles.length} files)`,
-);
 
 /**
  * Ловит запись `npm pack --json`, разошедшуюся с тарболом, который реально лёг на диск: чужое имя или

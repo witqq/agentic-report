@@ -22,6 +22,14 @@ nightly workflow `.github/workflows/e2e.yml` or by manual dispatch; it does not 
 The required gate writes the accepted tarball identity to
 `test-results/package/candidate-evidence.json`.
 
+Both `pnpm verify` and standalone `pnpm pack:check` build once and check the generated files.
+Only one gate can run in a checkout at a time. A new run retires the previous handoff before building.
+Each accepted archive stays under `test-results/package/<sha256>/` with its latest evidence.
+Identical archives share one copy. In command transcripts, `<work>` and `<consumer>` denote temporary
+locations. The gate removes the extracted package, isolated installation, npm caches and external skill
+workspace on success, failure or interruption. After a forced stop, rerun the gate once the previous
+processes have exited. It reclaims its abandoned workspace and leaves earlier candidates intact.
+
 If `verify` passes and the release commit does not change afterward, do not run its constituent checks again.
 Create the pull request, merge it, and bind the release to that exact merge commit. A documentation-only
 merge commit does not require rebuilding the same candidate when its tree matches the reviewed head.
