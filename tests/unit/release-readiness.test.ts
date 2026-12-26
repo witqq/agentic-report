@@ -1,6 +1,6 @@
 import { execFile } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { access, mkdir, readFile, rename, stat, symlink, writeFile } from 'node:fs/promises';
+import { access, mkdir, readFile, rename, rm, stat, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
 
@@ -51,8 +51,11 @@ describe('release readiness', () => {
     const root = path.join(workspace, 'test-results/package');
     const legacy = path.join(root, 'candidate-existing');
     const lock = path.join(root, '.checking');
-    const active = path.join(lock, `agentic-report-check-${process.pid}-${randomUUID()}`);
-    await mkdir(active, { recursive: true });
+    const id = `agentic-report-check-${process.pid}-${randomUUID()}`;
+    const active = path.join(root, id);
+    await mkdir(lock, { recursive: true });
+    await writeFile(path.join(lock, id), '');
+    await mkdir(active);
     await mkdir(legacy);
     const archive = path.join(legacy, 'accepted.tgz');
     await writeFile(archive, 'verified bytes');
@@ -68,13 +71,22 @@ describe('release readiness', () => {
 
     // The contender has exited. Replay an interrupted owner with both scratch locations present.
     const name = `agentic-report-check-${contender.child.pid}-${randomUUID()}`;
-    const abandoned = path.join(lock, name);
+    const abandoned = path.join(root, name);
+    await rename(path.join(lock, id), path.join(lock, name));
     await rename(active, abandoned);
     const skill = path.join(workspace, name);
     await mkdir(skill);
     const stats = await stat(skill);
     await writeFile(path.join(abandoned, '.skill'), `${stats.dev}:${stats.ino}`);
+    // The recorded group may belong to the previous step if the owner died during spawn.
+    const starting = path.join(abandoned, '.starting');
+    await writeFile(starting, '');
+    await writeFile(path.join(abandoned, '.child'), String(contender.child.pid));
+    await expect(check()).rejects.toThrow('Child identity uncertain');
+    await access(skill);
+    await rm(starting);
     await expect(check()).rejects.toThrow('package.json');
+    await expect(access(abandoned)).rejects.toMatchObject({ code: 'ENOENT' });
     await expect(access(skill)).rejects.toMatchObject({ code: 'ENOENT' });
     await expect(access(lock)).rejects.toMatchObject({ code: 'ENOENT' });
     expect(await readFile(archive, 'utf8')).toBe('verified bytes');

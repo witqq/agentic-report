@@ -29,6 +29,9 @@ Identical archives share one copy. In command transcripts, `<work>` and `<consum
 locations. The gate removes the extracted package, isolated installation, npm caches and external skill
 workspace on success, failure or interruption. After a forced stop, rerun the gate once the previous
 processes have exited. It reclaims its abandoned workspace and leaves earlier candidates intact.
+If the gate reports an uncertain child identity, check that the interrupted run and its children have
+stopped before removing only the indicated `.starting` file and retrying. The stable handoff becomes
+available after cleanup succeeds.
 
 If `verify` passes and the release commit does not change afterward, do not run its constituent checks again.
 Create the pull request, merge it, and bind the release to that exact merge commit. A documentation-only

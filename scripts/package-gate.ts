@@ -29,9 +29,7 @@ function assertStopped(pid: number): void {
   throw new Error(`Package check already running (PID ${Math.abs(pid)}).`);
 }
 
-// Only this exact run can be reclaimed. A second reaper cannot remove a new owner's
-// differently named workspace, and rmdir refuses a nonempty lock directory.
-function release(work: string): void {
+function release(work: string, owner: string, stable?: string): void {
   const skill = path.join(tmpdir(), path.basename(work));
   const marker = path.join(work, '.skill');
   if (lstatSync(marker, { throwIfNoEntry: false })?.isFile()) {
@@ -42,10 +40,23 @@ function release(work: string): void {
     rmSync(skill, scratchOptions);
   }
   rmSync(work, scratchOptions);
-  rmdirSync(path.dirname(work));
+  // The lock stays nonempty throughout cleanup. This single rename publishes the
+  // complete record and relinquishes ownership. A failed cleanup leaves neither a
+  // handoff nor an opportunity for a competing build to start during cleanup.
+  if (stable) renameSync(owner, stable);
+  else rmSync(owner);
+  // A concurrent claimant may already have replaced the empty lock.
+  try {
+    rmdirSync(path.dirname(owner));
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code;
+    if (code !== 'ENOENT' && code !== 'ENOTEMPTY' && code !== 'EEXIST') {
+      console.warn('Could not remove empty package lock directory.', error);
+    }
+  }
 }
 
-function acquire(root: string): string {
+function acquire(root: string): { work: string; owner: string } {
   for (const directory of [path.dirname(root), root]) {
     mkdirSync(directory, { recursive: true });
     if (!lstatSync(directory).isDirectory()) throw new Error(`Unexpected symlink: ${directory}`);
@@ -57,33 +68,44 @@ function acquire(root: string): string {
   if (entries.length > 0) {
     const owner = entries[0];
     const pid = owner?.name.match(/^agentic-report-check-([1-9]\d*)-[a-f0-9-]{36}$/u)?.[1];
-    if (entries.length !== 1 || !owner?.isDirectory() || !pid) {
+    if (entries.length !== 1 || !owner?.isFile() || !pid) {
       throw new Error(`Unrecognized package check lock: ${lock}`);
     }
     assertStopped(Number(pid));
-    const previous = path.join(lock, owner.name);
+    const previous = path.join(root, owner.name);
+    const workspace = lstatSync(previous, { throwIfNoEntry: false });
+    if (workspace && !workspace.isDirectory()) throw new Error(`Unexpected workspace: ${previous}`);
+    const starting = path.join(previous, '.starting');
+    if (lstatSync(starting, { throwIfNoEntry: false })) {
+      throw new Error(`Child identity uncertain. Check processes before removing ${starting}`);
+    }
     const child = path.join(previous, '.child');
     if (lstatSync(child, { throwIfNoEntry: false })?.isFile()) {
       assertStopped(Number(readFileSync(child, 'utf8')));
     }
-    release(previous);
+    release(previous, path.join(lock, owner.name));
   }
   // Atomically replace an empty lock left by a crash. A live lock is never empty.
   const name = `agentic-report-check-${process.pid}-${randomUUID()}`;
-  const claim = mkdtempSync(path.join(root, '.starting-'));
+  const work = path.join(root, name);
+  let claim: string | undefined;
+  mkdirSync(work, { mode: 0o700 });
   try {
-    mkdirSync(path.join(claim, name));
+    claim = mkdtempSync(path.join(root, '.starting-'));
+    writeFileSync(path.join(claim, name), '');
     renameSync(claim, lock);
   } catch (error) {
-    rmSync(claim, scratchOptions);
+    if (claim) rmSync(claim, scratchOptions);
+    rmdirSync(work);
     throw error;
   }
-  return path.join(lock, name);
+  return { work, owner: path.join(lock, name) };
 }
 
 export async function runPackageGate(checker: string, verify: boolean): Promise<void> {
   const root = path.resolve('test-results/package');
-  const work = acquire(root);
+  const { work, owner } = acquire(root);
+  let success: string | undefined;
   const skill = path.join(tmpdir(), path.basename(work));
   const stable = path.join(root, evidence);
   let interrupted = false;
@@ -102,13 +124,16 @@ export async function runPackageGate(checker: string, verify: boolean): Promise<
   const run = async (command: string, args: string[]) => {
     if (interrupted) throw new Error('Package check interrupted.');
     const detached = process.platform !== 'win32';
+    // Record uncertainty even if the supervisor dies inside spawn, before the PID is known.
+    const starting = path.join(work, '.starting');
+    writeFileSync(starting, '', { flag: 'wx' });
     const child = spawn(command, args, { stdio: 'inherit', detached });
     const closed = once(child, 'close');
     if (child.pid !== undefined) {
       group = detached ? -child.pid : child.pid;
       try {
-        writeFileSync(path.join(work, '.starting'), String(group));
-        renameSync(path.join(work, '.starting'), path.join(work, '.child'));
+        writeFileSync(starting, String(group));
+        renameSync(starting, path.join(work, '.child'));
       } catch (error) {
         stop();
         await closed;
@@ -154,13 +179,14 @@ export async function runPackageGate(checker: string, verify: boolean): Promise<
       throw new Error('Stored candidate differs from verified bytes.');
     }
     const sidecar = path.join(directory, evidence);
+    const handoff = path.join(work, 'handoff');
+    linkSync(record, handoff);
+    renameSync(handoff, owner);
     renameSync(record, sidecar);
-    linkSync(sidecar, stable);
-    console.log(
-      `Package and clean npm consumer verified: ${tarball.path} (sha256 ${tarball.sha256}, integrity ${tarball.integrity}, shasum ${tarball.shasum}, ${tarball.size} bytes, ${tarball.files} files)`,
-    );
+    success = `Package and clean npm consumer verified: ${tarball.path} (sha256 ${tarball.sha256}, integrity ${tarball.integrity}, shasum ${tarball.shasum}, ${tarball.size} bytes, ${tarball.files} files)`;
   } finally {
     for (const signal of signals) process.off(signal, stop);
-    release(work);
+    release(work, owner, success ? stable : undefined);
   }
+  console.log(success);
 }
