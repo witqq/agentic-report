@@ -143,6 +143,19 @@ command; only the test runs of it moved.
   while proving failed candidates are removed and prior destination bytes are preserved. Hostile concurrent
   path mutation, process/OS crash recovery,
   and a cross-platform determinism matrix are outside the proportionate filesystem contract.
+- `named-fragments.test.ts` uses the same passage in a slide and a details section. It checks
+  original locations and distinct review bindings after insertion, reordering, editing, duplication
+  and removal. It also covers markers in code, skipped includes outside the selection, invalid
+  markers, cycles and root escapes. `diagnostic-location.test.ts` distinguishes file-only diagnostics
+  from related diagnostics with line and column.
+- `skill-prose-check.test.ts` checks file and folder selection, original lines, repeated passages,
+  nested includes, code fences inside lists, unused passages and encoded path escapes.
+  `discovery.test.ts` includes the standalone fragment reader in its generated output check.
+- `shared-images.test.ts` repeats a video data URL with an 8 MiB payload beside Cyrillic text.
+  It checks both the single remaining URL and the exact byte saving before budget enforcement.
+- `directory-reuse.test.ts` blocks a fresh write for an unchanged resource, checks the changed file
+  and edits the new copy to verify the previous edition remains independent. It also checks fallback
+  for linked files, stale bytes and damaged copies, plus refusal to replace a nonempty directory.
 - Page data and text settled at build time: `tests/unit/page-data.test.ts` covers substitution into text,
   code, attributes and links, markup in data staying literal, `each` keeping one list and one table whole,
   `expect` failing at its line, every data refusal, confinement and the data file in the source graph;
@@ -253,13 +266,23 @@ command; only the test runs of it moved.
   reduced motion, prints one slide per page, keeps every slide within 400 pixels, and films the deck: frames
   taken by address in the film view repeat within 0.1% of pixels, a `next()` command clears the settled
   flag and restores it after its published duration (±60 ms), the frame then matches a direct load of the
-  same address, and the published durations are stable. `video-sources.test.ts` reads codecs from the
+  same address, and the published durations are stable.
+  `illustrated-slides.spec.ts` checks the actual picture and text positions on wide and narrow
+  screens, staged answers under reduced motion and in print, keyboard return from full screen,
+  a step staying in view after content above it grows, the answer closing when a link targets
+  the active slide again,
+  a bound discussion after reordering, hidden clip playback and time restored from the expanded
+  player. `slide-addresses.spec.ts` distinguishes named steps from deck positions, checks focus at
+  changes in an embedded deck and repeated passage, and rejects conflicting IDs and out-of-range
+  links. `video-sources.test.ts` reads codecs from the
   agentic-screencast encodings of the presentation example, checks source order and types in directory
   output, the single source and warning in one file, chapter buttons, the background poster requirement and
   the manual mode; `video-modes.spec.ts` plays that real clip in both formats, compares `currentSrc` with the
   first source Chromium can decode, seeks by chapter, pauses the background video with its button, keeps a
   manual video waiting, checks the active WebVTT cue after keyboard chapter selection through `file://`,
-  and plays nothing by itself under reduced motion. Real diagram and timeline checks preserve kind signals inside plain, accent and
+  and plays nothing by itself under reduced motion. Chapter tests compare the player with the sticky
+  bar and bottom edge in tall and short windows and check that a visible player stays put.
+  Real diagram and timeline checks preserve kind signals inside plain, accent and
   contrast contexts. Compact-operation checks observe unclipped bilingual labels, icons, touch targets and
   dialog focus return. Public action groups are checked for forced full-width expansion separately from
   naturally long text.

@@ -14,6 +14,7 @@ import type { Element, ElementContent, Root, RootContent, Text } from 'hast';
 import type { Plugin } from 'unified';
 
 import type { PageLocaleChoice } from '../authoring/registry.js';
+import { slideStepOf } from '../blocks/slide-steps.js';
 import type { EditionBlockChange, EditionChanges, EditionSectionChange } from '../contracts.js';
 import { packageStrings, type EditionStrings } from '../localization.js';
 import { shapeTable } from '../render/tables.js';
@@ -924,10 +925,15 @@ class Decorator {
     const walk = (node: Parent, slide: string | undefined, step: string | undefined): void => {
       for (const child of node.children) {
         if (child.type !== 'element') continue;
+        // Embedded slides open around the actual changed block. Numeric presentation
+        // addresses would point outside the deck and lose both its owner and step.
         const ownSlide =
-          typeof child.properties.dataSlide === 'string' ? child.properties.dataSlide : slide;
-        const ownStep =
-          typeof child.properties.dataStep === 'string' ? child.properties.dataStep : step;
+          child.properties.dataDeck !== undefined || child.properties.dataSemantic === 'slide'
+            ? undefined
+            : typeof child.properties.dataSlide === 'string'
+              ? child.properties.dataSlide
+              : slide;
+        const ownStep = slideStepOf(child) ?? step;
         const index = child.properties.dataEditionChange;
         if (typeof index === 'string') {
           const entry = this.entries.get(Number(index));

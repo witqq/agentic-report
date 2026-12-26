@@ -182,15 +182,15 @@ the resulting artifact through `file://`. Build runs the complete source and ren
 publishes output, so neither `validate` nor `inspect` is a prerequisite. Use those read-only operations only
 when their separate diagnostic or discovery result is useful.
 
-The ESM `validateReport({ input, format?, review?, url? })` and `inspectReport({ input, format?, review?, url? })` operations use the
+The ESM `validateReport({ input, format?, review?, url?, since? })` and `inspectReport({ input, format?, review?, url?, since? })` operations use the
 production source and render preparation without output publication. CLI `validate [input] [--format
-<format>] [--url <url>] [--json]` and `inspect [input] [--format <format>] [--url <url>] [--json]` are adapters of the same
+<format>] [--url <url>] [--since <path>] [--json]` and `inspect [input] [--format <format>] [--url <url>] [--since <path>] [--json]` are adapters of the same
 functions. Validation reports resolved project/entry identity, output format, derived runtime placement,
 and warnings. Inspection reports paths relative to the selected directory (or the resolved entry’s directory for a file input), including a selected review file. For linked local inputs within the source root, the list includes both the selected name and its actual target. Do not collapse the two when checking for changes. With a Markdown comparison, `previousSourceFiles` lists paths relative to that separate source. Inspection includes the page `structure` (layout, motion level, media
 shown before the first section, per section its resolved recipe, place, surface, motion attributes,
 and media counts, and per card group its card, form, plain-card and linked-card counts, and the ids, addresses and cue attributes of its compositions), observed directives and local-resource occurrence counts. For block syntax, see the [skill catalog](../../skills/agentic-report/references/catalog.md).
 
-`snapshot [input] --out <directory> [--widths <list>] [--schemes <list>] [--motion <list>] [--measure] [--from-build <contentHash>] [--json]` by default builds
+`snapshot [input] --out <directory> [--widths <list>] [--schemes <list>] [--motion <list>] [--measure] [--since <path> | --from-build <contentHash>] [--json]` by default builds
 the source into `<directory>/page.html` and photographs it through a Playwright installed beside the
 package, then writes a contact sheet; with `--measure` it writes no pictures and reports one `measure`
 record per width, scheme and motion instead (overflow, small text, contrast with opacity, covered text,
@@ -292,7 +292,16 @@ const result = await inspectReview({ input: './my-report', review: 'review.json'
 The review path is resolved relative to the prepared source root and cannot be absolute, traverse outside,
 escape through a symlink, or alias an entry, manifest, included partial, referenced local resource, or
 output identity by canonical path or hard link. An exact bound revision requires the exact target identity and fingerprint. For
-a stale revision, an explicit stable key resolves first. Otherwise a unique target at the same authored
+a stale revision, an explicit stable key resolves first.
+
+For a reviewable block inside a [named fragment](#partials-and-markdown) without its own explicit key,
+the binding uses the source path, fragment name, block kind and nearest enclosing directive with an
+authored ID. Give separate views distinct IDs. A single paragraph in each view can then follow a wording
+change as `changed`. If either revision has several blocks of the same kind in that scope, binding needs a
+unique matching fingerprint. Indistinguishable copies give `ambiguous`. A missing match gives `missing`
+even if the words survive in another view.
+
+For targets without a fragment key or matched explicit key, a unique target at the same authored
 source origin (file, line, and column) resolves there; a changed fingerprint returns `changed` even when an
 equal block exists elsewhere. Fingerprint relocation is considered only after the original origin is absent.
 A unique cross-file match is considered a move only when the previous source file no longer contributes any
@@ -315,9 +324,9 @@ blocks and counts against `output.maxInlineBytes`. A page built with `--url` car
 `build`, `validate`, `inspect` and `snapshot` accept `--since <path>` (`since` in the ESM options): the
 previous page (`.html`, or a directory with `index.html`, read up to 64 MB) or its source (`.md` or a
 source directory, built in memory by the installed package). The path is a command-line argument like
-`--output`, not confined to the source root; it may equal `--output` because it is read before
-publication, and it may not be a file of the current source (by path or hard link). Sections pair by
-authored `id`, then by shared blocks (Jaccard 0.5) and title; blocks inside a pair by explicit `id`, then by
+`--output`, outside or inside the source root. It may equal a single-file destination because the
+build reads it first. It cannot be a file of the current source by path or hard link. Sections pair by
+authored `id`, then by shared blocks (Jaccard 0.5) and title. Blocks inside a pair match by stable key, then by
 identical content, then by word similarity (Dice 0.5); a unique removed and added pair with equal content
 is a move. Prose differs word by word (`Intl.Segmenter`, Myers), code by lines, tables by rows (first cell,
 then position), lists by items, diagrams by node `id` and edge ends, charts by series and label. A block
@@ -328,7 +337,7 @@ nothing.
 With `--since` the page carries the change layer: an edition strip after the title and intro (on the title
 slide or first screen of `slides` and `screens`) with the «Show changes» switch (on when opened,
 remembered only for the session), previous and next, and the list; a «Changes N» topbar button with the
-list grouped by section (a panel on wide screens, a bottom sheet on phones; links go to `#/n` in slides);
+list grouped by section (a panel on wide screens, a bottom sheet on phones),
 a dot at changed sections in the contents; a label and margin bar on changed blocks; `ins` and `del` inside
 prose, cells and items; changed code lines; removed blocks as collapsed ghosts with the old text; moved
 blocks with a link at their old place. Every node the layer adds is marked `data-edition-removed`: the
@@ -336,6 +345,19 @@ switch hides it with `display: none`, the Review Workspace offsets and quotes sk
 button copies only the new code. Colours come only from `--status-done`, `--status-review` and
 `--status-returned`, always doubled by underline, strike-through or a word; forced colours use system
 colours, reduced motion drops the jump highlight, and print follows the switch with ghosts open.
+
+Presentation changes use the owning slide and step. Inside an embedded deck the list jumps to the
+changed block itself, opening its slide and any required step before focusing the block.
+The change list can show text from hidden steps and the page can include deleted text. Build the
+audience copy without `--since` when the order of disclosure matters. `--share` keeps the change layer.
+
+For `build --format directory`, passing a previous build **folder** to `--since` also enables resource
+reuse. Choose an absent or empty destination. A nonempty directory fails with
+`OUTPUT_DIRECTORY_NOT_EMPTY`. The build prepares all current inputs and writes fresh HTML. It copies
+matching files from the previous `assets/` into independent files, verifying their bytes before and after
+copying. Missing, altered or linked assets get a fresh write. `BuildReportResult.reusedFiles` and the
+CLI JSON result list copied paths relative to the new folder, possibly none. A Markdown source, an
+HTML file (even `index.html`), a symbolic link to a folder or single-file output omits this field.
 
 `build` and `inspect` results with `since` carry `changes`: `locale`, `since` (`edition`,
 `reportRevision`), `edition`, `unchanged`, `totals` (`unchanged`, `changed`, `added`, `removed`, `moved`)
@@ -524,6 +546,19 @@ partial, and local-asset contracts; they introduce no additional syntax.
 limited to ten nested levels; cycles, missing files, malformed URI paths, and escaping lexical or symlink
 paths fail with structured input diagnostics.
 
+`{{include: partials/context.md#risk}}` inserts only the lines between `<!-- fragment: risk -->`
+and `<!-- /fragment -->`. Put each marker on its own line at the top level of the partial. A key
+matches `^[a-z][a-z0-9-]*$` and must be unique within that file. Markers cannot nest. Fenced and
+indented code do not declare fragments. Selecting a fragment checks all markers in the file.
+`INVALID_MARKDOWN_FRAGMENT` points to a bad marker or to the include for an unknown or invalid key.
+A reference ending in `.md` selects the whole file even if its name contains `#`.
+
+Only the selected text expands further includes. Include tokens expand before Markdown parsing, even
+in code. Resolve paths from the source root, including image paths. Cycle checks use the file path,
+so a fragment cannot include another fragment of its own file. Keep complete blocks inside the
+markers for [review binding](#review-protocol-and-source-binding). Diagnostics and computed fixes use
+the original partial's coordinates. See the [example](../AGENT-REFERENCE.md#reuse-one-passage-in-several-views).
+
 CommonMark plus GitHub Flavored Markdown tables, strikethrough, task-list syntax, and autolink literals is
 converted through a typed unified AST. Raw HTML is not enabled. Sanitization occurs before package-trusted
 syntax highlighting and semantic enhancement.
@@ -691,6 +726,7 @@ them with their manifests.
 
 The directive vocabulary is:
 
+- `deck`, `slide`, `appear` and `notes` support [presentations and embedded decks](#presentations-and-embedded-decks).
 - `section`: top-level labelled page region with required `title`, optional stable `id` and short `nav`
   label, closed reading-track, composition, viewport, density, typography, media, focal-point, surface, tone,
   transition, scene, interaction, and choreography choices;
@@ -865,6 +901,8 @@ short navigation text. The complete visual grammar is closed and package-owned:
 | `choreography`    | `none`, `cascade`                                                                                  | `none`      |
 
 Use `media="natural"` for rectangular media. `media-fit`, `media-aspect`, and `focal` control framing independently.
+On a [presentation slide](#presentations-and-embedded-decks) omitting `composition` allows automatic
+illustration placement. Explicit `composition="flow"` keeps the vertical arrangement.
 
 These attributes compose independently except where two roles would own the same layout or transform.
 `composition="mosaic|stack"` cannot combine with `media="layers|gallery"`; `media="layers"` and
@@ -1004,7 +1042,8 @@ The content remains ordinary Markdown and semantic directives.
 ::::
 ```
 
-Documents without explicit sections use Markdown H2 headings for primary navigation. H3 and component anchors
+Documents without explicit sections use Markdown H2 headings for primary navigation, skipping headings
+inside numbered slide steps and speaker notes. H3 and component anchors
 remain owned descendant targets but are not primary links. In every scrolling layout (not `slides`, not the
 screens mode) a same-page link, an anchor in the address on opening, and an anchor reached by the address bar
 or by going back land the target under the top bar: a chapter by its heading, any other target by its own
@@ -1035,7 +1074,7 @@ with authored source evidence. Output is one semantic paragraph with an accent r
 card, disclosure or runtime component. Its paragraph remains the review target after wrapper removal.
 
 An `actions` container accepts one or more direct `action` children and no prose. `href` accepts a
-same-page `#anchor`, a relative target, HTTP(S), `mailto:`, `tel:` with a phone number, or `sms:` with a
+same-page `#anchor`, a [slide address](#presentations-and-embedded-decks), a relative target, HTTP(S), `mailto:`, `tel:` with a phone number, or `sms:` with a
 number and an optional `?body=`. Executable schemes such as `javascript:` and
 `data:`, `file:` URLs, absolute local paths, protocol-relative URLs, callbacks, forms, and scripts are not
 part of the contract. `actions.placement` is `auto`, `edge`, `inline`, or `bottom`; `auto` resolves to an
@@ -1215,7 +1254,7 @@ image of a video file takes the same rule. When no shipped file can be read, a f
 decides. A `mode` the author writes always wins. The video and poster are embedded as `data:` URLs in `single-file` output and written as
 content-addressed files under `assets/` in `directory` output; the Content Security Policy allows media from
 exactly those places. Embedded video counts toward `output.maxInlineBytes` like any other resource. The
-package runtime starts a video while at least half of it is on screen and pauses it when it leaves, unless the
+package runtime starts a clip or background while at least half of it is on screen and pauses it when it leaves, unless the
 reader prefers reduced motion, in which case the reader starts it with the player controls; a reader's own
 pause is kept. A `src` of another type or a `poster` that is not a PNG, JPEG, WebP, GIF, or AVIF image fails
 with `INVALID_VIDEO_SOURCE`.
@@ -1223,18 +1262,23 @@ with `INVALID_VIDEO_SOURCE`.
 A looping clip or background takes `start` — the second (0–3600, two decimals) where it starts and every
 loop returns — and `seam="fade"`, which dims the last half-second of the loop and brightens its first; the
 package runtime runs such a loop itself. `expand="true"` on a clip adds an Expand button that opens the clip
-large in a dialog with the full controls and sound, from the same second. A manual video refuses `start` and
+large in a dialog with the full controls and sound, from the same second. Closing the dialog restores
+focus to Expand and transfers the playback position back once the player has loaded its metadata.
+A manual video refuses `start` and
 `seam`, and only a clip takes `expand`.
 
 `mode="background"` removes the controls, adds a package pause button, and requires a `poster`
 (`VIDEO_POSTER_REQUIRED`); `dark-poster="frame-dark.png"` is the poster's dark variant, chosen by the same
 rule as an image's `dark` and refused without `poster`; `mode="manual"` keeps the controls and the sound and never starts by itself.
-Switching away from its tab pauses a manual video at its current position. Returning to the tab leaves playback to the reader.
+Hiding a tab, slide or step pauses a manual video in place. Playback remains paused on return.
+Clips and backgrounds inside hidden slides or steps wait until visible before resuming.
 `sources="a.av1.mp4, b.vp9.webm"` adds encodings of the same clip: directory output writes a `<source>` for
 each, in authored order and before `src`; single-file output embeds only the most compatible one (H.264, then VP9, VP8, AV1) and warns with
 `VIDEO_SOURCES_SINGLE_FILE`. `chapters="film.chapters.vtt"` adds a `kind="chapters"` track, embedded as data
 in both formats because a sibling file on `file://` is a foreign origin, and renders one button per cue that
-seeks to its start; a file that is not WebVTT with a titled cue per chapter fails with
+seeks to its start and requests playback. A player outside the visible area below the top bar scrolls
+into view. A short window keeps the lower controls in view when the player above the chapter list is
+too tall to fit. An already visible player stays put. A file without titled WebVTT chapter cues fails with
 `INVALID_VIDEO_CHAPTERS`. `captions="speech.vtt"` adds a separate default `kind="captions"` track in the same way, without chapter buttons. The visible `caption` names the player. A malformed caption track fails with `INVALID_VIDEO_CAPTIONS`. Use a UTF-8 WebVTT file with blank lines separating timed cues, nondecreasing start times, later ends and nonempty text. Validation covers structure and timing only. Printed pages show the light poster when supplied, even after playback.
 
 Every `<source>` has a `type` built from the file's track list, not from its name: `video/mp4;
@@ -1331,7 +1375,7 @@ bucket question, 4,000 characters per text or comment value, and 2,000,000 bytes
 | `response`          | Native fieldsets, legends, radio buttons, checkboxes, selects, number inputs, textareas, ordered lists, safe original anchors, status output, import control, and copy/file export. Each form owns isolated current-tab state.                                                                                                                                                                                                                                                                  | Native fields cover every value. Bucket selects are the complete fallback to drag-and-drop; explicit Move up/down buttons reorder items. Copy, download, import, and original links use native controls.                   | Bucket cards may additionally be dragged between named columns. Pointer changes use the same state as keyboard controls; original links do not mutate answers.                                         |
 
 `actions`/`action` does not appear in the stateful table because it is an ordinary group of links. Native
-anchor focus, Enter activation, URL behavior, and browser history apply without a package event handler.
+anchor activation applies. The reader handles same-page destinations, including slide steps.
 In a default build, `source-link` is also a native anchor without a package event handler; its protected
 separate browsing context and loopback-only grammar are compile-time link contracts rather than reader
 state. Share output is ordinary inline text and has no activation or reader state.
@@ -1339,7 +1383,7 @@ state. Share output is ordinary inline text and has no activation or reader stat
 ## Page navigation and motion
 
 Navigation is generated only when a page has at least two explicit top-level sections, or at least two
-Markdown H2 headings when no explicit sections exist. It is one native labelled navigation list with no
+eligible Markdown H2 headings when no explicit sections exist. It is one native labelled navigation list with no
 `menu` role. Exactly one link has `aria-current="location"`: a section or owned descendant hash selects
 that section, a valid outside target selects the preceding section or the first when none precedes it, and
 an empty or invalid hash uses the sticky-topbar activation line. Equal tops choose the later section and
@@ -1405,21 +1449,57 @@ through one helper: on a width change (not a height-only change), after fonts lo
 and chapter entrances end, and on return to the tab, at most six times a clock second, keeping what the
 reader sees in place.
 
-`layout: slides` makes a presentation: every top-level section is a slide, the content before the first
+### Presentations and embedded decks
+
+With `layout: slides` every top-level section is a slide, the content before the first
 section is the title slide, `appear` blocks are the steps of their slide, `notes` are speaker notes, and a
 section's `slide-transition` (`fade`, `push`, `wipe`, `zoom`, `none`) names its transition. The runtime
 turns slides by keyboard, click, swipe and buttons, addresses them as `#/<slide>/<step>`, exposes
 `window.agenticSlides` (`goto`, `next`, `previous`, `state`, `durationOf`, `settled`), publishes the fixed
 duration of the running transition as `data-slide-duration`, and marks its end with
 `data-slide-state="settled"` and the `agentic-slides:settled` event. `?view=film` hides the shell and
-`?view=presenter` shows the notes. Print, reduced motion, and a page without the runtime show every step.
-`deck` places a slide deck inside any page: it holds only `slide` directives (1–60; content between slides,
-an empty deck and a slide outside a deck fail with `INVALID_DIRECTIVE_PLACEMENT`), takes an optional `title`
-and `id`, and a `slide` takes `transition` (`fade`, `push`, `wipe`, `zoom`, `none`) and may hold `appear`
-steps and `notes`. Each deck has its own controller in a 16:9 slot of the column — buttons, a counter, keys
-while focused, the browser's full screen or, without it, a window-covering view left by Escape — and
-`#<id>/<n>` opens its slide `n`; it writes no address and exposes no global API. Print and a page without the
-runtime show every slide in sequence with every step; reduced motion opens every step and drops transitions.
+`?view=presenter` shows the notes.
+
+A `deck` embeds slides in any page and accepts optional `title` and `id`. It requires 1–60 direct
+`slide` children and nothing between them. Invalid placement fails with `INVALID_DIRECTIVE_PLACEMENT`.
+A `slide` takes optional `id`, `composition` and `transition` (the same choices as `slide-transition`).
+Each deck has its own buttons, counter, keyboard controls while focused and full-screen view with
+a window-sized fallback. Escape returns focus to the full-screen control. A link to details outside
+the deck exits the view and focuses the destination. An embedded deck has no global API.
+
+| Destination                           | Address    | Meaning                                            |
+| ------------------------------------- | ---------- | -------------------------------------------------- |
+| Slide or presentation section `rings` | `#rings`   | Open by name, independent of the slide's position. |
+| Same slide before any reveal          | `#rings/0` | Request the initial step explicitly.               |
+| Same slide after one reveal           | `#rings/1` | Show its first `appear` block.                     |
+| Deck `tour`                           | `#tour/1`  | Open the first slide by position.                  |
+| Presentation URL                      | `#/2/1`    | Open slide two at step one.                        |
+
+Following `#rings` resets even the active slide to step zero, just like `#rings/0`. Use `#rings/1`
+to return with the answer open. Use named or deck addresses in Markdown links, actions, linked cards and response items. Reserve
+`#/…` for the presentation URL. Choose a page-unique slide ID matching `^[a-z][a-z0-9-]{0,63}$`.
+Conflicts with headings, slides, sections or decks can fail with `DUPLICATE_SLIDE_ID`.
+An authored link to an absent slide, step or deck position fails with `MISSING_ANCHOR_TARGET`.
+On a document page, paging a deck containing a named slide replaces the current address with the
+slide and step or, for unnamed slides, its deck position. A deck with no named slides leaves the
+address alone. A deck inside a presentation leaves address updates to the presentation.
+
+In both modes, `appear` reveals content in source order. An embedded deck counts its own steps.
+Reduced motion removes transitions and shows all steps by default (`reduced="open"`). If any
+`appear` uses `reduced="step"`, that entire slide retains its sequence without animation.
+Hidden steps stay outside keyboard navigation. Print and static output show every step. A reveal
+controls timing only. Keep confidential material out of the page.
+
+For automatic illustration placement use one direct paragraph containing just a Markdown image
+and at least one other block besides notes. Direct siblings may be H1–H3 headings, paragraphs,
+lists, block quotes, `appear` and `notes`. Other arrangements retain their own layout.
+On wide slides the picture goes at the start if it comes first, otherwise at the end. Narrow slides
+follow source order. On a deck `slide`, `composition="auto"` is the default, `start` or `end` selects
+the image side on wide slides and `flow` keeps the stack. A presentation section uses automatic placement only
+without an explicit composition, another layout from a recipe or an active scene.
+
+### Section motion
+
 `transition="reveal"` reveals section contents once using opacity and at most 16
 pixels of translation over 420 milliseconds while the section anchor remains stable. Activation follows
 viewport intersection rather than a fraction of section height, so long sections remain readable when
@@ -1445,11 +1525,12 @@ and fonts become MIME-qualified data URLs whose binary payloads use base64. `dir
 versions produce equal single-file bytes and equal directory name/content trees at independent
 destinations; clean-package verification repeats the build through independent CLI processes.
 
-An image that appears more than once in one file — in two sections, or in both language versions — is
-embedded once in a data block and referred to from every occurrence; the runtime puts it in place on load and
-after a language switch. `output.maxInlineBytes` (a budget: exceeding it fails the build) is compared with the
-serialized inline CSS, package runtime, and image/download
-data URLs including base64 expansion. A font data URL is counted once through generated CSS. The result's `bytes` field
+Single-file output stores each repeated image, video or poster data URL once, even across language
+versions. The runtime restores each occurrence on load and after a language switch. The build checks
+`output.maxInlineBytes` after sharing repeated media. The budget includes inline CSS with fonts,
+runtime and effect scripts, embedded media and downloads with base64 expansion, edition records and
+removed text. If the build reports `INLINE_SIZE_BUDGET_EXCEEDED`, use `--format directory` to keep
+large recordings outside the HTML. The result's `bytes` field
 separately reports the HTML file size, not a directory-tree total.
 
 Both formats include every declared locale variant and the same package-owned page layout, theme,
@@ -1511,9 +1592,10 @@ credential-bearing URL user information, signed-URL and other recognized credent
 query/fragment/assignment values, credential-named detail fields, and corresponding path text to
 `[REDACTED]`. Successful CLI records and ESM analysis identities use the same boundary; a redacted path is
 not intended for subsequent filesystem access. Source bodies are not included. Do not use authored
-references as secret storage. Source-backed errors use
-`source.file`, `line`, `column`, `endLine`, and `endColumn` for the authored manifest, frontmatter,
-Markdown, or partial; a referenced/missing target path is reported separately as `details.target`.
+references as secret storage. Source-backed errors use `source.file` for the authored manifest,
+frontmatter, Markdown or partial, with `line`, `column`, `endLine` and `endColumn` where available.
+Human output shows as much of `file:line:column` as is known. A referenced path can appear separately
+as `details.target`.
 
 A diagnostic whose repair the product computed exactly also carries `fix`: the authored `file`, the
 `start` and `end` of the replaced range, and the `replacement` text. The range is measured in UTF-16 code

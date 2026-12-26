@@ -4,7 +4,9 @@
     "includes": [
       "**",
       "!dist",
+      "!skills/agentic-report/scripts/fragment-selection.mjs",
       "!node_modules",
+      "!.pnpm-store",
       "!coverage",
       "!site",
       "!test-results",

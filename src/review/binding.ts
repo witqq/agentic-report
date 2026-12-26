@@ -105,7 +105,19 @@ function bindTarget(
   }
 
   if (prior.stableKey !== undefined) {
-    const stable = currentTargets.filter((target) => target.stableKey === prior.stableKey);
+    const key = prior.stableKey;
+    const fragment = key.startsWith('fragment:');
+    if (fragment && key.includes(':ambiguous:')) return { binding: 'ambiguous' };
+    // The scope survives a transition between a single block and a longer passage.
+    // Across that boundary only an exact text match can identify the original block.
+    const [scope] = key.split('.', 1);
+    const stable = currentTargets.filter(
+      (target) =>
+        target.stableKey === key ||
+        (fragment &&
+          target.fingerprint === prior.fingerprint &&
+          (target.stableKey === scope || target.stableKey?.startsWith(`${scope}.`))),
+    );
     if (stable.length > 1) return { binding: 'ambiguous' };
     const target = stable[0];
     if (target !== undefined) {
@@ -114,6 +126,7 @@ function bindTarget(
         currentTarget: target,
       };
     }
+    if (fragment) return { binding: 'missing' };
   }
 
   const sameOrigin = currentTargets.filter(

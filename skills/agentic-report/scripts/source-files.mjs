@@ -2,6 +2,7 @@
 import { constants } from 'node:fs';
 import { lstat, open, readFile, realpath, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { normalizePackageRelativePosixReference } from './fragment-selection.mjs';
 
 /** An explicitly selected source establishes its canonical root, like the compiler's entry does. */
 export async function pageSource(source) {
@@ -85,21 +86,13 @@ export async function writePageMarkdown(file, directory, text, options) {
 
 /** Includes use source-root-relative POSIX paths, including percent-encoded file names. */
 export function includeFile(reference, directory) {
-  let decoded;
-  try {
-    decoded = decodeURIComponent(reference);
-  } catch {
-    throw new Error('Page include is not a valid local path.');
-  }
-  if (
-    decoded.length === 0 ||
-    decoded.includes('\\') ||
-    decoded.includes('\0') ||
-    decoded.startsWith('/') ||
-    /^[a-z][a-z0-9+.-]*:/iu.test(decoded) ||
-    decoded.split('/').some((part) => part === '.' || part === '..')
-  )
+  const normalized = normalizePackageRelativePosixReference(reference);
+  if (!normalized.ok) {
+    if (normalized.reason === 'invalid-uri')
+      throw new Error('Page include is not a valid local path.');
     throw new Error('Page include must stay under the page source directory.');
-  if (!decoded.endsWith('.md')) throw new Error('Page source reads accept only Markdown files.');
-  return path.resolve(directory, decoded);
+  }
+  if (!normalized.value.endsWith('.md'))
+    throw new Error('Page source reads accept only Markdown files.');
+  return path.resolve(directory, normalized.value);
 }

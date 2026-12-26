@@ -328,11 +328,13 @@ Use an existing permitted clip if it answers the question. The page also works o
 ::video{src="assets/guide.mp4" mode="manual" poster="assets/hall.jpg" captions="assets/guide.vtt" chapters="assets/stops.vtt" caption="The curator explains why the glass changes colour."}
 ```
 
-When a reader leaves a tab, its manual videos pause. Returning keeps the position until the reader presses play. Use chapters for two moments in the same recording and tabs for independent material.
+Use chapters for two moments in the same recording and tabs for independent material. Leaving a tab or hiding a slide pauses its manual videos. Returning keeps the position until the reader presses play. For a clip with `expand="true"`, closing the large player brings the chosen time back to the inline player.
 
 Copy the whole package inside the source folder. `from` names its `*.web.json` or the folder containing exactly one. Paths inside the version 1 manifest are relative to that manifest. Use `src` for one recording. Direct attributes use paths under the page source and override the package. A missing file, an ambiguous package or an escaped path fails the build.
 
 `caption` labels the player. On `video`, `captions` is a local UTF-8 WebVTT track with timed text, and `chapters` gives jump buttons. Manifest tracks use its language when supplied. Replacement tracks use the page language. Both work from disk. For a complete example, find `presentation/reader.md` in the companions returned by `agentic-report examples --json`. Open the second chapter to see the caption change while the player label stays put.
+
+Choose a late chapter from below the player. Playback starts there and the page scrolls the player into view if necessary. On a short screen check that the controls remain reachable even if only part of the picture fits. Pause on a caption at the actual phone size. Native controls can cover text drawn into the bottom of a video. Keep the controls, allow room for them when framing the film and put essential information in the page as well.
 
 [Video modes](vocabulary-use.md#video) explain playback. If a package exceeds `output.maxInlineBytes`, use `--format directory` and deliver the whole directory. A single HTML file carries one encoding. Directory output keeps the alternatives.
 
@@ -340,18 +342,15 @@ Copy the whole package inside the source folder. `from` names its `*.web.json` o
 
 ## Make a presentation
 
-`layout: slides` turns every top-level section into a slide and the title with its introduction into a
-title slide. `appear{effect="rise|fade|wipe|pop"}` reveals a block as a step, `notes` holds what the speaker
-says, and `slide-transition` (`fade` default, `push`, `wipe`, `zoom`, `none`) sets how a slide arrives.
-Arrows, space, and clicks move through steps and slides; the address `#/3/2` opens slide 3 at step 2.
+Choose `layout: slides` for a whole talk. The title and introduction form the opening slide. Each top-level `section` becomes a slide. Put the speaker’s words in `notes`. Set `slide-transition` on the section to `fade` (default), `push`, `wipe`, `zoom` or `none`. Arrow keys, Space, clicks on the slide and swipes move through the talk. A browser address ending in `#/3/2` opens slide 3 at step 2. Use [named links](#link-to-a-slide-or-a-step) when the order can change.
 
 `?view=presenter` shows speaker notes. The clean view `?view=film` hides the controls. Hosts can use `window.agenticSlides.goto(slide, step)`, `next()`, `previous()` and `settled()`. The root exposes `data-slide-state` and `data-slide-duration` and the page emits `agentic-slides:settled`.
 
 ### Slides inside a document
 
-When a document needs a few slides — a summary to show in a meeting, a short walk-through — put a `deck` in
-it instead of making the page a presentation. It holds only slides; a slide holds Markdown, `appear` steps
-and `notes`. Give each nested directive a longer fence than the one inside it:
+For a short talk with evidence to explore, put a `deck` in a document. Lead with the choice or question at hand. Give readers a direct route into the talk and another to supporting material. Keep comparisons people must see together side by side. Use [tabs or a disclosure](vocabulary-use.md#detail-on-demand) for independent routes or optional details.
+
+A `deck` contains only `slide` directives, from 1 to 60. A slide holds Markdown, `appear` steps and optional `notes`. The deck has no presenter view, so notes stay hidden. Give each outer container a longer fence than its children.
 
 ```markdown
 :::::deck{title="Quarter in review" id="quarter"}
@@ -377,12 +376,81 @@ Mention refunds.
 :::::
 ```
 
-The reader pages it with the buttons under the slot or the arrow keys, opens it on the whole screen with
-the full-screen button and leaves with Escape; `#quarter/2` opens its second slide. Several decks on a page
-are independent. Print shows the slides one after another with every step; reduced motion opens every step
-and drops the transitions. Notes stay hidden on the page: a deck has no presenter view. A slide's
-type scales with its width, so keep it to a heading and a few short lines: a slide that needs scrolling is
-a section.
+Use the buttons below the deck, swipe or press an arrow key while the deck has focus. Open it with the full-screen button. Click the slide to advance or press Escape to leave full screen. A link to a section outside the deck exits full screen and moves focus there. Give readers a return link to the step they left.
+
+### Link to a slide or a step
+
+Give the `slide` in a deck or the `section` in a presentation an explicit `id`. Start with a lowercase letter and use lowercase letters, digits and hyphens, up to 64 characters. Keep it distinct from other slides, sections, decks and heading anchors. Keep the same IDs across translations.
+
+| Address      | What opens                                         |
+| ------------ | -------------------------------------------------- |
+| `#quarter/2` | The second slide of the deck whose ID is `quarter` |
+| `#route`     | The opening of the slide whose ID is `route`       |
+| `#route/1`   | That slide with its first step revealed            |
+
+Use these targets in Markdown links, `action` links and response `item` links. Inserting a slide changes positions. Inserting an `appear` changes step numbers within that slide. After either edit, check where the links land. `validate` reports a missing step as `MISSING_ANCHOR_TARGET`, but an existing step can now show a different answer. Resolve `DUPLICATE_SLIDE_ID` by changing the conflicting ID and its links.
+
+Each `appear` adds one step. Choose `effect="rise"` (default), `fade`, `wipe` or `pop`. With reduced motion the default `reduced="open"` shows every step at once. If the audience needs to think before seeing an answer, set `reduced="step"` on an `appear`. This preserves the entire slide’s sequence without animation, including its other steps. A nested deck controls its own steps. Outside a slide, `appear` simply shows its content.
+
+Print shows all steps. Direct step links, review threads and the list of changes can take readers straight to an answer. Check titles, navigation, image descriptions and neighbouring text for clues that give it away. Keep confidential material out of the delivered page altogether.
+
+### Pair an illustration with a question
+
+Use one standalone Markdown image such as `![Two towns joined by a winding road](assets/route.jpg)` in its own paragraph. Give it a short heading and a few lines to explain what to notice. Keep the surroundings that establish scale or direction. Choose a [theme](themes.md) whose accent leaves the important detail in the picture easy to see. Move a long explanation into the details.
+
+On a wide slide the picture and text sit side by side. A narrow slide stacks them in source order. Put the picture first when readers should notice a clue before the question. Otherwise lead with the question. Keep the picture outside `appear` if readers should see it before and after the reveal.
+
+- On a deck `slide`, `composition="auto"` puts the picture on the starting side if it comes first, otherwise on the ending side. Choose `start` or `end` to set the wide layout explicitly. Choose `flow` to keep the stack.
+- On a presentation `section`, omit `composition` and leave the scene off for automatic placement. Choose `composition="flow"` for a stack. The other [section compositions](vocabulary-use.md#recipes) have their own layouts.
+- The automatic pair needs one direct image paragraph and some copy. Headings through level three, paragraphs, lists, quotes, `appear` and `notes` fit this layout. Multiple standalone images or additional blocks such as tables and videos keep the ordinary layout. For a sequence, give each image its own slide or offer a gallery in the details.
+
+### Reuse a passage in two places
+
+This example lets a group guess an average speed and lets an individual check the arithmetic. Save both files in one folder. In `notes.md`, mark the passage once.
+
+```text
+<!-- fragment: speed -->
+The average speed was 40 km/h.
+<!-- /fragment -->
+```
+
+In `report.md`, keep the question visible and the calculation closed until requested.
+
+```text
+# The return trip
+
+[Try the question](#route) or [check the calculation](#working).
+
+:::::deck{id="trip"}
+::::slide{id="route"}
+## What was the average speed?
+
+We drove 60 km at 60 km/h and the same distance back at 30 km/h, without stops.
+
+:::appear{reduced="step"}
+{{include: notes.md#speed}}
+
+[Check the calculation](#working)
+:::
+::::
+:::::
+
+::::section{title="Calculation" id="working"}
+:::disclosure{title="Show the answer and method"}
+{{include: notes.md#speed}}
+
+The first leg took one hour and the return took two. Divide 120 km by three hours.
+
+[Return to the answer](#route/1)
+:::
+::::
+```
+
+Run `agentic-report build report.md`. Open the result, advance once, follow the link, expand the calculation and return. The answer should still be visible. For an illustrated example with a recording, open `presentation/reader.md` from `agentic-report examples --json`.
+
+Use `{{include: notes.md}}` for a whole file. With `#speed` the build selects only the lines between the markers before expanding includes in that passage. Place each marker on its own top-level line outside code. Keys match `^[a-z][a-z0-9-]*$` and must be unique within the file. Fragments cannot nest. For `INVALID_MARKDOWN_FRAGMENT`, check the reported marker or the key at the include. Includes and local images resolve from the page source root. Keep all files inside it and avoid include cycles even between different fragments of the same file.
+
+Keep reusable text free of page IDs. Give each surrounding slide or section its own stable ID so [review comments](#review-the-page-with-a-human) on the two uses stay separate. One paragraph can follow a wording change. In a longer passage an unchanged paragraph needs a unique match. Check `ambiguous` or `missing` bindings before carrying a comment forward. [Review both uses after an edit](process.md#show-what-changed-since-the-last-edition).
 
 ## Answer and review workspaces
 

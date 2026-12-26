@@ -123,6 +123,19 @@ To help readers locate a control, put the screen beside its detail. Two labelled
 
 For a recording, [choose where it belongs](../../skills/agentic-report/references/compose.md#show-a-recording). Use `video` with `src` for a file or `from` for the whole local web package. Keep the player label in `caption`, timed text in `captions` and navigation in `chapters`.
 
+## Reuse a passage in a talk and a reference page
+
+Find `reader.md` under `companions` in `agentic-report examples --id presentation`.
+The [talk](../../examples/presentation/reader.md) and [source note](../../examples/presentation/reader-note.md)
+show how to include just the named passage. Keep the note under the entry directory. Give the slide
+and detail section distinct IDs so a discussion can follow each appearance independently.
+
+Open the result at `#train`, step to the answer and return from the details with `#train/1`.
+Insert a slide before it, edit the note once and use `inspect --since ./first` with the previous
+edition to find both changes. For directory builds, choose a fresh output path and pass the
+previous directory to `--since` to reuse matching assets. Review the changed views on a phone and a
+wide display. Keep the comparison out of any audience copy that should withhold answers.
+
 ## Compose the artifact
 
 Edit only the declarative source created by the first route: Markdown, YAML frontmatter or the optional
@@ -166,8 +179,9 @@ technique working on one page with the Markdown of each under its result. Use
 
 Motion remains declarative: a section takes closed `transition`, `scene`, `interaction`, and `choreography`
 roles, and a flow diagram accepts `draw="scroll"`. Each role defaults to `none`
-unless a recipe supplies it; reduced motion leaves all content visible and coarse pointers receive no
-pointer effects. The frontmatter `motion: none | restrained | expressive` sets the page's motion level, and
+unless a recipe supplies it. Reduced motion reveals all steps by default. Set `reduced="step"` on
+one `appear` to preserve manual steps throughout that slide. Coarse pointers receive no pointer
+effects. The frontmatter `motion: none | restrained | expressive` sets the page's motion level, and
 the build refuses a technique above it; `layout: screens` moves one screen per gesture and
 `progress: nodes` draws the chapters as a row of nodes. The values, and the pairs that fail because two
 roles would move the same thing, are in
@@ -313,8 +327,8 @@ you can run any of the following checks separately.
 ```sh
 node skills/agentic-report/scripts/prose-check.mjs ./my-page
 node skills/agentic-report/scripts/design-check.mjs ./my-page
-npx --yes playwright@1.66.0 install chromium
-npx --yes -p agentic-report@1.2.0 -p playwright@1.66.0 agentic-report snapshot ./my-page --out ./my-page-snapshots
+npx --yes playwright@1.66.1 install chromium
+npx --yes -p agentic-report@1.2.0 -p playwright@1.66.1 agentic-report snapshot ./my-page --out ./my-page-snapshots
 node skills/agentic-report/scripts/handover.mjs ./my-page --artifact ./my-page.html
 ```
 

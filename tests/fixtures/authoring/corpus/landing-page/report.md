@@ -67,13 +67,15 @@ Only for the speaker.
 :::
 ::::
 
-:::appear{effect="pop"}
+:::appear{effect="pop" reduced="step"}
 Arrives on its step in a presentation.
 :::
 
 :::::deck{title="Briefing" id="briefing"}
-::::slide{transition="wipe"}
+::::slide{id="briefing-intro" transition="wipe" composition="end"}
 Slides inside the page.
+
+![Preview](preview.png)
 
 :::notes
 Said, not shown.

@@ -128,8 +128,12 @@
           "sha256": "122d5d51ea4c0d5f07d930dca53b8dae8409da6c400f0ba6fee495496a7df3c3"
         },
         {
+          "path": "reader-note.md",
+          "sha256": "e551be58b31216c8604cd7343c520dcdc1f85d77b10404f2a7d416cf7c46dc12"
+        },
+        {
           "path": "reader.md",
-          "sha256": "83b35da285fa8999df785908df650708951d25e963fd03db3975faec7502624a"
+          "sha256": "52e1367600d76a86da8a4612e90da9e10d62891f83a8bd556e77610ff8d7b643"
         },
         {
           "path": "report.md",

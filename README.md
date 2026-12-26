@@ -125,6 +125,26 @@ agentic-report inspect examples/directed-change-event/technical-views/policy.md 
 
 The result identifies `formula`, line 6 and the expression `count >= 20`. Inspect the HTML to judge its size and position.
 
+## Present one answer and let readers explore it
+
+Build the [offline reader](examples/presentation/reader.md) and open the page at `#train`.
+Step forward once, go to the second slide and follow **Read the handoff**. Open **Check what to save**
+and return to `#train/1`. The next arrow key continues the talk. On a phone the illustration and question
+stack in reading order. The answer waits for a deliberate step even with reduced motion.
+
+```sh
+agentic-report build examples/presentation/reader.md --format directory -o ./first
+# Edit the handoff paragraph in examples/presentation/reader-note.md.
+agentic-report inspect examples/presentation/reader.md --since ./first
+agentic-report build examples/presentation/reader.md --format directory --since ./first -o ./review
+```
+
+Both appearances use `{{include: reader-note.md#handoff}}`. The [note](examples/presentation/reader-note.md)
+marks that paragraph with a pair of comments. Give each containing slide or section a stable `id`
+to keep discussions separate when you reorder the page. The comparison lists affected passages,
+and `reusedFiles` identifies verified assets copied from the earlier directory. Keep the comparison
+for the author. Build without `--since` for an audience that should discover the answer during the talk.
+
 ## Local living document
 
 Run `npx --yes agentic-report@1.2.0 serve ../my-page --human` from the author Codex session. A reviewed checkout uses `pnpm build`, then `node dist/node/cli.js serve ../my-page --human`. Open the printed URL,
@@ -280,7 +300,7 @@ agentic-report build ./examples/cinematic-story --format directory --output ./ci
 agentic-report build ./examples/tutorial --share --output ./tutorial-share.html
 ```
 
-Open the HTML file or directory `index.html` directly through `file://`. In an installed package,
+Open the HTML file or directory `index.html` directly through `file://`.
 Start from your own material with `agentic-report init ./my-page --starter landing --title "Your title"`. This creates only the layout and heading. Without `--title` you get the complete example. Use `agentic-report examples --id landing` to locate one example.
 
 `agentic-report examples --json` returns absolute paths for main pages under `examples` and additional pages under `companions`. Pass the chosen `entry` file to `build`. These examples remain discovery-only and do not change the five `init` starters.

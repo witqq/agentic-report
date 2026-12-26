@@ -1,5 +1,6 @@
 import type { Element, ElementContent, Root } from 'hast';
-import { visit } from 'unist-util-visit';
+import { SKIP, visit } from 'unist-util-visit';
+import { slideStepOf } from '../blocks/slide-steps.js';
 
 export interface NavigationItem {
   readonly id: string;
@@ -52,9 +53,12 @@ function collectPrimarySections(tree: Root): PrimarySection[] {
 
   const legacy: PrimarySection[] = [];
   visit(tree, 'element', (node: Element) => {
-    if (node.tagName !== 'h2' || node.properties.dataNavigationExclude !== undefined) return;
+    if (slideStepOf(node) !== undefined || node.properties.dataSemantic === 'notes') return SKIP;
+    if (node.tagName !== 'h2' || node.properties.dataNavigationExclude !== undefined)
+      return undefined;
     const id = stringProperty(node, 'id');
     if (id !== undefined) legacy.push({ id, heading: node, title: visibleText(node) });
+    return undefined;
   });
   return legacy;
 }

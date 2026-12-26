@@ -140,7 +140,7 @@ Motion comes from the same grammar: `transition` (`reveal`, `stagger`, `lines`, 
 `:count[…]` on a figure, page states (`state` on a section or beat, `when` on a `card` or `:count`),
 `progress: page|chapters|nodes` in the frontmatter,
 and `effect="magnetic"` on one primary action. The theme's `motion.easing` and `motion.pace` set the
-character of all of it. Reduced motion always leaves every piece of content visible and still.
+character of all of it. Reduced motion removes the animation. Readers can still advance a [staged answer](compose.md#link-to-a-slide-or-a-step) one step at a time.
 
 Set `motion` to `none`, `restrained` or `expressive` according to how much movement serves the task. The
 build holds the page to its level by the table below: at `none` nothing moves; a technique above the level
@@ -536,12 +536,15 @@ The parts an agent most often gets wrong:
 
 ## Presentation
 
+To combine a short talk and independent reading, [reuse one passage](compose.md#reuse-a-passage-in-two-places) and link back to the exact step. Keep a shared visual in place while the question changes. If the reader needs to compare two answers, leave both visible.
+
 | Capability         | Where it fits                                                                                                   | Where it does not                                                                              |
 | ------------------ | --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
 | `layout: slides`   | A demo, pitch, update, or lesson shown to people, live or individually                                          | A document people read alone and search in                                                     |
 | `layout: screens`  | A story or landing read alone, one idea per screen, one gesture per screen — a throughline, a manifesto         | A document people search, scan or come back to; a screen whose content does not fit the window |
 | `deck`             | A few slides inside a document — a summary to show in a meeting — paged in place and opened on the whole screen | A whole talk (use `layout: slides`); text people read alone                                    |
-| `appear`           | Points the speaker reveals one at a time while talking                                                          | Every block of every slide; content the audience needs at once                                 |
+| `slide`            | One view in a deck with a [single illustration](compose.md#pair-an-illustration-with-a-question)                | A page section outside a deck                                                                  |
+| `appear`           | Use `reduced="step"` when an early answer would spoil the question                                              | Content the audience needs at once                                                             |
 | `notes`            | What the speaker says but the slide does not show                                                               | Text the audience should read                                                                  |
 | `slide-transition` | On a `section`: `fade` by default; `push` for moving forward in a sequence; `zoom` into a detail                | A different transition on every slide                                                          |
 | `?view=film`       | Showing a deck inside an external host without overlapping controls                                             | Presenting to people — they need the controls                                                  |

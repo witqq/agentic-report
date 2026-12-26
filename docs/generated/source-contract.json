@@ -4,6 +4,7 @@
     "entry": "Markdown file or directory containing report.md/index.md",
     "metadata": ["YAML/JSON manifest", "YAML frontmatter"],
     "partialSyntax": "{{include: relative/path.md}}",
+    "fragmentSyntax": "{{include: relative/path.md#key}} selects lines between <!-- fragment: key --> and <!-- /fragment --> on separate lines. Keys match ^[a-z][a-z0-9-]*$ and are unique within a file. No nesting. Code examples do not declare fragments.",
     "directiveSyntax": {
       "container": ":::name{attributes}\nMarkdown children\n:::",
       "nestedContainer": "Use a longer outer colon fence than nested directives.",
@@ -383,7 +384,7 @@
           "normalization": "trim",
           "minLength": 1,
           "maxLength": 500,
-          "pattern": "^(?:#[A-Za-z][A-Za-z0-9_-]{0,127}|https?://[^\\s<>]+|mailto:[^\\s<>]+|tel:\\+?[0-9][0-9().-]{0,31}|sms:\\+?[0-9][0-9().,-]{0,63}(?:\\?body=[^\\s<>]*)?|(?!(?:[A-Za-z][A-Za-z0-9+.-]*:|//|/))[A-Za-z0-9.][^\\s<>\\\\]*)$",
+          "pattern": "^(?:#[A-Za-z][A-Za-z0-9_-]{0,127}(?:/[0-9]+)?|https?://[^\\s<>]+|mailto:[^\\s<>]+|tel:\\+?[0-9][0-9().-]{0,31}|sms:\\+?[0-9][0-9().,-]{0,63}(?:\\?body=[^\\s<>]*)?|(?!(?:[A-Za-z][A-Za-z0-9+.-]*:|//|/))[A-Za-z0-9.][^\\s<>\\\\]*)$",
           "required": true,
           "description": "Safe same-page, relative, HTTP(S), email, phone (tel:), or text-message (sms:) link target; executable and local-file schemes are rejected."
         },
@@ -706,9 +707,16 @@
       "handoffs": ["semantic-document"]
     },
     "appear": {
-      "description": "Markdown that appears on the next step of its slide in a presentation (layout slides); on any other page, and under reduced motion or in print, it is simply shown.",
+      "description": "Markdown shown on the next step of a deck or presentation slide. Printed in full. Use reduced=\"step\" for a staged answer even without motion.",
       "forms": ["container"],
       "attributes": {
+        "reduced": {
+          "kind": "enum",
+          "values": ["open", "step"],
+          "required": false,
+          "default": "open",
+          "description": "With reduced motion, step preserves the sequence of the entire slide without animation. The default opens all steps."
+        },
         "effect": {
           "kind": "enum",
           "values": ["rise", "fade", "wipe", "pop"],
@@ -736,7 +744,7 @@
       "handoffs": ["semantic-document", "reader-runtime"]
     },
     "deck": {
-      "description": "A slide deck inside the page: slide directives shown one at a time in a 16:9 slot of the column, paged with buttons and keys, and opened on the whole screen; without the runtime and in print the slides follow one another.",
+      "description": "Embed slides with buttons, keyboard control and a full-screen view. The 16:9 stage grows to fit its contents. In print and without the runtime, all slides follow one another.",
       "forms": ["container"],
       "attributes": {
         "title": {
@@ -768,6 +776,22 @@
       "description": "One slide of a deck: Markdown with optional appear steps and speaker notes.",
       "forms": ["container"],
       "attributes": {
+        "id": {
+          "kind": "string",
+          "normalization": "trim",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-z][a-z0-9-]{0,63}$",
+          "required": false,
+          "description": "Unique page anchor. Link to #name or #name/2 for the second step after the slide moves."
+        },
+        "composition": {
+          "kind": "enum",
+          "values": ["auto", "start", "end", "flow"],
+          "required": false,
+          "default": "auto",
+          "description": "Place a single Markdown illustration beside the copy on wide slides. Auto follows its position in the source, start or end chooses the picture side, flow keeps the stack."
+        },
         "transition": {
           "kind": "enum",
           "values": ["fade", "push", "wipe", "zoom", "none"],
@@ -948,7 +972,7 @@
           "normalization": "trim",
           "minLength": 1,
           "maxLength": 500,
-          "pattern": "^(?:#[A-Za-z][A-Za-z0-9_-]{0,127}|https?://[^\\s<>]+|mailto:[^\\s<>]+|tel:\\+?[0-9][0-9().-]{0,31}|sms:\\+?[0-9][0-9().,-]{0,63}(?:\\?body=[^\\s<>]*)?|(?!(?:[A-Za-z][A-Za-z0-9+.-]*:|//|/))[A-Za-z0-9.][^\\s<>\\\\]*)$",
+          "pattern": "^(?:#[A-Za-z][A-Za-z0-9_-]{0,127}(?:/[0-9]+)?|https?://[^\\s<>]+|mailto:[^\\s<>]+|tel:\\+?[0-9][0-9().-]{0,31}|sms:\\+?[0-9][0-9().,-]{0,63}(?:\\?body=[^\\s<>]*)?|(?!(?:[A-Za-z][A-Za-z0-9+.-]*:|//|/))[A-Za-z0-9.][^\\s<>\\\\]*)$",
           "required": false,
           "description": "Safe same-page, relative, HTTP(S), email, phone (tel:), or text-message (sms:) link target; executable and local-file schemes are rejected."
         },
@@ -1352,7 +1376,7 @@
           "normalization": "trim",
           "minLength": 1,
           "maxLength": 500,
-          "pattern": "^(?:#[A-Za-z][A-Za-z0-9_-]{0,127}|https?://[^\\s<>]+|mailto:[^\\s<>]+|tel:\\+?[0-9][0-9().-]{0,31}|sms:\\+?[0-9][0-9().,-]{0,63}(?:\\?body=[^\\s<>]*)?|(?!(?:[A-Za-z][A-Za-z0-9+.-]*:|//|/))[A-Za-z0-9.][^\\s<>\\\\]*)$",
+          "pattern": "^(?:#[A-Za-z][A-Za-z0-9_-]{0,127}(?:/[0-9]+)?|https?://[^\\s<>]+|mailto:[^\\s<>]+|tel:\\+?[0-9][0-9().-]{0,31}|sms:\\+?[0-9][0-9().,-]{0,63}(?:\\?body=[^\\s<>]*)?|(?!(?:[A-Za-z][A-Za-z0-9+.-]*:|//|/))[A-Za-z0-9.][^\\s<>\\\\]*)$",
           "required": true,
           "description": "Safe same-page, relative, HTTP(S), email, phone (tel:), or text-message (sms:) link target; executable and local-file schemes are rejected."
         },

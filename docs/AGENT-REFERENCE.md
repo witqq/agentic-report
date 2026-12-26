@@ -178,9 +178,8 @@ return one reference document and write it as a single compact JSON line. The hu
 wherever prose exists — `init`, `build`, `validate`, `fix`, `review`, `sitemap`, `snapshot`, `effect-check`, `theme`, `serve` and `examples` — and the same
 document indented for `inspect` and `schema`, whose answer is a catalog or a schema that no
 summary line can carry.
-Both projections of a run carry the same facts — every
-independent violation, each with its `file:line:column` place — so choosing prose never hides a
-violation.
+Both projections report every independent violation. Human diagnostics show the file and any
+available line and column. Use the default JSON output for structured results such as `reusedFiles`.
 
 ## Discuss a living document locally
 
@@ -271,8 +270,8 @@ The equivalent ESM API is `fixReport({ input, format? })`.
 
 ## Resolve review feedback to source
 
-A generated report contains an inert review-target manifest bound to the local source graph. A versioned
-review artifact created for that report can be resolved without writing output or changing Markdown:
+A report with Review Workspace enabled contains an inert review-target manifest bound to the local
+source graph. You can resolve feedback for that report without writing output or changing Markdown.
 
 The manifest accepts at most 5,000 reviewable targets and 750,000 serialized bytes. Both bounds apply; a
 report with long source-location records can reach the byte limit before the target-count limit.
@@ -368,14 +367,26 @@ output. Exact state resumes; stale bindings remain prior evidence until the revi
 After the person reads a page and asks for changes, rebuild with the page they saw:
 
 ```sh
-agentic-report build ./my-page --output ./my-page.html --since ./my-page.html
 agentic-report inspect ./my-page --since ./my-page.html
+agentic-report build ./my-page --output ./revised.html --since ./my-page.html
 ```
 
-The new page marks what changed; the result's `changes` names sections, block kinds, statuses and source
-lines without any text. `--since` also takes the previous source, and `validate` and `snapshot` accept it.
-The contract is in [`source-contract.md`](product/source-contract.md#editions-and-changes); when to use it
-is in the skill's `references/process.md`.
+Use `changes` to find affected sections, block kinds, statuses and source lines without returning the
+text. Follow the page's change list to each use of a revised passage, including a hidden slide step.
+`--since` also takes the previous source. Both `validate` and `snapshot` accept it.
+
+Change lists can preview hidden answers and preserve deleted text. For a staged audience reveal,
+use the comparison for review and deliver a separate build without `--since`.
+
+For a large page, keep the earlier directory intact and build to a fresh destination.
+
+```sh
+agentic-report build ./my-page --format directory --since ./first --output ./second
+```
+
+Pass the folder itself to reuse verified assets. The build still prepares the full page.
+Read `reusedFiles` in the JSON result for the paths actually copied. See
+[editions and changes](product/source-contract.md#editions-and-changes) for eligibility.
 
 ## Collect a structured reader response
 
@@ -500,6 +511,26 @@ and authored directive labels explicitly—the compiler does not machine-transla
 browser uses ordered system preferences to select an available variant, falls back to the primary, and
 shows a native selector only for the multilingual artifact. Manual switching replaces the whole page and
 keeps review/response/component state isolated by locale in the current tab.
+
+### Reuse one passage in several views
+
+See the [reader example](../examples/presentation/reader.md) for a complete page with two views.
+In your own `partials/risks.md`, put the markers on separate lines.
+
+```text
+<!-- fragment: fallback -->
+If the link fails, open the local copy.
+<!-- /fragment -->
+```
+
+Use `{{include: partials/risks.md#fallback}}` in both a slide and a details section. Give those
+containers distinct, stable IDs so review threads for the same words stay separate. Edit the passage
+once, then [check both uses](#show-what-changed-since-the-previous-edition). Omit `#fallback` to
+include the whole file. See [marker and path rules](product/source-contract.md#partials-and-markdown).
+
+From the skill folder, run `node scripts/prose-check.mjs ./my-report/report.md` to check each selected passage
+once at its original lines. A folder also checks independent pages and translations. Keep
+`scripts/fragment-selection.mjs` with the other scripts for offline use.
 
 ## Choose the page shape
 
@@ -1090,17 +1121,20 @@ found 0 vulnerabilities
 `::video{src=… }` embeds a local clip. `mode` is `clip` (muted, looping, playing while visible, with
 controls), `background` (muted and looping without controls, with a pause button; `poster` is required, and
 a missing one fails with `VIDEO_POSTER_REQUIRED`), or `manual` (controls and sound, playing only when the
-reader presses play). Hiding its tab pauses a manual video in place. Returning leaves it paused. Without `mode`, a recording whose file carries sound is `manual` and a silent one —
+reader presses play or chooses a chapter). Hiding its tab or slide pauses a manual video in place.
+Returning leaves it paused. Without `mode`, a recording whose file carries sound is `manual` and a silent one —
 including a film whose audio track is silence — is `clip`; the exact rule is in the
 [source contract](product/source-contract.md#semantic-primitives). `sources` lists further encodings of the
 same clip in order of preference; directory output offers all of them before `src`, each typed with the
 codecs, profile, level, and audio codec read from the file, so the browser plays the first one it can
 decode. One file embeds only the most compatible encoding and warns
 with `VIDEO_SOURCES_SINGLE_FILE`, so give H.264 MP4 as `src`. `chapters` points at a WebVTT file; its
-chapters appear as buttons under the clip that jump to each one. Under reduced motion nothing plays by
+buttons seek and start playback, scrolling the player back into view when needed. Check a paused frame
+on a short screen. Native controls can cover text drawn along the bottom. Under reduced motion nothing plays by
 itself. A looping clip or background takes `start` (the second where the loop begins and returns) and
 `seam="fade"` (the end of the loop dims and its start brightens); `expand="true"` on a clip adds an Expand
-button that opens it large with full controls and sound. `dark-poster` is the poster's frame in the dark
+button that opens it large with full controls and sound. Closing it returns the chosen time to the
+inline clip and focus to Expand. `dark-poster` is the poster's frame in the dark
 scheme, shown by the same rule as an image's dark variant below.
 
 `::video{from=…}` takes a film from `agentic-screencast web` instead of `src`: the path of its
@@ -1132,9 +1166,7 @@ arrives. Every directive works on a slide; a `scene="steps"` section is not pinn
 simply follow each other — because a slide has no page scroll to drive it.
 
 The reader turns slides with the arrow keys, Space, Page Up/Down, Home and End, a click on the slide, a
-horizontal swipe, or the buttons at the bottom corner. Without the runtime, in print, and under reduced
-motion every step is shown: printing puts each slide on its own page, and reduced motion turns without
-transitions.
+horizontal swipe, or the buttons at the bottom corner. Printing puts each slide on its own page.
 
 The address `#/<slide>/<step>` (slide from 1, step from 0) opens any
 slide and step directly, and `?view=film` removes the top bar and the controls; `?view=presenter` shows the
@@ -1148,15 +1180,43 @@ theme's `motion.pace`), published as `data-slide-duration` on the root; while it
 A few slides inside an ordinary page are a `deck` block, not a presentation page. `::::deck{title id}` holds
 only `:::slide` directives (1–60); a slide is Markdown with the same `appear` steps and `notes`, and its
 `transition` takes the values of `slide-transition`. Nest fences by depth: a slide that holds `:::appear` is
-`::::slide` inside `:::::deck`. The deck stands in the column as a wide block — a 16:9 slot whose type scales
+`::::slide` inside `:::::deck`. The deck stands in the column as a wide block whose type scales
 with its width — with previous and next buttons, a counter and a full-screen button under it. The arrow keys,
 Page Up/Down, Home and End page it while focus is inside, and a horizontal swipe pages it; on the whole screen
 Space, Enter, Backspace and a click do too. Full screen is the browser's (Escape leaves it); where a page cannot take it, as on an
 iPhone, the deck covers the window itself, Escape leaves, and Tab stays inside. Focus returns to the button.
-`#<id>/<n>` opens slide `n` of that deck. Each deck on a page keeps its own place; it writes no address and has
-no global API. Without the runtime and in print the slides follow one another with every step shown; under
-reduced motion the deck still pages, with every step open and no transitions. Speaker notes are accepted in a
-slide but never shown on the page. A page carries the deck's script and styles only when it has a deck.
+Following a link out of the full-screen deck gives the destination focus. Each deck keeps its own place
+and has no global API. Speaker notes in an embedded slide stay hidden.
+
+Give a slide an ID when a reader should return to it after you reorder the deck. This excerpt from
+a page uses the [shared passage](#reuse-one-passage-in-several-views) and a local image.
+
+```text
+:::::deck{id="tour"}
+::::slide{id="offline"}
+## What if the link fails?
+
+![The browser can open a local file or fetch a remote page](assets/architecture.png)
+
+:::appear{reduced="step"}
+{{include: partials/risks.md#fallback}}
+:::
+::::
+:::::
+
+[Question](#offline/0) · [Answer](#offline/1)
+```
+
+`#offline` and `#offline/0` both close the answer even on the active slide. `#offline/1` reveals it.
+`#tour/1` opens the first slide by position. Use a section ID
+the same way as a slide ID on a presentation page. Keep IDs distinct from headings and other anchors.
+On either kind of slide, reduced motion normally opens all steps. A single `reduced="step"` keeps the
+whole slide interactive without animation. Print and the static page show all steps.
+
+Put one standalone Markdown image with short copy on the slide. Wide slides place them side by side.
+Narrow slides follow source order. On a `slide`, choose `composition="start"` or `"end"` to place the
+image on a particular side. Use `composition="flow"` on a slide or presentation section to keep a
+stack. See [presentation rules](product/source-contract.md#presentations-and-embedded-decks) for layout and address limits.
 
 ### First screen and dramaturgy
 
@@ -1212,7 +1272,7 @@ visualizations, and further pictures, spans the whole section track, so put the 
 detail after it. `align="center"` centers only the full-width heading, lead, and actions while the body keeps the
 start edge, and split returns to normal flow before a desktop sidebar can make its
 tracks unreadable. Explicit sections own real labelled
-section/H2 markup and primary navigation, while heading-only sources use H2 primary links. H3 and component
+section/H2 markup and primary navigation, while heading-only sources use eligible H2 primary links. H3 and component
 anchors remain owned targets without becoming primary links. The packaged English/Russian `layout-mixed`
 source is the complete grammar catalog; locate it with `agentic-report examples --json`. The bilingual
 landing starter is the smaller copyable narrative. Use `terminal-portfolio` for console-led composition,
@@ -1301,8 +1361,9 @@ filters, switches, demos, Review Workspaces, or response forms never change each
 
 ### Page navigation and bounded motion
 
-Two or more explicit sections produce one navigation list; a heading-only document uses its H2 headings
-when at least two exist. Exactly one primary link carries `aria-current="location"` for section,
+Two or more explicit sections produce one navigation list. With no explicit sections the page uses
+eligible H2 headings when at least two exist, skipping step and speaker-note headings.
+Exactly one primary link carries `aria-current="location"` for section,
 descendant, outside, invalid, scroll-boundary, and document-bottom states. Desktop contents are non-modal
 and collapse per document session. Mobile contents use a native modal dialog: Close receives initial
 focus, Tab stays contained, Escape/backdrop/Close return to the trigger, and a chosen link closes the dialog
@@ -1396,7 +1457,7 @@ agentic-report build ./my-report --output ./architecture.html --json
 ```
 
 Each stdout line is JSON. A diagnostic line contains `type`, `runId`, `level`, `code`, `message`, and
-`remediation`; a content-backed error includes the authored `source.file`, start/end line and column, while
+`remediation`. A content-backed error includes the authored `source.file` and available coordinates, while
 the referenced local path is kept in structured `details.target`. Process-level errors omit source
 locations. If more than one prepared language variant fails, the first diagnostic carries the others in one flat `related` list, in variant order. Within a directive pass violations follow source positions. A refused data block still occupies its authored position, so its caption does not become an orphan. Checks that depend on a refused interpretation stay silent. Errors before variant preparation can prevent those checks from running. A failure in any variant blocks publication. The final result contains an absolute output path, format, HTML byte size, embedded/external
 occurrence counts, a SHA-256 content hash, the selected share profile, exact neutralized source-link

@@ -23,6 +23,7 @@
  */
 
 import { pageClock } from './clock.js';
+import { slideAddress } from '../slide-address.js';
 import { showTabPanel } from './tab-panels.js';
 
 const HOLD_MS = 1000;
@@ -45,6 +46,15 @@ let initialHandled = false;
  */
 export function openAround(target: Element): boolean {
   let opened = false;
+  const cover = document.querySelector('[data-deck-covering]');
+  if (cover && !cover.contains(target)) {
+    cover.dispatchEvent(new CustomEvent('agentic-report:uncover', { detail: target }));
+    opened = true;
+  }
+  if (target.closest('[data-slide]')) {
+    const reveal = new Event('agentic-report:reveal', { bubbles: true });
+    target.dispatchEvent(reveal);
+  }
   for (
     let node = target.closest('details, [data-tab-panel]');
     node !== null;
@@ -129,8 +139,20 @@ interface Landing {
   placedGoal: number;
 }
 
-function pageHash(hash: string): HTMLElement | undefined {
+function pageHash(hash: string, followPosition = false): HTMLElement | undefined {
   if (!hash.startsWith('#') || hash.length === 1 || hash.startsWith('#/')) return undefined;
+  // The deck handles a step or slide position on hashchange. Once it has
+  // selected the slide, hold its stage in place as earlier media load.
+  if (followPosition) {
+    const address = slideAddress(hash);
+    if (address?.position !== undefined)
+      return (
+        document
+          .getElementById(address.id)
+          ?.closest('[data-deck]')
+          ?.querySelector<HTMLElement>(':scope > [data-deck-stage]') ?? undefined
+      );
+  }
   try {
     return document.getElementById(decodeURIComponent(hash.slice(1))) ?? undefined;
   } catch {
@@ -430,7 +452,7 @@ export function installReadingPosition(page: HTMLElement, still: MediaQueryList)
       PerformanceNavigationTiming | undefined;
     const returning = entry?.type === 'reload' || entry?.type === 'back_forward';
     if (!(returning && restore())) {
-      const target = pageHash(window.location.hash);
+      const target = pageHash(window.location.hash, true);
       if (target !== undefined) landOnTarget(target, false, true);
     }
   }
@@ -474,7 +496,7 @@ export function installReadingPosition(page: HTMLElement, still: MediaQueryList)
     'hashchange',
     () => {
       if (ownAnchors()) return;
-      const target = pageHash(window.location.hash);
+      const target = pageHash(window.location.hash, true);
       if (target === undefined || landing?.target === target) return;
       landOnTarget(target, !still.matches, false);
     },

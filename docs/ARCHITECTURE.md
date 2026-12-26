@@ -263,8 +263,8 @@ Markdown + metadata + local assets + partials + semantic directives
   `opening-entrance.ts` (`transition="staged"`), `thesis-fill.ts`, `current-row.ts` (`data-current` without
   hover), `pause-control.ts` (the **Pause motion** button) and `reading-position.ts` (anchor landing and
   reload restoration: it owns the scroll of same-page links, the address anchor and `hashchange`, opens
-  closed `details` around a target through `openAround` — shared with the edition-changes layer and the
-  Review Workspace — drives the smooth scroll itself on page-clock frames as one curve that is re-planned
+  enclosing disclosures, tabs, slides and steps through `openAround` — shared with the edition-changes
+  layer and Review Workspace — drives the smooth scroll itself on page-clock frames as one curve that is re-planned
   from the current speed when the height above the target changes (`planTravel`; the browser's own smooth
   `scrollTo` restarts from zero speed on every call), lets go of the target when a scroll leads away from it
   that the layout does not explain, aims at the target's resting position without entrance transforms
@@ -337,8 +337,8 @@ Markdown + metadata + local assets + partials + semantic directives
   return one reference document as a compact JSON line. `--human` selects the projection for a person —
   prose where a run ends in a fact a sentence can carry, and the same document indented where the answer
   is a catalog or a schema, which is the case for inspection and for discovery. A flag description states
-  which of the two a command gives. A projection selects the presentation, never the set of facts:
-  both show every independent violation of a run, each with `file:line:column`. The executable reads its version from the installed package metadata rather than
+  which of the two a command gives. Both show every independent violation of a run. Human diagnostics
+  include the file, line and column to the available precision. The executable reads its version from the installed package metadata rather than
   carrying a second version literal. Before parsing a command it compares the running Node.js version with
   that same installed package's minimum engine and returns `NODE_VERSION_UNSUPPORTED` below the floor rather
   than relying on npm's warning-only behavior. `src/index.ts` is the ESM API and applies the same installed
@@ -376,7 +376,13 @@ The ESM root also exposes `inspectReview({ input, review })`, the review contrac
 parse/serialize functions. CLI `review <review> [input] [--json]` adapts the same read-only resolution. The
 review path is a dedicated relative local reference confined under the report source root; canonical path
 and device/inode identity prevent it from aliasing loaded source/resource or output identities. Exact report revisions
-resolve recorded targets. Stale revisions resolve a stable explicit identity first, then a unique target at
+resolve recorded targets. Stale revisions look up the stable key first. For a block without an explicit
+key inside a named fragment, `src/review/targets.ts` groups targets by source file, fragment, kind and
+nearest named ancestor directive. A sole member keeps its key across edits. Multiple members require
+an exact fingerprint within that group. Duplicate fingerprints make stale binding ambiguous.
+`src/review/binding.ts` never falls back to a different view for a fragment key.
+
+Other unmatched targets fall back to a unique target at
 the same authored source origin (file, line, and column); a changed fingerprint at that origin is reported as
 changed. Only when the original origin is absent may a unique matching fingerprint in the same source file
 resolve the thread segment. A unique cross-file fingerprint is treated as a move only after the previous source
@@ -445,7 +451,7 @@ The `section` directive is restricted to the Markdown root. It creates one real 
 owned visible H2, with a validated explicit ID or deterministic title-derived ID. Explicit duplicates and
 unsafe IDs fail; generated collisions receive deterministic suffixes. When explicit sections exist they
 are the primary navigation inventory, using `nav` when supplied; documents without them use Markdown H2
-headings. H3 and component IDs remain owned descendant hash targets but do not become primary links.
+headings outside numbered steps and speaker notes. H3 and component IDs remain owned descendant hash targets but do not become primary links.
 The same registry owns the closed high-level section recipes (`SECTION_RECIPES`, listed in the catalog)
 and the detailed visual grammar for each section: composition, viewport,
 density, typography, media treatment, image and video fit/aspect/focal point, decorative surface, transition, scene,
@@ -511,9 +517,19 @@ free-form labels are replaced rather than semantically scanned for embedded path
 checks raw and iteratively percent-decoded representations with an input-derived termination bound. It never
 resolves the path, parses arbitrary HTML, rewrites Markdown, or scans user prose.
 
-Partial expansion produces a compact offset source map. Markdown AST positions resolve through that map,
-so diagnostics from entry content and nested partials identify the original authored file and range rather
-than the concatenated intermediate document.
+The loader caches confined partial text per expansion. `src/source/fragment-selection.ts` separates
+include paths and keys before URL decoding and indexes top-level Markdown comments for named selections.
+The Markdown parser distinguishes real markers from examples even inside lists and quotes.
+`src/source/fragment.ts` supplies compiler diagnostics for invalid selections. The loader expands
+nested includes only inside the requested range. Ancestry still tracks files so selecting another key
+cannot bypass cycle checks. Each source map segment retains its original file offset and the selected
+fragment key when present. Diagnostics, repairs and review targets resolve against the authored file.
+
+`scripts/generate-authoring.ts` bundles the same parser and local path normalizer into
+`skills/agentic-report/scripts/fragment-selection.mjs`, including MIT notices for the bundled
+dependencies. The standalone prose check can select passages without installing the compiler or
+running page providers. It checks each selected passage once and retains the original line numbers.
+`pnpm check:authoring` verifies that the shipped module matches the generated output.
 
 Glossary definitions default to their authored inline position. A source-mapped placement check restricts
 `placement="appendix"` to root definitions or direct section children, so extraction cannot empty lists,
@@ -651,25 +667,28 @@ directive, or output-format branch; only flow layout borrows the algorithms of d
 
 The resource step of `src/render/markdown.ts` runs after sanitization and turns two sources into a player: a
 Markdown image whose file is a video type, and the `video` directive, which the registry renders as a
-`figure.semantic-video` carrying only its validated `src`, `poster`, and `caption`. `<video>` and `<source>`
+`figure.semantic-video` with validated settings for a local file or film manifest. `<video>` and `<source>`
 never pass through the sanitizer; the package builds them from those values. The video and poster use the same
 local-asset path as images: confined to the source root, `data:` URLs in `single-file`, content-addressed
 files in `directory`, recorded in the source digests, and counted toward `output.maxInlineBytes`. The Content
 Security Policy gains `media-src` with the same sources as `img-src`.
 
-The player is muted, looping, inline, with controls, and carries `data-video-autoplay`. Playback belongs to
-`src/browser/video-autoplay.ts`: an `IntersectionObserver` plays a video while half of it is visible and pauses
-it when it leaves, never under `prefers-reduced-motion: reduce`, and a pause the reader made is not undone. A
-muted video may start without a user gesture, so no fallback path is needed; a refused `play()` leaves the
-controls. Without the runtime the video still plays from its controls.
+For muted clips and backgrounds, `src/browser/video-autoplay.ts` combines half-visible intersection,
+motion preference, reader pause and ancestor `inert` state. Slides occupy the same grid cell, so a
+slide or step change explicitly resynchronizes autoplay and pauses hidden manual players.
+`src/browser/features/video.ts` owns chapter seeking, loop timing and the expanded clip dialog. A
+chapter request checks the player's bounds against the top bar and window before scrolling to the
+nearest edge. Closing the dialog transfers the loaded player's time back to the inline player and
+returns focus to the opener.
 
 ## Output model
 
 `single-file` embeds CSS, the package-owned runtime, every declared locale variant, local images,
 downloadable resources, and declared fonts. Binary resource bytes are encoded as MIME-qualified base64 data
-URLs. The `output.maxInlineBytes` budget measures the complete multilingual artifact; above it the build
-fails with `INLINE_SIZE_BUDGET_EXCEEDED` rather than warning or switching the format. An image that
-appears more than once is embedded once in a data block and counted once. Every language version also
+URLs. Before checking `output.maxInlineBytes`, `src/render/shared-images.ts` stores repeated image,
+video and poster data URLs once across language variants. It scans for ASCII delimiters by code unit
+so large recordings in multilingual pages do not exhaust the regular expression stack.
+`src/browser/shared-media.ts` restores the references when a variant loads. Every language version also
 carries its edition record in `<template data-edition-record>` (not with `--url`), and a `--since` build
 carries the change layer; both count against the budget.
 
@@ -679,6 +698,13 @@ files. The complete tree is built in a private sibling staging directory and ren
 existing empty destination is restored if rename fails. Injected partial-write and rename failures verify
 cleanup, preservation, and immediate retry.
 
+Directory reuse runs only during staging with a previous build directory as `--since`. Preparation
+still computes the entire current resource inventory. `src/core/reuse-resource.ts` checks ordinary
+single-link files under the previous `assets/` against the target mode, length and prepared bytes,
+comparing in bounded chunks. An exclusive copy requests filesystem cloning where available. Only
+copies verified again in staging enter `reusedFiles`. A miss writes the prepared bytes. Neither
+the shortened filename digest nor the comparison record authorizes skipping verification.
+
 The local resolver records both the chosen in-root reference and the resolved file when they differ. Each preparation owns its set, including a separate set for a previous Markdown edition. Inspection and build results expose the same choices. Reading files and detecting output collisions use resolved targets.
 
 The `contentHash` identifies the full [delivery](product/source-contract.md#build-from-esm). Both snapshot operations share the selection of source or existing build. With a trusted build hash, they use verified bytes in a private folder and recheck the original on completion. The skill compares every file against one reference build before measuring a supplied artifact.
@@ -687,8 +713,8 @@ Single-file output is written exclusively to a private sibling file, closed, mea
 renamed into place. Both formats refuse to replace a canonical source path or a hard-link alias of an
 entry, manifest, included partial, or referenced local asset. Publication failures are structured and do
 not report success. Hostile concurrent path replacement and process/OS crash recovery are outside the
-proportionate filesystem model. The inline size budget, which fails a single-file build above it, counts the actual serialized CSS, inline
-runtime, and image/download data URLs; a font data URL is counted once through generated CSS.
+proportionate filesystem model. The inline budget includes serialized CSS with fonts, runtime and effect
+scripts, media and downloads. Exceeding it fails the build with `INLINE_SIZE_BUDGET_EXCEEDED`.
 
 A public URL comes from the primary manifest `url` or from the `build`/`validate`/`inspect` `--url` option
 and ESM `url`, which takes precedence; `src/authoring/public-url.ts` is the one validator for the manifest
@@ -769,7 +795,7 @@ returns. Mobile moves the same nav into a native modal dialog drawn as a full-he
 in and out, with inert background, cyclic focus, Escape/backdrop/Close return, link-to-heading focus, and
 safe breakpoint closure.
 
-Both formats contain one inert escaped review-target manifest per locale variant. Reviewable
+With Review Workspace enabled, both formats contain one inert escaped review-target manifest per locale variant. Reviewable
 container directives that survive enhancement as DOM owners and ordinary Markdown blocks carry deterministic
 `data-review-target` identities. The registry-owned review-ownership contract assigns structural chart
 `series` data to the chart target instead of
@@ -782,7 +808,7 @@ artifact/runtime input; review files are limited separately before JSON parsing.
 passes the count bound into shared validation explicitly, so the browser bundle has no process-environment
 lookup and the default is identical in both output formats.
 
-When at least one target exists, the shared document shell includes one Review entry, one native review-list
+When review is enabled and at least one target exists, the shared document shell includes one Review entry, one native review-list
 dialog, one anchored thread popover, and one contextual action. There is no review mode and no control or
 outline is injected beside a target. A valid native text selection in report content exposes the localized,
 viewport-clamped **Create note** action. The controller snapshots its exact range before focus changes and
@@ -833,7 +859,7 @@ approval gates. An unsupported review version fails without changing current sta
 An optional confined prior-review sidecar enters common preparation before publication. Preparation routes
 its locale/revision, then embeds the parsed artifact plus exact/changed/missing/ambiguous bindings only in the
 selected variant; it never embeds the sidecar path. Exact revisions resume current locale state. Stale
-threads render as prior evidence. Invalid, foreign-locale, ambiguous, or colliding input fails before
+threads render as prior evidence, including ambiguous bindings. Invalid, foreign-locale or colliding input fails before
 authoritative output replacement.
 
 `progress` defaults to `none`. With `page`, in normal motion only, the runtime appends one decorative line to
@@ -869,9 +895,25 @@ the address, the keyboard, click, swipe and button input, the published transiti
 signal, and the navigation controller keeps the contents in its dialog. The slide and step state and the
 transitions are one machine, `src/browser/deck-controller.ts`, that writes its state on a host: the page
 root for a presentation, the deck element for a `deck` block. The page feature `deck` gives each deck its own
-instance with its buttons, keys while focus is inside it, the Fullscreen API or a window-covering fallback,
-and the `#<id>/<n>` address; the compiler numbers a deck's slides and steps with the same helper
-(`src/blocks/slide-steps.ts`). Section transition, scene, interaction, and choreography roles default to `none`
+instance with buttons, keys while focus is inside it and the Fullscreen API or a window-covering fallback.
+
+`src/blocks/slide-steps.ts` numbers steps within their own slide, skipping nested decks. It marks
+slides that retain manual steps under reduced motion and identifies simple illustrated slides for
+the `slide-art` stylesheet. That stylesheet responds to the deck's available width or the presentation
+viewport. Section validation preserves the distinction between explicit vertical flow and an omitted
+composition so automatic placement can respect the author's choice.
+
+`src/slide-address.ts` decodes named addresses for both readers and `src/render/link-targets.ts`.
+The compiler validates the suffix against the final target's step count or deck length. The deck
+controller makes hidden slides and steps inert. A reveal request from `openAround` bubbles through
+enclosing controllers, each selecting the step it owns. Targeting the slide itself resets it to step
+zero, even if already active. Targeting a descendant opens the steps needed to reach it. Edition
+links into embedded decks target the changed block directly. For a step or position address on a
+scrolling page, the reading controller tracks the deck stage as earlier media load.
+When navigation leaves a full-screen deck, the deck transfers
+focus to the destination after native fullscreen exit or immediately on closing the fallback.
+
+Section transition, scene, interaction, and choreography roles default to `none`
 when no recipe supplies them; explicit attributes override recipe defaults.
 `transition="reveal"` uses a one-time 16-pixel, 420-millisecond entrance on section contents while
 the anchor owner remains stable; stagger applies it to at most 12 direct children in 90-millisecond steps.
@@ -881,8 +923,7 @@ mesh/glow surface movement, while
 sticky scenes return to normal flow at 48rem and below. Cascade orders at most 12 semantic cards, chart
 points, or timeline items in 75-millisecond steps. Fine-pointer depth, tilt, and primary magnetic effects are
 bounded to 24 pixels, 4.5 degrees, and 9 pixels; visibility gates and one animation frame coalesce their
-updates. Reduced motion installs no progress/entrance/scene/choreography/pointer machinery and leaves no
-hidden pending content; coarse pointers receive no pointer effects. An absent or non-callable
+updates. Reduced motion leaves section content visible without these effects. Coarse pointers receive no pointer effects. An absent or non-callable
 `IntersectionObserver` leaves sections visible while navigation retains hash, activation-line, equal-top,
 resize, short-final and document-bottom ownership through bounded terminal geometry selection.
 
@@ -1158,7 +1199,7 @@ noir showcases, Executive brief, Motion showcase, decision showcases, and Review
 compiler invocations. Preview images never replace their independently staged live pages or direct Markdown
 routes.
 
-The canonical skill is instruction-only. Its OpenAI and Claude plugin manifests point to the same
+The skill ships its instructions, references and local scripts together. Its OpenAI and Claude plugin manifests point to the same
 `skills/` folder and carry the same package version, license, homepage, and compatibility contract.
 Repository/marketplace metadata is community distribution metadata; it grants no deployment, publication,
 credential, remote-source, or unrelated mutation authority.

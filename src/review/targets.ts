@@ -60,6 +60,7 @@ export const remarkReviewTargets: Plugin<[ReviewTargetPluginOptions], Root> =
     const parents = new WeakMap<object, PositionedNode>();
     const occurrences = new Map<string, number>();
     const stableKeys = new Set<string>();
+    const fragmentGroups = new Map<string, number[]>();
     visit(tree, (candidate, _index, parent) => {
       const node = candidate as unknown as PositionedNode;
       if (parent !== undefined) parents.set(node, parent as unknown as PositionedNode);
@@ -110,6 +111,21 @@ export const remarkReviewTargets: Plugin<[ReviewTargetPluginOptions], Root> =
         parents,
       );
       const stableKey = explicitId === undefined ? undefined : `${kind}:${explicitId}`;
+      if (segment.fragment && stableKey === undefined) {
+        // The same wording can be discussed in a slide and again in the details.
+        let scope = parent as PositionedNode | undefined;
+        while (scope && !scope.attributes?.id) scope = parents.get(scope);
+        const group = JSON.stringify([
+          relativeFile,
+          segment.fragment,
+          kind,
+          scope?.name,
+          scope?.attributes?.id,
+        ]);
+        const members = fragmentGroups.get(group) ?? [];
+        members.push(options.targets.length);
+        fragmentGroups.set(group, members);
+      }
       if (stableKey !== undefined && stableKeys.has(stableKey)) {
         throw reviewTargetError(
           'REVIEW_TARGET_DUPLICATE',
@@ -152,6 +168,24 @@ export const remarkReviewTargets: Plugin<[ReviewTargetPluginOptions], Root> =
         hProperties: { ...data.hProperties, dataReviewTarget: id },
       };
     });
+    // A single paragraph follows an edit to its words. In a longer passage follow only
+    // unambiguous text, never the same paragraph number after an insertion.
+    for (const [group, members] of fragmentGroups) {
+      const scope = `fragment:${targetId(JSON.stringify([group, '', '']))}`;
+      const counts = new Map<string, number>();
+      for (const index of members) {
+        const target = options.targets[index];
+        if (target) counts.set(target.fingerprint, (counts.get(target.fingerprint) ?? 0) + 1);
+      }
+      for (const index of members) {
+        const target = options.targets[index];
+        if (!target) continue;
+        const repeated = (counts.get(target.fingerprint) ?? 0) > 1;
+        const key = members.length === 1 ? scope : `${scope}.${targetId(target.fingerprint)}`;
+        const stableKey = repeated ? `${key}:ambiguous:${index}` : key;
+        options.targets[index] = { ...target, stableKey };
+      }
+    }
   };
 
 export const rehypeReviewTargets: Plugin<[ReviewTargetPluginOptions], HastRoot> =

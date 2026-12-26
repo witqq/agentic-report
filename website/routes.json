@@ -365,6 +365,12 @@
       "kind": "copy"
     },
     {
+      "id": "skill-script-fragment-selection",
+      "href": "skills/agentic-report/scripts/fragment-selection.mjs",
+      "source": "../skills/agentic-report/scripts/fragment-selection.mjs",
+      "kind": "copy"
+    },
+    {
       "id": "skill-script-cli-entry",
       "href": "skills/agentic-report/scripts/cli-entry.mjs",
       "source": "../skills/agentic-report/scripts/cli-entry.mjs",
@@ -2138,6 +2144,12 @@
       "id": "source-examples-presentation-reader-md",
       "href": "examples/presentation/reader.md",
       "source": "../examples/presentation/reader.md",
+      "kind": "copy"
+    },
+    {
+      "id": "source-examples-presentation-reader-note-md",
+      "href": "examples/presentation/reader-note.md",
+      "source": "../examples/presentation/reader-note.md",
       "kind": "copy"
     },
     {

@@ -40,7 +40,7 @@ export function installVideoAutoplay(
   const resumable = new WeakSet<HTMLVideoElement>(videos);
 
   const sync = (video: HTMLVideoElement): void => {
-    if (reducedMotion.matches || !visible.has(video)) {
+    if (reducedMotion.matches || !visible.has(video) || video.closest('[inert]')) {
       if (!video.paused) {
         resumable.add(video);
         video.pause();
@@ -68,6 +68,7 @@ export function installVideoAutoplay(
         );
   for (const video of videos) {
     video.muted = true;
+    video.addEventListener('agentic-report:slide', () => sync(video), { signal: abort.signal });
     video.addEventListener('play', () => resumable.delete(video), { signal: abort.signal });
     observer?.observe(video);
   }

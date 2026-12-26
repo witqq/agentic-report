@@ -194,6 +194,11 @@ export const PAGE_FEATURES = [
     styles: ['browser/styles/deck.css'],
   },
   {
+    id: 'slide-art',
+    styles: ['browser/styles/slide-art.css'],
+    hosts: [{ property: 'dataIllustrated' }],
+  },
+  {
     id: 'tabs',
     script: 'browser/features/tabs.ts',
     styles: ['blocks/tabs.css'],

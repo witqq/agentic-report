@@ -27,6 +27,8 @@ import { loadExtensions, type LoadedExtensions } from '../extensions/load.js';
 import { loadPageData, type PageData } from './load-data.js';
 import { loadTheme, type LoadedTheme } from './load-theme.js';
 import { sourceLocationFromOffsets } from './source-map.js';
+import { indexFragments } from './fragment.js';
+import { markdownIncludes } from './fragment-selection.js';
 
 interface MetadataOrigin {
   readonly file: string;
@@ -44,7 +46,6 @@ const MANIFEST_CANDIDATES = [
   'agentic-report.yml',
   'agentic-report.json',
 ] as const;
-const INCLUDE_PATTERN = /\{\{include:\s*([^}\n]+?)\s*\}\}/g;
 
 const MANIFEST_DEFAULT_KEYS = ['topbar', 'schemeToggle', 'themeSwitcher', 'review'] as const;
 
@@ -838,6 +839,8 @@ async function expandPartials(
   originFile: string,
   originText: string,
   originStart: number,
+  fragment?: string,
+  partials = new Map<string, { text: string; select?: ReturnType<typeof indexFragments> }>(),
 ): Promise<{
   readonly markdown: string;
   readonly sourceMap: readonly SourceMapSegment[];
@@ -852,28 +855,23 @@ async function expandPartials(
     });
   }
 
-  const matches = [...markdown.matchAll(INCLUDE_PATTERN)];
   let expanded = '';
   const sourceMap: SourceMapSegment[] = [];
   const sourceFiles = new Set([originFile]);
   let cursor = 0;
-  for (const match of matches) {
-    const reference = match[1]?.trim();
-    const token = match[0];
-    const matchStart = match.index;
-    if (reference === undefined || matchStart === undefined) {
-      continue;
-    }
+  for (const { reference, matchEnd, matchStart, partialReference, key } of markdownIncludes(
+    markdown,
+  )) {
     appendOriginal(matchStart);
     const includeLocation = sourceLocationFromOffsets(
       originFile,
       originText,
       originStart + matchStart,
-      originStart + matchStart + token.length,
+      originStart + matchEnd,
     );
     let partialPath: string;
     try {
-      partialPath = await resolveLocalPath(sourceRoot, reference, 'PARTIAL_OUTSIDE_SOURCE');
+      partialPath = await resolveLocalPath(sourceRoot, partialReference, 'PARTIAL_OUTSIDE_SOURCE');
     } catch (error) {
       throw withAuthoredSource(error, includeLocation, reference);
     }
@@ -897,9 +895,12 @@ async function expandPartials(
         details: { reference, target: partialPath },
       });
     }
-    let partial: string;
+    let cached = partials.get(partialPath);
     try {
-      partial = await readFile(partialPath, 'utf8');
+      if (!cached) {
+        cached = { text: await readFile(partialPath, 'utf8') };
+        partials.set(partialPath, cached);
+      }
     } catch (error) {
       throw new AgenticReportError(
         {
@@ -926,14 +927,22 @@ async function expandPartials(
         details: { reference, target: partialPath },
       });
     }
+    const partial = cached.text;
+    let range = { start: 0, end: partial.length };
+    if (key !== undefined) {
+      cached.select ??= indexFragments(partial, partialPath);
+      range = cached.select(key, includeLocation);
+    }
     const nested = await expandPartials(
-      partial,
+      partial.slice(range.start, range.end),
       sourceRoot,
       nextAncestry,
       depth + 1,
       partialPath,
       partial,
-      0,
+      range.start,
+      key,
+      partials,
     );
     const nestedStart = expanded.length;
     expanded += nested.markdown;
@@ -947,7 +956,7 @@ async function expandPartials(
     for (const sourceFile of nested.sourceFiles) {
       sourceFiles.add(sourceFile);
     }
-    cursor = matchStart + token.length;
+    cursor = matchEnd;
   }
   appendOriginal(markdown.length);
   return { markdown: expanded, sourceMap, sourceFiles: [...sourceFiles] };
@@ -965,6 +974,7 @@ async function expandPartials(
       sourceFile: originFile,
       sourceStart: originStart + cursor,
       sourceText: originText,
+      ...(fragment === undefined ? {} : { fragment }),
     });
     cursor = end;
   }

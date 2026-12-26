@@ -590,6 +590,15 @@ const leadRules = declareAuthoredRules<LeadSubject>({
  * in that order.
  */
 function validateSection(section: DirectiveNode, context: BlockValidationContext): BlockVerdict {
+  // Keep an explicit vertical presentation distinct from the default flow of an ordinary page.
+  if (
+    context.page.layout === 'slides' &&
+    !section.attributes?.composition &&
+    section.data?.hProperties?.dataComposition === 'flow'
+  ) {
+    const { dataComposition: _default, ...rest } = section.data.hProperties;
+    section.data.hProperties = rest;
+  }
   const placement = (node: DirectiveNode, message: string, remediation: string) =>
     context.violation(node, 'INVALID_DIRECTIVE_PLACEMENT', message, remediation);
   const found: AgenticReportError[] = [];
@@ -1029,6 +1038,7 @@ function enhanceSlides(tree: HastRoot, strings: PackageStrings): void {
   for (const child of tree.children) {
     if (child.type !== 'element' || !isSection(child)) continue;
     numberSlide(child, slide);
+    if (child.properties.dataSlideCover === undefined) child.properties.dataComposition ??= 'flow';
     slide += 1;
   }
 }

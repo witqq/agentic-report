@@ -108,7 +108,22 @@ Authors write declarative source rather than application code. Use Markdown for 
 manifest for page settings, allowlisted semantic directives for components, confined Markdown partials
 for composition, and local assets for media and downloads. For source version 2, omit `contractVersion` or set it to `2`.
 
-A video can play from disk with subtitles, chapter buttons and a poster for print. The [reader example](../examples/presentation/reader.md) uses a local package. A single clip with `src` works independently.
+A video can play from disk with subtitles, chapter buttons and a poster for print. Selecting a chapter brings the player back into view. A single clip with `src` works independently.
+
+### Give a talk and leave the details on the same page
+
+The [reader example](../examples/presentation/reader.md) combines a recording with a two-slide `deck`.
+Build the installed `reader.md` listed by `agentic-report examples --id presentation`.
+Open `#train` and step forward. The illustration and question sit side by side when space allows.
+The author chose `reduced="step"` on the answer to keep that slide interactive without animation.
+Print shows every step.
+
+Continue to the second slide and open the handoff. Its answer comes from the same
+[Markdown note](../examples/presentation/reader-note.md) as the talk. Follow the return link to
+`#train/1` and press the right arrow. A slide name still works after an insertion. A position
+such as `#journey/1` always means the first slide in that deck.
+
+### Arrange the rest of the page
 
 A top-level `section` composes a package-owned arrangement from closed attributes: composition, viewport
 rhythm, density, typography, media treatment, independent image and video fit/aspect/focal point, and a
@@ -261,6 +276,11 @@ the parts of a path or identifier.
 
 - `single-file` is the default: one portable HTML file with embedded local resources and runtime.
 - `directory` writes `index.html` plus content-hashed resources for larger pages.
+
+To check a revision, build a fresh directory with `--since ./first` pointing at the previous
+directory. The comparison locates changed passages, and `reusedFiles` reports unchanged resources
+copied from the earlier edition. A comparison may reveal answers. Build the audience copy without
+`--since`.
 
 A build returns `contentHash` for the whole output. Use `snapshot ./page.html --from-build <contentHash> --out ./shots` with your own trusted hash to inspect exact bytes. For a directory, pass the folder.
 

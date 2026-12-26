@@ -16,8 +16,10 @@ export interface SharedImages {
 
 export const SHARED_IMAGES_ELEMENT_ID = 'agentic-shared-images';
 
+// Boundaries are ASCII quotes. Matching code units keeps V8 from building
+// a Unicode backtracking stack for every byte of a large embedded recording.
 const MEDIA_SOURCE =
-  /\s(src|poster|data-dark-src|data-dark-poster)="(data:(?:image|video|audio)\/[^"]+)"/gu;
+  /\s(src|poster|data-dark-src|data-dark-poster)="(data:(?:image|video|audio)\/[^"]+)"/g;
 
 export function shareRepeatedImages(html: string): SharedImages {
   const counts = new Map<string, number>();

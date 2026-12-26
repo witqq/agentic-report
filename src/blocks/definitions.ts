@@ -169,7 +169,7 @@ export function linkAttribute(): DirectiveAttributeDefinition {
       minLength: 1,
       maxLength: 500,
       pattern:
-        '^(?:#[A-Za-z][A-Za-z0-9_-]{0,127}|https?://[^\\s<>]+|mailto:[^\\s<>]+|tel:\\+?[0-9][0-9().-]{0,31}|sms:\\+?[0-9][0-9().,-]{0,63}(?:\\?body=[^\\s<>]*)?|(?!(?:[A-Za-z][A-Za-z0-9+.-]*:|//|/))[A-Za-z0-9.][^\\s<>\\\\]*)$',
+        '^(?:#[A-Za-z][A-Za-z0-9_-]{0,127}(?:/[0-9]+)?|https?://[^\\s<>]+|mailto:[^\\s<>]+|tel:\\+?[0-9][0-9().-]{0,31}|sms:\\+?[0-9][0-9().,-]{0,63}(?:\\?body=[^\\s<>]*)?|(?!(?:[A-Za-z][A-Za-z0-9+.-]*:|//|/))[A-Za-z0-9.][^\\s<>\\\\]*)$',
     },
     renderProperty: 'dataHref',
     invalidDiagnostic: 'INVALID_DIRECTIVE_LINK',

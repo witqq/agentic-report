@@ -29,6 +29,14 @@ describe('repeated images in one file', () => {
     expect(shared.html).toContain('<video data-shared-poster=');
   });
 
+  it('shares a large recording on a page with non-Latin text before the size check', () => {
+    const clip = `data:video/mp4;base64,${'V'.repeat(8 * 1024 * 1024)}`;
+    const player = `<video src="${clip}"></video>`;
+    const shared = shareRepeatedImages(`<body>Запись ${player}${player}</body>`);
+    expect(shared.savedBytes).toBe(Buffer.byteLength(clip));
+    expect(shared.html.split(clip)).toHaveLength(2);
+  });
+
   it('changes nothing when no image repeats', () => {
     const html = `<html><body><img src="${once}"></body></html>`;
     expect(shareRepeatedImages(html)).toEqual({ html, savedBytes: 0 });

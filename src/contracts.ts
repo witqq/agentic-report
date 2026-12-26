@@ -61,6 +61,7 @@ export interface SourceLocation {
 }
 
 export interface SourceMapSegment {
+  readonly fragment?: string;
   readonly generatedStart: number;
   readonly generatedEnd: number;
   readonly sourceFile: string;
@@ -182,6 +183,8 @@ export interface EditionChanges {
 }
 
 export interface BuildReportResult {
+  /** Verified assets copied into an independent directory from a previous directory edition. */
+  readonly reusedFiles?: readonly string[];
   /** Local authoring inputs consumed to produce this page. */
   readonly sourceFiles: readonly string[];
   readonly outputPath: string;

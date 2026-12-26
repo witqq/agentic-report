@@ -5,6 +5,7 @@ import { visit } from 'unist-util-visit';
 import type { SourceMapSegment } from '../contracts.js';
 import { AgenticReportError } from '../diagnostics.js';
 import { resolveSourceLocation } from '../source/source-map.js';
+import { slideAddress } from '../slide-address.js';
 
 /**
  * Ссылка, которая никуда не ведёт, — ошибка сборки, а не молчаливая мёртвая ссылка на странице.
@@ -22,8 +23,11 @@ export interface LinkTargetOptions {
 
 export const rehypeLinkTargets: Plugin<[LinkTargetOptions], Root> = (options) => (tree) => {
   const ids = new Set<string>();
+  const deckNames = new Set<string>();
   const roots = [tree];
   visit(tree, 'element', (node: Element) => {
+    if (node.properties.dataDeck !== undefined && typeof node.properties.dataId === 'string')
+      deckNames.add(node.properties.dataId);
     if (
       node.tagName === 'template' &&
       node.properties.dataCompositionOriginal !== undefined &&
@@ -33,7 +37,27 @@ export const rehypeLinkTargets: Plugin<[LinkTargetOptions], Root> = (options) =>
   });
   visit(tree, 'element', (node: Element) => {
     const id = node.properties.id;
-    if (typeof id === 'string' && id !== '') ids.add(id);
+    if (typeof id !== 'string' || !id) return;
+    if (
+      node.properties.dataSemantic === 'slide' &&
+      node.properties.dataId &&
+      (node.properties.dataId !== id || deckNames.has(id))
+    ) {
+      throw linkError(node, options, 'DUPLICATE_SLIDE_ID', String(node.properties.dataId));
+    }
+    ids.add(id);
+    // Only steps present in the final numbered tree are valid link targets.
+    if (node.properties.dataSlide !== undefined) {
+      const count = Number(node.properties.dataSlideSteps);
+      for (let step = 0; step <= count; step++) ids.add(`${id}/${step}`);
+    }
+    if (node.properties.dataDeck !== undefined) {
+      const stage = node.children.find(
+        (child): child is Element =>
+          child.type === 'element' && child.properties.dataDeckStage !== undefined,
+      );
+      for (let i = 1; i <= (stage?.children.length ?? 0); i++) ids.add(`${id}/${i}`);
+    }
   });
   for (const root of roots) {
     const availableIds = new Set(ids);
@@ -42,13 +66,25 @@ export const rehypeLinkTargets: Plugin<[LinkTargetOptions], Root> = (options) =>
         if (typeof node.properties.id === 'string') availableIds.add(node.properties.id);
       });
     visit(root, 'element', (node: Element) => {
-      if (node.tagName !== 'a') return;
-      const href = node.properties.href;
+      const href =
+        node.tagName === 'a'
+          ? node.properties.href
+          : node.properties.dataSemantic === 'item'
+            ? node.properties.dataHref
+            : undefined;
       if (href === undefined || href === null) return;
       const target = String(href);
       if (target.trim() === '') throw linkError(node, options, 'EMPTY_LINK_TARGET', target);
-      if (target.startsWith('#') && !availableIds.has(decodeURIComponent(target.slice(1))))
-        throw linkError(node, options, 'MISSING_ANCHOR_TARGET', target);
+      if (target.startsWith('#')) {
+        const address = slideAddress(target);
+        if (
+          !address ||
+          !availableIds.has(
+            address.position === undefined ? address.id : `${address.id}/${address.position}`,
+          )
+        )
+          throw linkError(node, options, 'MISSING_ANCHOR_TARGET', target);
+      }
       if (/^tel:/iu.test(target) && !TEL.test(target))
         throw linkError(node, options, 'INVALID_LINK_TARGET', target);
       if (/^sms:/iu.test(target) && !SMS.test(target))
@@ -60,7 +96,8 @@ export const rehypeLinkTargets: Plugin<[LinkTargetOptions], Root> = (options) =>
 function linkError(
   node: Element,
   options: LinkTargetOptions,
-  code: 'EMPTY_LINK_TARGET' | 'MISSING_ANCHOR_TARGET' | 'INVALID_LINK_TARGET',
+  code:
+    'EMPTY_LINK_TARGET' | 'MISSING_ANCHOR_TARGET' | 'INVALID_LINK_TARGET' | 'DUPLICATE_SLIDE_ID',
   target: string,
 ): AgenticReportError {
   const start = node.position?.start.offset;
@@ -68,6 +105,10 @@ function linkError(
   const source =
     start === undefined ? undefined : resolveSourceLocation(options.sourceMap, start, end ?? start);
   const text = {
+    DUPLICATE_SLIDE_ID: {
+      message: `Slide id ${target} is already in use on this page.`,
+      remediation: 'Give the slide an id distinct from other slides, headings, sections and decks.',
+    },
     EMPTY_LINK_TARGET: {
       message: 'A link has an empty target, so it leads nowhere.',
       remediation:

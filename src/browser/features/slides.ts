@@ -3,11 +3,12 @@
 
 import { ARROW_LEFT_ICON, ARROW_RIGHT_ICON } from '../../iconography.js';
 import type { PackageStrings } from '../../localization.js';
-import { createDeckController } from '../deck-controller.js';
+import { createDeckController, SLIDE_STEP } from '../deck-controller.js';
 import { type Destroyable, provideFeature } from '../features.js';
 import { hashTarget } from '../hash-target.js';
 import { browserIcon } from '../icon.js';
 import { asUiButton } from '../ui.js';
+import { slideAddress } from '../../slide-address.js';
 
 const root = document.documentElement;
 
@@ -17,8 +18,8 @@ const root = document.documentElement;
  * `window.agenticSlides` делает то же для записи. Длительность каждого перехода фиксирована и
  * объявлена атрибутом корня; пока переход идёт, `data-slide-state` равен `moving`, по его окончании —
  * `settled`, и приходит событие `agentic-slides:settled`. Вид `?view=film` убирает оболочку, вид
- * `?view=presenter` показывает заметки докладчика. При уменьшенном движении шаги слайда открыты
- * сразу, а переходов нет. Смену слайдов ведёт общий контроллер колоды (`../deck-controller.ts`);
+ * `?view=presenter` показывает заметки докладчика. Шаги reduced="step" работают и без анимации.
+ * Смену слайдов ведёт общий контроллер колоды (`../deck-controller.ts`);
  * колоды внутри страницы (`deck`) листаются своими клавишами, и эти события презентация пропускает.
  */
 function createSlidesController(
@@ -55,6 +56,7 @@ function createSlidesController(
   controls.append(previous, counter, next);
   document.body.append(controls);
 
+  let openingNestedDeck = false;
   const deck = createDeckController({
     host: root,
     slides,
@@ -63,7 +65,12 @@ function createSlidesController(
       counter.textContent = strings().slideCounter(slide + 1, slides.length);
       previous.disabled = slide === 0 && step === 0;
       next.disabled = slide === slides.length - 1 && step === deck.stepsOf(slide);
-      const hash = `#/${slide + 1}/${step}`;
+      if (openingNestedDeck) return;
+      const id = slides[slide]?.id;
+      const hash =
+        id && slideAddress(window.location.hash)?.id === id
+          ? '#' + id + (step ? '/' + step : '')
+          : `#/${slide + 1}/${step}`;
       if (window.location.hash !== hash) history.replaceState(null, '', hash);
     },
     onSettle: ({ slide, step }) =>
@@ -78,9 +85,25 @@ function createSlidesController(
       show({ slide: Number(match[1]) - 1, step: Number(match[2] ?? '0') }, { instant });
       return;
     }
-    const target = hashTarget(window.location.hash);
+    const named = slideAddress(window.location.hash);
+    const target = named
+      ? (document.getElementById(named.id) ?? undefined)
+      : hashTarget(window.location.hash);
     const owner = target === undefined ? -1 : slides.findIndex((slide) => slide.contains(target));
-    show({ slide: owner < 0 ? 0 : owner, step: 0 }, { instant });
+    const nested = target?.closest<HTMLElement>('[data-deck]');
+    openingNestedDeck = !!nested;
+    show(
+      {
+        slide: owner < 0 ? 0 : owner,
+        step: nested
+          ? Number(nested.closest<HTMLElement>(SLIDE_STEP)?.dataset.step ?? 0)
+          : owner < 0
+            ? 0
+            : (named?.position ?? 0),
+      },
+      { instant },
+    );
+    openingNestedDeck = false;
   };
 
   previous.addEventListener('click', backward, { signal: abort.signal });
@@ -93,7 +116,7 @@ function createSlidesController(
       if (
         target instanceof Element &&
         target.closest(
-          'input, textarea, select, [contenteditable], [role="tablist"], dialog[open], [data-deck]',
+          'input, textarea, select, video, [contenteditable], [role="tablist"], dialog[open], [data-deck]',
         )
       )
         return;
@@ -140,7 +163,14 @@ function createSlidesController(
   page.addEventListener(
     'pointerdown',
     (event) => {
-      if (event.pointerType === 'touch') touchStart = { x: event.clientX, y: event.clientY };
+      if (
+        event.pointerType === 'touch' &&
+        !(
+          event.target instanceof Element &&
+          event.target.closest('input,video,[data-compare-stage]')
+        )
+      )
+        touchStart = { x: event.clientX, y: event.clientY };
     },
     { signal: abort.signal },
   );

@@ -22,7 +22,7 @@
   :root[data-layout='slides'] article > section[data-slide] {
     display: grid;
     min-block-size: calc(100svh - 4rem);
-    align-content: center;
+    align-content: safe center;
     margin: 0;
     font-size: clamp(1.05rem, 1.1vw + 0.7rem, 1.45rem);
     break-after: page;

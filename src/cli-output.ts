@@ -116,5 +116,7 @@ function formatDiagnosticEntry(entry: Diagnostic, prefix = ''): string {
  */
 function formatLocation(entry: Diagnostic): string | undefined {
   if (entry.source === undefined) return undefined;
-  return `${entry.source.file}:${entry.source.line}:${entry.source.column}`;
+  const { file, line, column } = entry.source;
+  if (line === undefined) return file;
+  return column === undefined ? `${file}:${line}` : `${file}:${line}:${column}`;
 }

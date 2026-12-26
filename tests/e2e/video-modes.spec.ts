@@ -140,6 +140,45 @@ for (const format of ['single-file', 'directory'] as const) {
   });
 }
 
+test('selecting a chapter brings its player back below the sticky bar only when needed', async ({
+  page,
+}, testInfo) => {
+  await page.goto(await buildPage(`${testInfo.project.name}-chapters`, 'directory'));
+  const clip = player(page, 'Clip.');
+  const chapter = page.getByRole('button', { name: /Result/u });
+  const bar = page.locator('.topbar');
+  await expect.poll(() => clip.evaluate((v: HTMLVideoElement) => v.videoHeight)).toBeGreaterThan(0);
+
+  for (const height of [800, 390, 240]) {
+    await page.setViewportSize({ width: height === 800 ? 1280 : 844, height });
+    const edge = await bar.evaluate((el) => el.getBoundingClientRect().bottom);
+    if (height === 800) {
+      // Even the gap between the bar and the usual anchor position is visible.
+      await clip.evaluate((el, y) => {
+        window.scrollBy({ top: el.getBoundingClientRect().top - y, behavior: 'instant' });
+      }, edge + 4);
+      const before = await page.evaluate(() => window.scrollY);
+      await chapter.click();
+      expect(await page.evaluate(() => window.scrollY)).toBe(before);
+    }
+
+    // Playback can start entirely above the viewport while the chapter list is in view.
+    await chapter.evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
+    expect(await clip.evaluate((el) => el.getBoundingClientRect().bottom)).toBeLessThan(edge);
+    await chapter.click();
+    const frame = await clip.evaluate((el) => {
+      const { top, bottom, height } = el.getBoundingClientRect();
+      return { top, bottom, height };
+    });
+    expect(frame.bottom).toBeLessThanOrEqual(height + 1);
+    // In a very short window keep the controls and as much of the picture as fits.
+    expect(frame.bottom - Math.max(edge, frame.top)).toBeGreaterThanOrEqual(
+      Math.min(frame.height, height - edge) - 1,
+    );
+    await expect(clip).toHaveJSProperty('paused', false);
+  }
+});
+
 test('a background video has no controls and a pause button; a manual video waits for the reader', async ({
   page,
 }, testInfo) => {
