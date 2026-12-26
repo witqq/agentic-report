@@ -76,9 +76,8 @@
     "test:e2e": "testfold e2e",
     "pretest:perf": "pnpm build",
     "test:perf": "testfold perf",
-    "prepack:check": "pnpm check:authoring",
     "pack:check": "node --experimental-strip-types scripts/check-package.ts",
-    "verify": "pnpm check:authoring && pnpm typecheck && pnpm lint && pnpm format:check && pnpm test:unit && pnpm pack:check",
+    "verify": "pnpm pack:check --verify",
     "prepare": "husky"
   },
   "dependencies": {
