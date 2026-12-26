@@ -19,6 +19,7 @@ Use a direct answer for a simple question. For a complex page, identify the rela
 | a value changing, copying or moving between owners | `composition` with named `object` values and timed `cue` actions ([directed scenes](directed-scenes.md)) |
 | the order of calls in time                         | `diagram` with `type="sequence"`                                                                         |
 | what changed between two pictures                  | `compare`                                                                                                |
+| to follow a moment across two cuts                 | `strip` with `compare` and a [named event](compose.md#compare-cuts-by-event)                             |
 | to watch a behaviour or a recorded run             | `video`                                                                                                  |
 | how a number moved                                 | `chart`                                                                                                  |
 | figures that come from an export                   | `data` with `{{…}}`, `each` and `expect` ([`compose.md`](compose.md#build-a-page-from-data))             |
@@ -29,7 +30,7 @@ Use a direct answer for a simple question. For a complex page, identify the rela
 | a definition they will meet again                  | `glossary` with `term`                                                                                   |
 | detail that only some readers need                 | `disclosure`, `tabs`, `modal`, or `popover`                                                              |
 | to give you a structured answer back               | `response` with `question`, `bucket`, `option`, `item`                                                   |
-| to discuss a fragment with you                     | `review: true` in the frontmatter, then Review Workspace                                                 |
+| to discuss text, a picture, an object or a moment  | `review: true` and [Review Workspace](compose.md#review-the-page-with-a-human)                           |
 
 A directive earns its place when it answers a question the prose cannot. Three `callout` blocks in a row
 mean none of them is a warning any more. How to write a diagram, a recording, and a presentation is in
@@ -471,6 +472,7 @@ A player may be the destination, evidence next to a claim, one chapter of a long
 | `mode="clip"`       | A silent repeat with controls, for example a mechanism in motion             | A one-time reveal, speech or music                                 |
 | `mode="background"` | An optional silent loop in a section, with a poster and pause button         | A claim, legible text, a task requiring concentration              |
 | `mode="manual"`     | A film, interview, lesson or listening experience, even at the top of a page | Pure decoration                                                    |
+| `id`                | A stable name for comments when the player moves or its label changes        | Carrying timestamps over to a different recording                  |
 | `from`              | A complete Screencast web package with a poster and optional tracks          | A ready file on its own, which takes `src`                         |
 | `sources`           | Alternate encodings of the same recording for directory output               | One HTML file embeds only one encoding                             |
 | `chapters`          | A list of places to jump to                                                  | A substitute for dialogue                                          |
@@ -514,6 +516,7 @@ The parts an agent most often gets wrong:
 | `findings`            | `finding{severity location}` with `blocking`, `major`, `minor` or `note`                                                                                                                                          | `location` names the file and line the finding is about                             |
 | `question`            | `kind` (`bucket`, `item-single`, `item-multi`, `single`, `order`, `number`, `text`) and `prompt`; `min`, `max`, `step` on a `number` question; answers go into `bucket`, `option`, `item{note meta href comment}` | `comment` lets the reader explain a choice; `href` points at the thing being ranked |
 | `compare`             | `before`, `after` images of the same frame                                                                                                                                                                        | Two states of one screen, not two different screens                                 |
+| `strip`               | `id`, `title` and `src` for a frame sequence, optional `compare` for another cut and `video` for the current full recording                                                                                       | Synchronize video only with an exact film clock                                     |
 | `diagram`             | Flow `layout` accepts `auto`, `down`, `right` or `orthogonal`                                                                                                                                                     | `down` on a long chain that must read on a phone                                    |
 | `actions`             | `action{href kind}` with `kind` `primary` (default), `secondary` or `quiet`; `placement` `auto`, `edge`, `inline` or `bottom`                                                                                     | One primary action; the rest are links                                              |
 | `modal`, `popover`    | `trigger` — the words that open it                                                                                                                                                                                | The trigger says what opens, not «more»                                             |

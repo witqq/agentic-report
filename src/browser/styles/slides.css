@@ -32,11 +32,6 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  /* Слайд занимает экран сам: волосяная линия между главами документа у слайда лишняя. */
-  :root[data-layout='slides'] .report-content article > section[data-slide] {
-    border-top: 0;
-  }
-
   /* Широкое содержимое слайда — схема, таблица, код — прокручивается в своей рамке, а не весь слайд. */
   :root[data-layout='slides'] article > section[data-slide] > * {
     width: min(100%, 68rem);
@@ -66,6 +61,11 @@
     min-block-size: 0;
     padding: clamp(1.25rem, 4vw, 4rem) clamp(1rem, 6vw, 6rem) 5rem;
     background: var(--color-bg);
+  }
+
+  /* Слайд занимает экран сам: волосяная линия между главами документа у слайда лишняя. */
+  :root[data-layout='slides'] .report-content article > section[data-slide] {
+    border-top: 0;
   }
 
   :root[data-slides-active] article > section[data-slide][data-slide-current],

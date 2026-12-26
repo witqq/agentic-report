@@ -1,0 +1,143 @@
+/*! agentic-report style: strip */
+@layer components {
+  .semantic-strip {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    align-items: start;
+    max-width: 100%;
+    margin: calc(1.5rem * var(--space-factor)) 0;
+    overflow-wrap: anywhere;
+    text-align: start;
+  }
+  .semantic-strip:has(> [data-strip-side='previous']) {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(18rem, 50% - 0.5rem)), 1fr));
+  }
+
+  .semantic-strip > :is(figcaption, .semantic-video, [data-strip-video]) {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+
+  .semantic-strip > figcaption {
+    color: var(--color-heading);
+    font-size: var(--text-lg);
+    font-weight: var(--weight-medium);
+  }
+
+  .semantic-strip > .semantic-video {
+    justify-self: center;
+    min-width: 0;
+  }
+
+  [data-strip-video]:empty {
+    display: none;
+  }
+
+  [data-strip-side] {
+    min-width: 0;
+  }
+
+  [data-strip-frame] {
+    width: 100%;
+    max-height: 58svh;
+    margin: 0;
+    object-fit: contain;
+    break-after: avoid;
+  }
+
+  [data-strip-label] {
+    display: block;
+    margin: 0.3rem 0 1rem;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    break-before: avoid;
+  }
+
+  .strip-header,
+  .strip-nav,
+  .strip-fields {
+    display: flex;
+    gap: 0.65rem;
+    align-items: center;
+  }
+
+  .strip-header {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    margin-bottom: 0.6rem;
+  }
+
+  .strip-controls {
+    display: grid;
+    gap: 0.6rem;
+    margin-top: 0.6rem;
+  }
+
+  .strip-nav .ui-range {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .strip-fields {
+    flex-wrap: wrap;
+    align-items: start;
+  }
+
+  .strip-fields > .ui-field-group {
+    flex: 1 1 8rem;
+  }
+
+  .strip-fields select {
+    min-width: 0;
+    text-overflow: ellipsis;
+  }
+
+  @media screen {
+    [data-strip-side][data-strip-state] {
+      border-top: 2px solid var(--color-border);
+      padding-top: 0.65rem;
+    }
+
+    [data-strip-side]:has([data-strip-pick][aria-pressed='true']) {
+      border-color: var(--color-accent);
+    }
+
+    [data-strip-pick][aria-pressed='true']::before {
+      content: '✓';
+    }
+
+    [data-strip-state] > [data-strip-frame]:not([data-strip-selected]),
+    [data-strip-state] > [data-strip-label] {
+      display: none;
+    }
+  }
+
+  @media print {
+    .semantic-strip {
+      display: block;
+      break-inside: auto;
+    }
+
+    .strip-header,
+    .strip-controls,
+    [data-strip-video],
+    .semantic-strip > .semantic-video {
+      display: none;
+    }
+
+    [data-strip-frame] {
+      max-height: 40vh;
+    }
+  }
+}
+
+/* Frame review always needs the original edges, including inside a cropped hero. */
+@layer contexts {
+  .semantic-strip :is(img[data-strip-frame], video) {
+    height: auto;
+    aspect-ratio: auto;
+    object-fit: contain;
+    object-position: center;
+  }
+}

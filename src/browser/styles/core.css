@@ -389,6 +389,7 @@
     padding-left: 0.75rem;
   }
 
+  /* biome-ignore lint/style/noDescendingSpecificity: navigation links are separate from attribution links */
   [data-navigation] a {
     position: relative;
     display: block;
@@ -826,28 +827,6 @@
     transform: translateY(var(--motion-reveal-translation));
   }
 
-  /* Section anchors stay geometrically stable while their contents reveal. */
-  .semantic-section[data-reveal-motion]:not([data-transition='stagger']) {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
-
-  .semantic-section[data-reveal-motion]:not([data-transition='stagger']) > * {
-    transition:
-      opacity calc(var(--motion-reveal-duration) * var(--motion-pace, 1))
-        var(--motion-ease, ease-out),
-      transform calc(var(--motion-reveal-duration) * var(--motion-pace, 1))
-        var(--motion-ease, ease-out);
-  }
-
-  /* Содержимое прячется уже по data-reveal-pending, до того как runtime включит переход атрибутом
-   data-reveal-motion: иначе включение перехода запускает видимое угасание с полной непрозрачности. */
-  .semantic-section[data-reveal-pending]:not([data-transition='stagger']) > * {
-    opacity: 0;
-    transform: translateY(var(--motion-reveal-translation));
-  }
-
   [data-transition='stagger'][data-reveal-motion] {
     transition: none;
   }
@@ -867,6 +846,28 @@
   }
 
   [data-transition='stagger'][data-reveal-pending] > * {
+    opacity: 0;
+    transform: translateY(var(--motion-reveal-translation));
+  }
+
+  /* Section anchors stay geometrically stable while their contents reveal. */
+  .semantic-section[data-reveal-motion]:not([data-transition='stagger']) {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .semantic-section[data-reveal-motion]:not([data-transition='stagger']) > * {
+    transition:
+      opacity calc(var(--motion-reveal-duration) * var(--motion-pace, 1))
+        var(--motion-ease, ease-out),
+      transform calc(var(--motion-reveal-duration) * var(--motion-pace, 1))
+        var(--motion-ease, ease-out);
+  }
+
+  /* Содержимое прячется уже по data-reveal-pending, до того как runtime включит переход атрибутом
+   data-reveal-motion: иначе включение перехода запускает видимое угасание с полной непрозрачности. */
+  .semantic-section[data-reveal-pending]:not([data-transition='stagger']) > * {
     opacity: 0;
     transform: translateY(var(--motion-reveal-translation));
   }
@@ -1208,6 +1209,7 @@
    * table sizes itself the same way inside its frame (the table rules below). On a phone the block bleeds to
    * the screen edges instead (the phone gutter rules).
    */
+  /* biome-ignore lint/style/noDescendingSpecificity: the reading measure is independent of the Cyrillic display weight */
   body {
     --prose-measure: var(--reading-measure);
   }
@@ -1238,6 +1240,15 @@
     font-family: var(--font-author-code, var(--font-code));
     font-size: 0.88em;
     font-variant-ligatures: none;
+  }
+
+  /*
+   * Code breaks only between the parts of a path or identifier: the compiler puts a break opportunity after
+   * each `/ . _ - : ( ,`, and code does not take the page's break-anywhere rule, which would split a word
+   * mid-letter. A part longer than the line still breaks rather than overflow.
+   */
+  code {
+    overflow-wrap: break-word;
   }
 
   :not(pre) > code {
@@ -1295,15 +1306,6 @@
    of shrinking below the smallest readable size. */
   :is(th, .ui-label) code {
     font-size: var(--text-label);
-  }
-
-  /*
-   * Code breaks only between the parts of a path or identifier: the compiler puts a break opportunity after
-   * each `/ . _ - : ( ,`, and code does not take the page's break-anywhere rule, which would split a word
-   * mid-letter. A part longer than the line still breaks rather than overflow.
-   */
-  code {
-    overflow-wrap: break-word;
   }
 
   /* Where the track holds every code value of the table whole (the compiler's estimate, in rem), paths and
@@ -1494,6 +1496,7 @@
     counter-increment: in-flow-section;
   }
 
+  /* biome-ignore lint/style/noDescendingSpecificity: inline contents and attribution use separate links */
   .semantic-contents a {
     display: flex;
     min-height: 100%;
@@ -1534,6 +1537,7 @@
     padding-block: calc(2rem * var(--space-factor));
   }
 
+  /* biome-ignore lint/style/noDescendingSpecificity: section width and margins are independent of reveal transforms */
   .semantic-section > * {
     max-width: min(100%, var(--section-measure, var(--content-width)));
     margin-inline: 0;
@@ -1543,12 +1547,6 @@
    wide-block rule), so a paragraph in a standard section does not run the width of a wide screen. */
   .semantic-section > :is(p, ul, ol, dl, blockquote, h3, h4, h5, h6) {
     max-width: min(100%, var(--reading-measure), var(--section-measure, var(--content-width)));
-  }
-
-  /* A disclosure follows the prose axis, including its rules and close/open affordance. Wide children
-   * retain the composed column's overhang below instead of widening the whole text container. */
-  .semantic-section[data-composition='flow'] > .semantic-disclosure {
-    max-width: min(100%, var(--prose-measure), var(--section-measure, var(--content-width)));
   }
 
   /* The lead is a paragraph in a larger size: the reading measure in its own `ch` would carry it past the
@@ -2133,7 +2131,9 @@
     column-gap: clamp(2rem, 7vw, 7rem);
   }
 
+  /* biome-ignore lint/style/noDescendingSpecificity: split assigns grid columns independently of the reveal transition */
   .semantic-section[data-composition='split'] > *,
+  /* biome-ignore lint/style/noDescendingSpecificity: stage assigns grid columns independently of the reveal transition */
   .semantic-section[data-composition='stage'] > * {
     grid-column: 1 / -1;
   }
@@ -2432,11 +2432,6 @@
     text-align: center;
   }
 
-  .semantic-section[data-align='center'] > .semantic-actions:not([data-section-opening]) {
-    justify-content: center;
-    margin-inline: auto;
-  }
-
   /* A toned section uses the same inset as a decorated one, so every band starts its content at one left
    edge whatever draws it. */
   .semantic-section[data-tone='soft'],
@@ -2489,6 +2484,11 @@
     align-items: center;
     gap: 0.7rem;
     margin-block: calc(1.5rem * var(--space-factor));
+  }
+
+  .semantic-section[data-align='center'] > .semantic-actions:not([data-section-opening]) {
+    justify-content: center;
+    margin-inline: auto;
   }
 
   /* The edge is the end of the text column the group follows, not of the widest track. */
@@ -2826,6 +2826,7 @@
     font-size: var(--text-sm);
   }
 
+  /* biome-ignore lint/style/noDescendingSpecificity: transcript paragraphs are nested inside the figure, outside the section’s direct paragraphs */
   .visualization-transcript p,
   .visualization-transcript ul,
   .visualization-transcript ol {
@@ -2890,6 +2891,7 @@
     margin-bottom: 0;
   }
 
+  /* biome-ignore lint/style/noDescendingSpecificity: timeline spacing is independent of section reveal effects */
   .visualization-timeline-title + * {
     margin-top: 0;
   }
@@ -3007,6 +3009,7 @@
     text-align: end;
   }
 
+  /* biome-ignore lint/style/noDescendingSpecificity: message spacing is independent of section reveal effects */
   .semantic-message-body > * {
     margin-block: 0;
   }
@@ -3083,6 +3086,7 @@
     content: '';
   }
 
+  /* biome-ignore lint/style/noDescendingSpecificity: the theme adds a left edge without overriding stack positioning or the layers border reset */
   :root[data-theme-components='edged'] .semantic-card {
     border-left: 2px solid var(--callout-signal, var(--color-accent));
   }
@@ -3131,6 +3135,12 @@
 
   .semantic-disclosure + .semantic-disclosure {
     margin-top: calc(-1.5rem * var(--space-factor) - 1px);
+  }
+
+  /* A disclosure follows the prose axis, including its rules and close/open affordance. Wide children
+   * retain the composed column's overhang below instead of widening the whole text container. */
+  .semantic-section[data-composition='flow'] > .semantic-disclosure {
+    max-width: min(100%, var(--prose-measure), var(--section-measure, var(--content-width)));
   }
 
   /* Only the prose of an open disclosure keeps the reading measure: its code, tables and pictures take the
@@ -3399,14 +3409,6 @@
     margin-inline: auto;
   }
 
-  :root[data-layout='landing']:not([data-theme-landing='ledger'])
-    .report-content
-    article
-    > :is(h1, h1 + p)
-    + .semantic-actions:is([data-placement='auto'], [data-placement='inline']) {
-    justify-content: center;
-  }
-
   /* Начало лендинга у начального края: заголовок, вступление и действия выровнены по тексту страницы. */
   :root[data-layout='landing'][data-opening='start'] .report-content article > :is(h1, h1 + p) {
     margin-inline: 0;
@@ -3422,6 +3424,14 @@
     margin-inline: 0;
   }
 
+  :root[data-layout='landing']:not([data-theme-landing='ledger'])
+    .report-content
+    article
+    > :is(h1, h1 + p)
+    + .semantic-actions:is([data-placement='auto'], [data-placement='inline']) {
+    justify-content: center;
+  }
+
   /*
  * Первый экран с продуктом: заголовок, вступление и действия слева, сама секция — результат, код рядом
  * с результатом, схема или ролик — справа. На узком экране секция идёт сразу под вступлением.
@@ -3433,6 +3443,7 @@
     margin-block: 0 var(--section-rhythm);
   }
 
+  /* biome-ignore lint/style/noDescendingSpecificity: the opening title sits inside the copy column, outside the article’s direct headings */
   .page-opening-copy > h1 {
     max-width: var(--heading-measure, 14ch);
     margin: 0 0 0.4em;
@@ -3445,6 +3456,7 @@
     text-align: start;
   }
 
+  /* biome-ignore lint/style/noDescendingSpecificity: the copy column has its own introduction separate from the article lead */
   .page-opening-copy > h1 + p {
     max-width: 36rem;
     margin: 0 0 1.25rem;
@@ -3452,15 +3464,18 @@
     font-size: clamp(1.08rem, 1.6vw, 1.3rem);
   }
 
+  /* biome-ignore lint/style/noDescendingSpecificity: these actions belong to the copy column, outside the article’s direct actions */
   .page-opening-copy > .semantic-actions {
     justify-content: flex-start;
     margin-inline: 0;
   }
 
+  /* biome-ignore lint/style/noDescendingSpecificity: the opening section sits inside the opening grid, outside the article’s sibling sections */
   .page-opening > .semantic-section {
     margin: 0;
   }
 
+  /* biome-ignore lint/style/noDescendingSpecificity: title typography is independent of the gallery grid placement */
   .page-opening > .semantic-section > .semantic-section-title {
     margin-bottom: 0.6rem;
     color: var(--color-text-muted);
@@ -3484,6 +3499,7 @@
     }
   }
 
+  /* biome-ignore lint/style/noDescendingSpecificity: the theme rule and type are independent of the gallery grid placement */
   :root[data-theme-section-title='rule'] .semantic-section-title {
     border-bottom: 1px solid var(--color-border-strong);
     padding-bottom: 0.45em;
@@ -3572,6 +3588,7 @@
     border-bottom: 1px solid var(--color-border);
     padding: 0.75rem 1rem;
   }
+  /* biome-ignore lint/style/noDescendingSpecificity: the navigation dialog header is separate from the landing introduction */
   :root[data-nav-mode='dialog'] .nav-dialog-header p {
     margin: 0;
   }
@@ -3600,8 +3617,8 @@
   }
 
   /* Без рантайма навигация лендинга не встаёт над первым экраном: её рамка скрыта и на широком экране. */
-  :root[data-layout='landing']:not([data-theme-landing='ledger']) .sidebar,
-  :root[data-nav-mode='dialog'] .sidebar {
+  :root[data-nav-mode='dialog'] .sidebar,
+  :root[data-layout='landing']:not([data-theme-landing='ledger']) .sidebar {
     display: none;
   }
 
@@ -3761,11 +3778,13 @@
     --role-inverse-fg: var(--color-bg);
   }
 
+  /* biome-ignore lint/style/noDescendingSpecificity: page colors are independent of the Cyrillic display weight */
   body {
     background-color: var(--role-page-bg);
     color: var(--role-page-fg);
   }
 
+  /* biome-ignore lint/style/noDescendingSpecificity: the section foreground is independent of the chapter separator */
   .semantic-section {
     color: var(--role-section-fg);
   }
@@ -4043,6 +4062,7 @@
     margin: calc(1.5rem * var(--space-factor)) 0;
   }
 
+  /* biome-ignore lint/style/noDescendingSpecificity: comparison geometry is independent of the vivid filter and shadow */
   .compare-stage img {
     -webkit-touch-callout: none;
     -webkit-user-drag: none;
@@ -4054,6 +4074,7 @@
     border-radius: 0;
   }
 
+  /* biome-ignore lint/style/noDescendingSpecificity: the after image fills its frame regardless of the theme filter */
   .compare-after img {
     width: 100%;
     height: 100%;
@@ -4125,6 +4146,7 @@
   }
 
   .demo-stage,
+  /* biome-ignore lint/style/noDescendingSpecificity: demo children are separate from numbered navigation links */
   .demo-stage > * {
     min-width: 0;
     max-width: 100%;
@@ -4150,7 +4172,9 @@
     user-select: none;
   }
 
+  /* biome-ignore lint/style/noDescendingSpecificity: the spotlight stage sets image dimensions independently of the vivid filter */
   .spotlight-stage > img,
+  /* biome-ignore lint/style/noDescendingSpecificity: the loupe sizes its copy independently of the vivid filter */
   .spotlight-loupe > img {
     display: block;
     width: 100%;
@@ -4160,6 +4184,7 @@
     border-radius: 0;
   }
 
+  /* biome-ignore lint/style/noDescendingSpecificity: loupe positioning and zoom do not change the theme filter */
   .spotlight-loupe > img {
     position: absolute;
     inset: 0;
@@ -4210,11 +4235,13 @@
     margin-inline-start: auto;
   }
 
+  /* biome-ignore lint/style/noDescendingSpecificity: the frame wraps its own media paragraph, separate from the article lead */
   .browser-frame > p {
     width: 100%;
     margin: 0;
   }
 
+  /* biome-ignore lint/style/noDescendingSpecificity: frame geometry is independent of the vivid filter and shadow */
   .browser-frame img {
     display: block;
     width: 100%;
@@ -4309,6 +4336,7 @@
   /* Поле заголовка тянется на высоту рамы, дорожка поднята на столько же: вёрстка та же, а липкий
      заголовок отпускается в тот миг, что рама, и не ложится поверх уходящей сцены. */
 
+  /* biome-ignore lint/style/noDescendingSpecificity: scene segments are separate from numbered navigation items */
   .scene-segments > li {
     --segment-fill: 0;
 
@@ -4422,14 +4450,14 @@
  * вместе с ним — карточка-станция получает линию акцента. Без движения, при `motion: none` и в печати
  * все потребители горят: рантайм не ставит `data-page-states`.
  */
-  :root[data-page-states] [data-when]:not([data-state-on]) {
-    opacity: 0.45;
-  }
-
   :root[data-page-states] [data-when] {
     transition:
       opacity calc(var(--duration-text) * var(--motion-pace, 1)) var(--ease-text),
       border-color calc(var(--duration-text) * var(--motion-pace, 1)) var(--ease-text);
+  }
+
+  :root[data-page-states] [data-when]:not([data-state-on]) {
+    opacity: 0.45;
   }
 
   /*

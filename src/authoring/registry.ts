@@ -379,6 +379,7 @@ export const authoringRegistry = {
     },
     resources: [
       'local images',
+      'local Screencast frame-strip/1 JSON and adjacent PNG frames',
       'local video and web packages',
       'WebVTT chapters and captions',
       'downloadable local assets',
@@ -627,7 +628,8 @@ export const authoringRegistry = {
     },
     {
       id: 'review',
-      description: 'Resolve a versioned review artifact to current Markdown source locations.',
+      description:
+        'Resolve a versioned review artifact to current source locations, media and composition states.',
     },
   ],
   commands: [

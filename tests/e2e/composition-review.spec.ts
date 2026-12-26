@@ -6,7 +6,11 @@ import { buildReport } from '../../dist/node/index.js';
 import type { ReviewArtifact } from '../../src/review/contract.js';
 import { expect, test } from './fixtures.js';
 
-async function open(page: Page, name: string): Promise<void> {
+async function open(
+  page: Page,
+  name: string,
+  after = 'An ordinary paragraph after the scene.',
+): Promise<void> {
   const root = path.resolve('test-results/composition-review', name);
   await mkdir(root, { recursive: true });
   const input = path.join(root, 'report.md');
@@ -34,7 +38,7 @@ Inherited value.
 ::cue{at="3" action="copy" target="source" to="result"}
 ::::
 
-An ordinary paragraph after the scene.
+${after}
 `,
   );
   await buildReport({ input, output });
@@ -54,6 +58,93 @@ async function exportReview(page: Page): Promise<Buffer> {
   const chunks: Buffer[] = [];
   for await (const chunk of stream) chunks.push(Buffer.from(chunk));
   return Buffer.concat(chunks);
+}
+
+for (const [kind, selector] of [
+  ['quote', '.report-content article > p:first-of-type'],
+  ['region', '[data-composition-object="result"] [data-composition-content] p'],
+] as const) {
+  // Reselecting first used to fork the thread. The old row then showed only the new messages.
+  test(`a prior ${kind} keeps its thread through reselection and list replies in either order`, async ({
+    page,
+  }, info) => {
+    const choose = async () => {
+      await page.locator(selector).scrollIntoViewIfNeeded();
+      await page.locator(selector).evaluate((element) => {
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+      });
+      await page.locator('[data-review-selection-action]').click();
+    };
+    const reply = async (message: string) => {
+      await page.locator('[data-review-message]').fill(message);
+      await page.locator('[data-review-add-message]').click();
+      await page.locator('[data-review-popover-close]').click();
+    };
+    const load = async (buffer: Buffer) => {
+      await page.locator('[data-review-toggle]').click();
+      await page
+        .locator('[data-review-import]')
+        .setInputFiles({ name: 'review.json', mimeType: 'application/json', buffer });
+    };
+    const name = `${info.project.name}-prior-${kind}`;
+    await open(page, name);
+    await choose();
+    await reply('Original');
+    const bytes = await exportReview(page);
+    const original = JSON.parse(bytes.toString('utf8')) as ReviewArtifact;
+    await open(page, name + '-edited', 'Only this paragraph changed.');
+    const messages = page.locator('[data-review-thread-messages] li p');
+    const old = page.locator('[data-review-prior-open]');
+    const current = page.locator('[data-review-thread-open]');
+    let split: Buffer | undefined;
+    for (const first of ['selection', 'list'] as const) {
+      await load(bytes);
+      await expect(old).toHaveCount(1);
+      if (first === 'selection') {
+        await page.locator('[data-review-close]').click();
+        await choose();
+      } else await old.click();
+      await expect(messages).toHaveText(['Original']);
+      await reply('First reply');
+      if (first === 'selection') {
+        await page.locator('[data-review-toggle]').click();
+        await expect(old).toHaveCount(0);
+        await current.click();
+      } else await choose();
+      await expect(messages).toHaveText(['Original', 'First reply']);
+      await reply('Second reply');
+      const result = JSON.parse((await exportReview(page)).toString('utf8')) as ReviewArtifact;
+      expect(result.threads).toHaveLength(1);
+      const thread = result.threads[0];
+      expect(thread?.id).toBe(original.threads[0]?.id);
+      expect(thread?.segments).toHaveLength(2);
+      expect(thread?.segments[0]).toEqual(original.threads[0]?.segments[0]);
+      expect(thread?.segments[1]?.messages.map((m) => m.message)).toEqual([
+        'First reply',
+        'Second reply',
+      ]);
+      split = Buffer.from(
+        JSON.stringify({
+          ...result,
+          threads: [...original.threads, { id: 'separate', segments: [thread?.segments[1]] }],
+        }),
+      );
+      await page.reload();
+    }
+    // A file may already contain two threads for the same mapped subject.
+    // Keep the old row readable and prevent it from addressing the other one.
+    if (!split) throw new Error('Missing split review fixture.');
+    await load(split);
+    await expect(page.locator('[data-review-prior-list]')).toContainText('ambiguous');
+    await expect(page.locator('[data-review-prior-list]')).toContainText('Original');
+    await expect(old).toHaveCount(0);
+    await current.click();
+    await expect(messages).toHaveText(['First reply', 'Second reply']);
+  });
 }
 
 // A syntactically valid current-frame quote is not a portable source anchor. This creates notes
@@ -121,6 +212,48 @@ test('selected changed and copied values export stable region discussions across
     await page.locator('[data-review-popover-close]').click();
     if ((await page.locator('[data-review-dialog]').getAttribute('open')) === null)
       await page.locator('[data-review-toggle]').click();
+  }
+});
+
+// A note made with the state control must restore that state, even if a later
+// note concerns the same object. Selecting text still discusses the whole region.
+test('two state notes on one object restore different values after export and backward seeking', async ({
+  page,
+}, info) => {
+  await open(page, `${info.project.name}-states`);
+  const result = page.locator('[data-composition-object="result"]');
+  for (const [time, message] of [
+    [0, 'Check initial'],
+    [2, 'Check replacement'],
+  ] as const) {
+    await page.evaluate((at) => window.__clock?.seek(at), time);
+    await result.locator('[data-review-media="object"]').click();
+    await page.locator('[data-review-message]').fill(message);
+    await page.locator('[data-review-add-message]').click();
+    await page.locator('[data-review-popover-close]').click();
+  }
+  const bytes = await exportReview(page);
+  const artifact = JSON.parse(bytes.toString('utf8')) as ReviewArtifact;
+  expect(artifact.threads.map((t) => t.segments[0]?.media)).toEqual([
+    { object: 'result', time: 0 },
+    { object: 'result', time: 2 },
+  ]);
+  await page.reload();
+  await page.evaluate(() => window.__clock?.seek(4));
+  await page.locator('[data-review-toggle]').click();
+  await page
+    .locator('[data-review-import]')
+    .setInputFiles({ name: 'states.json', mimeType: 'application/json', buffer: bytes });
+  for (const [index, text, message] of [
+    [1, 'Changed value', 'Check replacement'],
+    [0, 'Inherited value.', 'Check initial'],
+  ] as const) {
+    await page.locator('[data-review-thread-open]').nth(index).click();
+    await expect(result.locator('[data-composition-content] p')).toHaveText(text);
+    await expect(page.locator('[data-review-thread-messages] li')).toHaveCount(1);
+    await expect(page.locator('[data-review-thread-messages]')).toContainText(message);
+    await page.locator('[data-review-popover-close]').click();
+    await page.locator('[data-review-toggle]').click();
   }
 });
 

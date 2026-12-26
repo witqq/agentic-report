@@ -325,7 +325,7 @@ Use an existing permitted clip if it answers the question. The page also works o
 ```markdown
 ::video{from="assets/exhibition" mode="background" caption="The courtyard after dark."}
 
-::video{src="assets/guide.mp4" mode="manual" poster="assets/hall.jpg" captions="assets/guide.vtt" chapters="assets/stops.vtt" caption="The curator explains why the glass changes colour."}
+::video{id="tour" src="assets/guide.mp4" mode="manual" poster="assets/hall.jpg" captions="assets/guide.vtt" chapters="assets/stops.vtt" caption="The curator explains why the glass changes colour."}
 ```
 
 Use chapters for two moments in the same recording and tabs for independent material. Leaving a tab or hiding a slide pauses its manual videos. Returning keeps the position until the reader presses play. For a clip with `expand="true"`, closing the large player brings the chosen time back to the inline player.
@@ -339,6 +339,36 @@ Choose a late chapter from below the player. Playback starts there and the page 
 [Video modes](vocabulary-use.md#video) explain playback. If a package exceeds `output.maxInlineBytes`, use `--format directory` and deliver the whole directory. A single HTML file carries one encoding. Directory output keeps the alternatives.
 
 `topbar: false` gives a page without the bar or its scheme and language switches. Anchors and motion still work. Do not combine it with `review` or `themeSwitcher`, whose controls require the bar.
+
+## Compare cuts by event
+
+Use `compare` to slide between two aligned pictures. For an ordered set of samples, use `strip`. A reader can examine one cut, compare two cuts or follow a recording. To hear the mix or judge continuous motion and transitions, play the film. Describe the important change in prose for readers who skip the images.
+
+Run `agentic-report examples --id directed-first-edit --json`. Copy the example folder and work in the copy. The `review.md` companion includes the [interactive composition](directed-scenes.md#film-the-same-composition) from `report.md#sequence` and this line.
+
+```text
+::strip{id="edit" title="The first edit" src="samples.json" compare="prior.json"}
+```
+
+Run `agentic-report build review.md --output review.html`. Open the page offline. Advance to **copy** in **Current** and select `first-edit.shape` under **Object**. The layout still owns its original effects. Check the same action at 3.4 seconds in the current cut and 1.6 in the previous one. Both times are estimates. Use **Open** to inspect small text, zoom and drag to see the edges. Escape returns focus to the button.
+
+### Supply the samples
+
+Put the `frame-strip/1` JSON and its matching PNG folder under the page source root, for example `samples.json` and `samples-frames/`. Keep the producer's filenames. Report reads only the adjacent frames, even when the manifest lists absolute capture paths. The contact sheet alone cannot supply the controls. No Screencast installation is needed to read an export.
+
+Give `strip` a stable `id`, a descriptive `title` and the current manifest in `src`. Add `compare` for a second manifest with its own frames. Either side can drive the pair. Use the sample slider with the arrow keys. Choose **Current** or **Previous** before commenting.
+
+- A named event matches by scene, kind and ID. Report finds the nearest active sample at the same fraction through that event. For overlapping events choose the intended one under **Event**. A caption sharing an ID with a voice normally follows that voice. For beats and sounds, Report uses only IDs marked `named: true` by Screencast. Name them before capture to follow them across edits.
+- **Frame only** requires the same scene, frame number and scene time. Use it for a fixed frame. An optional object must occur exactly once in the matched sample. A missing event or object leaves no match. Duplicate names or equally close samples can give several matches. Check the IDs or sample more densely around the action.
+- **Scene** counts seconds from the scene's start. **Film** includes preceding scenes, even for a window starting halfway through the film. **Clip**, when present, estimates the position in the original footage. A sample cannot establish what happened between captures.
+
+For synchronized playback add `video="cut.mp4"` to `strip` only for the same full current recording. The current JSON must have `timebase: "film"` and `estimated: false`. For `INVALID_STRIP_VIDEO`, omit `video` or resample with final timings and without `--scene`. A duration difference of more than one frame disables sync. Equal duration alone cannot confirm the cut. Use a separate [manual player](#place-a-package-or-an-existing-file) for chapters, timed captions or notes at arbitrary seconds.
+
+Selecting a sample pauses the player and seeks to its current counterpart when available. During playback and backward seeks, the latest sample holds only within its scene and sampled window. Gaps and overlapping scenes can leave the view empty or ambiguous. Verify the pair in both directions, including on a phone with reduced motion. The two versions can stack. Print includes every sample on both sides.
+
+For `INVALID_FRAME_STRIP`, check the named field or restore both JSON and PNGs from one export. Report checks clocks, dimensions and digests. Use ordinary PNG files without symbolic links. Per side allow up to 4 MiB of JSON, 500 frames, 5,000 cues and 128 MiB of PNGs. Each frame allows 32 MiB, 8,192 pixels per dimension, 128 active cues and 128 objects. Sample a shorter window if necessary. A directory build helps with the page's inline size limit. The strip limits still apply.
+
+Keep raw manifests and labelled sheets private. They may contain local paths and hidden dialogue. Report uses the samples, clocks and identifiers for the viewer. Inspect the actual pixels, identifiers, audio and comments before sharing.
 
 ## Make a presentation
 
@@ -460,13 +490,19 @@ tells the user how the answers come back ([`process.md`](process.md#hand-over)).
 
 ### Review the page with a human
 
-Use Review Workspace for local selected-text discussion; it ships only with `review: true` in the
-frontmatter or when a prior sidecar is passed through `--review`. A reader selects text, chooses **Create
-note**, and writes in the anchored thread; the topbar **Review** action lists, imports, and exports threads
-as a deterministic `review.json` (version 3 for a single-language page, version 4 with the active locale for
-a multilingual one). Use only the format for this page. Export fresh feedback if the version differs. For a follow-up build, pass the prior artifact with `build --review review.json`;
-stale bindings stay as prior revision segments. Never imply an account or signature, and never rewrite the
-Markdown from a review file. A report may contain at most 5,000 reviewable targets.
+Set `review: true` in frontmatter or supply a prior review with `--review`. Keep the top bar. Use distinct slide and section IDs around repeated passages so a note can return to the correct use.
+
+| What needs discussion     | Where to start                                                                                                                                                                                                             |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Words in ordinary prose   | Select the passage and choose **Create note**.                                                                                                                                                                             |
+| One picture               | Put a Markdown image alone in a paragraph with useful alt text. Choose **Comment**. The note follows the image reference, so check the pixels again if the file changes in place.                                          |
+| A moment in a recording   | Give `::video` a stable `id` and choose **Comment** at the desired time. The player pauses. Replacing an encoding can invalidate the time even when the ID stays the same.                                                 |
+| A changing object or slot | Choose **Comment** on the region at the desired step. This records its local time and address. Changing the cue schedule can invalidate the state. Selecting text inside the region discusses the region as a whole.       |
+| One sampled moment        | Choose the side, sample, event and optional object on the [strip](#compare-cuts-by-event). **Comment** records the selected sample's time even if the player has advanced. Resolve an unclear selection before commenting. |
+
+Write the message and choose **Add message**. You can comment during a full-screen presentation. Close the editor to return to the slide. Use **Review** to revisit a thread. Choosing a matched entry reveals its slide, tab, switch panel, dialog or popover before returning to the recorded moment.
+
+Before closing the tab, choose **Export review.json** and [check the notes against the next edition](process.md#return-to-a-comment-after-an-edit). Comments stay local. A report supports up to 5,000 reviewable targets and a 750,000-byte target manifest including strip data. If needed, reduce the sample window or split the material.
 
 ### Show what changed since the previous edition
 

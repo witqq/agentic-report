@@ -18,7 +18,7 @@ import { asUiButton } from '../ui.js';
 import type { PackageStrings } from '../../localization.js';
 
 export interface ReportCompositionControl {
-  bind(resolve: (anchor: string) => number, id?: string): void;
+  bind(resolve: (anchor: string) => number, id?: string, whole?: boolean): void;
   anchors(id?: string): string[];
 }
 declare global {
@@ -264,6 +264,7 @@ function installComposition(
     };
     const rect = (id: string) => rectOf(required(objects.get(id)));
     let paused: number | undefined;
+    let displayed = 0;
     const render = (time: number): void => {
       const staticFrame = still.matches || printing.matches;
       stage.style.transform = '';
@@ -274,14 +275,11 @@ function installComposition(
       reserveGutters();
       reserveSlots();
       reserveNotes();
-      const frame = compositionFrame(
-        [...objects.keys()],
-        cues,
+      displayed =
         printing.matches || (still.matches && paused === undefined)
           ? Number.POSITIVE_INFINITY
-          : (paused ?? time),
-        resolve,
-      );
+          : (paused ?? time);
+      const frame = compositionFrame([...objects.keys()], cues, displayed, resolve);
       const hasFocus = [...frame.objects.values()].some((o) => o.focus);
       for (const [id, state] of frame.objects) {
         const node = required(objects.get(id));
@@ -821,6 +819,24 @@ function installComposition(
       paused = at;
       runner.start();
     };
+    // A discussion follows this scene's local clock, including deliberate step
+    // changes. Do not seek other compositions or override a recording clock.
+    const review = (event: Event) => {
+      if (
+        !(event instanceof CustomEvent) ||
+        clock.mode === 'external' ||
+        resolve !== compositionTime
+      )
+        return;
+      const address = event.detail as { time?: number };
+      const capture = address.time === undefined;
+      const at = address.time ?? Math.min(displayed, total());
+      if (!Number.isFinite(at) || at < 0 || at > total()) return;
+      if (!capture || clock.mode === 'real') select(at);
+      address.time = at;
+      event.preventDefault();
+    };
+    scene.addEventListener('agentic-report:review-state', review);
     previous.onclick = () => select(stops[step - 1]);
     next.onclick = () => select(stops[step + 1]);
     play.onclick = () => {
@@ -860,6 +876,8 @@ function installComposition(
         runner.start();
       },
       destroy() {
+        delete scene.dataset.compositionFilming;
+        scene.removeEventListener('agentic-report:review-state', review);
         controls.remove();
         paused = undefined;
         render(Number.POSITIVE_INFINITY);
@@ -905,8 +923,19 @@ function installComposition(
     return selected;
   };
   const control: ReportCompositionControl = {
-    bind(resolve, id) {
-      for (const controller of selectedControllers(id)) controller.bind(resolve);
+    bind(resolve, id, whole) {
+      const selected = selectedControllers(id);
+      // Filming the whole stage excludes reading controls, even after a cue mounts new content.
+      for (const scene of scenes) {
+        scene.toggleAttribute(
+          'data-composition-filming',
+          clock.mode === 'external' &&
+            whole === true &&
+            id !== undefined &&
+            scene.dataset.compositionId === id,
+        );
+      }
+      for (const controller of selected) controller.bind(resolve);
     },
     anchors: (id) =>
       selectedControllers(id).flatMap((c) =>

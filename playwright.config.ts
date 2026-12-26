@@ -11,7 +11,7 @@ export default defineConfig({
   retries: 0,
   reporter: [
     ['list'],
-    ['json', { outputFile: 'test-results/artifacts/e2e.json' }],
+    ['json'],
     ['html', { outputFolder: 'test-results/e2e-report', open: 'never' }],
   ],
   use: {

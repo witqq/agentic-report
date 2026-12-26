@@ -332,6 +332,7 @@ describe('agent discovery contract', () => {
         'ReportManifestInput',
         'ReviewArtifact',
         'ReviewBinding',
+        'ReviewMedia',
         'ReviewMessage',
         'ReviewSelectionAnchor',
         'ReviewSelectionBoundary',

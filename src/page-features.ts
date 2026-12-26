@@ -110,7 +110,19 @@ export const PAGE_FEATURES = [
   },
   { id: 'diff', styles: ['blocks/diff.css'] },
   { id: 'findings', styles: ['blocks/findings.css'] },
-  { id: 'compare', script: 'browser/features/compare.ts', styles: ['blocks/compare.css'] },
+  { id: 'range', styles: ['browser/styles/range.css'] },
+  {
+    id: 'compare',
+    script: 'browser/features/compare.ts',
+    styles: ['blocks/compare.css'],
+    requires: ['range'],
+  },
+  {
+    id: 'strip',
+    script: 'browser/features/strip.ts',
+    styles: ['blocks/strip.css'],
+    requires: ['range', 'figure-viewer'],
+  },
   {
     id: 'demo',
     script: 'browser/features/demo.ts',

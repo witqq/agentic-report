@@ -132,7 +132,7 @@ it does not connect to Codex.
 For a living document, run the local reader from the Codex conversation writing that source:
 
 ```sh
-npx --yes agentic-report@1.2.0 serve ./my-page --human
+npx --yes agentic-report@latest serve ./my-page --human
 ```
 
 Open the printed localhost address. Select a passage and choose **Ask agent**. The reply streams into
@@ -167,6 +167,9 @@ shows complete compositions.
 
 In [Linked views](extensions/linked-views/index.html), change a parcel’s weight or the sorting rule.
 Watch the two highlighted lines as the router sends its answer back.
+
+What if a longer opening moves the action? The [comparison source](examples/directed-first-edit/review.md)
+shows how to line up two cuts of the same diagram and comment on an object in the selected frame.
 
 ::::disclosure{title="Browse all examples and their sources" open="false"}
 
@@ -228,8 +231,8 @@ the decision. Let me comment on passages, and inspect the finished page on mobil
 Use Node.js 24.18.0 or newer. The first invocation needs access to the npm registry.
 
 ```sh
-npx --yes agentic-report@1.2.0 init ./my-page --starter document --json
-npx --yes agentic-report@1.2.0 build ./my-page --output ./my-page.html --json
+npx --yes agentic-report@latest init ./my-page --starter document --json
+npx --yes agentic-report@latest build ./my-page --output ./my-page.html --json
 ```
 
 Edit `my-page/report.md` between the commands. Open the resulting HTML directly from disk; it needs no

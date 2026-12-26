@@ -16,16 +16,19 @@ Install the ready-made agent skill with:
 
 Use it for static agent-to-human handoffs where evidence, relationships, code explanations, timelines,
 visualizations, selected-text notes, or fragment-level review are clearer as a page than as a long chat
-response. A custom skill may own domain research and call the pinned agentic-report CLI as its final rendering
+response. A custom skill may own domain research and call the installed agentic-report CLI as its final rendering
 stage. With `review: true` in the frontmatter, select eligible text and choose **Create note**; an anchored popover owns the
 complete discussion and saved open/resolved ranges remain highlighted. **Review** is only a non-reflowing
-list/import/export overlay. Review Workspace exports every selected-text note and
-whole-block thread together in one local `review.json`.
+list/import/export overlay. Review Workspace exports text, block and media discussions together
+in one local `review.json`. Compare two cuts with `strip` using adjacent Screencast JSON and PNGs.
+Select an event and object, comment and export. Resolve the original `media` against the edited
+source with `agentic-report review`. Check the binding and `currentMedia` before acting.
 
 Use plain Markdown or source metadata with contractVersion 2.
 The section grammar composes arrangements, viewport rhythm, typography, local media framing, decorative
 surfaces, bounded motion, and responsive action placement from closed attributes, without author CSS or
-JavaScript. Reduced motion keeps all content visible. On narrow screens complex arrangements return to source
+JavaScript. Reduced motion shows slide steps together by default. Set `reduced="step"` on an
+`appear` for deliberate reveals without motion. On narrow screens complex arrangements return to source
 order, gallery scroll stays local, and the topbar uses accessible icon controls without widening the document.
 Start with the neutral default theme and a section recipe; recipes include coordinated motion, so override
 only the role you need. The built-in themes, layouts, recipes, directives, and commands are listed in the
@@ -52,6 +55,9 @@ locale. Single-language review export is version 3; multilingual export is versi
   extensions/linked-views/README.md,
   extensions/focus-frame/README.md, extensions/slo-budget/README.md
 - Linked views demo: extensions/linked-views/index.html
+- Compare cuts of one composition: examples/directed-first-edit/review.md
+- Filming script for the same diagram: examples/directed-first-edit/film.md
+- Reuse one Markdown passage for a talk and a reference: examples/presentation/reader.md
 - Selected-text Review Workspace demo: examples/review-workspace/index.html
 - Incident review demo: examples/incident-review/index.html
 - Vendor decision demo: examples/vendor-decision/index.html
@@ -65,8 +71,8 @@ locale. Single-language review export is version 3; multilingual export is versi
 
 Requires Node.js 24.18.0 or newer. The first npx run requires npm registry access. Start with:
 
-    npx --yes agentic-report@1.2.0 init ./my-page --starter landing --json
-    npx --yes agentic-report@1.2.0 build ./my-page --output ./my-page.html --json
+    npx --yes agentic-report@latest init ./my-page --starter landing --json
+    npx --yes agentic-report@latest build ./my-page --output ./my-page.html --json
 
 Start with your own Markdown or edit `my-page/report.md` between the two commands and open `my-page.html` through `file://`. Build validates
 the source before writing. Use snapshot --from-build with the finished file or folder and your own trusted build contentHash to avoid recompiling. Only `init --brief` creates a blank planning sheet. Full handover checks

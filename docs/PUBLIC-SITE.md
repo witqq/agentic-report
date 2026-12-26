@@ -114,9 +114,10 @@ an external mutation and must use an explicitly authorized release revision.
 
 ## Keep the skill synchronized
 
-For release `R`, update the package version, CLI runtime identity, `skills/agentic-report/SKILL.md`
-`metadata.version`, both plugin manifest versions, the Claude marketplace entry, documentation commands,
-and generated `release.json` together. Then:
+For release `R`, set the package version, `metadata.version` in `skills/agentic-report/SKILL.md`,
+both plugin manifest versions and the Claude marketplace entry together. The CLI reads the package
+version. The standalone skill uses its metadata. Check that the quickstart selects the current release
+and the generated `release.json` identifies the build.
 
 1. Pass the single pre-release gate, `pnpm verify` (source contracts, package, skill, plugin manifests, staged
    routes, hashes, and public safety).

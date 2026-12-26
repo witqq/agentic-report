@@ -497,11 +497,11 @@ describe('deterministic public site staging', () => {
       ],
       ['website/llms.txt', await readFile(path.join(repositoryRoot, 'website/llms.txt'), 'utf8')],
     ] as const) {
-      const pinnedVersions = [...source.matchAll(/\bagentic-report@(\d+\.\d+\.\d+)/gu)].map(
-        (match) => match[1],
-      );
-      expect(pinnedVersions.length, publicSource).toBeGreaterThan(0);
-      expect(new Set(pinnedVersions), publicSource).toEqual(new Set([packageMetadata.version]));
+      // A runnable quick start may use the installed CLI. An explicit pin must never select a different release.
+      expect(source, publicSource).toMatch(/\bagentic-report(?:@[\w.-]+)? build /u);
+      for (const pin of source.matchAll(/\bagentic-report@(\d+\.\d+\.\d+)/gu)) {
+        expect(pin[1], publicSource).toBe(packageMetadata.version);
+      }
     }
   });
 

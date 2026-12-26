@@ -908,18 +908,16 @@ function enhanceStepScenes(tree: HastRoot): void {
       (child): child is Element =>
         child.type === 'element' && child.properties.dataSemantic === 'beat',
     );
-    // Подсветка кода ставит на место блока свой фрагмент — узел `root` с `pre` внутри.
     const stage = section.children.find(
       (child) =>
-        ((child as { readonly type: string }).type === 'root' &&
-          hastContainsTag(child as unknown as Element, 'pre')) ||
-        (child.type === 'element' &&
-          child.properties.dataSemantic !== 'beat' &&
-          !hasClassName(child, 'semantic-section-title') &&
-          (hastContainsTag(child, 'img') ||
-            hastContainsTag(child, 'video') ||
-            hastContainsTag(child, 'pre') ||
-            child.properties.dataSemantic === 'diagram')),
+        child.type === 'element' &&
+        child.properties.dataSemantic !== 'beat' &&
+        !hasClassName(child, 'semantic-section-title') &&
+        (child.tagName === 'pre' ||
+          hastContainsTag(child, 'img') ||
+          hastContainsTag(child, 'video') ||
+          hastContainsTag(child, 'pre') ||
+          child.properties.dataSemantic === 'diagram'),
     );
     if (stage === undefined || beats.length === 0) return;
     let frame = 0;

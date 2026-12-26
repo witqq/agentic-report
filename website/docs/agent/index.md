@@ -13,7 +13,7 @@ npx skills add witqq/agentic-report --skill agentic-report
 Use Node.js 24.18.0 or newer. Write a heading and a paragraph in `report.md` and build once.
 
 ```sh
-npx --yes agentic-report@1.2.0 build report.md --output ./my-page.html
+npx --yes agentic-report@latest build report.md --output ./my-page.html
 ```
 
 For one series of values from JSON, look up `plot` in the skill’s `references/catalog.md`. For several Markdown cards, start each with a level-three heading inside one `cards` block. The examples illustrate syntax. Choose the content and layout for your reader.
@@ -60,7 +60,7 @@ description: Investigate a codebase and return a reviewable architecture page.
 After the investigation:
 
 1. Write verified findings, evidence, diagrams, and decisions as declarative Markdown.
-2. Build one HTML artifact with the pinned agentic-report command; resolve any returned diagnostics.
+2. Build one HTML artifact with the installed agentic-report command and resolve any diagnostics.
 3. Open the artifact for the user through `file://`.
 4. Report the source path, artifact path, warnings, and unresolved facts. Use `validate` or `inspect` only
    when a separate diagnostic or source-inventory result is useful.
@@ -77,10 +77,11 @@ options and precedence.
 ## Use reviewed source instead of the npm package
 
 When the user does not trust the published package, do not silently fall back to `npx`. Clone the requested
-release tag, let the user inspect the repository, and run the locally compiled CLI:
+release tag, let the user inspect the repository, and run the locally compiled CLI. Set `tag` to that tag
+including the leading `v`.
 
 ```sh
-git clone --branch v1.2.0 --depth 1 https://github.com/witqq/agentic-report.git
+git clone --branch "$tag" --depth 1 https://github.com/witqq/agentic-report.git
 cd agentic-report
 git rev-parse HEAD
 git tag --points-at HEAD
@@ -122,6 +123,24 @@ A sandboxed model can opt into `sample` to acknowledge a requested time and expo
 To help readers locate a control, put the screen beside its detail. Two labelled crops can be clearer when the task is to compare text in known locations.
 
 For a recording, [choose where it belongs](../../skills/agentic-report/references/compose.md#show-a-recording). Use `video` with `src` for a file or `from` for the whole local web package. Keep the player label in `caption`, timed text in `captions` and navigation in `chapters`.
+
+## Compare a change in timing
+
+For two stills use `compare`. For two cuts of a sequence use `strip`. Find the
+[comparison](../../examples/directed-first-edit/review.md) in `companions` from
+`agentic-report examples --id directed-first-edit`. Build that entry to try the controls.
+The page uses the same diagram as the [filming script](../../examples/directed-first-edit/film.md).
+
+```markdown
+::strip{id="edit" title="The first edit" src="samples.json" compare="prior.json"}
+```
+
+Keep each JSON file from Screencast `frames --strip` together with its sibling PNG directory,
+such as `prior-frames`. Set `review: true` and select the second sample on the current side.
+Choose `first-edit.shape` and comment. The two sampled times for `copy` differ because the opening
+line changed. Keep the event and object names across edits. With estimated timing, use the samples
+alone. For a matching full recording with exact film timing, see the
+[strip options](../../skills/agentic-report/references/catalog.md#strip).
 
 ## Reuse a passage in a talk and a reference page
 
@@ -285,11 +304,14 @@ a space. Those continue as directives and fail with a source diagnostic when the
 Use `:::copyable` for prose handoffs. It remains ordinary wrapped Markdown and copies visible text only;
 do not use a `text` code fence just to get a Copy button.
 
-Review version 3 stores ordered user/agent messages, resolved state, and optional exact selected-text anchors
-for a single-language page. A multilingual page exports version 4 with the active `report.locale`, and the
-CLI routes it to that localized Markdown graph before binding targets. Each anchor records its quote and
+Review version 3 stores ordered user/agent messages, resolved state and optional text or media
+addresses for a single-language page. A multilingual page exports version 4 with the active `report.locale`, and the
+CLI routes it to that localized Markdown graph before binding targets. Each text anchor records its quote and
 bounded start/end target plus Unicode code-point offsets. Import requires the format this page exports.
-A multilingual page requires the active locale. The sidecar is local to the reader.
+A multilingual page requires the active locale. Import an older revision into an empty workspace.
+The sidecar is local to the reader. For a media note, compare the original segment's `media`
+with `currentMedia` on the corresponding resolved segment. If the binding is missing or ambiguous,
+inspect the edit before replying. Avoid guessing from the old timestamp.
 Decision/checklist directives remain document content.
 
 For a repeat review, pass the prior local artifact with `build --review review.json`. Never copy a prior page
@@ -297,8 +319,8 @@ thread into changed content; inspect bindings, continue the current discussion, 
 The sidecar keeps immutable historical revision segments and one editable current segment per thread, so the
 complete conversation remains in one file without rewriting old target identities.
 
-Use the pinned form for repeatable agent work. Use the unpinned form only when intentionally accepting the
-registry's current `latest` release.
+For repeatable builds use `npm install --save-exact agentic-report` in your project and run its local CLI.
+The quickstart uses the registry's current `latest` release.
 
 ## Choose a page category
 
@@ -308,7 +330,7 @@ a recommendation: any directive works on a page of any category. The subvariants
 contents of each starter are in the
 [agent reference](../AGENT-REFERENCE.md#choose-a-page-category-and-initialize-its-starter).
 
-`npx --yes agentic-report@1.2.0 examples --json` lists installed starters and examples. Find nested pages
+`npx --yes agentic-report@latest examples --json` lists installed starters and examples. Find nested pages
 by title and absolute entry path in `companions`.
 
 ## Write and check the page
@@ -327,10 +349,13 @@ you can run any of the following checks separately.
 ```sh
 node skills/agentic-report/scripts/prose-check.mjs ./my-page
 node skills/agentic-report/scripts/design-check.mjs ./my-page
-npx --yes playwright@1.66.1 install chromium
-npx --yes -p agentic-report@1.2.0 -p playwright@1.66.1 agentic-report snapshot ./my-page --out ./my-page-snapshots
+pnpm exec playwright install chromium
+node dist/node/cli.js snapshot ./my-page --out ./my-page-snapshots
 node skills/agentic-report/scripts/handover.mjs ./my-page --artifact ./my-page.html
 ```
+
+Installing Chromium with pnpm and running the compiled snapshot CLI require a built checkout with development dependencies. For a standalone
+installation see [browser setup](../../skills/agentic-report/references/process.md#look-at-the-result).
 
 `node skills/agentic-report/scripts/craft.mjs <topic>` prints the rules that decide a choice — `table`,
 `landing-first-screen`, `motion`, a directive name, or a rule id — at the moment the agent makes it.
@@ -345,8 +370,8 @@ Ordinary delivery needs no extra documents. Neither `build` nor `validate` enfor
 For integration details, use the installed package. The skill includes a searchable catalog of syntax examples.
 
 ```sh
-npx --yes agentic-report@1.2.0 schema --scope source
-npx --yes agentic-report@1.2.0 examples --json
+npx --yes agentic-report@latest schema --scope source
+npx --yes agentic-report@latest examples --json
 ```
 
 Read the [complete agent reference](../AGENT-REFERENCE.md), the [declarative source contract](../product/source-contract.md),

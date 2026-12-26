@@ -7,6 +7,8 @@ import type { Plugin } from 'unified';
 import { visit } from 'unist-util-visit';
 
 import type { SourceDigest, SourceMapSegment } from '../contracts.js';
+import { compositionAddress } from '../composition.js';
+import type { StripModel } from '../strip-model.js';
 import { AgenticReportError } from '../diagnostics.js';
 import { resolveSourceLocation } from '../source/source-map.js';
 import { REVIEW_TARGET_OWNERSHIP_CONTRACT, SOURCE_CONTRACT_MAJOR } from '../authoring/registry.js';
@@ -29,6 +31,8 @@ interface ReviewTargetPluginOptions {
 type PositionedNode = {
   readonly type: string;
   readonly name?: string;
+  readonly children?: readonly PositionedNode[];
+  readonly url?: string;
   readonly attributes?: Readonly<Record<string, string | null>>;
   data?: {
     hName?: string;
@@ -110,8 +114,16 @@ export const remarkReviewTargets: Plugin<[ReviewTargetPluginOptions], Root> =
         parent as unknown as PositionedNode | undefined,
         parents,
       );
-      const stableKey = explicitId === undefined ? undefined : `${kind}:${explicitId}`;
-      if (segment.fragment && stableKey === undefined) {
+      const includedMedia = segment.fragment && node.type === 'leafDirective';
+      const stableKey =
+        explicitId === undefined || includedMedia ? undefined : `${kind}:${explicitId}`;
+      const identity = mediaIdentity(node, parents);
+      // An unnamed still or recording can recur outside a named include too.
+      // Keep its context and remember ambiguity even if a later edit removes a copy.
+      const reference =
+        identity.mediaSource ??
+        (kind === 'directive:video' ? (node.attributes?.src ?? node.attributes?.from) : undefined);
+      if ((segment.fragment || reference) && stableKey === undefined) {
         // The same wording can be discussed in a slide and again in the details.
         let scope = parent as PositionedNode | undefined;
         while (scope && !scope.attributes?.id) scope = parents.get(scope);
@@ -121,6 +133,8 @@ export const remarkReviewTargets: Plugin<[ReviewTargetPluginOptions], Root> =
           kind,
           scope?.name,
           scope?.attributes?.id,
+          ...(explicitId === undefined ? [] : [explicitId]),
+          ...(!segment.fragment && reference ? [reference] : []),
         ]);
         const members = fragmentGroups.get(group) ?? [];
         members.push(options.targets.length);
@@ -144,6 +158,7 @@ export const remarkReviewTargets: Plugin<[ReviewTargetPluginOptions], Root> =
         kind,
         fingerprint,
         ...(stableKey === undefined ? {} : { stableKey }),
+        ...identity,
         source: {
           file: relativeFile,
           line: source.line ?? 1,
@@ -269,6 +284,7 @@ export async function createReviewTargetManifest(
   sourceRoot: string,
   sourceDigests: readonly SourceDigest[],
   targets: readonly ReviewTargetReference[],
+  strips: Readonly<Record<string, StripModel>> = {},
 ): Promise<ReviewTargetManifest> {
   const canonicalTargets = [...targets].sort((left, right) => compare(left.id, right.id));
   const reportRevision = createReportRevision(sourceRoot, sourceDigests, canonicalTargets);
@@ -276,6 +292,7 @@ export async function createReviewTargetManifest(
     contractVersion: REVIEW_TARGET_MANIFEST_VERSION,
     reportRevision,
     targets: canonicalTargets,
+    ...(Object.keys(strips).length ? { strips } : {}),
   };
   const serializedBytes = Buffer.byteLength(JSON.stringify(manifest));
   if (serializedBytes > MAX_REVIEW_MANIFEST_BYTES) {
@@ -317,7 +334,40 @@ export function createReportRevision(
   return `sha256:${hash.digest('hex')}`;
 }
 
+function mediaIdentity(
+  node: PositionedNode,
+  parents: WeakMap<object, PositionedNode>,
+): Pick<ReviewTargetReference, 'mediaSource' | 'region'> {
+  if (node.type === 'paragraph') {
+    const only = node.children?.length === 1 ? node.children[0] : undefined;
+    const image = only?.type === 'link' && only.children?.length === 1 ? only.children[0] : only;
+    if (image?.type === 'image' && image.url && !/\.(?:webm|mp4|ogv|m4v)$/iu.test(image.url))
+      return { mediaSource: sha256(image.url) };
+  }
+  if ((node.name === 'object' || node.name === 'slot') && node.attributes?.id) {
+    const owner = node.name === 'slot' ? parents.get(node) : node;
+    let scene = owner && parents.get(owner);
+    if (scene?.name === 'scene-group') scene = parents.get(scene);
+    if (owner?.attributes?.id && scene?.name === 'composition') {
+      // Timing changes can put an entirely different state at the same second.
+      const cues = scene.children
+        ?.filter((item) => item.name === 'cue')
+        .map((item) => item.attributes);
+      return {
+        mediaSource: sha256(JSON.stringify([scene.attributes?.id, cues])),
+        region: compositionAddress(
+          owner.attributes.id.trim(),
+          node.name === 'slot' ? node.attributes.id.trim() : undefined,
+        ),
+      };
+    }
+  }
+  return {};
+}
+
 function reviewableKind(node: PositionedNode): string | undefined {
+  if (node.type === 'leafDirective' && (node.name === 'strip' || node.name === 'video'))
+    return `directive:${node.name}`;
   if (node.type === 'containerDirective' && typeof node.name === 'string') {
     if (PARENT_OWNED_DIRECTIVES.has(node.name)) return;
     return `directive:${node.name}`;
@@ -351,7 +401,10 @@ function directiveExplicitId(
   const scopes: Readonly<Record<string, string>> =
     REVIEW_TARGET_OWNERSHIP_CONTRACT.scopedDirectiveIds;
   const owner = node.name === undefined ? undefined : scopes[node.name];
-  const value = node.type === 'containerDirective' ? node.attributes?.id : undefined;
+  const value =
+    node.type === 'containerDirective' || node.type === 'leafDirective'
+      ? node.attributes?.id
+      : undefined;
   if (typeof value !== 'string' || value.trim().length === 0) return undefined;
   let ancestor = owner === undefined ? undefined : parent;
   while (owner !== undefined && ancestor !== undefined && ancestor.name !== owner)

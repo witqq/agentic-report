@@ -166,6 +166,15 @@ function installDeck(
     (event) => {
       if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
       const target = event.target;
+      // Dialog controls and contextual panels keep their own keys and Escape.
+      if (
+        target instanceof Element &&
+        (target.closest('dialog[open], [role="dialog"]')?.closest('[data-deck]') === deck ||
+          (event.key === 'Escape' &&
+            target.closest('[data-popover-trigger][aria-expanded="true"]'))) &&
+        event.key !== 'Tab'
+      )
+        return;
       // The browser leaves its full screen on Escape itself; a page event still arrives where it does not.
       if (event.key === 'Escape' && covering()) {
         event.preventDefault();
@@ -222,7 +231,7 @@ function installDeck(
       if (
         !(target instanceof Element) ||
         target.closest(
-          'a, button, input, textarea, select, label, summary, details, video, iframe, [role="tab"], [data-compare-stage]',
+          'a, button, input, textarea, select, label, summary, details, video, iframe, dialog[open], [role="tab"], [data-compare-stage]',
         )
       )
         return;

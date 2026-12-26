@@ -112,7 +112,7 @@ Markdown хранит объяснение. Локальный JSON задаёт
 Для живого документа запустите локальный просмотр из диалога Codex, в котором создаётся исходник:
 
 ```sh
-npx --yes agentic-report@1.2.0 serve ./my-page --human
+npx --yes agentic-report@latest serve ./my-page --human
 ```
 
 Откройте напечатанный адрес localhost. Выделите фрагмент и выберите **Ask agent**. Ответ появится
@@ -148,6 +148,10 @@ npx --yes agentic-report@1.2.0 serve ./my-page --human
 
 В [примере с посылкой](extensions/linked-views/index.html) можно изменить вес или правило сортировки.
 Подсветка в коде покажет, как программа выбирает конвейер и возвращает ответ.
+
+Вступление стало длиннее. Как найти тот же момент в двух версиях ролика?
+В [исходнике примера](examples/directed-first-edit/review.md) видно, как сопоставить кадры
+с одной и той же схемой и оставить комментарий к объекту в выбранном кадре.
 
 ::::disclosure{title="Все примеры и их исходники" open="false"}
 
@@ -210,8 +214,8 @@ npx --yes agentic-report@1.2.0 serve ./my-page --human
 Нужен Node.js 24.18.0 или новее. Первый запуск требует доступа к реестру npm.
 
 ```sh
-npx --yes agentic-report@1.2.0 init ./my-page --starter document --json
-npx --yes agentic-report@1.2.0 build ./my-page --output ./my-page.html --json
+npx --yes agentic-report@latest init ./my-page --starter document --json
+npx --yes agentic-report@latest build ./my-page --output ./my-page.html --json
 ```
 
 Между командами отредактируйте `my-page/report.md`. Готовый HTML открывается прямо с диска;

@@ -412,12 +412,15 @@ export function integerAttribute(
 }
 
 export function pathAttribute(
-  name: 'src' | 'from' | 'poster' | 'dark-poster' | 'chapters' | 'captions',
+  name: 'src' | 'from' | 'poster' | 'dark-poster' | 'chapters' | 'captions' | 'compare' | 'video',
   description: string,
   renderProperty:
     | 'dataLocalAsset'
     | 'dataFontSource'
     | 'dataVideoSource'
+    | 'dataStripSource'
+    | 'dataStripCompare'
+    | 'dataStripVideo'
     | 'dataVideoFrom'
     | 'dataVideoPoster'
     | 'dataVideoDarkPoster'

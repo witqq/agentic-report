@@ -309,7 +309,7 @@ export interface DirectiveDefinition {
   };
   readonly behavior: {
     readonly renderer: RendererKey;
-    readonly resource: 'none' | 'download' | 'font' | 'video';
+    readonly resource: 'none' | 'download' | 'font' | 'video' | 'strip';
     readonly runtime:
       | 'none'
       | 'native-disclosure'
@@ -321,6 +321,7 @@ export interface DirectiveDefinition {
       | 'package-owned-filter'
       | 'package-owned-toggle'
       | 'package-owned-compare'
+      | 'package-owned-strip'
       | 'package-owned-scene'
       | 'package-owned-count'
       | 'package-owned-typography'

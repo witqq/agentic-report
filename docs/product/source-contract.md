@@ -12,8 +12,8 @@ Only the syntax below and the generated schemas are accepted.
 
 The input is a Markdown file or a directory containing `report.md` or `index.md`. A source directory may
 also contain one YAML/JSON manifest, confined English/Russian alternate Markdown entries, Markdown partials,
-images, downloadable resources, and fonts. References are relative to the primary entry's canonical
-directory. The compiler resolves symbolic links before reading contents and rejects a canonical target
+images, local recordings, frame strips, downloadable resources, and fonts. References are relative
+to the primary entry's canonical directory. The compiler resolves symbolic links before reading contents and rejects a canonical target
 outside that directory.
 
 ## Local hosting
@@ -246,8 +246,8 @@ build. The option does not rewrite source and is intentionally absent from valid
 
 A build with Review Workspace enabled (`review: true` or a prior review sidecar) embeds an inert version-2
 review manifest in a `template` element; a build without it carries no manifest. Container directives
-that produce a final DOM owner and ordinary Markdown blocks receive deterministic review-target identities;
-structural chart `series` data is reviewed through its owning chart rather than a removed intermediate node. Each target records its kind,
+that produce a final DOM owner, `::video`, `::strip` and ordinary Markdown blocks receive deterministic review-target identities.
+Structural chart `series` data is reviewed through its owning chart. Each target records its kind,
 SHA-256 fingerprint, source-root-relative entry or partial path, and authored range. A section with an
 explicit `id` also receives a stable review key. The manifest never contains source bodies or absolute
 workstation paths.
@@ -266,7 +266,8 @@ A selected-text segment additionally stores `selection.start` and
 `selection.end` boundaries, each with a complete deterministic target reference and a non-negative Unicode
 code-point offset, plus the bounded NFC `selection.quote`. The segment target must equal the start target.
 This represents an exact range inside one target or across multiple targets without copying whole source
-blocks. A whole-block thread omits `selection`. Each page accepts only the review format it exports.
+blocks. A segment may carry either `selection` or [`media`](#media-addresses). A whole-block segment omits both.
+Each page accepts only the review format it exports.
 A multilingual page always requires the declared locale, even when a revision matches exactly.
 Version 4 routes by locale before target binding, preserves fully missing stale targets in that locale, and
 rejects an undeclared locale instead of substituting another source.
@@ -275,7 +276,7 @@ Changed continuation appends a current segment while historical segments remain 
 endpoint targets bind independently; if either endpoint changes, disappears, or becomes ambiguous, the
 aggregate thread reports that state and preserves the old quote as historical evidence instead of guessing
 new offsets. Serialization sorts thread identities while preserving segment and conversational message order
-and adds no clock or random field. Messages are trimmed and normalized to Unicode NFC before length
+and adds no export timestamp or random field. Messages are trimmed and normalized to Unicode NFC before length
 validation, while selected quotes preserve their meaningful whitespace after NFC normalization. Review text
 is local potentially sensitive data and must be handled like report source.
 
@@ -289,9 +290,10 @@ agentic-report review ./review.json ./my-report --json
 const result = await inspectReview({ input: './my-report', review: 'review.json' });
 ```
 
-The review path is resolved relative to the prepared source root and cannot be absolute, traverse outside,
-escape through a symlink, or alias an entry, manifest, included partial, referenced local resource, or
-output identity by canonical path or hard link. An exact bound revision requires the exact target identity and fingerprint. For
+Use a dedicated review JSON file of up to 3,000,000 bytes. The review path is relative to the prepared
+source root and cannot be absolute, traverse outside or escape through a symlink. A prior sidecar
+supplied through `--review` cannot alias an input or output by canonical path or hard link.
+An exact bound revision requires the exact target identity and fingerprint. For
 a stale revision, an explicit stable key resolves first.
 
 For a reviewable block inside a [named fragment](#partials-and-markdown) without its own explicit key,
@@ -301,7 +303,7 @@ change as `changed`. If either revision has several blocks of the same kind in t
 unique matching fingerprint. Indistinguishable copies give `ambiguous`. A missing match gives `missing`
 even if the words survive in another view.
 
-For targets without a fragment key or matched explicit key, a unique target at the same authored
+For non-media discussions without a fragment key or matched explicit key, a unique target at the same authored
 source origin (file, line, and column) resolves there; a changed fingerprint returns `changed` even when an
 equal block exists elsewhere. Fingerprint relocation is considered only after the original origin is absent.
 A unique cross-file match is considered a move only when the previous source file no longer contributes any
@@ -310,6 +312,35 @@ does not rewrite Markdown or publish output.
 Structured thread and message fields are bounded and credential-sanitized before CLI/ESM transport; surrounding source and
 complete input files are never returned.
 
+### Media addresses
+
+The exported `ReviewMedia` type describes `segment.media`. All times are finite, non-negative seconds.
+The reader's **Comment** button captures the subject below. A separate discussion can exist for each
+subject on the same target.
+
+| Target                                                                | Fields                                                              | What must survive an edit                                                                                                                                                                                                           |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| One Markdown image alone in a reviewable paragraph, optionally linked | `image`                                                             | The same image reference. Its digest identifies the authored URL, so replacing the bytes in place keeps the discussion.                                                                                                             |
+| `::video`                                                             | `time`                                                              | The same ordered set of encoded files, including encodings omitted from single-file output. Replacing one invalidates the moment even under the same `id`.                                                                          |
+| Standalone composition object or slot                                 | `object`, `time`                                                    | The composition ID, local `object` or `object:slot` address and cue definitions. The time belongs to that composition.                                                                                                              |
+| [Frame strip](#frame-strips)                                          | `side`, `scene`, `frame`, `at`, `time`, optional `object` and event | The same side (`current` or `previous`) and a unique sample under the alignment rules below. Event addresses carry `kind` and `id` together. The reader includes `progress` from 0 to 1, required to follow the event across edits. |
+
+Inside a changing object or slot the region owns its contents. Text selection there discusses the
+whole region. **Comment** captures its displayed state and pauses real-time playback. An external
+clock or a host-supplied time resolver retains control and cannot be repositioned by Review.
+Use `::video` for timed comments on a recording. The Markdown image shorthand for a movie has no
+independent recording target.
+
+In a named fragment the enclosing view scopes even an explicit video or strip ID. Use distinct
+IDs for the enclosing slides or sections. Outside fragments, unnamed recordings and images use
+the source file, nearest named container and reference. Media binding never falls back to a reused
+line number. Repeated indistinguishable subjects can remain ambiguous after one copy is removed.
+
+For each resolved segment in `threads[].segments[]`, read `segment.media` for the original address
+and `currentMedia` for the matched address on the current page. A shifted sample binds as `changed`.
+Missing or ambiguous addresses have no `currentMedia`. Binding identifies the subject, without
+certifying identical pixels or whether a browser can play a given second.
+
 ## Editions and changes
 
 Every page carries, in each language version, an inert `<template data-edition-record>` with the edition
@@ -317,8 +348,11 @@ record: contract version 1, `locale`, `edition` (1 without `--since`), `reportRe
 (`id`, `authoredId`, `title`, `order`) and every block in reading order — its section, kind, optional
 `stableKey`, and its visible text normalized to NFC with any run of spaces as one space: `text` for prose,
 `rows` for a table, `items` for a list, `lines` for code, `nodes`/`edges` for a diagram (its caption in
-`text`), `points` for a chart, `media` (`digest` of the image bytes and `alt`). The record holds no paths
-and no time, so the same source still gives the same bytes; it is limited to 2,000,000 bytes and 5,000
+`text`), `points` for a chart, and `media` entries with `digest` and `alt`. Images omit `kind`.
+`kind: "video"` covers the ordered encodings. `kind: "strip"` covers the public sample data,
+including clocks and event names, alongside separate image entries for the PNGs. Changing private
+speech text alone can change the report revision without marking the strip as edited.
+The record has no build timestamp. It is limited to 2,000,000 bytes and 5,000
 blocks and counts against `output.maxInlineBytes`. A page built with `--url` carries no record.
 
 `build`, `validate`, `inspect` and `snapshot` accept `--since <path>` (`since` in the ESM options): the
@@ -372,12 +406,12 @@ are errors; `EDITION_UNCHANGED`, `EDITION_LOCALE_ADDED`, `EDITION_REMOVED_TEXT_S
 
 Review Workspace ships only when `review` is `true` or a prior review sidecar is supplied; otherwise the page
 carries no review manifest, topbar action, or annotation layer. When an enabled report contains review targets,
-annotation is always available and its topbar includes `Review`; there
-is no activation mode, target outline, block button, or exit action. Selecting eligible rendered text exposes
+annotation is always available and its topbar includes `Review`. [Media targets](#media-addresses)
+offer **Comment** outside the playback surface. Selecting eligible rendered text exposes
 one localized **Create note** action beside the native selection. Activation snapshots the range and opens a
 compact anchored popover containing the ordinary prose's exact quote, message history, compose/edit actions, and resolve or
 reopen. The range may stay inside one review target, cross nested inline markup, or end in a later target.
-Both endpoints must belong to the same report article. Empty, whitespace-only, oversized, outside-report,
+Both endpoints must belong to the same report article or the same open contextual panel. Empty, whitespace-only, oversized, outside-report,
 reversed, package-control, or unreconstructable ranges expose no action or fail import without replacing
 current state. For text inside one composition object or slot, the action visibly opens discussion for
 that persistent region and the exported segment omits `selection`; a range crossing dynamic owners is
@@ -401,8 +435,9 @@ widths visible labels and secondary page identity are omitted without imposing a
 coarse pointers receive larger targets. Visible contextual/action controls retain localized labels and use
 16-pixel icons; Create note shows a pencil and View thread shows a comment.
 
-The inert manifest contains at most 5,000 targets and at most 750,000 serialized bytes. These are independent
-bounds, so verbose relative source locations can make the byte ceiling bind before the target count. Target
+Preparation limits each locale's target manifest to 5,000 targets and 750,000 serialized bytes,
+including strip data, even when Review is off. Shorten a dense sample window or split the report
+on `REVIEW_MANIFEST_SIZE_EXCEEDED`. Target
 validation receives the count bound from the Node-side compiler; the shared browser-safe review contract
 contains no environment-variable lookup.
 
@@ -415,16 +450,23 @@ Overlapping highlights choose one deterministic most-specific thread, and the fu
 same anchored popover.
 
 The topbar `Review` action opens only an overlay list of every current thread and prior evidence plus import
-and one all-thread export. Choosing a current or bindable prior entry closes the list, brings its target into
-view, and opens the same popover. Desktop uses a non-modal right overlay; mobile uses a native modal bottom
-sheet. Neither changes report width, margin, scroll ownership, or authored DOM flow, and closing returns
-focus to the visible Review action after list-origin navigation. The list includes whole-block discussions.
+and one all-thread export. The badge and summary count unresolved threads once each across both lists.
+The current segment determines the status when available, otherwise the last historical segment does.
+Prior messages are read-only. Reply to a matched thread to create its current segment before resolving it.
+Choosing a current or bindable prior entry closes the list, opens enclosing controls, brings its target
+into view and opens the same editor. The editor stays accessible inside a full-screen deck, dialog or
+contextual panel. Closing it after a jump from the list returns focus to the visible Review action on the
+page or keeps it in the active layer. The list includes whole-block discussions. Desktop uses a non-modal
+right overlay and mobile uses a native modal bottom sheet. Both preserve the report's layout.
 
-Canonical `review.json` download exports all whole-block and selected-text threads for the active locale
-together: version 3 for a single-language page or version 4 with `report.locale` for a multilingual page.
-Exact-revision import validates every current target, offset, range order, and quote against the rendered DOM
-before swapping state and immediately restores valid selection highlights. It rejects oversized, malformed,
-unsupported, stale, foreign, non-current, or mismatched selected-text data without replacing active state.
+Canonical `review.json` download exports all threads for the active locale together. A valid
+same-revision import replaces that locale's discussions after checking current targets, media bindings,
+offsets, range order and quotes. It restores valid selection highlights. A different revision can
+be imported only into an empty workspace for that locale. Missing or ambiguous discussions remain
+readable without a jump. If several histories converge on one subject, prior threads stay separate
+and ambiguous. A current thread remains usable. Reopening a uniquely matched prior subject from the
+list or by selecting it again continues the same thread. A prior quote must still match at the
+original offsets to open from the list. A failed import leaves current discussions intact.
 On a multilingual page, import and current state are
 isolated by locale; switching away and back restores only that locale's threads. Review state is session-only
 and never written to browser storage, URL, network, or report source. Message authorship is descriptive
@@ -847,6 +889,7 @@ rewriting their historical targets. Invalid sidecars fail before authoritative o
   the picture, 0–100), `zoom` (1.5–4, default 2) and optional `title`: a loupe over that point, the rest
   dimmed, the explanation beside;
 - `asset`: downloadable local resource with required `src`;
+- `strip` displays [sampled frames](#frame-strips) with optional comparison and synchronized playback.
 - `video`: embedded local `.webm`, `.mp4`, `.m4v`, or `.ogv` recording with `src` or a web package with `from`, optional image
   `poster` (required for background), `captions`, `chapters` and visible `caption`; a Markdown image whose file is one of those video types becomes the same
   player without a caption;
@@ -1240,10 +1283,12 @@ the inverse scheme inside `tone="contrast"` — switches live with the scheme to
 and shows the light file in print and without the runtime. `compare`, `spotlight`, and section media take
 such images unchanged.
 
-`::video{src="path" poster="frame.png" caption="…"}` compiles to a `<figure>` with a `<video>` that plays
+`::video{id="take" src="clip.mp4" poster="frame.png" caption="…"}` compiles to a `<figure>` with a `<video>` that plays
 inline and names itself by the caption, followed by the caption as `<figcaption>`; the video has the
 controls, the muting, and the loop of its mode. `![Alt text](recording.webm)` compiles to the same `<video>`
-in place of the image, named by its alt text.
+in place of the image, named by its alt text. The directive's optional `id` matches
+`^[a-z][a-z0-9-]{0,63}$` and keeps the recording identifiable for [review](#media-addresses)
+when its caption or position changes.
 
 Without `mode`, the mode follows the sound of the files the page ships: a recording that carries sound is
 `manual`, a silent one is `clip`. An audio track counts as sound when at least one of its frames is larger
@@ -1303,6 +1348,67 @@ page's source files. `from` is confined like every local path (`ASSET_OUTSIDE_SO
 directory with no or several manifests, a file that is not JSON or not version 1, a malformed manifest, or an
 entry that is missing or leaves the source root fails with `INVALID_VIDEO_MANIFEST` naming the file to fix.
 
+## Frame strips
+
+Use a leaf directive for the output of Agentic Screencast `frames --strip`.
+
+```markdown
+::strip{id="passage" title="The handoff" src="cut.json" compare="earlier.json" video="cut.mp4"}
+```
+
+Supply a stable `id` matching `^[a-z][a-z0-9-]{0,63}$`, a visible `title` and the current
+manifest in `src`. Omit `compare` for a single cut. Omit `video` for stills only. Title and paths
+take 1–200 characters each. Resolve all three paths from the report source root.
+
+### Inputs and limits
+
+Keep each UTF-8 `frame-strip/1` manifest with its own adjacent PNG directory. For `cut.json`, scene
+`move`, frame 5, the required file is `cut-frames/move-000005.png`. Report accepts that relative
+name, the bare filename or an absolute path from the capture with the expected filename. Report
+derives the local path itself and never follows the absolute path. It refuses `..` components
+and symbolic links for the frames and their directory. Consolidated sheets and web package
+manifests cannot supply the samples.
+
+Each side accepts up to 4 MiB of JSON, 1–500 frames, 5,000 cues, 128 active cues and 128 objects
+per sample, 32 MiB per PNG and 128 MiB of PNGs in total. Each dimension is 1–8192 pixels.
+Scene, retained cue and object IDs use up to 194 UTF-16 code units of Unicode letters, numbers,
+`_`, `.`, `-` or `:`. Sample filenames exclude `:`. The [target manifest limit](#review-workspace-reader-interface)
+also applies. On `INVALID_FRAME_STRIP` check the named field or file and restore the JSON and PNGs
+from one capture. The compiler checks PNG headers, dimensions, end markers and SHA-256 digests.
+Open the result to verify decoding and visibility.
+
+The page includes the images, clocks, scene and object names and eligible event identities.
+Scene cues include `event`, `voice`, `caption` and `mark`. Both `beat` and `sound` require
+`named: true` to appear. This includes an explicitly named `b2` and excludes a beat called
+`landing` without the flag. Music, unscoped cues, speech text, speaker metadata, producer paths
+and diagnostics stay out of the strip data.
+Keep raw manifests private. Check the pixels, IDs and any recording before sharing.
+
+### Clocks and alignment
+
+The sampled window is `[from, to)` on the declared clock. Each unique `scene` and zero-based
+`frame` pair supplies scene seconds `at = frame / fps` and `time = scene.start + at`.
+`timebase: "film"` retains film time even for a later window. `"scene"` covers one isolated scene.
+The optional `source` describes the position in the input clip. Estimated times are labelled.
+The retained active cues must agree with their intervals. A zero-length cue lasts one frame.
+
+Choose either side to lead the comparison. A single active event is selected automatically.
+A caption with the same ID as a non-caption cue yields to that cue. For overlaps, select an
+event or **Frame only** before commenting. To align an event, Report finds the same scene, kind
+and ID and the nearest active sample to the same fractional progress. **Frame only** requires
+the same scene, frame number and local second. A selected object must occur exactly once in
+the matched sample. It cannot break a tie. Missing and ambiguous matches are shown separately.
+Rebinding a [comment](#media-addresses) uses these rules on its original side.
+
+For `video` use one local `.mp4`, `.m4v`, `.webm` or `.ogv` file of the complete current edit.
+With `video`, a scene clock or estimated timing in `src` fails with `INVALID_STRIP_VIDEO`. The manual player
+disables synchronization if its duration differs from `total` by more than one frame.
+Matching durations alone cannot verify an edit. Selecting a sample pauses the player and seeks
+to the current side's sample when available. During playback or reverse seeking, the strip holds
+the last sample reached in the unique active scene. Gaps, overlapping scenes, times before that
+scene's first sample and times outside the window have no selection. A comment records the sample
+time, even when the player has advanced beyond it. Print shows every labelled sample on each side.
+
 ## Directed compositions
 
 Local `composition` density is `regular` or `compact`. An `object` uses `treatment="auto"` by default, or accepts `bare`, `panel` and `rail`. A `cue` accepts `placement="start|middle|end"` only on a labelled connection. It prefers that part of the path subject to measured clearance. A rendered stage lists failed visible routes in `data-unrouted` as JSON entries with `from`, `to` and `reason` (`no-clear-path`). Logical inspection describes the requested relationships.
@@ -1333,7 +1439,17 @@ Objects and slots own scoped review targets; Markdown inside each changing regio
 
 A focus cue can name an exact expression in a single stable code excerpt. For `foo(x, x)`, use `lines="1" expression="x" column="8"` to select the second argument. Lines are relative to the excerpt and columns count UTF-16 code units starting at one. Omit the column for a unique expression. The compiler rejects ambiguous matches and changes to the addressed body. Values in separate slots may change.
 
-The page reconstructs state from the initial objects on each seek. An ordinal `bN` starts at (N − 1) × 3 seconds. A suffix such as `@handoff` identifies the same step to a host. `window.__reportComposition.anchors(id?)` returns the anchors and `bind(resolve, id?)` delegates their resolution to an external clock, optionally for one composition. Standalone steps offer previous and next buttons for deliberate reading, plus pause, resume and replay in normal motion. With reduced motion or `motion: none`, the page starts at the result and navigation changes steps immediately. Print shows the final state, connections, changes and every annotation. For examples see the [composition reference](../../skills/agentic-report/references/directed-scenes.md).
+The page reconstructs state from the initial objects on each seek. An ordinal `bN` starts at
+(N − 1) × 3 seconds. A suffix such as `@handoff` identifies the same step to a host.
+`window.__reportComposition.anchors(id?)` returns the anchors. `bind(resolve, id?, whole?)` gives
+the host control of timing. Its resolver maps each anchor string to seconds. Omit `id` to bind
+all compositions. With an external clock and an explicit ID, `bind(resolve, id, true)`
+hides code and prose copy buttons, media comment buttons and history inside that composition.
+The next binding resets this display choice. Standalone steps offer previous and next buttons
+for deliberate reading, plus pause, resume and replay in normal motion. With reduced motion or
+`motion: none`, the page starts at the result and navigation changes steps immediately. Print shows
+the final state, connections, changes and every annotation. For examples see the
+[composition reference](../../skills/agentic-report/references/directed-scenes.md).
 
 `inspect --composition <id> [--at <moment>]` selects one stage on the primary page. The Node equivalent is `inspectReport({ input, composition, at })`. The moment accepts a cue time or `final` (default). The result carries `entryPath`, `contractVersion`, `warnings`, `composition` (id, kind, cues) and `state` in place of the ordinary inventory. Each `state.objects` item identifies an object or slot by `address` (the rendered `data-scene-target`), its role, revealed state, focus and content. Content identifies an original region by `source`, a replacement by `text`, or an emptied region by `empty: true`. A selected line range uses the offset in `lineStart`. `connections`, `traces` and `travels` describe relations, passing signals and moving values. These results have `basis: "source"` and `layout: "unmeasured"`. They cannot establish unobscured pixels, live viewport geometry or host timing.
 
@@ -1360,19 +1476,20 @@ cookies, Web Storage, IndexedDB, a service, or a form submission. The exact Resp
 20 forms per document, 50 questions and 250 items per form, 20 options per question, two to five buckets per
 bucket question, 4,000 characters per text or comment value, and 2,000,000 bytes per imported response file.
 
-| Primitive           | Initial state and semantic HTML                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Keyboard behavior                                                                                                                                                                                                          | Pointer/touch behavior and limits                                                                                                                                                                      |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `glossary` + `term` | The inline or appendix definition is a visible labelled section with a stable `glossary-<key>` ID. Each prose/code term is a button controlling a closed labelled contextual `dialog`; prose may show an authored form while the dialog title stays canonical. Every open term panel is portalled to `body`, anchored next to its trigger, flipped/clamped within the visual viewport, and restored on close so a section or local scroller cannot clip it.                                     | Focusing the term opens the explanation. `Escape` closes it and restores focus. The panel link navigates to the full definition.                                                                                           | Hover or click/tap opens the explanation; leaving/clicking outside closes it. The panel link is the explicit route to the full Markdown definition.                                                    |
-| `disclosure`        | Native `details`/`summary`; closed unless `open="true"`.                                                                                                                                                                                                                                                                                                                                                                                                                                        | Native summary activation with `Enter` or `Space`.                                                                                                                                                                         | Click/tap the summary to toggle.                                                                                                                                                                       |
-| `tabs` + `tab`      | `tablist`, `tab`, and `tabpanel` roles; the first direct `tab` is selected and other panels are hidden. Each panel requires `label`; non-`tab` directive children are rejected.                                                                                                                                                                                                                                                                                                                 | `ArrowLeft`/`ArrowRight` select and focus adjacent tabs with wraparound; `Home`/`End` select the first/last tab.                                                                                                           | Click/tap a tab to select its panel. State does not cross into another tabs instance.                                                                                                                  |
-| `modal`             | Trigger button plus closed native `dialog` labelled by required `title`.                                                                                                                                                                                                                                                                                                                                                                                                                        | Activating the trigger opens the modal; native `Escape` closes it and restores focus to the opener. The Close button does the same.                                                                                        | Click/tap the trigger and Close button. Backdrop-click dismissal is not part of the contract.                                                                                                          |
-| `popover`           | Trigger button controls a closed non-modal labelled `dialog`. While open, the panel is portalled to `body`, anchored beside its trigger, flipped/clamped within the visual viewport, and restored to its source position on close so section clipping and local scrolling cannot hide it.                                                                                                                                                                                                       | `Enter`/`Space` toggles the trigger. `Escape` closes an open panel and restores trigger focus.                                                                                                                             | Click/tap toggles; clicking outside closes without moving focus. Scrolling or a visual-viewport resize repositions the open panel.                                                                     |
-| `filter`            | Labelled search input plus polite live result count; the empty query shows every item.                                                                                                                                                                                                                                                                                                                                                                                                          | Normal search-input editing.                                                                                                                                                                                               | Input filters case-insensitively while typing. Only `li` elements in a direct authored `ul` or `ol` are filter targets; nested lists are not independent targets.                                      |
-| `toggle`            | Button with `role="switch"` and a controlled panel; `default="off"` hides content, `on` shows it.                                                                                                                                                                                                                                                                                                                                                                                               | Native button `Enter`/`Space` toggles `aria-checked` and panel visibility.                                                                                                                                                 | Click/tap toggles the same state. Instances are isolated.                                                                                                                                              |
-| `demo`              | Bounded numeric output starts at `start` (default `0`).                                                                                                                                                                                                                                                                                                                                                                                                                                         | Native Increment button activation adds `step` (default `1`).                                                                                                                                                              | Click/tap performs the same package-owned increment; no author script is accepted.                                                                                                                     |
-| `copyable`          | Ordinary paragraphs, emphasis, links and wrapping remain visible body prose. One package button copies rendered visible text only; its own label and hidden helper/panel content are outside the content owner.                                                                                                                                                                                                                                                                                 | Native Copy button activation supports focus, `Enter`, and `Space`; success/failure text follows document locale.                                                                                                          | Click/tap performs the same clipboard action. Clipboard failure changes only the button label and leaves prose unchanged.                                                                              |
-| Review Workspace    | With `review: true`, annotation is available without block controls or a mode. **Create note** opens an exact ordinary-prose selection; a composition object/slot opens visibly labelled whole-region discussion; desktop flips/shifts/clamps it and mobile uses a bounded visual-viewport bottom surface. Saved open/resolved ranges stay visibly distinct. `Review` opens only an overlay list/import/export surface and never reflows the report. The list includes whole-block discussions. | `Shift` release focuses **Create note**. Each highlight has a focusable overlay marker; the popover textarea, edit, resolve/reopen, close, and list/import/export controls use native keyboard behavior and restore focus. | Pointer/touch selection exposes **Create note**; hover/tap on a saved range exposes **View thread**. Window and visual-viewport changes keep active controls on screen. Invalid ranges create nothing. |
-| `response`          | Native fieldsets, legends, radio buttons, checkboxes, selects, number inputs, textareas, ordered lists, safe original anchors, status output, import control, and copy/file export. Each form owns isolated current-tab state.                                                                                                                                                                                                                                                                  | Native fields cover every value. Bucket selects are the complete fallback to drag-and-drop; explicit Move up/down buttons reorder items. Copy, download, import, and original links use native controls.                   | Bucket cards may additionally be dragged between named columns. Pointer changes use the same state as keyboard controls; original links do not mutate answers.                                         |
+| Primitive           | Initial state and semantic HTML                                                                                                                                                                                                                                                                                                                              | Keyboard behavior                                                                                                                                                                                        | Pointer/touch behavior and limits                                                                                                                                 |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `glossary` + `term` | The inline or appendix definition is a visible labelled section with a stable `glossary-<key>` ID. Each prose/code term is a button for a labelled contextual `dialog`. The definition title stays canonical. The open panel moves to the active layer or `body`. It stays beside its trigger within the visual viewport and returns to its source on close. | Focusing the term opens the explanation. `Escape` closes it and restores focus. The panel link navigates to the full definition.                                                                         | Hover or click/tap opens the explanation; leaving/clicking outside closes it. The panel link is the explicit route to the full Markdown definition.               |
+| `disclosure`        | Native `details`/`summary`; closed unless `open="true"`.                                                                                                                                                                                                                                                                                                     | Native summary activation with `Enter` or `Space`.                                                                                                                                                       | Click/tap the summary to toggle.                                                                                                                                  |
+| `tabs` + `tab`      | `tablist`, `tab`, and `tabpanel` roles; the first direct `tab` is selected and other panels are hidden. Each panel requires `label`; non-`tab` directive children are rejected.                                                                                                                                                                              | `ArrowLeft`/`ArrowRight` select and focus adjacent tabs with wraparound; `Home`/`End` select the first/last tab.                                                                                         | Click/tap a tab to select its panel. State does not cross into another tabs instance.                                                                             |
+| `modal`             | Trigger button plus closed native `dialog` labelled by required `title`.                                                                                                                                                                                                                                                                                     | Activating the trigger opens the modal; native `Escape` closes it and restores focus to the opener. The Close button does the same.                                                                      | Click/tap the trigger and Close button. Backdrop-click dismissal is not part of the contract.                                                                     |
+| `popover`           | Trigger button controls a closed non-modal labelled `dialog`. While open, the panel moves to the enclosing full-screen deck, dialog or panel, or to `body`. It stays beside its trigger within the visual viewport and returns to its source on close.                                                                                                       | `Enter`/`Space` toggles the trigger. `Escape` closes an open panel and restores trigger focus.                                                                                                           | Click/tap toggles; clicking outside closes without moving focus. Scrolling or a visual-viewport resize repositions the open panel.                                |
+| `filter`            | Labelled search input plus polite live result count; the empty query shows every item.                                                                                                                                                                                                                                                                       | Normal search-input editing.                                                                                                                                                                             | Input filters case-insensitively while typing. Only `li` elements in a direct authored `ul` or `ol` are filter targets; nested lists are not independent targets. |
+| `toggle`            | Button with `role="switch"` and a controlled panel; `default="off"` hides content, `on` shows it.                                                                                                                                                                                                                                                            | Native button `Enter`/`Space` toggles `aria-checked` and panel visibility.                                                                                                                               | Click/tap toggles the same state. Instances are isolated.                                                                                                         |
+| `demo`              | Bounded numeric output starts at `start` (default `0`).                                                                                                                                                                                                                                                                                                      | Native Increment button activation adds `step` (default `1`).                                                                                                                                            | Click/tap performs the same package-owned increment; no author script is accepted.                                                                                |
+| `copyable`          | Ordinary paragraphs, emphasis, links and wrapping remain visible body prose. One package button copies rendered visible text only; its own label and hidden helper/panel content are outside the content owner.                                                                                                                                              | Native Copy button activation supports focus, `Enter`, and `Space`; success/failure text follows document locale.                                                                                        | Click/tap performs the same clipboard action. Clipboard failure changes only the button label and leaves prose unchanged.                                         |
+| `strip`             | Starts on the first current sample. An optional second panel follows the active side.                                                                                                                                                                                                                                                                        | Use the sample slider's arrow keys, version buttons and event and object selectors. Escape closes **Open** and restores focus.                                                                           | Step or drag through samples. **Open** pauses playback and enlarges the selected picture for zoom and pan.                                                        |
+| Review Workspace    | With `review: true`, **Create note** opens an exact ordinary-prose selection or a whole composition region. **Comment** records a media address. **Review** opens the thread list, import and export.                                                                                                                                                        | Release Shift to focus **Create note**. Highlights have focusable markers. Media controls, the editor and the list use native buttons.                                                                   | Hover or tap a saved range to view its thread. Media comments appear outside the player. Invalid ranges create nothing.                                           |
+| `response`          | Native fieldsets, legends, radio buttons, checkboxes, selects, number inputs, textareas, ordered lists, safe original anchors, status output, import control, and copy/file export. Each form owns isolated current-tab state.                                                                                                                               | Native fields cover every value. Bucket selects are the complete fallback to drag-and-drop; explicit Move up/down buttons reorder items. Copy, download, import, and original links use native controls. | Bucket cards may additionally be dragged between named columns. Pointer changes use the same state as keyboard controls; original links do not mutate answers.    |
 
 `actions`/`action` does not appear in the stateful table because it is an ordinary group of links. Native
 anchor activation applies. The reader handles same-page destinations, including slide steps.

@@ -94,7 +94,7 @@ function createSlidesController(
     openingNestedDeck = !!nested;
     show(
       {
-        slide: owner < 0 ? 0 : owner,
+        slide: Math.max(0, owner),
         step: nested
           ? Number(nested.closest<HTMLElement>(SLIDE_STEP)?.dataset.step ?? 0)
           : owner < 0

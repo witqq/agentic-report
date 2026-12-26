@@ -53,6 +53,7 @@ export async function renderAtlas(projectRoot: string): Promise<string> {
     '| Need | Useful vocabulary and examples | Further guidance |',
     '| --- | --- | --- |',
     '| Show change and causality | composition/object/cue; directed-first-edit, directed-theme-color, directed-change-event | [Actions and timing](directed-scenes.md), [combinations](combinations.md) |',
+    '| Compare edits and comment on an object in a sampled frame | `strip` with `src` for the current JSON, `compare` for an earlier cut and `review: true` on the page. Add `video` only for a full recording of the same edit with measured film timing. | [Interactive composition and two cuts](../../../examples/directed-first-edit/review.md) |',
     '| Establish location and scales | spotlight, overview-detail, diagram/zoom, video; capability-tour | [Interface orientation](directed-scenes.md#place-a-detail-in-context) |',
     '| Reveal a sequence | beat, demo, section scenes, diagram draw/pulse; cinematic-story, motion-showcase, product-theatre extension | [Vocabulary](vocabulary-use.md) |',
     '| Give a result weight | count, chart count-up, mark, typing, swap, transition, appear; capability-tour, visualization-catalog | [Motion roles](combinations.md) |',

@@ -108,7 +108,9 @@ Markdown + metadata + local assets + partials + semantic directives
   escaped code. The authoring registry owns the serializable
   code-fence `terms` envelope, shared key constraint, bounds, uniqueness and exact-match policy; discovery
   projects those fields and the mdast parser consumes the same contract before transporting validated keys
-  through Shiki metadata. Trusted post-Shiki enhancement splits existing styled HAST spans around bounded
+  through Shiki metadata. Highlighted fences appear as ordinary `pre` elements in the HTML tree.
+  Page inspection and edition collection visit them directly. The steps and scrub scene pass
+  accepts a direct `pre` or a container holding one. Trusted post-Shiki enhancement splits existing styled HAST spans around bounded
   first glossary occurrences without changing code text. The asset plugin embeds local images, downloads,
   and fonts or copies them under deterministic hashed names.
 - `src/edition/` owns editions: `record.ts` collects the edition record from the finished page tree (the
@@ -124,8 +126,8 @@ Markdown + metadata + local assets + partials + semantic directives
   local-input revision, and exact/changed/missing/ambiguous binding. The version-2 target manifest
   is separate from single-language review artifact version 3 and multilingual version 4. Each page
   accepts only the format it exports. Version 4 requires a declared locale before target binding.
-  An optional selected-text anchor stores both target references, Unicode code-point offsets and
-  a normalized quote. Target provenance is captured
+  A segment can store either a selected-text anchor (both target references, Unicode code-point
+  offsets and a normalized quote) or a typed media address. Target provenance is captured
   while AST offsets and the partial source map are available; it is never reconstructed from final HTML or
   matched by proximity.
 - `src/response/contract.ts` owns the independent version-1 response manifest and answer artifact. It
@@ -242,8 +244,8 @@ Markdown + metadata + local assets + partials + semantic directives
   tab selection, modal/popover focus, filtering, switches, and bounded counters. A separate page-bound
   controller fits each diagram's initial view to its frame until the reader picks one, and in the top-down
   panel shows the compiled narrow top-down view when the full one would shrink its 12.5 px node detail below
-  11 px. Every authored glossary or
-  popover panel is portalled to `body` while open, positioned against its trigger from the current visual
+  11 px. A glossary or popover panel moves to the nearest active full-screen deck, dialog or
+  parent panel while open, or to `body` on the ordinary page. It is positioned against its trigger from the visual
   viewport with clamping and above/below flipping, then restored to its exact semantic source position on
   close. This lets transient UI escape the section isolation and local scrolling that intentionally contain
   authored and decorative content. Active panels share animation-frame-coalesced document, nested-scroll,
@@ -252,8 +254,8 @@ Markdown + metadata + local assets + partials + semantic directives
   in their own semantic DOM subtree, so repeated components do not share accidental state.
 - `src/browser/page-modules.ts` installs the layout and motion runtime on every activated language variant
   and removes it on a language switch; the modules that belong to a page feature reach it through their
-  slots (`src/browser/features.ts`): `figure-viewer.ts` (the **Open** control on every diagram and chart
-  and on a table wider than its track, and the full-screen viewer: a clone of the drawing resized per zoom
+  slots (`src/browser/features.ts`): `figure-viewer.ts` (the **Open** control on diagrams, charts,
+  strip samples and tables wider than their track, and the full-screen viewer: a clone resized per zoom
   step, drag and pinch pan and zoom, `Ctrl` + wheel, double-click or double-tap, buttons and keys, `Escape`,
   trapped and restored focus), `diagram-forms.ts` (a sequence that cannot keep 11 px labels in its track
   shows its compiled list of steps; on a phone «diagram in words» starts open), `screens.ts` (`layout: screens`: gesture-per-screen wheel handling,
@@ -374,13 +376,20 @@ Playwright the user installs beside the package; it imports only the fixed packa
 
 The ESM root also exposes `inspectReview({ input, review })`, the review contract types, and defensive
 parse/serialize functions. CLI `review <review> [input] [--json]` adapts the same read-only resolution. The
-review path is a dedicated relative local reference confined under the report source root; canonical path
-and device/inode identity prevent it from aliasing loaded source/resource or output identities. Exact report revisions
+review path is a relative local reference confined under the report source root. For prior sidecars
+passed to preparation, canonical path and device/inode checks guard against input and output aliases. Exact report revisions
 resolve recorded targets. Stale revisions look up the stable key first. For a block without an explicit
 key inside a named fragment, `src/review/targets.ts` groups targets by source file, fragment, kind and
 nearest named ancestor directive. A sole member keeps its key across edits. Multiple members require
 an exact fingerprint within that group. Duplicate fingerprints make stale binding ambiguous.
 `src/review/binding.ts` never falls back to a different view for a fragment key.
+
+Media discussions use [media addresses](product/source-contract.md#media-addresses).
+The target collector scopes video and strip IDs in named fragments to the surrounding view.
+For images it records a digest of the reference, for composition regions a local address and
+a digest of the composition ID and cues. The resource pass adds the recording digest.
+Media binding never guesses by source position. Both Review and live question admission compare
+target fields including source coordinates independently of JSON property order.
 
 Other unmatched targets fall back to a unique target at
 the same authored source origin (file, line, and column); a changed fingerprint at that origin is reported as
@@ -388,9 +397,9 @@ changed. Only when the original origin is absent may a unique matching fingerpri
 resolve the thread segment. A unique cross-file fingerprint is treated as a move only after the previous source
 file disappears from the current target graph. This prevents equal text elsewhere from impersonating edited
 content. For a selected-text segment, binding applies independently to both stored endpoint targets and the
-aggregate becomes changed, missing, or ambiguous when either endpoint does. The browser restores exact
-offsets only for an exact report revision; stale quotes remain historical evidence rather than fuzzy
-relocation. Changed, missing, and ambiguous targets remain explicit and never trigger source mutation.
+aggregate becomes changed, missing, or ambiguous when either endpoint does. The browser requires
+the original offsets and quote to reconstruct a prior selection on the matched endpoints.
+Binding never triggers source mutation.
 
 Response Workspace is deliberately a reader artifact contract rather than a CLI source-binding API. The
 compiler validates `response`/`question`/`bucket`/`option`/`item` records, hashes their canonical form
@@ -665,13 +674,18 @@ directive, or output-format branch; only flow layout borrows the algorithms of d
 
 ## Embedded video
 
-The resource step of `src/render/markdown.ts` runs after sanitization and turns two sources into a player: a
-Markdown image whose file is a video type, and the `video` directive, which the registry renders as a
-`figure.semantic-video` with validated settings for a local file or film manifest. `<video>` and `<source>`
+The resource step of `src/render/markdown.ts` runs after sanitization. The same player builder handles
+a Markdown image pointing to a movie, a `video` directive with a local file or film manifest, and
+the optional manual player on a frame strip. `<video>` and `<source>`
 never pass through the sanitizer; the package builds them from those values. The video and poster use the same
 local-asset path as images: confined to the source root, `data:` URLs in `single-file`, content-addressed
 files in `directory`, recorded in the source digests, and counted toward `output.maxInlineBytes`. The Content
 Security Policy gains `media-src` with the same sources as `img-src`.
+
+The probe reads each candidate once. Its bytes supply both codec detection and packaging.
+Every candidate joins the source graph. The ordered digests of all candidates identify the
+recording for editions and review in both output formats, regardless of which encoding ships
+or plays on a particular device.
 
 For muted clips and backgrounds, `src/browser/video-autoplay.ts` combines half-visible intersection,
 motion preference, reader pause and ancestor `inert` state. Slides occupy the same grid cell, so a
@@ -680,6 +694,24 @@ slide or step change explicitly resynchronizes autoplay and pauses hidden manual
 chapter request checks the player's bounds against the top bar and window before scrolling to the
 nearest edge. Closing the dialog transfers the loaded player's time back to the inline player and
 returns focus to the opener.
+
+### Frame strips
+
+`src/blocks/strip.ts` declares the [strip contract](product/source-contract.md#frame-strips).
+The resource pass delegates bounded reads and clock validation to `src/render/screencast-strip.ts`.
+The reader derives adjacent PNG names locally even for absolute capture paths and registers
+verified image bytes through the ordinary asset collector. It includes beats and sounds only
+when marked `named: true`. The raw manifest contributes to the report revision. Only the
+projected track data enters the figure and the review manifest's optional `strips` map. Edition
+records distinguish the projection, pictures and recording so timing changes can be detected
+with unchanged pixels, while private speech metadata stays out of the change layer.
+
+`src/strip-model.ts` supplies the same address resolution to review binding and the browser.
+`src/browser/features/strip.ts` joins the content lifecycle, sharing the range control with
+`compare` and the viewer with diagrams. Each instance owns its active side and optional player.
+Sample selection seeks the current recording. During native playback the strip selects the last
+sample reached in the active scene within the window. The player and the sample keep separate times. The controller
+publishes the selected address to Review and accepts a resolved sample when reopening a thread.
 
 ## Output model
 
@@ -796,7 +828,7 @@ in and out, with inert background, cyclic focus, Escape/backdrop/Close return, l
 safe breakpoint closure.
 
 With Review Workspace enabled, both formats contain one inert escaped review-target manifest per locale variant. Reviewable
-container directives that survive enhancement as DOM owners and ordinary Markdown blocks carry deterministic
+container directives that survive enhancement as DOM owners, video and strip directives and ordinary Markdown blocks carry deterministic
 `data-review-target` identities. The registry-owned review-ownership contract assigns structural chart
 `series` data to the chart target instead of
 creating an orphan target after compile-time SVG enhancement. The
@@ -809,8 +841,9 @@ passes the count bound into shared validation explicitly, so the browser bundle 
 lookup and the default is identical in both output formats.
 
 When review is enabled and at least one target exists, the shared document shell includes one Review entry, one native review-list
-dialog, one anchored thread popover, and one contextual action. There is no review mode and no control or
-outline is injected beside a target. A valid native text selection in report content exposes the localized,
+dialog, one anchored thread popover, and one contextual action. `src/browser/review-media.ts` adds
+comment buttons to eligible media owners outside the playback surface. It captures and restores
+the subject through the relevant local controller. A valid native text selection in report content exposes the localized,
 viewport-clamped **Create note** action. The controller snapshots its exact range before focus changes and
 opens the popover beside the selection; compose, ordered history, edit, resolve, and reopen stay at that text
 locus. Empty, whitespace-only, oversized, outside-report, and package-control selections expose no action.
@@ -837,9 +870,12 @@ visibility without replacing either SVG node.
 The topbar Review action opens only the current/prior thread list plus import/export. Desktop shows a fixed
 non-modal overlay and mobile a native modal bottom sheet; neither mode changes report width, margin, or
 authored flow. Choosing a current or bindable prior item closes the list, brings its target into view, and
-opens the same anchored popover. Whole-block discussions appear in the list. List-origin popovers
-return focus to the visible Review entry rather than a control in
-the closed list; other close paths return to their relevant opener. State remains in memory until explicit
+opens the same anchored popover. Whole-block discussions appear in the list. Both lists call
+`openAround` with the review route to reveal the enclosing controls before restoring a moment.
+Only this route opens switches, dialogs and contextual panels. The editor, selection action and
+markers follow the target's active layer through `overlayLayer`. Closing an editor opened from
+the list returns focus to Review on the ordinary page or keeps it with the revealed content inside
+an active layer. Other close paths return to the opener when available. State remains in memory until explicit
 canonical import or download.
 
 Single-language review protocol version 3 stores discussion threads as ordered revision segments.
@@ -847,11 +883,12 @@ Multilingual version 4 has the same thread model and additionally requires `repo
 uses the active locale, and the shared Node router selects that still-declared locale before binding. A
 version-4 target may remain `missing` within its locale when its old source and targets disappeared; a
 foreign locale is rejected without substituting another variant. Each segment owns its
-report revision, source target, optional selected-text anchor, ordered user/agent messages and resolved flag.
-An anchor repeats the start target as an enforced invariant and supplies the end target, code-point offsets,
-and bounded NFC quote. Subject uniqueness distinguishes a whole-block thread and multiple ranges on the same
-target while rejecting duplicate exact subjects. A changed continuation appends a current segment without
-rewriting historical targets or messages. Equivalent artifacts serialize deterministically without clocks or
+report revision, source target, optional text selection or `ReviewMedia`, ordered user/agent messages
+and resolved flag. `reviewSubjectKey` distinguishes whole blocks, ranges and individual media subjects.
+The binder returns `currentMedia` separately from the recorded address. When multiple histories resolve
+to one subject it marks prior threads ambiguous and keeps any current thread usable. The list and
+direct selection share that mapping. A changed continuation appends a current segment without
+rewriting historical targets or messages. Equivalent artifacts serialize deterministically without export timestamps or
 random IDs. The browser can edit messages and resolve or reopen a thread.
 Decision and checklist directives remain static report content and create no review requirements or
 approval gates. An unsupported review version fails without changing current state.
@@ -861,6 +898,12 @@ its locale/revision, then embeds the parsed artifact plus exact/changed/missing/
 selected variant; it never embeds the sidecar path. Exact revisions resume current locale state. Stale
 threads render as prior evidence, including ambiguous bindings. Invalid, foreign-locale or colliding input fails before
 authoritative output replacement.
+
+The browser also binds imported or restored threads against the active locale. Import validates the
+candidate before replacing discussions. A different revision requires an empty workspace.
+The badge and summary share one count of open threads, using the current segment or the last
+prior segment for each thread. The ordered message list has a localized accessible name
+independent of its empty-state text.
 
 `progress` defaults to `none`. With `page`, in normal motion only, the runtime appends one decorative line to
 the top bar, installs one passive document scroll listener and one resize listener, coalesces updates through
@@ -933,7 +976,13 @@ The browser measures label text and supplies path samples. `composition-route.ts
 
 `src/blocks/composition.ts` declares composition, object, scene-group, slot and cue as one block family, validates local references and action-specific fields, and prepares static final content plus inert original templates. `src/composition.ts` owns the composition identities, ten actions, step syntax and pure frame reconstruction. Copy and transfer commit on arrival, transfer empties its source, and replacing a value never rewrites its owner's title. Named slots retain stable owner definitions; scene groups express containment with independent responsive arrangements. Object review identities are scoped through the registry ownership contract before HAST enhancement.
 
-The `composition` page feature bundles `src/browser/features/composition.ts` and `src/blocks/composition.css` only where used. The controller reads the existing page clock, reconstructs values on seeks, reuses original fragments, draws typed connections between object boundaries and moves transfer ghosts and transient traces along their routes. Additive attention keeps context readable; explicit dimming remains an authored choice. Code annotations occupy a separate responsive presentation region with source-line locators, without changing the code or its copy control. Camera transforms are bounded by the actual visible stage. The page initially presents the result under reduced motion. Printing shows that result, every annotation and the chronological changes. Both the changes and the chart table use the disclosure print controller. The runtime exposes `window.__reportComposition.anchors(id?)` and `bind(resolve, id?)` for hosts. Standalone controls use the real page clock and keep a local paused position. A bound or external clock owns its own navigation.
+The `composition` page feature bundles `src/browser/features/composition.ts` and `src/blocks/composition.css` only where used. The controller reads the existing page clock, reconstructs values on seeks, reuses original fragments, draws typed connections between object boundaries and moves transfer ghosts and transient traces along their routes. Additive attention keeps context readable; explicit dimming remains an authored choice. Code annotations occupy a separate responsive presentation region with source-line locators, without changing the code or its copy control. Camera transforms are bounded by the actual visible stage. The page initially presents the result under reduced motion. Printing shows that result, every annotation and the chronological changes. Both the changes and the chart table use the disclosure print controller. The runtime exposes `window.__reportComposition.anchors(id?)` and `bind(resolve, id?, whole?)` for hosts. Standalone controls use the real page clock and keep a local paused position. A bound or external clock owns its own navigation.
+
+An external clock binding with an explicit ID and `whole` set to `true` marks only that composition
+for capture. Scoped styles suppress history, copy and comment controls even on newly mounted content.
+Rebinding recalculates the marker and teardown removes it. Standalone state comments use the displayed
+local time, including manual step changes. Seeking a discussion leaves other stages and externally
+controlled timelines alone.
 
 `src/render/page-structure.ts` collects addresses from the enhanced page. Inspection and static markup read the same cue fields. `compositionCueFrom` in `src/composition.ts` converts those fields or the live dataset into the same inputs to `compositionFrame`. The selected inspection projects the resulting values without exposing original Markdown or measuring browser layout.
 

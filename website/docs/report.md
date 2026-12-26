@@ -30,9 +30,9 @@ Use Node.js 24.18.0 or newer. Start with the [agent quickstart](agent/index.html
 [direct Markdown version](agent/index.md), or install the [agent skill](../skills/agentic-report/SKILL.md).
 
 ```sh
-npx --yes agentic-report@1.2.0 init ./my-page --starter landing --json
+npx --yes agentic-report@latest init ./my-page --starter landing --json
 # Edit ./my-page/report.md and its local assets.
-npx --yes agentic-report@1.2.0 build ./my-page --output ./my-page.html --json
+npx --yes agentic-report@latest build ./my-page --output ./my-page.html --json
 ```
 
 Open `my-page.html` through `file://` and try the main action. You can also start with your own Markdown.
@@ -50,7 +50,7 @@ The optional `serve` command connects a local document to its existing author Co
 order and can be cancelled; the chat panel also holds width and visual settings. Replies stream and valid source revisions appear with change
 marks. Human text from that Codex/terminal conversation appears alongside agent replies; correlated
 browser questions appear once. Read the [live operating guide](../skills/agentic-report/references/process.md#live-local-document)
-for pinned-release or source-checkout startup, Codex setup, bounded text history, persistent questions and recovery. This local mode uses the same
+for package and source-checkout startup, Codex setup, bounded text history, persistent questions and recovery. This local mode uses the same
 declarative source; ordinary builds remain standalone offline artifacts.
 
 ::::
@@ -58,10 +58,10 @@ declarative source; ordinary builds remain standalone offline artifacts.
 ::::section{title="Build from source" id="source-install" nav="From source" width="standard" align="start" tone="accent" transition="reveal"}
 
 If you prefer to inspect the implementation instead of executing the published `agentic-report` npm
-package, clone a specific release tag and run the compiler directly from its build:
+package, set `tag` to the chosen release tag including the leading `v`. Clone it and run the compiled CLI.
 
 ```sh
-git clone --branch v1.2.0 --depth 1 https://github.com/witqq/agentic-report.git
+git clone --branch "$tag" --depth 1 https://github.com/witqq/agentic-report.git
 cd agentic-report
 git rev-parse HEAD
 git tag --points-at HEAD
@@ -109,6 +109,8 @@ manifest for page settings, allowlisted semantic directives for components, conf
 for composition, and local assets for media and downloads. For source version 2, omit `contractVersion` or set it to `2`.
 
 A video can play from disk with subtitles, chapter buttons and a poster for print. Selecting a chapter brings the player back into view. A single clip with `src` works independently.
+Pause at the smallest intended size. If the player controls hide a line, leave more room at the
+bottom of the recording or include the text next to it on the page.
 
 ### Give a talk and leave the details on the same page
 
@@ -212,6 +214,11 @@ Integrations can read the installed contract with `getSourceContract()` or reque
 
 To explain a decision, give one input to both branches and put the results next to the condition. A [composition](../skills/agentic-report/references/directed-scenes.md) keeps each object in place. Readers can use the step buttons to return to the exact code or read how the values changed in order. Open [the first edit](../examples/directed-first-edit/index.html), [two color paths](../examples/directed-theme-color/index.html) or [event delivery](../examples/directed-change-event/index.html).
 
+What if the opening line gets longer? Build the [two cuts](../examples/directed-first-edit/review.md)
+from the companion entry in `agentic-report examples --id directed-first-edit`. Move the slider by
+one step. Report finds the same copy operation at about 1.6 seconds in one cut and 3.4 in the other.
+**Open** enlarges a frame. Drag to read the code, then close it to return to the pair.
+
 For the print shop example, find `policy.md` under `companions` in `agentic-report examples --json`. Pass its entry to `inspect` with `--composition boundary --at b2+1` to locate the condition in the source. Open the built page to see how wide the code column is on a phone. To follow links across several examples offline, build the folder described in [the atlas](../skills/agentic-report/references/atlas.md) and start from its index.
 
 In [Linked views](../extensions/linked-views/index.html) a parcel weighs exactly 10 kg. Change the sorting rule and follow the highlighted lines to see which conveyor the router selects. Then try 9 kg and 11 kg. Does the choice of rule still matter?
@@ -249,6 +256,11 @@ agentic-report review ./review.json ./my-page --json
 ```
 
 The result names exact, changed, missing, or ambiguous entry/partial targets without rewriting Markdown.
+
+Use **Comment** next to a standalone Markdown image, an object in a composition, a `::video` player or a frame strip.
+On a strip choose the version and event first. You can narrow the note to one object.
+The note names the sampled frame, even when playback has advanced between samples.
+If an edit removed the event, the discussion remains readable without a link to an unrelated frame.
 
 Use `build --review review.json` for a follow-up artifact. Exact state resumes; stale threads are labelled
 prior exact/changed/missing/ambiguous evidence. Continuing a changed fragment appends a current revision

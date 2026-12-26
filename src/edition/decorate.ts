@@ -99,7 +99,6 @@ export const rehypeEditionCapture: Plugin<[EditionCollector], Root> = (collector
 };
 
 export const rehypeEdition: Plugin<[EditionPassOptions], Root> = (options) => (tree) => {
-  flattenFragments(tree);
   const collected = collectEdition(tree, {
     targets: options.targets,
     sectionIds: options.sectionIds(),
@@ -145,26 +144,6 @@ export const rehypeEdition: Plugin<[EditionPassOptions], Root> = (options) => (t
 };
 
 type Parent = Root | Element;
-
-/**
- * Подсветка кода заменяет блок фрагментом (`root` внутри дерева). Сериализация печатает фрагмент как
- * его детей; здесь он раскрывается на месте, чтобы обход видел блок кода обычным элементом.
- */
-function flattenFragments(node: Parent): void {
-  const children: (ElementContent | RootContent)[] = [];
-  let changed = false;
-  for (const child of node.children as (ElementContent | RootContent | Root)[]) {
-    if (child.type === 'root') {
-      changed = true;
-      flattenFragments(child);
-      children.push(...child.children);
-      continue;
-    }
-    if (child.type === 'element') flattenFragments(child);
-    children.push(child);
-  }
-  if (changed) node.children = children as typeof node.children;
-}
 
 class Decorator {
   private readonly parents = new Map<ElementContent | RootContent, Parent>();
@@ -759,7 +738,14 @@ class Decorator {
           )
           .replace(': → ', ': '),
       ),
-      ...(block.media ?? []).map((media) => this.strings.image(media.alt)),
+      ...(block.media ?? []).flatMap((media) => {
+        if (media.kind === 'strip') return [];
+        if (media.kind === 'video') {
+          if (block.kind === 'directive:video' && block.text) return [];
+          return [media.alt || this.strings.kind('directive:video')];
+        }
+        return [this.strings.image(media.alt)];
+      }),
     ];
     if (parts.length > 0)
       content.push(

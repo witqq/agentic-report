@@ -809,6 +809,78 @@
       "kind": "copy"
     },
     {
+      "id": "source-examples-directed-first-edit-film-md",
+      "href": "examples/directed-first-edit/film.md",
+      "source": "../examples/directed-first-edit/film.md",
+      "kind": "copy"
+    },
+    {
+      "id": "source-examples-directed-first-edit-review-md",
+      "href": "examples/directed-first-edit/review.md",
+      "source": "../examples/directed-first-edit/review.md",
+      "kind": "copy"
+    },
+    {
+      "id": "source-examples-directed-first-edit-samples-json",
+      "href": "examples/directed-first-edit/samples.json",
+      "source": "../examples/directed-first-edit/samples.json",
+      "kind": "copy"
+    },
+    {
+      "id": "source-examples-directed-first-edit-prior-json",
+      "href": "examples/directed-first-edit/prior.json",
+      "source": "../examples/directed-first-edit/prior.json",
+      "kind": "copy"
+    },
+    {
+      "id": "source-examples-directed-first-edit-prior-frames-edit-000004-png",
+      "href": "examples/directed-first-edit/prior-frames/edit-000004.png",
+      "source": "../examples/directed-first-edit/prior-frames/edit-000004.png",
+      "kind": "copy"
+    },
+    {
+      "id": "source-examples-directed-first-edit-prior-frames-edit-000016-png",
+      "href": "examples/directed-first-edit/prior-frames/edit-000016.png",
+      "source": "../examples/directed-first-edit/prior-frames/edit-000016.png",
+      "kind": "copy"
+    },
+    {
+      "id": "source-examples-directed-first-edit-prior-frames-edit-000033-png",
+      "href": "examples/directed-first-edit/prior-frames/edit-000033.png",
+      "source": "../examples/directed-first-edit/prior-frames/edit-000033.png",
+      "kind": "copy"
+    },
+    {
+      "id": "source-examples-directed-first-edit-prior-frames-edit-000050-png",
+      "href": "examples/directed-first-edit/prior-frames/edit-000050.png",
+      "source": "../examples/directed-first-edit/prior-frames/edit-000050.png",
+      "kind": "copy"
+    },
+    {
+      "id": "source-examples-directed-first-edit-samples-frames-edit-000013-png",
+      "href": "examples/directed-first-edit/samples-frames/edit-000013.png",
+      "source": "../examples/directed-first-edit/samples-frames/edit-000013.png",
+      "kind": "copy"
+    },
+    {
+      "id": "source-examples-directed-first-edit-samples-frames-edit-000034-png",
+      "href": "examples/directed-first-edit/samples-frames/edit-000034.png",
+      "source": "../examples/directed-first-edit/samples-frames/edit-000034.png",
+      "kind": "copy"
+    },
+    {
+      "id": "source-examples-directed-first-edit-samples-frames-edit-000050-png",
+      "href": "examples/directed-first-edit/samples-frames/edit-000050.png",
+      "source": "../examples/directed-first-edit/samples-frames/edit-000050.png",
+      "kind": "copy"
+    },
+    {
+      "id": "source-examples-directed-first-edit-samples-frames-edit-000068-png",
+      "href": "examples/directed-first-edit/samples-frames/edit-000068.png",
+      "source": "../examples/directed-first-edit/samples-frames/edit-000068.png",
+      "kind": "copy"
+    },
+    {
       "id": "example-directed-theme-color",
       "href": "examples/directed-theme-color/index.html",
       "source": "../examples/directed-theme-color",

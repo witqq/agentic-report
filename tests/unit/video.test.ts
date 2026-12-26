@@ -60,7 +60,7 @@ describe('embedded video', () => {
     const html = await readFile(output, 'utf8');
 
     expect(html).toMatch(
-      /<figure class="semantic-video" data-mode="clip"><video class="semantic-video-player" playsinline muted loop preload="none" data-video-autoplay="" controls poster="data:image\/png;base64,[^"]+" aria-label="The square slides across\."><source src="data:video\/webm;base64,[^"]+" type="video\/webm; codecs=&#x22;vp8&#x22;"><\/video><figcaption class="semantic-video-caption">The square slides across\.<\/figcaption><\/figure>/u,
+      /<figure class="semantic-video" data-mode="clip" data-review-target="[^"]+"><video class="semantic-video-player" playsinline muted loop preload="none" data-video-autoplay="" controls poster="data:image\/png;base64,[^"]+" aria-label="The square slides across\."><source src="data:video\/webm;base64,[^"]+" type="video\/webm; codecs=&#x22;vp8&#x22;"><\/video><figcaption class="semantic-video-caption">The square slides across\.<\/figcaption><\/figure>/u,
     );
     expect(html).toMatch(/media-src data:[;"]/u);
   });

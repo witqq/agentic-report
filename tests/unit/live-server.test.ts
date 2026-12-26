@@ -1,4 +1,4 @@
-import { chmod, mkdir, readFile, rename, rm, symlink, writeFile } from 'node:fs/promises';
+import { chmod, copyFile, mkdir, readFile, rename, rm, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { serveReport, type LiveReportServer, type LiveSnapshot } from '../../dist/node/live.js';
@@ -35,8 +35,22 @@ async function waitFor(
   service: LiveReportServer,
   predicate: (value: LiveSnapshot) => boolean,
 ): Promise<LiveSnapshot> {
-  await expect.poll(() => predicate(service.snapshot())).toBe(true);
-  return service.snapshot();
+  // /events starts with the current snapshot. It wakes us even if the agent
+  // became ready before the subscription. A notification can span several
+  // chunks, so read the authoritative state instead of parsing partial JSON.
+  const response = await fetch(new URL('events', service.url));
+  if (!response.ok || !response.body) throw new Error(`Missing live events (${response.status})`);
+  const reader = response.body.getReader();
+  try {
+    while (!(await reader.read()).done) {
+      const state = service.snapshot();
+      if (predicate(state)) return state;
+      if (state.agent === 'failed') throw new Error(state.error ?? 'Live agent failed');
+    }
+    throw new Error('Live event stream closed before the expected state');
+  } finally {
+    await reader.cancel();
+  }
 }
 function documentManifest(html: string, locale: 'en' | 'ru' = 'en') {
   const encoded = /<template data-live-manifests>([^<]+)<\/template>/u.exec(html)?.[1];
@@ -255,6 +269,49 @@ describe('local living document', () => {
     expect(service.snapshot().agent).toBe('offline');
   });
 
+  it('admits a current video caption and fragment after parsing but rejects altered coordinates', async () => {
+    const root = await fixture();
+    await copyFile('tests/fixtures/video/playback.webm', path.join(root, 'recording.webm'));
+    await writeFile(
+      path.join(root, 'text.md'),
+      '<!-- fragment: story -->\nA river.\n<!-- /fragment -->',
+    );
+    await writeFile(
+      path.join(root, 'report.md'),
+      '# Evidence\n\n::video{id="take" src="recording.webm" caption="Tower"}\n\n{{include: text.md#story}}\n',
+    );
+    const service = await start(root, 'standalone', await fakeCodex(root));
+    await waitFor(service, (s) => s.agent === 'ready');
+    const html = await (await fetch(new URL(service.snapshot().document.url, service.url))).text();
+    const manifest = documentManifest(html);
+    for (const [kind, quote] of [
+      ['directive:video', 'Tower'],
+      ['markdown:paragraph', 'A river.'],
+    ] as const) {
+      const target = manifest.targets.find((item) => item.kind === kind);
+      if (!target) throw new Error('Missing selection');
+      const question = {
+        id: kind.split(':')[1],
+        text: 'Explain this',
+        subject: {
+          revision: manifest.reportRevision,
+          locale: 'en',
+          quote,
+          start: target,
+          end: target,
+        },
+      };
+      const end = {
+        ...target,
+        source: { ...target.source, endColumn: target.source.endColumn + 1 },
+      };
+      expect(
+        (await submit(service, { ...question, subject: { ...question.subject, end } })).status,
+      ).toBe(400);
+      expect.soft((await submit(service, question)).status).toBe(202);
+    }
+  });
+
   it('streams selected questions, edits original sources and reconnects to a current snapshot', async () => {
     const root = await fixture();
     const service = await start(root, 'standalone', await fakeCodex(root));
@@ -268,8 +325,15 @@ describe('local living document', () => {
     const response = await fetch(new URL('events', service.url), { signal: controller.signal });
     const reader = response.body?.getReader();
     if (!reader) throw new Error('Missing event stream');
-    const firstEvent = await reader.read();
-    expect(new TextDecoder().decode(firstEvent.value)).toContain('snapshot');
+    // A late subscriber must observe readiness without waiting for a new question.
+    let firstEvent = '';
+    while (!firstEvent.includes('\n\n')) {
+      const event = await reader.read();
+      if (event.done) throw new Error('Missing initial live snapshot');
+      firstEvent += new TextDecoder().decode(event.value);
+    }
+    expect(firstEvent).toContain('"type":"snapshot"');
+    expect(firstEvent).toContain('"agent":"ready"');
     const accepted = await submit(service, {
       id: 'selected',
       text: 'hold and edit evidence',
@@ -449,6 +513,15 @@ describe('local living document', () => {
     await submit(service, { id: 'approval', text: 'approval' });
     await waitFor(service, (s) => s.questions[0]?.status === 'completed');
     expect(service.snapshot().questions[0]?.answer).toBe('Final answer: approval');
+  });
+
+  it('announces a failed standalone launch even when no question was sent', async () => {
+    const root = await fixture();
+    const service = await start(root, 'standalone', path.join(root, 'absent-codex'));
+    await expect(waitFor(service, (s) => s.agent === 'ready')).rejects.toThrow(
+      /Codex could not (start|connect)/u,
+    );
+    expect(service.snapshot().agent).toBe('failed');
   });
 
   it('marks the agent unavailable when its idle process exits', async () => {

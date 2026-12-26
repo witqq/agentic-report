@@ -23,6 +23,7 @@
  */
 
 import { pageClock } from './clock.js';
+import { feature } from './features.js';
 import { slideAddress } from '../slide-address.js';
 import { showTabPanel } from './tab-panels.js';
 
@@ -40,11 +41,11 @@ const root = document.documentElement;
 let initialHandled = false;
 
 /**
- * Раскрыть всё, что прячет цель: свёрнутые блоки `<details>` вокруг неё и неактивные панели вкладок (у
- * панели выбирается её вкладка); `true`, если что-то раскрылось. Цель в строке-заголовке блока видна и в
- * свёрнутом блоке, его она не раскрывает.
+ * Раскрыть контейнеры вокруг цели от внешних к внутренним. Так кнопка всплывающей
+ * панели уже видна при измерении, даже если сама панель переместится в другой слой.
+ * Переход к заголовку свёрнутого блока оставляет блок закрытым.
  */
-export function openAround(target: Element): boolean {
+export function openAround(target: Element, route: 'link' | 'review' = 'link'): boolean {
   let opened = false;
   const cover = document.querySelector('[data-deck-covering]');
   if (cover && !cover.contains(target)) {
@@ -55,15 +56,37 @@ export function openAround(target: Element): boolean {
     const reveal = new Event('agentic-report:reveal', { bubbles: true });
     target.dispatchEvent(reveal);
   }
-  for (
-    let node = target.closest('details, [data-tab-panel]');
-    node !== null;
-    node = node.parentElement?.closest('details, [data-tab-panel]') ?? null
-  ) {
+  // Only choosing a discussion explicitly requests its hidden interactive
+  // context. A URL alone must never open a modal or move content into a portal.
+  const hosts =
+    route === 'review'
+      ? 'details, [data-tab-panel], [data-toggle-panel], [data-modal-dialog], [data-popover-panel]'
+      : 'details, [data-tab-panel]';
+  const path: Element[] = [];
+  for (let node = target.closest(hosts); node; node = node.parentElement?.closest(hosts) ?? null)
+    path.push(node);
+  for (const node of path.reverse()) {
     if (node instanceof HTMLDetailsElement) {
       if (node.open || node.querySelector(':scope > summary')?.contains(target) === true) continue;
       node.open = true;
       opened = true;
+    } else if (node instanceof HTMLDialogElement && !node.open) {
+      const control = node.parentElement?.querySelector<HTMLButtonElement>(
+        ':scope > [data-modal-open]',
+      );
+      if (control) feature('modal')?.open(control);
+      if (node.open) opened = true;
+    } else if (
+      node instanceof HTMLElement &&
+      node.hidden &&
+      node.matches('[data-toggle-panel], [data-popover-panel]')
+    ) {
+      const control = node.parentElement?.querySelector<HTMLButtonElement>(
+        ':scope > [data-toggle-control], :scope > [data-popover-trigger]',
+      );
+      if (control?.hasAttribute('data-toggle-control')) feature('toggle')?.(control);
+      else if (control) feature('popover')?.trigger(control);
+      if (!node.hidden) opened = true;
     } else if (showTabPanel(node)) opened = true;
   }
   return opened;

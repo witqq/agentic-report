@@ -70,6 +70,9 @@ export function installVideoAutoplay(
     video.muted = true;
     video.addEventListener('agentic-report:slide', () => sync(video), { signal: abort.signal });
     video.addEventListener('play', () => resumable.delete(video), { signal: abort.signal });
+    video.addEventListener('agentic-report:review-pause', () => resumable.delete(video), {
+      signal: abort.signal,
+    });
     observer?.observe(video);
   }
   // Кнопка фонового видео говорит, что она сделает: остановит идущее или запустит стоящее.

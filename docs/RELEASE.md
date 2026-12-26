@@ -6,8 +6,10 @@ after the same evidence has already passed.
 
 ## Prepare once
 
-Use Node.js 24.18.0 or newer on a clean feature branch. Update the package, skill, plugin, documentation, and
-test version literals together, then run:
+Use Node.js 24.18.0 or newer on a clean feature branch. Set the release in the package, the skill metadata
+and both plugin manifests, including the marketplace entry. Keep direct dependency versions exact and
+the lockfile current. The snapshot command in the skill pins Playwright to the project version.
+Run the local checks before committing.
 
 ```sh
 pnpm format
@@ -48,25 +50,27 @@ only binary asset is the accepted tarball, with a description ending in `[Made w
 ```sh
 git fetch origin main
 accepted_merge_commit="$(git rev-parse origin/main)"
-git tag -a v1.2.0 "$accepted_merge_commit" -m "agentic-report 1.2.0"
-git push origin v1.2.0
+version="$(node -p 'require("./package.json").version')"
+git tag -a "v$version" "$accepted_merge_commit" -m "agentic-report $version"
+git push origin "v$version"
 gh run watch "$(gh run list --workflow release.yml --limit 1 --json databaseId --jq '.[0].databaseId')" --exit-status
 ```
 
-Read the accepted SHA-256 from the workflow's last step ("Report the accepted asset identity") and use it below.
+Set `release_sha256` to the accepted SHA-256 from the workflow's last step ("Report the accepted asset identity").
+Use that release asset digest for publication. The earlier local digest describes the local build.
 
 Dispatch the trusted OIDC workflow. It downloads the canonical GitHub Release asset, verifies the supplied
 SHA-256 and package/tag identity, and publishes those exact bytes. A successful workflow is the publication
 gate; do not duplicate it with a second download or isolated install.
 
 ```sh
-gh workflow run publish-npm.yml --ref main -f tag=v1.2.0 -f sha256="$candidate_sha256"
+gh workflow run publish-npm.yml --ref main -f tag="v$version" -f sha256="$release_sha256"
 gh run list --workflow publish-npm.yml --limit 1 --json databaseId,status,conclusion,headSha,url
 gh run watch "<databaseId>" --exit-status
 npm view agentic-report dist-tags version --json
 ```
 
-Continue only when the workflow succeeds and npm reports `latest` and `version` as `1.2.0`. Do not run
+Continue only when the workflow succeeds and both `latest` and `version` match `$version`. Do not run
 `npm publish` locally and do not move or overwrite a public tag or release asset.
 
 ## Deploy
@@ -91,7 +95,7 @@ curl --fail --silent --show-error https://agentic-report.witqq.dev/robots.txt
 curl --fail --silent --show-error --output /dev/null https://agentic-report.witqq.dev/sitemap.xml
 ```
 
-Confirm `release.json` reports package `1.2.0` and the accepted merge commit, the landing returns HTML over
+Confirm `release.json` reports the expected package version and the accepted merge commit, the landing returns HTML over
 trusted TLS, `robots.txt` names the absolute sitemap and `sitemap.xml` is served, and then record the
 deployment in the operator's deployment inventory, which lives outside this repository. This single smoke checks
 the public route and deployed identity; route construction and the installed-package browser smoke were

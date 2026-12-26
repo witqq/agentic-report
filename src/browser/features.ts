@@ -22,6 +22,7 @@ export interface FeatureSlots {
   /** Initialize package content in one actual DOM instance; its owner releases it on destruction. */
   readonly content: (scope: HTMLElement) => Cleanup;
   readonly diagramMotion: (scope: HTMLElement) => Cleanup;
+  readonly strip: (scope: HTMLElement) => Cleanup;
   readonly composition: (
     page: HTMLElement,
     still: MediaQueryList,

@@ -759,7 +759,7 @@ function metadataPathLocation(origin: MetadataOrigin, path: readonly string[]): 
 
 function firstContentLocation(origin: MetadataOrigin): SourceLocation {
   const start = origin.text.search(/\S/);
-  const safeStart = start < 0 ? 0 : start;
+  const safeStart = Math.max(0, start);
   const lineEnd = origin.text.indexOf('\n', safeStart);
   return sourceLocationFromOffsets(
     origin.file,

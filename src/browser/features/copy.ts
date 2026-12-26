@@ -79,6 +79,7 @@ function renderedProseText(content: HTMLElement): string {
   copy.style.pointerEvents = 'none';
   copy.setAttribute('aria-hidden', 'true');
   document.body.append(copy);
+  // biome-ignore lint/performance/useDomNodeTextContent: copying rendered paragraphs must retain their line breaks
   const text = copy.innerText.replace(/\r\n?/gu, '\n').trim();
   copy.remove();
   return text;

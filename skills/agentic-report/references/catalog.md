@@ -201,7 +201,7 @@ Every accepted field; anything else is refused as an unknown field.
 
 Examples show syntax only. Supply your own content, data paths and link destinations.
 
-77 directives are accepted.
+78 directives are accepted.
 
 ### `action`
 
@@ -1592,6 +1592,24 @@ Forms: container. Children: markdown.
 | --------- | --------------------- | -------- | ------- |
 | `title`   | text (min 1, max 200) | no       | —       |
 
+### `strip`
+
+Inspect local scene samples from Screencast frames --strip, compare edits and review an object at a specific moment. Does not render or edit a movie.
+
+Forms: leaf. Children: none.
+
+```text
+::strip{id="crossing" title="Crossing the river" src="cut.json"}
+```
+
+| Attribute | Values                | Required | Default |
+| --------- | --------------------- | -------- | ------- |
+| `id`      | text (min 1, max 64)  | yes      | —       |
+| `title`   | text (min 1, max 200) | yes      | —       |
+| `src`     | text (min 1, max 200) | yes      | —       |
+| `compare` | text (min 1, max 200) | no       | —       |
+| `video`   | text (min 1, max 200) | no       | —       |
+
 ### `swap`
 
 A word in running text that swaps on a beat to up to three other words and returns to the written one within five seconds; the widest word reserves the width, so the line never moves.
@@ -1767,6 +1785,7 @@ Forms: leaf. Children: none.
 
 | Attribute     | Values                         | Required | Default |
 | ------------- | ------------------------------ | -------- | ------- |
+| `id`          | text (min 1, max 64)           | no       | —       |
 | `src`         | text (min 1, max 200)          | no       | —       |
 | `from`        | text (min 1, max 200)          | no       | —       |
 | `sources`     | text (min 1, max 600)          | no       | —       |

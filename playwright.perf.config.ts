@@ -12,7 +12,7 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   retries: 0,
-  reporter: [['list'], ['json', { outputFile: 'test-results/artifacts/perf.json' }]],
+  reporter: [['list'], ['json']],
   use: {
     trace: 'off',
     screenshot: 'only-on-failure',

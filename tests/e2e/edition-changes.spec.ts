@@ -200,7 +200,7 @@ test('switching the layer off removes deleted text from layout, copy and assisti
   );
   expect(new Set(inserted)).toEqual(new Set(['none|rgba(0, 0, 0, 0)']));
   const paragraph = page.locator('p[data-review-target]').filter({ hasText: 'The cache keeps' });
-  expect(await paragraph.evaluate((node) => (node as HTMLElement).innerText)).toBe(
+  expect(await paragraph.innerText()).toBe(
     'The cache keeps decoded frames in memory so the player can seek quickly.',
   );
   // Новая строка кода тоже теряет оформление.

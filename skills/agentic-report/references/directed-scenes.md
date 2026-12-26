@@ -243,6 +243,14 @@ Keep the method, call, argument, stored value and result visible where they supp
 
 `at` accepts seconds (`0`, `1.5`, `1.5s`) or a step (`b2`, `b2.end`, `b2+0.3`, `b3.end-0.2`). Each step lasts three seconds. `b2@handoff` also names that moment for an external clock. Standalone pages use the ordinal. The reader can pause, replay or move to the previous or next step. Under reduced motion the page opens at the result and changes steps immediately. Print retains the outcome, earlier value changes and labelled relations. Keep important qualifications visible at the end.
 
+## Film the same composition
+
+Keep the interactive page as the source. In the folder returned by `agentic-report examples --id directed-first-edit --json`, `report.md` defines the stage, `film.md` selects it with `target: [data-composition-id="first-edit"]`, and `review.md` includes the same [named passage](compose.md#reuse-a-passage-in-two-places). The film binds the steps to narration. In the page built from `review.md`, use **Comment** on an [object at a page time](compose.md#review-the-page-with-a-human) or on the [strip](compose.md#compare-cuts-by-event) for a film sample.
+
+To sample an edit, use a writable copy of the trusted example with the current Agentic Report package installed beside the scenario and the current Agentic Screencast CLI. Run `agentic-screencast frames film.md --strip --inspect --out revised.png`. The example uses a stub voice. In the copy of `review.md`, point `src` at `revised.json` and `compare` at `samples.json`. Build the page again. The inspected samples carry object names such as `first-edit.shape`.
+
+Capturing the entire named composition hides its code and prose copy buttons, comment buttons and history. The interactive version keeps them. A host driving an external clock requests this with `window.__reportComposition.bind(resolve, id, true)`, where `resolve` maps each cue anchor to seconds and `id` selects the composition. A subsequent bind without the last argument restores the controls. Use a nested capture target when the controls are part of the demonstration.
+
 ## Place a detail in context
 
 For an unfamiliar interface, show a complete screen or preserve enough navigation to locate the detail. Use `overview-detail` for a panel beside its larger context, `spotlight` for a control in place. If the task is to compare two labels, a pair of legible crops with their locations can be enough.

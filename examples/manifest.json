@@ -1067,15 +1067,63 @@
       "files": [
         {
           "path": "brief.md",
-          "sha256": "d4dd82de5bbd325c862cee80674465710ab35583da1bc40e835a7c7d144c70af"
+          "sha256": "6da3c3cf0debea7a4e4e2c776a9cb46bac52d2a07ae7a48fbabfdcd785ca7356"
+        },
+        {
+          "path": "film.md",
+          "sha256": "9c1a1562c0d67a9f79d32cba5ce6456fbe824fd621078308e5ced1f344bcd01d"
+        },
+        {
+          "path": "prior-frames/edit-000004.png",
+          "sha256": "2fcbcc05462f4052cfbe532a178ae6144eac809d84fbaf52809617d2e237e098"
+        },
+        {
+          "path": "prior-frames/edit-000016.png",
+          "sha256": "9d05e80b60ec08eb62a5a9fb5bc3edacea0046c960610767fc9caaba029aed6f"
+        },
+        {
+          "path": "prior-frames/edit-000033.png",
+          "sha256": "6b76c7594ec9e3ee4afd4aa393f5e4d7e59c200435294b8cd08d0e1cee711d8c"
+        },
+        {
+          "path": "prior-frames/edit-000050.png",
+          "sha256": "ce20c422f5544b8853c9e7ef622d867b3e4056f85b04605cab118948b1b15a64"
+        },
+        {
+          "path": "prior.json",
+          "sha256": "af90b3af833d194c5320a99d19c8cad0780ee25b20f37a56fd3eeede1ad94bac"
         },
         {
           "path": "report.md",
-          "sha256": "880c94e3cd00e33ac63981e007243f9c007b5ddbc049e95fc0b30da76c91acea"
+          "sha256": "57e573944d65ce7c0ec4be7016ef6902cd1488907c7e5303eced943e2a75277e"
         },
         {
           "path": "report.ru.md",
           "sha256": "08d3426a21e307d32250061a58b70b2cfc571f91aee8733d969652c6b9675f45"
+        },
+        {
+          "path": "review.md",
+          "sha256": "97a7b43aaa93a2f86584b344cc034236acc62180774b0d67c3d8ceee178b0041"
+        },
+        {
+          "path": "samples-frames/edit-000013.png",
+          "sha256": "a7bf8a3945f3231546a4e34268ee466d3b64eea1f9490bf934c045d402df0328"
+        },
+        {
+          "path": "samples-frames/edit-000034.png",
+          "sha256": "95b08a85735c1696a23a58d6b842f722f32ed30243f1e713364627f2e054d954"
+        },
+        {
+          "path": "samples-frames/edit-000050.png",
+          "sha256": "6b76c7594ec9e3ee4afd4aa393f5e4d7e59c200435294b8cd08d0e1cee711d8c"
+        },
+        {
+          "path": "samples-frames/edit-000068.png",
+          "sha256": "ce20c422f5544b8853c9e7ef622d867b3e4056f85b04605cab118948b1b15a64"
+        },
+        {
+          "path": "samples.json",
+          "sha256": "b2b5d187a99b88cdb65873e38a9e6f6af5857b4849a9da241edfb2226cf515a9"
         }
       ]
     },

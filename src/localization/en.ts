@@ -18,6 +18,8 @@ const EDITION_KINDS_EN: Readonly<Record<string, string>> = {
   'directive:card': 'card',
   'directive:cards': 'cards',
   'directive:section': 'section',
+  'directive:video': 'video',
+  'directive:strip': 'frame strip',
 };
 
 const editionEn: EditionStrings = {

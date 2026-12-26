@@ -165,6 +165,12 @@ export function openFigureViewer(
       stage.append(clone);
       return { element: clone, ...viewBoxSize(source as SVGSVGElement) };
     }
+    if (clone instanceof HTMLImageElement) {
+      clone.removeAttribute('data-strip-frame');
+      clone.removeAttribute('data-strip-selected');
+      clone.style.maxWidth = 'none';
+      clone.style.display = 'block';
+    }
     const holder = document.createElement('div');
     holder.className = 'figure-viewer-html';
     holder.append(clone);
@@ -271,6 +277,8 @@ export function openFigureViewer(
       mid: { x: (first.x + second.x) / 2, y: (first.y + second.y) / 2 },
     };
   };
+  // Native dragging of a cloned image or link would cancel the pan gesture.
+  viewport.addEventListener('dragstart', (event) => event.preventDefault());
   viewport.addEventListener('pointerdown', (event) => {
     lastPointerType = event.pointerType;
     if (event.button !== 0) return;
@@ -411,7 +419,7 @@ function figureTitle(figure: HTMLElement, strings: PackageStrings): string {
   );
 }
 
-function openButton(title: string, strings: PackageStrings): HTMLButtonElement {
+export function openButton(title: string, strings: PackageStrings): HTMLButtonElement {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'figure-viewer-open';

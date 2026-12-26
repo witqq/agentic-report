@@ -19,6 +19,8 @@ Corpus class: offline-private-report
 
 ::video{src="private-recording.webm" poster="private-recording.png" dark-poster="private-recording.png" captions="private-recording.vtt" caption="Retained clip from its second half-second." start="0.5" seam="fade" expand="true"}
 
-::video{from="private-film" caption="Retained agentic-screencast film."}
+::video{id="recording" from="private-film" caption="Retained agentic-screencast film."}
+
+::strip{id="sample" title="Repeat a sample from the same cut" src="cut.json" compare="cut.json" video="private-recording.webm"}
 
 ::font{src="private-font.woff" family="Private Reader" role="body"}

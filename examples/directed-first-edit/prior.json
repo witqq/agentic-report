@@ -1,0 +1,242 @@
+{
+  "contract": "frame-strip/1",
+  "timebase": "film",
+  "fps": 10,
+  "width": 960,
+  "height": 540,
+  "estimated": true,
+  "total": 6.3,
+  "from": 0,
+  "to": 6.3,
+  "scenes": [
+    {
+      "id": "edit",
+      "start": 0,
+      "end": 6.3,
+      "duration": 6.3,
+      "estimated": true,
+      "frames": 63,
+      "samples": [4, 16, 33, 50]
+    }
+  ],
+  "cues": [
+    {
+      "kind": "beat",
+      "id": "inherit",
+      "scene": "edit",
+      "named": true,
+      "start": 0,
+      "end": 0.6666666666666666,
+      "timing": "estimated"
+    },
+    {
+      "kind": "beat",
+      "id": "copy",
+      "scene": "edit",
+      "named": true,
+      "start": 0.6666666666666666,
+      "end": 2.444444444444444,
+      "timing": "estimated"
+    },
+    {
+      "kind": "beat",
+      "id": "replace",
+      "scene": "edit",
+      "named": true,
+      "start": 2.444444444444444,
+      "end": 4,
+      "timing": "estimated"
+    },
+    {
+      "kind": "beat",
+      "id": "check",
+      "scene": "edit",
+      "named": true,
+      "start": 4,
+      "end": 5.888888888888889,
+      "timing": "estimated"
+    }
+  ],
+  "frames": [
+    {
+      "scene": "edit",
+      "frame": 4,
+      "at": 0.4,
+      "time": 0.4,
+      "file": "prior-frames/edit-000004.png",
+      "digest": "2fcbcc05462f4052cfbe532a178ae6144eac809d84fbaf52809617d2e237e098",
+      "objects": [
+        {
+          "id": "first-edit.layout",
+          "kind": "dom",
+          "x": 132.07069396972656,
+          "y": 143.12210083007812,
+          "width": 346.05712890625,
+          "height": 83.0299072265625
+        },
+        {
+          "id": "first-edit.shape",
+          "kind": "dom",
+          "x": 132.07069396972656,
+          "y": 256.4840087890625,
+          "width": 346.05712890625,
+          "height": 83.0299072265625
+        },
+        {
+          "id": "first-edit.command",
+          "kind": "dom",
+          "x": 539.5940551757812,
+          "y": 139.44766235351562,
+          "width": 288.38330078125,
+          "height": 200.06625366210938
+        }
+      ],
+      "active": [
+        {
+          "kind": "beat",
+          "id": "inherit",
+          "scene": "edit",
+          "named": true,
+          "start": 0,
+          "end": 0.6666666666666666,
+          "timing": "estimated"
+        }
+      ]
+    },
+    {
+      "scene": "edit",
+      "frame": 16,
+      "at": 1.6,
+      "time": 1.6,
+      "file": "prior-frames/edit-000016.png",
+      "digest": "9d05e80b60ec08eb62a5a9fb5bc3edacea0046c960610767fc9caaba029aed6f",
+      "objects": [
+        {
+          "id": "first-edit.layout",
+          "kind": "dom",
+          "x": 132.07069396972656,
+          "y": 139.44766235351562,
+          "width": 346.05712890625,
+          "height": 83.0299072265625
+        },
+        {
+          "id": "first-edit.shape",
+          "kind": "dom",
+          "x": 132.07069396972656,
+          "y": 256.4840087890625,
+          "width": 346.05712890625,
+          "height": 83.0299072265625
+        },
+        {
+          "id": "first-edit.command",
+          "kind": "dom",
+          "x": 539.5940551757812,
+          "y": 139.44766235351562,
+          "width": 288.38330078125,
+          "height": 200.06625366210938
+        }
+      ],
+      "active": [
+        {
+          "kind": "beat",
+          "id": "copy",
+          "scene": "edit",
+          "named": true,
+          "start": 0.6666666666666666,
+          "end": 2.444444444444444,
+          "timing": "estimated"
+        }
+      ]
+    },
+    {
+      "scene": "edit",
+      "frame": 33,
+      "at": 3.3,
+      "time": 3.3,
+      "file": "prior-frames/edit-000033.png",
+      "digest": "6b76c7594ec9e3ee4afd4aa393f5e4d7e59c200435294b8cd08d0e1cee711d8c",
+      "objects": [
+        {
+          "id": "first-edit.layout",
+          "kind": "dom",
+          "x": 132.07069396972656,
+          "y": 139.44766235351562,
+          "width": 346.05712890625,
+          "height": 83.0299072265625
+        },
+        {
+          "id": "first-edit.shape",
+          "kind": "dom",
+          "x": 132.07069396972656,
+          "y": 256.4840087890625,
+          "width": 346.05712890625,
+          "height": 83.0299072265625
+        },
+        {
+          "id": "first-edit.command",
+          "kind": "dom",
+          "x": 539.5940551757812,
+          "y": 139.44766235351562,
+          "width": 288.38330078125,
+          "height": 200.06625366210938
+        }
+      ],
+      "active": [
+        {
+          "kind": "beat",
+          "id": "replace",
+          "scene": "edit",
+          "named": true,
+          "start": 2.444444444444444,
+          "end": 4,
+          "timing": "estimated"
+        }
+      ]
+    },
+    {
+      "scene": "edit",
+      "frame": 50,
+      "at": 5,
+      "time": 5,
+      "file": "prior-frames/edit-000050.png",
+      "digest": "ce20c422f5544b8853c9e7ef622d867b3e4056f85b04605cab118948b1b15a64",
+      "objects": [
+        {
+          "id": "first-edit.layout",
+          "kind": "dom",
+          "x": 132.07069396972656,
+          "y": 139.44766235351562,
+          "width": 346.05712890625,
+          "height": 83.0299072265625
+        },
+        {
+          "id": "first-edit.shape",
+          "kind": "dom",
+          "x": 132.07069396972656,
+          "y": 256.4840087890625,
+          "width": 346.05712890625,
+          "height": 83.0299072265625
+        },
+        {
+          "id": "first-edit.command",
+          "kind": "dom",
+          "x": 539.5940551757812,
+          "y": 139.44766235351562,
+          "width": 288.38330078125,
+          "height": 200.06625366210938
+        }
+      ],
+      "active": [
+        {
+          "kind": "beat",
+          "id": "check",
+          "scene": "edit",
+          "named": true,
+          "start": 4,
+          "end": 5.888888888888889,
+          "timing": "estimated"
+        }
+      ]
+    }
+  ]
+}

@@ -40,6 +40,7 @@
     },
     "resources": [
       "local images",
+      "local Screencast frame-strip/1 JSON and adjacent PNG frames",
       "local video and web packages",
       "WebVTT chapters and captions",
       "downloadable local assets",
@@ -2695,6 +2696,15 @@
       "description": "Embedded local video (webm, mp4, m4v, or ogv), or an agentic-screencast film named by from, as a looping muted clip, a background with a pause control, or a manually started video with sound (the default for a recording that carries sound); directory output ships every source for the browser to choose from, one file ships the most compatible; each source is typed with the codecs read from its file.",
       "forms": ["leaf"],
       "attributes": {
+        "id": {
+          "kind": "string",
+          "normalization": "trim",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-z][a-z0-9-]{0,63}$",
+          "required": false,
+          "description": "Stable review identity for a recording across edits to its caption and position."
+        },
         "src": {
           "kind": "string",
           "normalization": "trim",
@@ -2799,6 +2809,62 @@
       "runtime": "none",
       "security": { "authorCode": false, "rawHtml": false, "localResourceOnly": true },
       "handoffs": ["resource-graph"]
+    },
+    "strip": {
+      "description": "Inspect local scene samples from Screencast frames --strip, compare edits and review an object at a specific moment. Does not render or edit a movie.",
+      "forms": ["leaf"],
+      "attributes": {
+        "id": {
+          "kind": "string",
+          "normalization": "trim",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-z][a-z0-9-]{0,63}$",
+          "required": true,
+          "description": "Stable review identity. Keep it when replacing a strip."
+        },
+        "title": {
+          "kind": "string",
+          "normalization": "trim",
+          "minLength": 1,
+          "maxLength": 200,
+          "required": true,
+          "description": "Visible title."
+        },
+        "src": {
+          "kind": "string",
+          "normalization": "trim",
+          "minLength": 1,
+          "maxLength": 200,
+          "format": "relative-local-path",
+          "required": true,
+          "description": "Current frame-strip/1 JSON. Keep its sibling <name>-frames directory of PNGs."
+        },
+        "compare": {
+          "kind": "string",
+          "normalization": "trim",
+          "minLength": 1,
+          "maxLength": 200,
+          "format": "relative-local-path",
+          "required": false,
+          "description": "Earlier frame-strip/1 JSON. Align by scene, named event and progress, or by scene frame when no event is selected."
+        },
+        "video": {
+          "kind": "string",
+          "normalization": "trim",
+          "minLength": 1,
+          "maxLength": 200,
+          "format": "relative-local-path",
+          "required": false,
+          "description": "Local recording of the same full film. Requires an unestimated film clock in src. Scene samples alone cannot locate the scene in a film."
+        }
+      },
+      "children": "none",
+      "placement": {},
+      "resource": "strip",
+      "runtime": "package-owned-strip",
+      "security": { "authorCode": false, "rawHtml": false, "localResourceOnly": true },
+      "handoffs": ["resource-graph", "reader-runtime"]
     },
     "font": {
       "description": "Register a confined local font for one text role; the first declaration of each role replaces the theme font of that role.",
@@ -5650,7 +5716,7 @@
     "init": "Create a starter in a new directory. Use --title for a layout and heading without sample content. A blank brief is optional.",
     "validate": "Validate a project through the production preparation pipeline.",
     "inspect": "Inspect a valid project through the production preparation pipeline.",
-    "review": "Resolve a versioned review artifact to current Markdown source locations."
+    "review": "Resolve a versioned review artifact to current source locations, media and composition states."
   },
   "commands": {
     "serve": "Serve a local living document attached to the current Codex session; standalone explicitly starts a separate agent, and none watches manual source edits.",
